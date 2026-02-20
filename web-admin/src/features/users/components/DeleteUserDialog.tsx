@@ -1,0 +1,85 @@
+'use client';
+
+import { useState } from 'react';
+import { deleteUserAction } from '../actions/users.action';
+import { Button } from '@/shared/components/ui/Button/Button';
+import Alert from '@/shared/components/ui/Alert/Alert';
+import { UserType } from './UserCard';
+
+interface DeleteUserDialogProps {
+  open: boolean;
+  onClose: () => void;
+  user: UserType;
+}
+
+export default function DeleteUserDialog({ open, onClose, user }: DeleteUserDialogProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleDelete = async () => {
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const result = await deleteUserAction(user.id);
+
+      if (!result.success) {
+        setError(result.error || 'Error al eliminar usuario');
+        return;
+      }
+
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desconocido');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h2 className="text-lg font-bold text-foreground">Confirmar Eliminación</h2>
+        </div>
+
+        <div className="px-6 py-4 space-y-4">
+          {error && (
+            <Alert variant="error">
+              {error}
+            </Alert>
+          )}
+
+          <p className="text-foreground">
+            ¿Estás seguro de que deseas eliminar al usuario{' '}
+            <strong>{user.userName}</strong>?
+          </p>
+          <p className="text-sm text-neutral-600">
+            Esta acción no se puede deshacer.
+          </p>
+
+          <div className="flex gap-3 pt-4">
+            <Button
+              variant="primary"
+              className="flex-1 bg-error hover:bg-error/90"
+              onClick={handleDelete}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Eliminando...' : 'Eliminar'}
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={onClose}
+              disabled={isLoading}
+              className="flex-1"
+            >
+              Cancelar
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

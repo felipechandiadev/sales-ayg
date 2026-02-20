@@ -1,7 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '@modules/user/application/user.service';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginResponse, JwtPayload } from '../domain/auth.interface';
 
 @Injectable()
@@ -69,5 +70,28 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
     return user;
+  }
+
+  /**
+   * Change user password
+   */
+  async changePassword(userId: string, data: ChangePasswordDto) {
+    // Validate passwords match
+    if (data.newPassword !== data.confirmPassword) {
+      throw new BadRequestException('Las contraseñas no coinciden');
+    }
+
+    // Get user
+    const user = await this.userService.findOne(userId);
+
+    // Verify current password
+    if (user.pass !== data.currentPassword) {
+      throw new UnauthorizedException('La contraseña actual es incorrecta');
+    }
+
+    // Update password
+    await this.userService.update(userId, { pass: data.newPassword });
+
+    return { message: 'Contraseña actualizada correctamente' };
   }
 }

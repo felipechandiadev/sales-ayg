@@ -15,6 +15,7 @@ interface TopBarProps {
   // New props for user profile
   showUserButton?: boolean;
   userName?: string;
+  onOpenChangePassword?: () => void;
 }
 
 interface SideBarControl {
@@ -44,7 +45,8 @@ const TopBar: React.FC<TopBarProps> = ({
   SideBarComponent,
   menuItems = [],
   showUserButton = false,
-  userName
+  userName,
+  onOpenChangePassword
 }) => {
   const [showSidebar, setShowSidebar] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState<Record<string, boolean>>({});
@@ -141,6 +143,7 @@ const TopBar: React.FC<TopBarProps> = ({
               logoUrl={logoSrc}
               expandedState={sidebarExpanded}
               onExpandedChange={setSidebarExpanded}
+              onOpenChangePassword={onOpenChangePassword}
             />
           </>
         )}

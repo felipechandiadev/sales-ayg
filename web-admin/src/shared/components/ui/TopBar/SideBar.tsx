@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
-// Logo removed from sidebar per request
 import { Button } from '../Button/Button';
+import IconButton from '../IconButton/IconButton';
 
 export interface SideBarMenuItem {
   id?: string;
@@ -20,6 +20,7 @@ interface SideBarProps {
   logoUrl?: string;
   expandedState?: Record<string, boolean>;
   onExpandedChange?: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  onOpenChangePassword?: () => void;
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -29,8 +30,8 @@ const ROLE_LABELS: Record<string, string> = {
   director: 'Director',
 };
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'FlowStore';
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0';
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Sales AYG';
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || '1.2.0';
 const APP_RELEASE = process.env.NEXT_PUBLIC_APP_RELEASE || '21-Diciembre-2025';
 
 const SideBar: React.FC<SideBarProps> = ({
@@ -41,6 +42,7 @@ const SideBar: React.FC<SideBarProps> = ({
   logoUrl,
   expandedState,
   onExpandedChange,
+  onOpenChangePassword,
 }) => {
   const { data: session } = useSession();
 
@@ -172,12 +174,21 @@ const SideBar: React.FC<SideBarProps> = ({
         const roleKey = (user.role as string | undefined)?.toLowerCase();
         return (
           <div className="w-full px-6 mb-6">
-            <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 gap-3" style={{ background: 'transparent', borderWidth: '0.3px' }}>
-              <span className="material-symbols-outlined text-black text-3xl">person</span>
-              <div className="flex flex-col min-w-0">
-                <span className="text-base font-bold truncate">{displayName}</span>
-                <span className="text-xs opacity-60 capitalize truncate">{roleKey ? ROLE_LABELS[roleKey] ?? roleKey : ''}</span>
+            <div className="flex items-center justify-between gap-3 border border-gray-300 rounded-lg px-3 py-2" style={{ background: 'transparent', borderWidth: '0.3px' }}>
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <span className="material-symbols-outlined text-black text-3xl">person</span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-base font-bold truncate">{displayName}</span>
+                  <span className="text-xs opacity-60 capitalize truncate">{roleKey ? ROLE_LABELS[roleKey] ?? roleKey : ''}</span>
+                </div>
               </div>
+              <IconButton
+                icon="lock"
+                variant="basic"
+                size="sm"
+                onClick={onOpenChangePassword}
+                title="Cambiar contraseña"
+              />
             </div>
           </div>
         );
