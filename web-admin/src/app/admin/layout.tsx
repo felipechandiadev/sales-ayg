@@ -86,7 +86,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       />
       
       {/* Main content with top padding to account for fixed TopBar */}
-      <main className="pt-20 px-4 md:px-8">
+      <main className="pt-20 px-8">
         {children}
       </main>
 

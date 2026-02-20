@@ -31,7 +31,7 @@ export default function InventoryLayout({ children }: { children: React.ReactNod
   return (
     <ActiveTabProvider>
       <div>
-        <TopBar title="Gestión de Inventario" logoSrc="/logo.svg" menuItems={menuItems} showUserButton />
+
         <InventoryTabs />
         <Suspense fallback={<div>Cargando...</div>}>
           {children}
