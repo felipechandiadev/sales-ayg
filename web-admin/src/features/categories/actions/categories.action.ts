@@ -10,7 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 /**
  * Get all categories
  */
-export async function getCategories(): Promise<{ success: boolean; data?: Category[]; error?: string }> {
+export async function getCategories(search?: string): Promise<{ success: boolean; data?: Category[]; error?: string }> {
   try {
     const session = await getServerSession(authOptions);
 
@@ -22,7 +22,14 @@ export async function getCategories(): Promise<{ success: boolean; data?: Catego
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
     try {
-      const response = await fetch(`${API_URL}/categories`, {
+      // include search query if provided
+      let url = `${API_URL}/categories`;
+      if (search) {
+        const params = new URLSearchParams();
+        params.set('search', search);
+        url += `?${params.toString()}`;
+      }
+      const response = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

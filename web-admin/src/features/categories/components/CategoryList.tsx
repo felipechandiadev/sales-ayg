@@ -32,7 +32,8 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
         params.delete('search');
       }
 
-      router.replace(`/admin/categories?${params.toString()}`);
+      // ensure we stay in the inventory/categories route
+      router.replace(`/admin/inventory/categories?${params.toString()}`);
     });
   };
 

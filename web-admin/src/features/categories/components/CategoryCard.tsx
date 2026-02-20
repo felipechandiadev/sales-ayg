@@ -30,22 +30,21 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
       >
         {/* Content */}
         <div>
-          <h3 className="text-lg font-semibold text-foreground mb-2 text-center">
-            {category.name}
-          </h3>
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <h3 className="text-lg font-semibold text-foreground">
+              {category.name}
+            </h3>
+            {parentCategory && (
+              <Badge variant="secondary" className="text-xs">
+                {parentCategory.name}
+              </Badge>
+            )}
+          </div>
 
           {category.description && (
             <p className="text-sm text-neutral-600 mb-2 text-center">
               {category.description}
             </p>
-          )}
-
-          {parentCategory && (
-            <div className="flex justify-center">
-              <Badge variant="secondary" className="text-xs">
-                {parentCategory.name}
-              </Badge>
-            </div>
           )}
         </div>
 

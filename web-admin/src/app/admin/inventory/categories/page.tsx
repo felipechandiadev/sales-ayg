@@ -7,9 +7,9 @@ export const metadata = {
   description: 'Administra las categorías del sistema',
 };
 
-export default async function CategoriesPage() {
+export default async function CategoriesPage({ searchParams }: { searchParams: { search?: string } }) {
   try {
-    const response = await getCategories();
+    const response = await getCategories(searchParams.search);
 
     return (
       <div className="max-w-7xl mx-auto py-8">
