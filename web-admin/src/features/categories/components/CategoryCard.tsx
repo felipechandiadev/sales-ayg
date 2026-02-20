@@ -52,7 +52,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
         <div className="flex justify-end items-center gap-1 pt-2 border-t border-neutral-100">
           <IconButton
             icon="edit"
-            variant="basic"
+            variant="basicSecondary"
             size="sm"
             title="Editar categoría"
             onClick={() => setOpenUpdateDialog(true)}
@@ -60,7 +60,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
           />
           <IconButton
             icon="delete"
-            variant="basic"
+            variant="basicSecondary"
             size="sm"
             title="Eliminar categoría"
             onClick={() => setOpenDeleteDialog(true)}

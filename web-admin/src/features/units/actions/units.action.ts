@@ -10,7 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 /**
  * Get all units
  */
-export async function getUnits(): Promise<{ success: boolean; data?: Unit[]; error?: string }> {
+export async function getUnits(search?: string): Promise<{ success: boolean; data?: Unit[]; error?: string }> {
   try {
     const session = await getServerSession(authOptions);
 
@@ -22,7 +22,13 @@ export async function getUnits(): Promise<{ success: boolean; data?: Unit[]; err
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
     try {
-      const response = await fetch(`${API_URL}/units`, {
+      let url = `${API_URL}/units`;
+      if (search) {
+        const params = new URLSearchParams();
+        params.set('search', search);
+        url += `?${params.toString()}`;
+      }
+      const response = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -97,7 +103,7 @@ export async function createUnitAction(
 
       const responseData = await response.json();
       const unit = responseData.data || responseData;
-      revalidatePath('/admin/inventory');
+      revalidatePath('/admin/inventory/units');
       return { success: true, data: unit };
     } catch (fetchError) {
       clearTimeout(timeoutId);
@@ -153,7 +159,7 @@ export async function updateUnitAction(
 
       const responseData = await response.json();
       const unit = responseData.data || responseData;
-      revalidatePath('/admin/inventory');
+      revalidatePath('/admin/inventory/units');
       return { success: true, data: unit };
     } catch (fetchError) {
       clearTimeout(timeoutId);
@@ -204,7 +210,7 @@ export async function deleteUnitAction(
         return { success: false, error: `Error al eliminar unidad: ${response.status}` };
       }
 
-      revalidatePath('/admin/inventory');
+      revalidatePath('/admin/inventory/units');
       return { success: true };
     } catch (fetchError) {
       clearTimeout(timeoutId);

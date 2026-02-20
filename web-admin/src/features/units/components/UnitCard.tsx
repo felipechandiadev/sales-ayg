@@ -3,12 +3,18 @@
 import { useState } from 'react';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import Switch from '@/shared/components/ui/Switch/Switch';
 import DeleteUnitDialog from './DeleteUnitDialog';
 import EditUnitDialog from './EditUnitDialog';
 import { Unit } from '../types/unit.types';
 
 interface UnitCardProps {
   unit: Unit;
+  allUnits?: Unit[];
+  onEdit?: () => void;
+  onDelete?: () => void;
+  onToggleActive?: (checked: boolean) => void;
+  pending?: boolean;
   dataTestId?: string;
 }
 
@@ -18,60 +24,93 @@ const DIMENSION_LABELS = {
   COUNT: 'Cantidad',
 };
 
-export default function UnitCard({ unit, dataTestId }: UnitCardProps) {
+export default function UnitCard({
+  unit,
+  allUnits = [],
+  onEdit,
+  onDelete,
+  onToggleActive,
+  pending = false,
+  dataTestId,
+}: UnitCardProps) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [openEditDialog, setOpenEditDialog] = useState(false);
+
+  // derived values
+  const dimensionLabel = DIMENSION_LABELS[unit.dimension as keyof typeof DIMENSION_LABELS] || unit.dimension;
+  let baseUnit = allUnits.find((u) => u.id === unit.baseUnitId);
+  // if server search filtered out base unit, maybe API returned name properties
+  if (!baseUnit && (unit as any).baseUnitName) {
+    baseUnit = { id: unit.baseUnitId || '', name: (unit as any).baseUnitName, symbol: (unit as any).baseUnitSymbol || '', dimension: unit.dimension, conversionFactor: 1, allowDecimals: false, isBase: false, active: true, createdAt: '', updatedAt: '' } as Unit;
+  }
+  const derivedCount = allUnits.filter((u) => u.baseUnitId === unit.id).length;
+  const conversionInfo = unit.baseUnitId
+    ? `1 ${unit.symbol} = ${unit.conversionFactor} ${baseUnit?.symbol || ''}`
+    : `Factor de conversión: ${unit.conversionFactor}`;
 
   return (
     <>
       <div
-        className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200 border border-gray-200"
+        className="bg-white border border-neutral-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
         data-test-id={dataTestId}
       >
-        {/* Unit Symbol */}
-        <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-            <span className="text-2xl font-bold text-primary">{unit.symbol.toUpperCase()}</span>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-lg font-semibold text-neutral-900">{unit.name}</h3>
+              <Badge variant="primary-outlined">{unit.symbol}</Badge>
+              <Badge variant={unit.isBase ? 'info' : 'secondary-outlined'}>
+                {unit.isBase ? 'Base' : 'Derivada'}
+              </Badge>
+              <Badge variant="secondary-outlined">{dimensionLabel}</Badge>
+              <Badge
+                variant={unit.allowDecimals ? 'success-outlined' : 'warning-outlined'}
+              >
+                {unit.allowDecimals ? 'Decimales permitidos' : 'Solo enteros'}
+              </Badge>
+            </div>
+            <p className="mt-2 text-sm text-neutral-600">{conversionInfo}</p>
+            {!unit.isBase && (
+              <p className="mt-1 text-xs text-neutral-500">
+                Unidad base: {baseUnit?.name} ({baseUnit?.symbol})
+              </p>
+            )}
+            {unit.isBase && (
+              <p className="mt-1 text-xs text-neutral-500">
+                Derivadas activas: {derivedCount}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-1">
+            <IconButton
+              icon="edit"
+              variant="basicSecondary"
+              size="sm"
+              onClick={onEdit ? onEdit : () => setOpenEditDialog(true)}
+              aria-label="Editar unidad"
+              data-test-id={`unit-card-edit-${unit.id}`}
+            />
+            <IconButton
+              icon="delete"
+              variant="basicSecondary"
+              size="sm"
+              onClick={onDelete ? onDelete : () => setOpenDeleteDialog(true)}
+              aria-label="Eliminar unidad"
+              data-test-id={`unit-card-delete-${unit.id}`}
+            />
           </div>
         </div>
 
-        {/* Unit Name */}
-        <div className="text-center mb-2">
-          <h3 className="text-lg font-bold text-foreground">{unit.name}</h3>
-          <Badge variant="primary-outlined" className="mt-1">
-            {DIMENSION_LABELS[unit.dimension as keyof typeof DIMENSION_LABELS] || unit.dimension}
+        <div className="mt-4 pt-4 border-t border-neutral-100 flex items-center justify-between">
+          <Badge variant={unit.active ? 'success' : 'secondary'}>
+            {unit.active ? 'Activa' : 'Inactiva'}
           </Badge>
-        </div>
-
-        {/* Unit Info */}
-        <div className="space-y-2 mb-4 text-sm text-neutral-700">
-          <div className="flex items-center justify-between">
-            <span className="text-neutral-600">Factor:</span>
-            <span className="font-medium">{unit.conversionFactor}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-neutral-600">Decimales:</span>
-            <span className="font-medium">{unit.allowDecimals ? 'Sí' : 'No'}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-neutral-600">Base:</span>
-            <span className="font-medium">{unit.isBase ? 'Sí' : 'No'}</span>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2 justify-end pt-4 border-t border-gray-200">
-          <IconButton
-            icon="edit"
-            variant="ghost"
-            onClick={() => setOpenEditDialog(true)}
-            title="Editar unidad"
-          />
-          <IconButton
-            icon="delete"
-            variant="ghost"
-            onClick={() => setOpenDeleteDialog(true)}
-            title="Eliminar unidad"
+          <Switch
+            label="Unidad activa"
+            checked={unit.active}
+            onChange={(checked) => onToggleActive?.(checked)}
+            disabled={pending}
+            data-test-id={`unit-card-toggle-${unit.id}`}
           />
         </div>
       </div>
@@ -86,6 +125,7 @@ export default function UnitCard({ unit, dataTestId }: UnitCardProps) {
         open={openEditDialog}
         onClose={() => setOpenEditDialog(false)}
         unit={unit}
+        allUnits={allUnits}
       />
     </>
   );

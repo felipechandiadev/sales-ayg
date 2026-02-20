@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { updateUnitAction } from '../actions/units.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
@@ -12,6 +12,7 @@ interface EditUnitDialogProps {
   open: boolean;
   onClose: () => void;
   unit: Unit;
+  allUnits: Unit[];
 }
 
 const DIMENSION_OPTIONS = [
@@ -20,15 +21,30 @@ const DIMENSION_OPTIONS = [
   { id: 'COUNT', label: 'Cantidad (unidades, docenas)' },
 ];
 
-export default function EditUnitDialog({ open, onClose, unit }: EditUnitDialogProps) {
+export default function EditUnitDialog({ open, onClose, unit, allUnits }: EditUnitDialogProps) {
   const [name, setName] = useState(unit.name);
   const [symbol, setSymbol] = useState(unit.symbol);
   const [dimension, setDimension] = useState(unit.dimension);
   const [conversionFactor, setConversionFactor] = useState(String(unit.conversionFactor));
   const [allowDecimals, setAllowDecimals] = useState(unit.allowDecimals);
   const [isBase, setIsBase] = useState(unit.isBase);
+  const [baseUnitId, setBaseUnitId] = useState(unit.baseUnitId || '');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // synchronize when unit or open changes
+  useEffect(() => {
+    if (open) {
+      setName(unit.name);
+      setSymbol(unit.symbol);
+      setDimension(unit.dimension);
+      setConversionFactor(String(unit.conversionFactor));
+      setAllowDecimals(unit.allowDecimals);
+      setIsBase(unit.isBase);
+      setBaseUnitId(unit.baseUnitId || '');
+      setError(null);
+    }
+  }, [open, unit]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +59,7 @@ export default function EditUnitDialog({ open, onClose, unit }: EditUnitDialogPr
         conversionFactor: parseFloat(conversionFactor),
         allowDecimals,
         isBase,
+        baseUnitId: isBase ? undefined : baseUnitId || undefined,
       };
 
       const result = await updateUnitAction(unit.id, updateData);
@@ -131,11 +148,27 @@ export default function EditUnitDialog({ open, onClose, unit }: EditUnitDialogPr
               <input
                 type="checkbox"
                 checked={isBase}
-                onChange={(e) => setIsBase(e.target.checked)}
+                onChange={(e) => {
+                  setIsBase(e.target.checked);
+                  if (e.target.checked) setBaseUnitId('');
+                }}
                 className="w-4 h-4 rounded border-gray-300"
               />
               <span className="text-sm font-medium text-foreground">Unidad base</span>
             </label>
+
+            {!isBase && (
+              <Select
+                label="Unidad Base"
+                value={baseUnitId || null}
+                onChange={(v) => setBaseUnitId(v ? String(v) : '')}
+                options={allUnits
+                  .filter((u) => u.id !== unit.id)
+                  .map((u) => ({ id: u.id, label: u.name }))}
+                placeholder="Seleccionar unidad base"
+                allowClear={true}
+              />
+            )}
           </div>
 
           <div className="flex gap-3 pt-4 justify-between">

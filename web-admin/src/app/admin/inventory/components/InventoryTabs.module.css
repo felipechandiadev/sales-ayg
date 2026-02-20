@@ -7,12 +7,21 @@
 .tab {
   padding: 0.5rem 1rem;
   border: none;
-  background: #f0f0f0;
+  background: transparent;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 4px 4px 0 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab:hover {
+  /* subtle: change text color to accent */
+  color: #0070f3;
+  background: transparent;
 }
 
 .tab.active {
-  background: #0070f3;
-  color: white;
+  border-bottom-color: #0070f3;
+  color: #0070f3;
+  font-weight: 600;
 }

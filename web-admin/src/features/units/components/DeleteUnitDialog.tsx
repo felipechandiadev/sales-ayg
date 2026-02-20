@@ -68,6 +68,7 @@ export default function DeleteUnitDialog({ open, onClose, unit }: DeleteUnitDial
             <Button
               type="button"
               variant="danger"
+              className="bg-red-500 text-white hover:bg-red-600 rounded-full"
               onClick={handleDelete}
               disabled={isLoading}
             >

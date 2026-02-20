@@ -6,11 +6,12 @@ import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
-import type { CreateUnitDTO } from '../types/unit.types';
+import type { CreateUnitDTO, Unit } from '../types/unit.types';
 
 interface CreateUnitDialogProps {
   open: boolean;
   onClose: () => void;
+  allUnits: Unit[];
 }
 
 const DIMENSION_OPTIONS = [
@@ -19,13 +20,14 @@ const DIMENSION_OPTIONS = [
   { id: 'COUNT', label: 'Cantidad (unidades, docenas)' },
 ];
 
-export default function CreateUnitDialog({ open, onClose }: CreateUnitDialogProps) {
+export default function CreateUnitDialog({ open, onClose, allUnits }: CreateUnitDialogProps) {
   const [name, setName] = useState('');
   const [symbol, setSymbol] = useState('');
   const [dimension, setDimension] = useState('');
   const [conversionFactor, setConversionFactor] = useState('1');
   const [allowDecimals, setAllowDecimals] = useState(true);
   const [isBase, setIsBase] = useState(false);
+  const [baseUnitId, setBaseUnitId] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -48,6 +50,7 @@ export default function CreateUnitDialog({ open, onClose }: CreateUnitDialogProp
         conversionFactor: parseFloat(conversionFactor),
         allowDecimals,
         isBase,
+        baseUnitId: isBase ? undefined : baseUnitId || undefined,
       } as CreateUnitDTO);
 
       if (!result.success) {
@@ -137,11 +140,25 @@ export default function CreateUnitDialog({ open, onClose }: CreateUnitDialogProp
               <input
                 type="checkbox"
                 checked={isBase}
-                onChange={(e) => setIsBase(e.target.checked)}
+                onChange={(e) => {
+                  setIsBase(e.target.checked);
+                  if (e.target.checked) setBaseUnitId('');
+                }}
                 className="w-4 h-4 rounded border-gray-300"
               />
               <span className="text-sm font-medium text-foreground">Unidad base</span>
             </label>
+
+            {!isBase && (
+              <Select
+                label="Unidad Base"
+                value={baseUnitId || null}
+                onChange={(v) => setBaseUnitId(v ? String(v) : '')}
+                options={allUnits.map((u) => ({ id: u.id, label: u.name }))}
+                placeholder="Seleccionar unidad base"
+                allowClear={true}
+              />
+            )}
           </div>
 
           <div className="flex gap-3 pt-4 justify-between">

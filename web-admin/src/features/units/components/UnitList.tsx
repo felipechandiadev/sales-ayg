@@ -7,6 +7,7 @@ import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import UnitCard from './UnitCard';
 import CreateUnitDialog from './CreateUnitDialog';
 import { Unit } from '../types/unit.types';
+import { updateUnitAction } from '../actions/units.action';
 
 interface UnitListProps {
   units: Unit[];
@@ -18,6 +19,19 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
   const [_isPending, startTransition] = useTransition();
+  const [pendingMap, setPendingMap] = useState<Record<string, boolean>>({});
+
+  const handleToggleActive = async (id: string, checked: boolean) => {
+    setPendingMap((m) => ({ ...m, [id]: true }));
+    try {
+      await updateUnitAction(id, { active: checked });
+      router.refresh();
+    } catch (err) {
+      console.error('toggle active error', err);
+    } finally {
+      setPendingMap((m) => ({ ...m, [id]: false }));
+    }
+  };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -32,7 +46,7 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
         params.delete('search');
       }
 
-      router.replace(`/admin/inventory?tab=units&${params.toString()}`);
+      router.replace(`/admin/inventory/units?${params.toString()}`);
     });
   };
 
@@ -75,7 +89,10 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
             <UnitCard
               key={unit.id}
               unit={unit}
+              allUnits={units}
               dataTestId={`unit-card-${unit.id}`}
+              onToggleActive={(checked) => handleToggleActive(unit.id, checked)}
+              pending={pendingMap[unit.id] || false}
             />
           ))
         ) : (
@@ -89,6 +106,7 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
       <CreateUnitDialog
         open={openCreateDialog}
         onClose={() => setOpenCreateDialog(false)}
+        allUnits={units}
       />
     </div>
   );
