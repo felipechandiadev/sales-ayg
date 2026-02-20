@@ -1,0 +1,102 @@
+import 'reflect-metadata';
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    OneToMany,
+    CreateDateColumn,
+    JoinColumn,
+    Index,
+} from 'typeorm';
+import { Customer } from '../../customer/domain/customer.entity';
+import { User } from '../../user/domain/user.entity';
+import { DebtCommitment } from './debt-commitment.entity';
+import { Ledger } from './ledger.entity';
+import { TransactionType, PaymentMethod } from '@shared/enums/transaction.enums';
+
+// Transformer para manejar decimales con precisión
+const decimalTransformer = {
+    to: (value?: number | null) => (value ?? null),
+    from: (value?: string | null) =>
+        value === null || value === undefined ? null : Number(value),
+};
+
+@Entity('transactions')
+@Index('idx_transaction_document', ['documentNumber'], { unique: true })
+@Index('idx_transaction_customer', ['customerId'])
+@Index('idx_transaction_type', ['type'])
+export class Transaction {
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
+
+    @Column({ type: 'varchar', length: 50, unique: true })
+    documentNumber!: string; // Formato: PREFIX-000001
+
+    @Column({ type: 'varchar' })
+    type!: TransactionType;
+
+    @ManyToOne(() => Customer, { eager: true })
+    @JoinColumn({ name: 'customerId' })
+    customer!: Customer;
+
+    @Column({ type: 'uuid' })
+    customerId!: string;
+
+    @ManyToOne(() => User, { eager: true })
+    @JoinColumn({ name: 'userId' })
+    user!: User;
+
+    @Column({ type: 'uuid' })
+    userId!: string;
+
+    @Column({
+        type: 'decimal',
+        precision: 15,
+        scale: 2,
+        transformer: decimalTransformer,
+    })
+    amount!: number;
+
+    @Column({ type: 'varchar', nullable: true })
+    paymentMethod?: PaymentMethod;
+
+    @Column({ type: 'json', nullable: true })
+    metadata?: {
+        bank?: string;
+        checkNumber?: string;
+        dueDate?: string;
+        items?: Array<{
+            productId: string;
+            productName: string;
+            quantity: number;
+            unitPrice: number;
+            total: number;
+        }>;
+        netAmount?: number;
+        taxAmount?: number;
+        notes?: string;
+        reason?: string; // For void transactions
+    };
+
+    @ManyToOne(() => Transaction, { nullable: true })
+    @JoinColumn({ name: 'relatedTransactionId' })
+    relatedTransaction?: Transaction;
+
+    @Column({ type: 'uuid', nullable: true })
+    relatedTransactionId?: string;
+
+    @OneToMany(() => DebtCommitment, (commitment) => commitment.transaction, {
+        cascade: true,
+    })
+    debtCommitments?: DebtCommitment[];
+
+    @OneToMany(() => Ledger, (ledger) => ledger.transaction, { cascade: true })
+    ledgerEntries?: Ledger[];
+
+    @CreateDateColumn()
+    createdAt!: Date;
+
+    @Column({ type: 'boolean', default: false })
+    isVoided!: boolean; // Para anulaciones
+}

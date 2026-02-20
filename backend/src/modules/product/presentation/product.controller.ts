@@ -1,0 +1,75 @@
+import {
+    Controller,
+    Post,
+    Get,
+    Patch,
+    Delete,
+    Body,
+    Param,
+    UseInterceptors,
+    UploadedFile,
+    UseGuards,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ProductService } from '../application/product.service';
+import { CreateProductDto } from '../application/dto/create-product.dto';
+import { UpdateProductDto } from '../application/dto/update-product.dto';
+import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
+
+@Controller('products')
+export class ProductController {
+    constructor(private readonly productService: ProductService) {}
+
+    @Post()
+    @UseGuards(JwtAuthGuard)
+    @UseInterceptors(FileInterceptor('image'))
+    async create(
+        @Body() createProductDto: CreateProductDto,
+        @UploadedFile() file?: any,
+    ) {
+        return {
+            data: await this.productService.create(createProductDto, file),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    @Get()
+    async findAll() {
+        return {
+            data: await this.productService.findAll(),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    @Get(':id')
+    async findOne(@Param('id') id: string) {
+        return {
+            data: await this.productService.findOne(id),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    @Patch(':id')
+    @UseGuards(JwtAuthGuard)
+    @UseInterceptors(FileInterceptor('image'))
+    async update(
+        @Param('id') id: string,
+        @Body() updateProductDto: UpdateProductDto,
+        @UploadedFile() file?: any,
+    ) {
+        return {
+            data: await this.productService.update(id, updateProductDto, file),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    @Delete(':id')
+    @UseGuards(JwtAuthGuard)
+    async remove(@Param('id') id: string) {
+        await this.productService.remove(id);
+        return {
+            data: { id, message: 'Producto eliminado exitosamente' },
+            timestamp: new Date().toISOString(),
+        };
+    }
+}
