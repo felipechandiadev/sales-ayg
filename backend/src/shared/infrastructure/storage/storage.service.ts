@@ -3,9 +3,10 @@ import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client
 
 @Injectable()
 export class StorageService {
-    private s3Client: S3Client;
+    private s3Client: S3Client | null = null;
     private bucketName = process.env.R2_BUCKET_NAME;
     private publicDomain = process.env.R2_PUBLIC_DOMAIN;
+    private isConfigured = false;
 
     constructor() {
         const endpoint = process.env.R2_ENDPOINT;
@@ -13,9 +14,11 @@ export class StorageService {
         const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
         if (!endpoint || !accessKeyId || !secretAccessKey || !this.bucketName) {
-            throw new Error(
-                'Cloudflare R2 environment variables are not configured',
+            console.warn(
+                '⚠️  Cloudflare R2 environment variables are not configured. Storage features will be disabled.',
             );
+            this.isConfigured = false;
+            return;
         }
 
         this.s3Client = new S3Client({
@@ -26,12 +29,19 @@ export class StorageService {
                 secretAccessKey: secretAccessKey,
             },
         });
+        this.isConfigured = true;
+        console.log('✅ Cloudflare R2 storage configured successfully');
     }
 
     async uploadFile(
         file: any,
         folder: string,
     ): Promise<{ url: string; key: string }> {
+        if (!this.isConfigured || !this.s3Client) {
+            console.warn('⚠️  R2 storage not configured, skipping file upload');
+            return { url: '', key: '' };
+        }
+
         if (!file) {
             throw new BadRequestException('No file uploaded');
         }
@@ -63,6 +73,10 @@ export class StorageService {
     }
 
     async deleteFile(key: string): Promise<void> {
+        if (!this.isConfigured || !this.s3Client) {
+            console.warn('⚠️  R2 storage not configured, skipping file deletion');
+            return;
+        }
         if (!key) {
             return; // Silently skip if no key
         }

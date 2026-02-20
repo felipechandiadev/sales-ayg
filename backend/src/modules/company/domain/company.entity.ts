@@ -32,10 +32,10 @@ export class Company {
     emailCorporativo?: string; // Email para estados de cuenta automaticos [cite: 5]
 
     /**
-     * Cuentas Bancarias en formato JSONB.
+     * Cuentas Bancarias en formato JSON.
      * Almacena un arreglo de objetos tipo PersonBankAccount.
      */
-    @Column({ type: "jsonb", default: [] })
+    @Column({ type: "json", nullable: true })
     bankAccounts!: PersonBankAccount[];
 
     @Column({ type: "text", nullable: true })

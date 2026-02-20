@@ -22,8 +22,12 @@ import { AuthModule } from './modules/auth/auth.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot({
-      type: 'sqlite',
-      database: 'data/db.sqlite',
+      type: 'mysql',
+      host: 'localhost',
+      port: 3306,
+      username: 'root',
+      password: 'redbull90',
+      database: 'sales-ayg',
       entities: [Person, User, Company, Unit, Customer, Product, Transaction, DebtCommitment, Ledger],
       synchronize: true,
     }),
