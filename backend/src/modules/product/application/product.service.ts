@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, QueryFailedError } from 'typeorm';
 import { Product } from '../domain/product.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -21,18 +21,20 @@ export class ProductService {
         createDto: CreateProductDto,
         imageFile?: any,
     ): Promise<Product> {
-        // Verificar que la unidad existe
-        const unit = await this.unitRepo.findOne({ where: { id: createDto.unitId } });
-        if (!unit) {
-            throw new NotFoundException('Unidad de medida no encontrada');
+        // Verificar que el nombre sea único
+        const existingName = await this.productRepo.findOne({
+            where: { name: createDto.name },
+        });
+        if (existingName) {
+            throw new ConflictException(`Ya existe un producto con el nombre "${createDto.name}"`);
         }
 
-        // Verificar que el SKU sea único
-        const existingSku = await this.productRepo.findOne({
-            where: { sku: createDto.sku },
+        // Verificar que la unidad exista
+        const unit = await this.unitRepo.findOne({
+            where: { id: createDto.unitId },
         });
-        if (existingSku) {
-            throw new BadRequestException('El SKU ya existe');
+        if (!unit) {
+            throw new NotFoundException(`La unidad de medida no existe`);
         }
 
         let imageData: { url: string | null; key: string | null } = {
@@ -55,14 +57,27 @@ export class ProductService {
         }
 
         // Crear y guardar producto
-        const product = this.productRepo.create({
-            ...createDto,
-            unit,
-            imageUrl: imageData.url,
-            imageKey: imageData.key,
-        } as Partial<Product>);
+        try {
+            const product = this.productRepo.create({
+                name: createDto.name,
+                description: createDto.description,
+                price: createDto.price,
+                unitId: createDto.unitId,
+                categoryId: createDto.categoryId,
+                imageUrl: imageData.url,
+                imageKey: imageData.key,
+                active: true,
+            } as Partial<Product>);
 
-        return await this.productRepo.save(product);
+            return await this.productRepo.save(product);
+        } catch (error) {
+            if (error instanceof QueryFailedError) {
+                if (error.driverError?.code === 'ER_DUP_ENTRY' || error.message.includes('Duplicate entry')) {
+                    throw new ConflictException(`Ya existe un producto con el nombre "${createDto.name}"`);
+                }
+            }
+            throw error;
+        }
     }
 
     async findAll(): Promise<Product[]> {
@@ -88,6 +103,16 @@ export class ProductService {
         imageFile?: any,
     ): Promise<Product> {
         const product = await this.findOne(id);
+
+        // Verificar que la unidad exista si se proporciona
+        if (updateDto.unitId) {
+            const unit = await this.unitRepo.findOne({
+                where: { id: updateDto.unitId },
+            });
+            if (!unit) {
+                throw new NotFoundException(`La unidad de medida no existe`);
+            }
+        }
 
         // Si hay una nueva imagen, eliminar la anterior y subir la nueva
         if (imageFile) {
@@ -116,7 +141,19 @@ export class ProductService {
         // Actualizar campos
         Object.assign(product, updateDto);
 
-        return await this.productRepo.save(product);
+        try {
+            return await this.productRepo.save(product);
+        } catch (error) {
+            if (error instanceof QueryFailedError) {
+                if (error.driverError?.code === 'ER_DUP_ENTRY' || error.message.includes('Duplicate entry')) {
+                    if (updateDto.name) {
+                        throw new ConflictException(`Ya existe un producto con el nombre "${updateDto.name}"`);
+                    }
+                    throw new ConflictException('El valor ya existe en la base de datos');
+                }
+            }
+            throw error;
+        }
     }
 
     async remove(id: string): Promise<void> {

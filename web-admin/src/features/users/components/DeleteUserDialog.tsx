@@ -60,22 +60,21 @@ export default function DeleteUserDialog({ open, onClose, user }: DeleteUserDial
             Esta acción no se puede deshacer.
           </p>
 
-          <div className="flex gap-3 pt-4">
-            <Button
-              variant="primary"
-              className="flex-1 bg-error hover:bg-error/90"
-              onClick={handleDelete}
-              disabled={isLoading}
-            >
-              {isLoading ? 'Eliminando...' : 'Eliminar'}
-            </Button>
+          <div className="flex gap-3 pt-4 justify-between">
             <Button
               variant="outlined"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1"
             >
               Cancelar
+            </Button>
+            <Button
+              variant="primary"
+              className="bg-error hover:bg-error/90"
+              onClick={handleDelete}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Eliminando...' : 'Eliminar'}
             </Button>
           </div>
         </div>

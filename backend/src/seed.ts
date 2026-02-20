@@ -3,9 +3,10 @@ import { DataSource } from 'typeorm';
 import { User, UserRole } from './modules/user/domain/user.entity';
 import { Person } from './modules/person/domain/person.entity';
 import { Company } from './modules/company/domain/company.entity';
-import { Unit } from './modules/unit/domain/unit.entity';
+import { Unit, UnitDimension } from './modules/unit/domain/unit.entity';
 import { Customer } from './modules/customer/domain/customer.entity';
 import { Product } from './modules/product/domain/product.entity';
+import { Category } from './modules/category/domain/category.entity';
 import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
@@ -25,7 +26,7 @@ async function seed() {
     username: 'root',
     password: 'redbull90',
     database: 'sales-ayg',
-    entities: [Person, User, Company, Unit, Customer, Product, Transaction, DebtCommitment, Ledger],
+    entities: [Person, User, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
     synchronize: true,
   });
 
@@ -34,8 +35,9 @@ async function seed() {
     await dataSource.initialize();
     console.log('✅ Database connection established');
 
-    // Get User repository
+    // Get repositories
     const userRepository = dataSource.getRepository(User);
+    const unitRepository = dataSource.getRepository(Unit);
 
     // Check if admin user already exists
     const existingAdmin = await userRepository.findOne({
@@ -59,6 +61,96 @@ async function seed() {
       console.log('   Password: 098098');
       console.log('   Email: admin@ayg.cl');
       console.log('   Role: ADMIN');
+    }
+
+    // Create base units if they don't exist
+    const existingUnits = await unitRepository.find();
+    if (existingUnits.length === 0) {
+      const units = [
+        // Mass units
+        {
+          name: 'Kilogramo',
+          symbol: 'kg',
+          dimension: UnitDimension.MASS,
+          conversionFactor: 1,
+          allowDecimals: true,
+          isBase: true,
+          active: true,
+        },
+        {
+          name: 'Gramo',
+          symbol: 'g',
+          dimension: UnitDimension.MASS,
+          conversionFactor: 0.001,
+          allowDecimals: true,
+          isBase: false,
+          active: true,
+        },
+        {
+          name: 'Tonelada',
+          symbol: 't',
+          dimension: UnitDimension.MASS,
+          conversionFactor: 1000,
+          allowDecimals: false,
+          isBase: false,
+          active: true,
+        },
+        // Volume units
+        {
+          name: 'Litro',
+          symbol: 'l',
+          dimension: UnitDimension.VOLUME,
+          conversionFactor: 1,
+          allowDecimals: true,
+          isBase: true,
+          active: true,
+        },
+        {
+          name: 'Mililitro',
+          symbol: 'ml',
+          dimension: UnitDimension.VOLUME,
+          conversionFactor: 0.001,
+          allowDecimals: true,
+          isBase: false,
+          active: true,
+        },
+        // Count units
+        {
+          name: 'Unidad',
+          symbol: 'un',
+          dimension: UnitDimension.COUNT,
+          conversionFactor: 1,
+          allowDecimals: false,
+          isBase: true,
+          active: true,
+        },
+        {
+          name: 'Docena',
+          symbol: 'doc',
+          dimension: UnitDimension.COUNT,
+          conversionFactor: 12,
+          allowDecimals: false,
+          isBase: false,
+          active: true,
+        },
+        {
+          name: 'Saco',
+          symbol: 'saco',
+          dimension: UnitDimension.COUNT,
+          conversionFactor: 1,
+          allowDecimals: false,
+          isBase: true,
+          active: true,
+        },
+      ];
+
+      for (const unitData of units) {
+        const unit = unitRepository.create(unitData);
+        await unitRepository.save(unit);
+      }
+      console.log(`✅ Created ${units.length} base units`);
+    } else {
+      console.log(`⚠️  Units already exist (${existingUnits.length} units), skipping creation`);
     }
 
     console.log('🎉 Seed completed successfully!');

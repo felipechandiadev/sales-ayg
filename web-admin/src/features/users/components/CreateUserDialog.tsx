@@ -106,23 +106,21 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
             required
           />
 
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={isLoading}
-              className="flex-1"
-            >
-              {isLoading ? 'Creando...' : 'Crear'}
-            </Button>
+          <div className="flex gap-3 pt-4 justify-between">
             <Button
               type="button"
               variant="outlined"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1"
             >
               Cancelar
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Creando...' : 'Crear'}
             </Button>
           </div>
         </form>

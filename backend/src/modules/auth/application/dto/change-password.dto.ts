@@ -1,5 +1,5 @@
 export class ChangePasswordDto {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
+  currentPassword!: string;
+  newPassword!: string;
+  confirmPassword!: string;
 }

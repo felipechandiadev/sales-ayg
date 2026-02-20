@@ -15,10 +15,14 @@ import { ProductService } from '../application/product.service';
 import { CreateProductDto } from '../application/dto/create-product.dto';
 import { UpdateProductDto } from '../application/dto/update-product.dto';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
+import { StorageService } from '../../../shared/infrastructure/storage/storage.service';
 
 @Controller('products')
 export class ProductController {
-    constructor(private readonly productService: ProductService) {}
+    constructor(
+        private readonly productService: ProductService,
+        private readonly storageService: StorageService,
+    ) {}
 
     @Post()
     @UseGuards(JwtAuthGuard)
@@ -71,5 +75,30 @@ export class ProductController {
             data: { id, message: 'Producto eliminado exitosamente' },
             timestamp: new Date().toISOString(),
         };
+    }
+
+    @Post('upload/image')
+    @UseGuards(JwtAuthGuard)
+    @UseInterceptors(FileInterceptor('image'))
+    async uploadImage(@UploadedFile() file: any) {
+        try {
+            const { url, key } = await this.storageService.uploadFile(
+                file,
+                'products',
+            );
+            return {
+                data: {
+                    url,
+                    key,
+                    message: 'Imagen subida exitosamente a Cloudflare R2',
+                },
+                timestamp: new Date().toISOString(),
+            };
+        } catch (error) {
+            return {
+                error: (error as Error).message,
+                timestamp: new Date().toISOString(),
+            };
+        }
     }
 }

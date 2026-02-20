@@ -8,37 +8,59 @@ export class UnitController {
   constructor(private readonly svc: UnitService) {}
 
   @Post()
-  create(@Body() data: CreateUnitDto) {
-    return this.svc.create(data);
+  async create(@Body() data: CreateUnitDto) {
+    return {
+      data: await this.svc.create(data),
+      timestamp: new Date().toISOString(),
+    };
   }
 
   @Get()
-  findAll() {
-    return this.svc.findAll();
+  async findAll() {
+    return {
+      data: await this.svc.findAll(),
+      timestamp: new Date().toISOString(),
+    };
   }
 
   @Get('base')
-  findBase() {
-    return this.svc.findBase();
+  async findBase() {
+    return {
+      data: await this.svc.findBase(),
+      timestamp: new Date().toISOString(),
+    };
   }
 
   @Get('active')
-  findActive() {
-    return this.svc.findActive();
+  async findActive() {
+    return {
+      data: await this.svc.findActive(),
+      timestamp: new Date().toISOString(),
+    };
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.svc.findOne(id);
+  async findOne(@Param('id') id: string) {
+    return {
+      data: await this.svc.findOne(id),
+      timestamp: new Date().toISOString(),
+    };
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() data: UpdateUnitDto) {
-    return this.svc.update(id, data);
+  async update(@Param('id') id: string, @Body() data: UpdateUnitDto) {
+    return {
+      data: await this.svc.update(id, data),
+      timestamp: new Date().toISOString(),
+    };
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.svc.remove(id);
+  async remove(@Param('id') id: string) {
+    await this.svc.remove(id);
+    return {
+      data: { id, message: 'Unidad eliminada exitosamente' },
+      timestamp: new Date().toISOString(),
+    };
   }
 }

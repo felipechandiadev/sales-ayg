@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsUUID, IsOptional, IsBoolean, Length, Min } from 'class-validator';
+import { IsString, IsNumber, IsUUID, IsOptional, Length, Min, IsNotEmpty } from 'class-validator';
 
 export class CreateProductDto {
     @IsString()
@@ -9,18 +9,16 @@ export class CreateProductDto {
     @IsString()
     description?: string; // Descripción opcional
 
-    @IsString()
-    @Length(1, 50)
-    sku!: string; // SKU único
-
     @IsNumber()
     @Min(0.01)
-    pricePerUnit!: number; // Precio por unidad
+    price!: number; // Precio del producto
 
     @IsUUID()
-    unitId!: string; // ID de la unidad de medida
+    @IsNotEmpty()
+    unitId!: string; // ID de la unidad de medida (requerido)
 
     @IsOptional()
-    @IsBoolean()
-    active?: boolean; // Estado activo
+    @IsUUID()
+    categoryId?: string; // ID de la categoría (opcional)
 }
+

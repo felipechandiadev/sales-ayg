@@ -96,23 +96,21 @@ export default function ChangePasswordDialog({ isOpen, onClose }: ChangePassword
             name="confirmPassword"
           />
 
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={isLoading}
-              className="flex-1"
-            >
-              {isLoading ? 'Cambiando...' : 'Cambiar Contraseña'}
-            </Button>
+          <div className="flex gap-3 pt-4 justify-between">
             <Button
               type="button"
               variant="outlined"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1"
             >
               Cancelar
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Cambiando...' : 'Cambiar Contraseña'}
             </Button>
           </div>
         </form>

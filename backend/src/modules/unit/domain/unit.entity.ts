@@ -11,6 +11,7 @@ import {
     DeleteDateColumn,
     Index,
 } from 'typeorm';
+import { Product } from '../../product/domain/product.entity';
 
 // Enum to classify if it is mass, volume, etc.
 export enum UnitDimension {
@@ -67,6 +68,10 @@ export class Unit {
 
     @OneToMany(() => Unit, (unit) => unit.baseUnit)
     derivedUnits!: Unit[];
+
+    // Relación con productos que usan esta unidad
+    @OneToMany(() => Product, (product) => product.unit)
+    products!: Product[];
 
     @Column({ type: 'boolean', default: true })
     active!: boolean;

@@ -1,6 +1,6 @@
 import React from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "outlined" | "outlinedSecondary" | "text";
+export type ButtonVariant = "primary" | "secondary" | "outlined" | "outlinedSecondary" | "text" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -18,6 +18,7 @@ const variantClasses: Record<string, string> = {
   outlined: "btn-outlined cursor-pointer",
   outlinedSecondary: "btn-outlined-secondary cursor-pointer",
   text: "btn-text cursor-pointer",
+  danger: "btn-contained-danger cursor-pointer",
 };
 
 const sizeClasses: Record<string, string> = {
@@ -32,6 +33,7 @@ const disabledClasses: Record<string, string> = {
   outlined: "btn-outlined opacity-50 cursor-not-allowed",
   outlinedSecondary: "btn-outlined-secondary opacity-50 cursor-not-allowed",
   text: "btn-text opacity-50 cursor-not-allowed",
+  danger: "btn-contained-danger opacity-50 cursor-not-allowed",
 };
 
 export const Button: React.FC<ButtonProps> = ({

@@ -1,0 +1,97 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { TextField } from '@/shared/components/ui/TextField/TextField';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import UnitCard from './UnitCard';
+import CreateUnitDialog from './CreateUnitDialog';
+import { Unit } from '../types/unit.types';
+
+interface UnitListProps {
+  units: Unit[];
+}
+
+const UnitList: React.FC<UnitListProps> = ({ units }) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [openCreateDialog, setOpenCreateDialog] = useState(false);
+  const [_isPending, startTransition] = useTransition();
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setSearch(value);
+
+    startTransition(() => {
+      const params = new URLSearchParams(searchParams);
+
+      if (value) {
+        params.set('search', value);
+      } else {
+        params.delete('search');
+      }
+
+      router.replace(`/admin/inventory?tab=units&${params.toString()}`);
+    });
+  };
+
+  // Filter units by local search
+  const filteredUnits = (Array.isArray(units) ? units : []).filter((unit) => {
+    const searchLower = search.toLowerCase();
+    return (
+      unit.name.toLowerCase().includes(searchLower) ||
+      unit.symbol.toLowerCase().includes(searchLower) ||
+      unit.dimension.toLowerCase().includes(searchLower)
+    );
+  });
+
+  return (
+    <div className="w-full">
+      {/* Header with search and add button */}
+      <div className="flex items-center justify-between mb-6 gap-4">
+        <IconButton
+          icon="add"
+          variant="ghost"
+          onClick={() => setOpenCreateDialog(true)}
+          title="Crear Unidad"
+        />
+
+        <div className="w-full max-w-sm">
+          <TextField
+            label="Buscar"
+            value={search}
+            onChange={handleSearchChange}
+            placeholder="Buscar"
+            startIcon="search"
+          />
+        </div>
+      </div>
+
+      {/* Units grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+        {filteredUnits && filteredUnits.length > 0 ? (
+          filteredUnits.map((unit) => (
+            <UnitCard
+              key={unit.id}
+              unit={unit}
+              dataTestId={`unit-card-${unit.id}`}
+            />
+          ))
+        ) : (
+          <div className="col-span-full text-center text-neutral-500 py-12">
+            {search ? `No hay coincidencias para "${search}"` : 'No hay unidades para mostrar'}
+          </div>
+        )}
+      </div>
+
+      {/* CreateUnitDialog */}
+      <CreateUnitDialog
+        open={openCreateDialog}
+        onClose={() => setOpenCreateDialog(false)}
+      />
+    </div>
+  );
+};
+
+export default UnitList;

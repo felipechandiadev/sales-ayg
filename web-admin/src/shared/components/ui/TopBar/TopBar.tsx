@@ -6,13 +6,9 @@ import SideBar, { SideBarMenuItem } from './SideBar';
 // import UserProfileDropdown from '@/shared/components/ui/TopBar/UserProfileDropdown';
 
 interface TopBarProps {
-  title?: string;
-  logoSrc?: string;
-  className?: string;
-  onMenuClick?: () => void;
-  SideBarComponent?: React.ComponentType<{ onClose: () => void }>;
-  menuItems?: SideBarMenuItem[]; // if provided, TopBar will render SideBar internally
-  // New props for user profile
+  title: string;
+  logoSrc: string;
+  menuItems: { label: string; url: string }[]; // Updated href to url
   showUserButton?: boolean;
   userName?: string;
   onOpenChangePassword?: () => void;
@@ -38,15 +34,14 @@ export function useSideBar() {
   return useContext(SideBarContext);
 }
 
-const TopBar: React.FC<TopBarProps> = ({
-  title = 'title',
+const TopBar: React.FC<TopBarProps & { className?: string }> = ({
+  title,
   logoSrc,
-  className,
-  SideBarComponent,
   menuItems = [],
   showUserButton = false,
   userName,
-  onOpenChangePassword
+  onOpenChangePassword,
+  className = ""
 }) => {
   const [showSidebar, setShowSidebar] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState<Record<string, boolean>>({});

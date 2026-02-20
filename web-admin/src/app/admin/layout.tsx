@@ -1,19 +1,32 @@
-'use client';
+"use client";
+// Fix TS7017: Add index signature for globalThis
+declare global {
+  interface Global {
+    __activeTab?: 'products' | 'categories' | 'units';
+    [key: string]: any;
+  }
+}
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import TopBar from "@/shared/components/ui/TopBar/TopBar";
-import { SideBarMenuItem } from "@/shared/components/ui/TopBar/SideBar";
 import ChangePasswordDialog from "@/shared/components/ui/Dialog/ChangePasswordDialog";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
-const menuItems: SideBarMenuItem[] = [
+const menuItems: { label: string; url: string }[] = [
   {
-    id: 'users',
+    label: 'Dashboard',
+    url: '/admin',
+  },
+  {
+    label: 'Productos',
+    url: '/admin/inventory?tab=products',
+  },
+  {
     label: 'Usuarios',
     url: '/admin/users',
   },
@@ -26,13 +39,39 @@ const getPageTitle = (pathname: string): string => {
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
   }
+  if (pathname.startsWith('/admin/inventory')) {
+    // Use inline type assertion for globalThis
+    if (typeof globalThis !== 'undefined' && (globalThis as any).__activeTab) {
+      if ((globalThis as any).__activeTab === 'products') return 'Gestión de Productos';
+      if ((globalThis as any).__activeTab === 'categories') return 'Gestión de Categorías';
+      if ((globalThis as any).__activeTab === 'units') return 'Gestión de Unidades';
+    }
+    // Fallback to client
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    if (search.includes('tab=products')) {
+      return 'Gestión de Productos';
+    }
+    if (search.includes('tab=categories')) {
+      return 'Gestión de Categorías';
+    }
+    if (search.includes('tab=units')) {
+      return 'Gestión de Unidades';
+    }
+    return 'Gestión de Inventario';
+  }
   return 'AYG Admin';
 };
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const { data: session } = useSession();
   const pathname = usePathname();
-  const pageTitle = getPageTitle(pathname);
+  // Use SSR activeTab if available
+  let pageTitle;
+  if (typeof globalThis !== 'undefined' && (globalThis as any).__activeTab) {
+    pageTitle = getPageTitle(pathname);
+  } else {
+    pageTitle = getPageTitle(pathname);
+  }
   const [isChangePasswordDialogOpen, setIsChangePasswordDialogOpen] = useState(false);
 
   return (

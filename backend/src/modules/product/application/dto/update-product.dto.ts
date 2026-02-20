@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsOptional, IsBoolean, Length, Min } from 'class-validator';
+import { IsString, IsNumber, IsOptional, IsBoolean, IsUUID, Length, Min } from 'class-validator';
 
 export class UpdateProductDto {
     @IsOptional()
@@ -13,7 +13,15 @@ export class UpdateProductDto {
     @IsOptional()
     @IsNumber()
     @Min(0.01)
-    pricePerUnit?: number;
+    price?: number;
+
+    @IsOptional()
+    @IsUUID()
+    unitId?: string; // Unidad de medida (opcional en actualización)
+
+    @IsOptional()
+    @IsUUID()
+    categoryId?: string;
 
     @IsOptional()
     @IsBoolean()
