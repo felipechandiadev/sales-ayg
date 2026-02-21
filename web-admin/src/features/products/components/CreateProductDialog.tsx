@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createProductAction } from '../actions/products.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
@@ -26,6 +26,21 @@ export default function CreateProductDialog({ open, onClose, categories, units }
   const [image, setImage] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const resetForm = () => {
+    setName('');
+    setDescription('');
+    setPrice('');
+    setUnitId('');
+    setCategory('');
+    setImage(null);
+    setError(null);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    if (!open) resetForm();
+  }, [open]);
 
 
   const handleSubmit = async (e: React.FormEvent) => {

@@ -249,6 +249,8 @@ Gestiona usuarios del sistema (administradores, operadores/vendedores) con crede
 #### POST /users
 **Crear nuevo usuario del sistema**
 
+**Nota:** el flujo obliga a crear una persona asociada en el mismo momento. El cliente debe enviar los datos de la persona dentro de la misma petición; si el DNI ya existe en otra persona, se retornará un error *409 Conflict* indicando duplicidad.
+
 **Solicitud:**
 ```json
 {
@@ -256,7 +258,13 @@ Gestiona usuarios del sistema (administradores, operadores/vendedores) con crede
   "pass": "SecurePassword123",
   "mail": "seller@arrocera.com",
   "rol": "SELLER",
-  "personId": "550e8400-e29b-41d4-a716-446655440000"
+  "person": {
+    "firstName": "Juan",
+    "lastName": "Pérez",
+    "documentType": "RUT",
+    "documentNumber": "12345678-9",
+    "phone": "+56912345678"
+  }
 }
 ```
 

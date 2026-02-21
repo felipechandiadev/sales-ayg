@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createCategoryAction } from '../actions/categories.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
@@ -24,6 +24,21 @@ export default function CreateCategoryDialog({
   const [parentId, setParentId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const resetForm = () => {
+    setName('');
+    setDescription('');
+    setParentId('');
+    setError(null);
+    setIsLoading(false);
+  };
+
+  // clear state when dialog is closed
+  useEffect(() => {
+    if (!open) {
+      resetForm();
+    }
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

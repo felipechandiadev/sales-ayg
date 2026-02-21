@@ -27,6 +27,16 @@ export default function UpdateUserDialog({ open, onClose, user }: UpdateUserDial
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if (!open) {
+      setUserName('');
+      setMail('');
+      setRol('SELLER');
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [open]);
+
+  useEffect(() => {
     if (open && user) {
       setUserName(user.userName);
       setMail(user.mail);

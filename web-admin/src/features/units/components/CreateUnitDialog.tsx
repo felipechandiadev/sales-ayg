@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createUnitAction } from '../actions/units.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
@@ -30,6 +30,22 @@ export default function CreateUnitDialog({ open, onClose, allUnits }: CreateUnit
   const [baseUnitId, setBaseUnitId] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const resetForm = () => {
+    setName('');
+    setSymbol('');
+    setDimension('');
+    setConversionFactor('1');
+    setAllowDecimals(true);
+    setIsBase(false);
+    setBaseUnitId('');
+    setError(null);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    if (!open) resetForm();
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

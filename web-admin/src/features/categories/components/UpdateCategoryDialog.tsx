@@ -28,6 +28,18 @@ export default function UpdateCategoryDialog({
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  // clear state after close
+  useEffect(() => {
+    if (!open) {
+      setName('');
+      setDescription('');
+      setParentId('');
+      setIsActive(true);
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [open]);
+
   // Populate form when dialog opens
   useEffect(() => {
     if (open) {

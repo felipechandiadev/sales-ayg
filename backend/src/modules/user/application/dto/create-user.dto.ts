@@ -1,4 +1,5 @@
-import { IsEmail, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsEmail, IsEnum, IsOptional, IsString, IsUUID, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 import { Index } from 'typeorm';
 import { UserRole } from '../../domain/user.entity';
 import { DocumentType } from '../../../person/domain/person.entity';
@@ -43,6 +44,10 @@ export class CreateUserDto {
   @IsOptional()
   personId?: string | null;
 
+  // the user creation flow must always receive person info;
+  // DTO keeps it optional for historical reasons but service will validate.
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PersonInfoDto)
   person?: PersonInfoDto;
 }

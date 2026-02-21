@@ -74,7 +74,18 @@ Aplica estas reglas cada vez que implementes un modal:
   </div>
   ```
   - Desactiva los botones con `disabled={isLoading}` y cambia el texto cuando hay carga.
+  - **Botón de eliminación/destructivo:** cuando el diálogo pide confirmación para borrar algo (usuario, producto, etc.), el segundo botón debe usar el estilo rojo y redondeado que se emplea en los diálogos de eliminación de producto:
+    ```tsx
+    <Button
+      variant="primary"
+      className="bg-red-500 text-white hover:bg-red-600 rounded-full"
+    >
+      Eliminar
+    </Button>
+    ```
+    Esto garantiza consistencia visual entre todos los modales de eliminación.
 
+- **Limpieza de estado al cerrar:** todos los diálogos de creación o edición deben reiniciar su estado interno *después* de cerrarse, ya sea porque el usuario canceló la operación o porque se realizó la acción correctamente. Esto incluye campos, errores y banderas de carga. La lógica puede implementarse usando un efecto que observe la propiedad `open` o envolviendo la llamada a `onClose` en una función de reset. Aunque es un comportamiento más funcional que de estilo, lo mantenemos documentado aquí para que el equipo no lo olvide.
 
 ## 📝 Instrucciones generales
 

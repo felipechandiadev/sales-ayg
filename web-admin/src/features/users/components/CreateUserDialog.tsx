@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createUserAction } from '../actions/users.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
@@ -27,6 +27,24 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
 
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const resetForm = () => {
+    setUserName('');
+    setMail('');
+    setPass('');
+    setRol('SELLER');
+    setFirstName('');
+    setLastName('');
+    setDocumentType('RUN');
+    setDocumentNumber('');
+    setPhone('');
+    setError(null);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    if (!open) resetForm();
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

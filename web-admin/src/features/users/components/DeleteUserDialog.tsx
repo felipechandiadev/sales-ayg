@@ -70,7 +70,7 @@ export default function DeleteUserDialog({ open, onClose, user }: DeleteUserDial
             </Button>
             <Button
               variant="primary"
-              className="bg-error hover:bg-error/90"
+              className="bg-red-500 text-white hover:bg-red-600 rounded-full"
               onClick={handleDelete}
               disabled={isLoading}
             >

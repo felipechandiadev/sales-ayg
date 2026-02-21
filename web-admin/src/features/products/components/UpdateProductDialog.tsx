@@ -29,6 +29,19 @@ export default function UpdateProductDialog({ open, onClose, product, categories
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    if (!open) {
+      setName('');
+      setDescription('');
+      setPrice('');
+      setCategory('');
+      setUnitId('');
+      setImageFile(null);
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [open]);
+
   // Populate form when dialog opens
   useEffect(() => {
     if (open) {
@@ -149,8 +162,7 @@ export default function UpdateProductDialog({ open, onClose, product, categories
               </div>
             )}
             <MultimediaUpdater
-              uploadPath="products"
-              onChange={(files) => setImageFile(files[0] || null)}
+              onFileChange={(file) => setImageFile(file || null)}
               variant="avatar"
             />
           </div>

@@ -32,6 +32,20 @@ export default function EditUnitDialog({ open, onClose, unit, allUnits }: EditUn
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    if (!open) {
+      setName('');
+      setSymbol('');
+      // dimension will be set when dialog reopens via the other effect
+      setConversionFactor('');
+      setAllowDecimals(true);
+      setIsBase(false);
+      setBaseUnitId('');
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [open]);
+
   // synchronize when unit or open changes
   useEffect(() => {
     if (open) {

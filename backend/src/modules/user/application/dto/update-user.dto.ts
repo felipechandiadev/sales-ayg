@@ -1,4 +1,5 @@
-import { IsEmail, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsEmail, IsEnum, IsOptional, IsString, IsUUID, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 import { Index } from 'typeorm';
 import { UserRole } from '../../domain/user.entity';
 import { DocumentType } from '../../../person/domain/person.entity';
@@ -47,5 +48,7 @@ export class UpdateUserDto {
   personId?: string | null;
 
   @IsOptional()
+  @ValidateNested()
+  @Type(() => PersonInfoDto)
   person?: PersonInfoDto;
 }

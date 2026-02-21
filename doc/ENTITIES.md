@@ -54,7 +54,7 @@ Descripción detallada de todas las entidades del sistema organizadas por módul
 | lastName | varchar(100) | Sí | No | Apellido(s) |
 | businessName | varchar(255) | Sí | No | Nombre del negocio (si es COMPANY) |
 | documentType | enum | Sí | No | Tipo de documento: RUN, RUT, PASSPORT, OTHER |
-| documentNumber | varchar(50) | Sí | No | Número de documento (indizado para búsquedas rápidas) |
+| documentNumber | varchar(50) | Sí | Sí | Número de documento (indizado y único; usado para verificar duplicados al crear personas) |
 | email | varchar(255) | Sí | No | Email de contacto |
 | phone | varchar(50) | Sí | No | Número de teléfono |
 | address | text | Sí | No | Dirección de residencia/negocio |
@@ -67,6 +67,9 @@ Descripción detallada de todas las entidades del sistema organizadas por módul
 
 **Relaciones:**
 - Inversa (virtual): Múltiples `User` pueden tener referencia a esta Person
+
+**Notas especiales:**
+- La creación de un `User` ahora obliga a generar una `Person` asociada. Si el número de documento ya existe se retorna un `409 Conflict` desde `user.service.create`.
 
 **PersonBankAccount (Interface):**
 ```typescript
