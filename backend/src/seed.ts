@@ -214,6 +214,68 @@ async function seed() {
       console.log('✅ Created 2 seed categories for rice business');
     }
 
+    // -----------------------------------------------------------------
+    // Seed some customers (each customer is paired with a Person)
+    const existingCustomers = await customerRepository.find();
+    if (existingCustomers.length === 0) {
+      const customersData = [
+        {
+          firstName: 'Roberto',
+          lastName: 'González',
+          documentNumber: '12.345.678-9',
+          creditLimit: 500000,
+          currentBalance: 0,
+          paymentTermsDays: 30,
+        },
+        {
+          firstName: 'María',
+          lastName: 'Pérez',
+          documentNumber: '98.765.432-1',
+          creditLimit: 250000,
+          currentBalance: 0,
+          paymentTermsDays: 15,
+        },
+        {
+          firstName: 'Jorge',
+          lastName: 'Flores',
+          documentNumber: '11.222.333-4',
+          creditLimit: 750000,
+          currentBalance: 0,
+          paymentTermsDays: 45,
+        },
+        {
+          firstName: 'Ana',
+          lastName: 'López',
+          documentNumber: '22.333.444-5',
+          creditLimit: 100000,
+          currentBalance: 0,
+          paymentTermsDays: 30,
+        },
+      ];
+
+      for (const cust of customersData) {
+        const pid = uuidv4();
+        const person = personRepository.create({
+          id: pid,
+          firstName: cust.firstName,
+          lastName: cust.lastName,
+          documentType: null,
+          documentNumber: cust.documentNumber,
+        });
+        await personRepository.save(person);
+
+        const customer = customerRepository.create({
+          id: pid,
+          person,
+          creditLimit: cust.creditLimit,
+          currentBalance: cust.currentBalance,
+          paymentTermsDays: cust.paymentTermsDays,
+        });
+        await customerRepository.save(customer);
+      }
+      console.log('✅ Seeded 4 customers with corresponding persons');
+    }
+
     console.log('🎉 Seed completed successfully!');
   } catch (error) {
     console.error('❌ Error during seed:', error);
