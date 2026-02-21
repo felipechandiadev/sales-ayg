@@ -155,8 +155,8 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
             options={[
               { id: 'RUN', label: 'RUN' },
               // RUT reservado sólo para empresas, no se muestra en formulario de usuario
-              { id: 'PASSPORT', label: 'Passport' },
-              { id: 'OTHER', label: 'Other' },
+              { id: 'PASSPORT', label: 'Pasaporte' },
+              { id: 'OTHER', label: 'Otro' },
             ]}
           />
           <TextField

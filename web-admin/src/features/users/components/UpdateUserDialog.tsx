@@ -143,14 +143,14 @@ export default function UpdateUserDialog({ open, onClose, user }: UpdateUserDial
             onChange={(id) => setDocumentType(id as any)}
             options={[
               { id: 'RUN', label: 'RUN' },
-              { id: 'RUT', label: 'RUT' },
-              { id: 'PASSPORT', label: 'Passport' },
-              { id: 'OTHER', label: 'Other' },
+              // RUT sólo para empresas
+              { id: 'PASSPORT', label: 'Pasaporte' },
+              { id: 'OTHER', label: 'Otro' },
             ]}
           />
           <TextField
             label="DNI"
-            type="dni"
+            type={documentType === 'RUN' ? 'dni' : 'text'}
             value={documentNumber}
             onChange={(e) => setDocumentNumber(e.target.value)}
           />
