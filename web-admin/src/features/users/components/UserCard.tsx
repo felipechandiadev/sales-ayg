@@ -86,23 +86,23 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             </h3>
 
             {/* Persona nombre (si distinto) */}
-            {user.person?.firstName && (
+            {/* {user.person?.firstName && (
               <p className="text-xs text-neutral-500 truncate">
                 {user.person.firstName} {user.person.lastName}
               </p>
-            )}
+            )} */}
 
-            {/* Username */}
-            <p className="text-xs font-light text-neutral-600 truncate">
-              @{user.userName}
-            </p>
-
-            {/* Rol Badge */}
-            {user.rol && (
-              <Badge variant={getRolBadgeVariant(user.rol)} className="mt-2">
-                {getRolLabel(user.rol)}
-              </Badge>
-            )}
+            {/* Username and role on same line */}
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-light text-neutral-600 truncate">
+                @{user.userName}
+              </p>
+              {user.rol && (
+                <Badge variant={getRolBadgeVariant(user.rol)}>
+                  {getRolLabel(user.rol)}
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
 
