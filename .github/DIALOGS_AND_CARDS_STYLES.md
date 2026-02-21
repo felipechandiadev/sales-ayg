@@ -22,6 +22,8 @@ Sigue estas instrucciones cada vez que construyas una tarjeta:
   - `border border-gray-200` para separar del fondo.
   - `overflow-hidden` si añades imágenes o secciones que puedan desbordar.
 - El padding del artículo debe ser `p-2` en lugar de `px-6 py-4` para mantener el diseño compacto.
+- Para garantizar que el pie de la card siempre quede abajo, añade `flex flex-col justify-between` al contenedor
+  y envuelve el contenido principal en un `div` con `flex-grow`.
 - Si hay imagen, colócala arriba con `w-full aspect-video bg-primary/10` y usa
   `w-full h-full object-cover` en el `<img>`.
 - Divide el contenido en bloques con márgenes (`mb-2`, `mb-4`) para nombre, badges,
@@ -38,6 +40,8 @@ Sigue estas instrucciones cada vez que construyas una tarjeta:
 otras entidades similares; sigue el mismo patrón. Si necesitas un card más compacto puedes
 ajustar márgenes internos, pero el contenedor base (`p-2` y `shadow-sm`) es obligatorio.
 
+➡️ **Nota adicional**: siempre considera la estructura `flex flex-col justify-between` con
+contenido encerrado en un `flex-grow` cuando el card debe tener un footer/acciones al fondo.
 
 ## 💬 Diálogos / Modales
 

@@ -51,56 +51,60 @@ export default function UnitCard({
   return (
     <>
       <div
-        className="bg-white border border-neutral-200 rounded-lg p-2 shadow-sm"
+        className="bg-white border border-neutral-200 rounded-lg p-2 shadow-sm flex flex-col justify-between h-full"
         data-test-id={dataTestId}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-semibold text-neutral-900">{unit.name}</h3>
-              <Badge variant="primary-outlined">{unit.symbol}</Badge>
-              <Badge variant={unit.isBase ? 'info' : 'secondary-outlined'}>
-                {unit.isBase ? 'Base' : 'Derivada'}
-              </Badge>
-              <Badge variant="secondary-outlined">{dimensionLabel}</Badge>
-              <Badge
-                variant={unit.allowDecimals ? 'success-outlined' : 'warning-outlined'}
-              >
-                {unit.allowDecimals ? 'Decimales permitidos' : 'Solo enteros'}
-              </Badge>
+        {/* main content area grows to push footer down */}
+        <div className="flex-grow">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-lg font-semibold text-neutral-900">{unit.name}</h3>
+                <Badge variant="primary-outlined">{unit.symbol}</Badge>
+                <Badge variant={unit.isBase ? 'info' : 'secondary-outlined'}>
+                  {unit.isBase ? 'Base' : 'Derivada'}
+                </Badge>
+                <Badge variant="secondary-outlined">{dimensionLabel}</Badge>
+                <Badge
+                  variant={unit.allowDecimals ? 'success-outlined' : 'warning-outlined'}
+                >
+                  {unit.allowDecimals ? 'Decimales permitidos' : 'Solo enteros'}
+                </Badge>
+              </div>
+              <p className="mt-2 text-sm text-neutral-600">{conversionInfo}</p>
+              {!unit.isBase && (
+                <p className="mt-1 text-xs text-neutral-500">
+                  Unidad base: {baseUnit?.name} ({baseUnit?.symbol})
+                </p>
+              )}
+              {unit.isBase && (
+                <p className="mt-1 text-xs text-neutral-500">
+                  Derivadas activas: {derivedCount}
+                </p>
+              )}
             </div>
-            <p className="mt-2 text-sm text-neutral-600">{conversionInfo}</p>
-            {!unit.isBase && (
-              <p className="mt-1 text-xs text-neutral-500">
-                Unidad base: {baseUnit?.name} ({baseUnit?.symbol})
-              </p>
-            )}
-            {unit.isBase && (
-              <p className="mt-1 text-xs text-neutral-500">
-                Derivadas activas: {derivedCount}
-              </p>
-            )}
-          </div>
-          <div className="flex gap-1">
-            <IconButton
-              icon="edit"
-              variant="basicSecondary"
-              size="sm"
-              onClick={onEdit ? onEdit : () => setOpenEditDialog(true)}
-              aria-label="Editar unidad"
-              data-test-id={`unit-card-edit-${unit.id}`}
-            />
-            <IconButton
-              icon="delete"
-              variant="basicSecondary"
-              size="sm"
-              onClick={onDelete ? onDelete : () => setOpenDeleteDialog(true)}
-              aria-label="Eliminar unidad"
-              data-test-id={`unit-card-delete-${unit.id}`}
-            />
+            <div className="flex gap-1">
+              <IconButton
+                icon="edit"
+                variant="basicSecondary"
+                size="sm"
+                onClick={onEdit ? onEdit : () => setOpenEditDialog(true)}
+                aria-label="Editar unidad"
+                data-test-id={`unit-card-edit-${unit.id}`}
+              />
+              <IconButton
+                icon="delete"
+                variant="basicSecondary"
+                size="sm"
+                onClick={onDelete ? onDelete : () => setOpenDeleteDialog(true)}
+                aria-label="Eliminar unidad"
+                data-test-id={`unit-card-delete-${unit.id}`}
+              />
+            </div>
           </div>
         </div>
 
+        {/* footer always at bottom */}
         <div className="mt-4 pt-4 border-t border-neutral-100 flex items-center justify-between">
           <Badge variant={unit.active ? 'success' : 'secondary'}>
             {unit.active ? 'Activa' : 'Inactiva'}
