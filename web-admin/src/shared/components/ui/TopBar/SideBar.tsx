@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { Button } from '../Button/Button';
 import IconButton from '../IconButton/IconButton';
 
@@ -66,12 +67,21 @@ const SideBar: React.FC<SideBarProps> = ({
     applyOpenState(next);
   };
 
+  const router = useRouter();
+
   const handleNavigate = (url?: string) => {
     if (!url) return;
     // Close sidebar BEFORE navigating for faster perceived response
     if (typeof onClose === 'function') onClose();
-    // Use window.location for full page reload to show loading.tsx
-    window.location.href = url;
+    // if already on the target url, do nothing (no flash)
+    if (typeof window !== 'undefined') {
+      const current = window.location.pathname + window.location.search;
+      if (current === url) {
+        return;
+      }
+    }
+    // use next/router push to avoid full reload
+    router.push(url);
   };
 
   const renderMenuItem = (item: SideBarMenuItem, idx: number) => {
@@ -119,7 +129,7 @@ const SideBar: React.FC<SideBarProps> = ({
     return (
       <li key={id}>
         <button
-          className="w-full text-left px-4 py-2 rounded hover:bg-secondary/20 hover:shadow-sm hover:text-secondary transition-all duration-200 font-medium cursor-pointer text-sm"
+          className="w-full text-left px-4 py-2 rounded hover:bg-white/20  hover:shadow-sm hover:text-primary transition-all duration-200 font-medium cursor-pointer text-sm"
           onClick={() => handleNavigate(item.url)}
           data-test-id={`side-bar-menu-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
         >
