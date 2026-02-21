@@ -83,7 +83,7 @@ const SideBar: React.FC<SideBarProps> = ({
       return (
         <li key={id}>
           <button
-            className="block px-4 py-2 rounded-lg text-gray-900 hover:bg-secondary/20 hover:shadow-md hover:text-secondary transition-all duration-200 font-medium w-full flex justify-between items-center text-sm"
+            className="block px-4 py-2 rounded-lg text-gray-900 hover:bg-white/70 hover:backdrop-blur-sm hover:shadow-md hover:text-secondary transition-all duration-200 font-medium w-full flex justify-between items-center text-sm"
             onClick={() => toggleOpen(id)}
             aria-expanded={isOpen}
             data-test-id={`side-bar-parent-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
@@ -103,7 +103,7 @@ const SideBar: React.FC<SideBarProps> = ({
             {item.children!.map((child, cIdx) => (
               <li key={(child.id ?? `${child.label}-${cIdx}`)}>
                 <button
-                  className="w-full text-left px-4 py-2 rounded hover:bg-secondary/20 hover:shadow-sm hover:text-secondary transition-all duration-200 font-medium cursor-pointer text-sm"
+                  className="w-full text-left px-4 py-2 rounded hover:bg-white/70 hover:backdrop-blur-sm hover:shadow-sm hover:text-secondary transition-all duration-200 font-medium cursor-pointer text-sm"
                   onClick={() => handleNavigate(child.url)}
                   data-test-id={`side-bar-child-${child.label.toLowerCase().replace(/\s+/g, '-')}`}
                 >
