@@ -154,14 +154,14 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
             onChange={(id) => setDocumentType(id as any)}
             options={[
               { id: 'RUN', label: 'RUN' },
-              { id: 'RUT', label: 'RUT' },
+              // RUT reservado sólo para empresas, no se muestra en formulario de usuario
               { id: 'PASSPORT', label: 'Passport' },
               { id: 'OTHER', label: 'Other' },
             ]}
           />
           <TextField
             label="DNI"
-            type="dni"
+            type={documentType === 'RUN' ? 'dni' : 'text'}
             value={documentNumber}
             onChange={(e) => setDocumentNumber(e.target.value)}
           />
