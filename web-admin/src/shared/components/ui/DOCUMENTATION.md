@@ -620,7 +620,8 @@ interface BaseFormFieldGroup {
 | `currency` | Moneda formateada | TextField (type="currency") |
 | `image` | Subida de imagen | MultimediaUploader |
 | `video` | Subida de video | MultimediaUploader |
-| `avatar` | Imagen de perfil | MultimediaUploader |
+| `avatar` | Imagen de perfil (círculo) | MultimediaUploader |
+| `banner` | Imagen rectangular 16:9 con borde secundario | MultimediaUploader |
 
 #### Ejemplo de Uso
 
@@ -1742,7 +1743,7 @@ interface MultimediaUploaderProps {
   maxSize?: number; // MB - Default: 9MB
   aspectRatio?: string; // Default: '16:9'
   buttonType?: 'icon' | 'button';
-  variant?: 'default' | 'minimal';
+  variant?: 'default' | 'avatar' | 'banner'; // 'avatar' = circular, 'banner' = 16:9 rectangle
   previewSize?: 'xs' | 'sm' | 'normal' | 'lg' | 'xl'; // Default: 'normal'
 }
 ```
@@ -1795,7 +1796,19 @@ import MultimediaUploader from '@/baseComponents/FileUploader/MultimediaUploader
   onChange={(files) => setAvatar(files[0])}
   accept="image/*"
   maxFiles={1}
-  maxSize={2}
+  variant="avatar"
+/>
+
+// Banner rectangular 16:9
+<MultimediaUploader
+  uploadPath="/api/upload/banners"
+  onChange={(files) => setBanner(files[0])}
+  accept="image/*"
+  maxFiles={1}
+  variant="banner"
+  aspectRatio="16:9"
+  previewSize="lg"
+/>  maxSize={2}
   aspectRatio="1:1"
   previewSize="sm"
   buttonType="icon"

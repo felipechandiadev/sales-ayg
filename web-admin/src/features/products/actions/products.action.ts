@@ -10,7 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 /**
  * Get all products
  */
-export async function getProducts(): Promise<{ success: boolean; data?: Product[]; error?: string }> {
+export async function getProducts(search?: string): Promise<{ success: boolean; data?: Product[]; error?: string }> {
   try {
     const session = await getServerSession(authOptions);
 
@@ -22,7 +22,13 @@ export async function getProducts(): Promise<{ success: boolean; data?: Product[
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
     try {
-      const response = await fetch(`${API_URL}/products`, {
+      let url = `${API_URL}/products`;
+      if (search) {
+        const params = new URLSearchParams();
+        params.set('search', search);
+        url += `?${params.toString()}`;
+      }
+      const response = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -81,6 +87,7 @@ export async function createProductAction(
     formData.append('name', productData.name);
     if (productData.description) formData.append('description', productData.description);
     if (productData.price !== undefined) formData.append('price', productData.price.toString());
+    if (productData.unitId) formData.append('unitId', productData.unitId);
     if (productData.categoryId) formData.append('categoryId', productData.categoryId);
     
     // Add file if provided
@@ -111,13 +118,18 @@ export async function createProductAction(
     }
 
     const data = await response.json();
-    revalidatePath('/admin/products');
+    revalidatePath('/admin/inventory/products');
     return { success: true, data: data.data };
   } catch (error) {
     console.error('Error in createProductAction:', error);
+    let msg = error instanceof Error ? error.message : 'Error desconocido';
+    // detect Next.js body limit error
+    if (typeof msg === 'string' && msg.includes('Body exceeded')) {
+      msg = 'El archivo es demasiado grande y supera el límite permitido por el servidor';
+    }
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Error desconocido',
+      error: msg,
     };
   }
 }
@@ -126,7 +138,8 @@ export async function createProductAction(
  * Update an existing product
  */
 export async function updateProductAction(
-  productData: UpdateProductDTO
+  productData: UpdateProductDTO,
+  file?: File
 ): Promise<{ success: boolean; data?: Product; error?: string }> {
   try {
     const session = await getServerSession(authOptions);
@@ -137,14 +150,33 @@ export async function updateProductAction(
 
     const { id, ...updateData } = productData;
 
-    const response = await fetch(`${API_URL}/products/${id}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.user.accessToken}`,
-      },
-      body: JSON.stringify(updateData),
-    });
+    let response;
+    if (file) {
+      // send as multipart with file
+      const formData = new FormData();
+      Object.entries(updateData).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          formData.append(key, String(value));
+        }
+      });
+      formData.append('image', file);
+      response = await fetch(`${API_URL}/products/${id}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${session.user.accessToken}`,
+        },
+        body: formData,
+      });
+    } else {
+      response = await fetch(`${API_URL}/products/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.user.accessToken}`,
+        },
+        body: JSON.stringify(updateData),
+      });
+    }
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -153,7 +185,7 @@ export async function updateProductAction(
     }
 
     const data = await response.json();
-    revalidatePath('/admin/products');
+    revalidatePath('/admin/inventory/products');
     return { success: true, data };
   } catch (error) {
     console.error('Error in updateProductAction:', error);
@@ -191,7 +223,7 @@ export async function deleteProductAction(
       return { success: false, error: `Error al eliminar producto: ${response.status}` };
     }
 
-    revalidatePath('/admin/products');
+    revalidatePath('/admin/inventory/products');
     return { success: true };
   } catch (error) {
     console.error('Error in deleteProductAction:', error);

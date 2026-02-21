@@ -71,11 +71,6 @@ export default function CreateCategoryDialog({
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
-          {error && (
-            <Alert variant="error">
-              {error}
-            </Alert>
-          )}
 
           <TextField
             label="Nombre de la Categoría"
@@ -102,6 +97,11 @@ export default function CreateCategoryDialog({
             allowClear={true}
           />
 
+          {error && (
+            <Alert variant="error">
+              {error}
+            </Alert>
+          )}
           <div className="flex gap-3 pt-4 justify-between">
             <Button
               type="button"

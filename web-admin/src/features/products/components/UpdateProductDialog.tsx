@@ -3,22 +3,29 @@
 import { useState, useEffect } from 'react';
 import { updateProductAction } from '../actions/products.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
+import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
-import { Product } from '../types/product.types';
+import MultimediaUpdater from '@/shared/components/ui/FileUploader/MultimediaUpdater';
+import { Product, UpdateProductDTO } from '../types/product.types';
+import { Category } from '@/features/categories/types/category.types';
+import { Unit } from '@/features/units/types/unit.types';
 
 interface UpdateProductDialogProps {
   open: boolean;
   onClose: () => void;
   product: Product;
+  categories?: Category[];
+  units?: Unit[];
 }
 
-export default function UpdateProductDialog({ open, onClose, product }: UpdateProductDialogProps) {
+export default function UpdateProductDialog({ open, onClose, product, categories = [], units = [] }: UpdateProductDialogProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [unitId, setUnitId] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -29,7 +36,8 @@ export default function UpdateProductDialog({ open, onClose, product }: UpdatePr
       setDescription(product.description || '');
       setPrice(product.price.toString());
       setCategory(product.category || '');
-      setImageUrl(product.imageUrl || '');
+      setUnitId(product.unitId || '');
+      setImageFile(null);
       setError(null);
     }
   }, [open, product]);
@@ -39,15 +47,24 @@ export default function UpdateProductDialog({ open, onClose, product }: UpdatePr
     setError(null);
     setIsLoading(true);
 
+    const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+    if (!unitId || !uuidRegex.test(unitId)) {
+      setError('Por favor selecciona una unidad de medida válida');
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const result = await updateProductAction({
+      const data: UpdateProductDTO = {
         id: product.id,
         name,
         description: description || undefined,
         price: parseFloat(price),
         category: category || undefined,
-        imageUrl: imageUrl || undefined,
-      });
+        unitId: unitId || undefined,
+      };
+
+      const result = await updateProductAction(data, imageFile || undefined);
 
       if (!result.success) {
         setError(result.error || 'Error al actualizar producto');
@@ -56,7 +73,11 @@ export default function UpdateProductDialog({ open, onClose, product }: UpdatePr
 
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error desconocido');
+      let message = err instanceof Error ? err.message : 'Error desconocido';
+      if (typeof message === 'string' && message.includes('Body exceeded')) {
+        message = 'El archivo es demasiado grande y supera el límite permitido por el servidor';
+      }
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -72,11 +93,6 @@ export default function UpdateProductDialog({ open, onClose, product }: UpdatePr
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
-          {error && (
-            <Alert variant="error">
-              {error}
-            </Alert>
-          )}
 
           <TextField
             label="Nombre del Producto"
@@ -105,20 +121,49 @@ export default function UpdateProductDialog({ open, onClose, product }: UpdatePr
             step="0.01"
           />
 
-          <TextField
+          <Select
+            label="Unidad de Medida"
+            required
+            value={unitId || null}
+            onChange={(v) => setUnitId(v ? String(v) : '')}
+            options={units.map((u) => ({ id: u.id, label: `${u.name} (${u.symbol})` }))}
+            placeholder="Seleccionar unidad"
+          />
+
+          <Select
             label="Categoría"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="Categoría"
+            value={category || null}
+            onChange={(v) => setCategory(v ? String(v) : '')}
+            options={categories.map((cat) => ({ id: cat.id, label: cat.name }))}
+            placeholder="Seleccionar categoría"
+            allowClear={true}
           />
 
-          <TextField
-            label="URL de Imagen"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="URL de Imagen"
-          />
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-foreground">
+              Imagen del Producto
+            </label>
+            {product.imageUrl && !imageFile && (
+              <div className="w-full h-32 mb-2">
+                <img
+                  src={product.imageUrl}
+                  alt="Producto"
+                  className="w-full h-full object-cover rounded"
+                />
+              </div>
+            )}
+            <MultimediaUpdater
+              uploadPath="products"
+              onChange={(files) => setImageFile(files[0] || null)}
+              variant="avatar"
+            />
+          </div>
 
+          {error && (
+            <Alert variant="error">
+              {error}
+            </Alert>
+          )}
           <div className="flex gap-3 pt-4 justify-between">
             <Button
               type="button"

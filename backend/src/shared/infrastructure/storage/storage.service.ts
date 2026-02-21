@@ -1,5 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import * as fs from 'fs';
+import * as path from 'path';
 
 @Injectable()
 export class StorageService {
@@ -39,7 +41,24 @@ export class StorageService {
     ): Promise<{ url: string; key: string }> {
         if (!this.isConfigured || !this.s3Client) {
             console.warn('⚠️  R2 storage not configured, skipping file upload');
+            // fallback: save locally to public folder if R2 not available
+        try {
+            const timestamp = Date.now();
+            const sanitizedFileName = file.originalname
+                .replace(/[^a-zA-Z0-9._-]/g, '_')
+                .toLowerCase();
+            const fileKey = `${folder}/${timestamp}-${sanitizedFileName}`;
+            const uploadDir = path.join(process.cwd(), 'public', folder);
+            fs.mkdirSync(uploadDir, { recursive: true });
+            const localPath = path.join(uploadDir, `${timestamp}-${sanitizedFileName}`);
+            fs.writeFileSync(localPath, file.buffer);
+            const baseUrl = process.env.BACKEND_URL || 'http://localhost:3001';
+            const publicUrl = `${baseUrl}/uploads/${fileKey}`;
+            return { url: publicUrl, key: fileKey };
+        } catch (err) {
+            console.error('Error saving file locally:', err);
             return { url: '', key: '' };
+        }
         }
 
         if (!file) {
@@ -73,12 +92,21 @@ export class StorageService {
     }
 
     async deleteFile(key: string): Promise<void> {
-        if (!this.isConfigured || !this.s3Client) {
-            console.warn('⚠️  R2 storage not configured, skipping file deletion');
-            return;
-        }
         if (!key) {
             return; // Silently skip if no key
+        }
+
+        if (!this.isConfigured || !this.s3Client) {
+            // local fallback - remove file from public folder
+            try {
+                const fullPath = path.join(process.cwd(), 'public', key);
+                if (fs.existsSync(fullPath)) {
+                    fs.unlinkSync(fullPath);
+                }
+            } catch (err) {
+                console.error('Error deleting local file:', err);
+            }
+            return;
         }
 
         try {

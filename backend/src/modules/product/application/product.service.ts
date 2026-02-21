@@ -64,8 +64,8 @@ export class ProductService {
                 price: createDto.price,
                 unitId: createDto.unitId,
                 categoryId: createDto.categoryId,
-                imageUrl: imageData.url,
-                imageKey: imageData.key,
+                imageUrl: imageData.url || null,
+                imageKey: imageData.key || null,
                 active: true,
             } as Partial<Product>);
 

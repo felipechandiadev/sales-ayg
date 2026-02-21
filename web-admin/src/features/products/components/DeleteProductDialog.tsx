@@ -70,7 +70,7 @@ export default function DeleteProductDialog({ open, onClose, product }: DeletePr
             </Button>
             <Button
               variant="primary"
-              className="bg-error hover:bg-error/90"
+              className="bg-red-500 text-white hover:bg-red-600 rounded-full"
               onClick={handleDelete}
               disabled={isLoading}
             >

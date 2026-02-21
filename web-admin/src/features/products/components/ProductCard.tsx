@@ -6,48 +6,61 @@ import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import DeleteProductDialog from './DeleteProductDialog';
 import UpdateProductDialog from './UpdateProductDialog';
 import { Product } from '../types/product.types';
+import { Category } from '@/features/categories/types/category.types';
+import { Unit } from '@/features/units/types/unit.types';
 
 interface ProductCardProps {
   product: Product;
+  categories?: Category[];
+  units?: Unit[];
   dataTestId?: string;
 }
 
-export default function ProductCard({ product, dataTestId }: ProductCardProps) {
+export default function ProductCard({ product, categories = [], units = [], dataTestId }: ProductCardProps) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
 
   return (
     <>
       <div
-        className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200 border border-gray-200"
+        className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200 overflow-hidden"
         data-test-id={dataTestId}
       >
-        {/* Product Image */}
-        <div className="flex justify-center mb-4">
-          <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center">
-            {product.imageUrl ? (
-              <img
-                src={product.imageUrl}
-                alt={product.name}
-                className="w-full h-full rounded-full object-cover"
-              />
-            ) : (
-              <span className="material-symbols-outlined text-primary" style={{ fontSize: '3rem' }}>
-                inventory_2
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Product Name */}
-        <div className="text-center mb-2">
-          <h3 className="text-lg font-bold text-foreground">{product.name}</h3>
-          {product.category && (
-            <Badge variant="primary-outlined" className="mt-1">
-              {product.category}
-            </Badge>
+        {/* Product Image full width */}
+        <div className="w-full aspect-video bg-primary/10 flex items-center justify-center overflow-hidden">
+          {product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="material-symbols-outlined text-primary" style={{ fontSize: '3rem' }}>
+              inventory_2
+            </span>
           )}
         </div>
+
+        {/* content container */}
+        <div className="px-6 py-4">
+          {/* Product Name */}
+          <div className="text-center mb-2">
+            <h3 className="text-lg font-bold text-foreground">{product.name}</h3>
+          </div>
+          {product.category && (
+            <div className="w-full flex justify-start mb-1">
+              <Badge variant="primary-outlined" className="mt-1">
+                {product.category}
+              </Badge>
+            </div>
+          )}
+          {product.unitId && (
+            <div className="w-full flex justify-start mb-1">
+              <Badge variant="secondary-outlined" className="mt-1">
+                {units.find((u) => u.id === product.unitId)?.symbol || ''}
+              </Badge>
+            </div>
+          )}
 
         {/* Product Description */}
         {product.description && (
@@ -57,17 +70,17 @@ export default function ProductCard({ product, dataTestId }: ProductCardProps) {
         )}
 
         {/* Product Info */}
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2 text-sm text-neutral-700">
-            <span className="material-symbols-outlined" style={{ fontSize: '1.2rem' }}>
-              attach_money
-            </span>
-            <span className="font-medium">${product.price.toFixed(2)}</span>
+          <div className="space-y-2 mb-4">
+            <div className="flex items-center gap-2 text-sm text-neutral-700">
+              <span className="font-medium">
+                {new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', minimumFractionDigits: 0 }).format(product.price)}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 justify-end pt-4 border-t border-gray-200">
+        <div className="flex gap-2 justify-end pt-2 border-t border-gray-200">
           <IconButton
             icon="edit"
             variant="ghost"
@@ -93,6 +106,8 @@ export default function ProductCard({ product, dataTestId }: ProductCardProps) {
         open={openUpdateDialog}
         onClose={() => setOpenUpdateDialog(false)}
         product={product}
+        categories={categories}
+        units={units}
       />
     </>
   );

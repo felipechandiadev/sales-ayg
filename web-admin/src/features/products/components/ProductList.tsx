@@ -36,7 +36,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
         params.delete('search');
       }
 
-      router.replace(`/admin/products?${params.toString()}`);
+      router.replace(`/admin/inventory/products?${params.toString()}`);
     });
   };
 
@@ -79,6 +79,8 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
             <ProductCard
               key={product.id}
               product={product}
+              categories={categories}
+              units={units}
               dataTestId={`product-card-${product.id}`}
             />
           ))

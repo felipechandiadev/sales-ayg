@@ -61,11 +61,6 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6 py-4">
-          {error && (
-            <Alert variant="error">
-              {error}
-            </Alert>
-          )}
 
           <TextField
             label="Nombre de usuario"
@@ -106,6 +101,11 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
             required
           />
 
+          {error && (
+            <Alert variant="error">
+              {error}
+            </Alert>
+          )}
           <div className="flex gap-3 pt-4 justify-between">
             <Button
               type="button"

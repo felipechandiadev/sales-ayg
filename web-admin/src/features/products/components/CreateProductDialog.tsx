@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { createProductAction } from '../actions/products.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
+import MultimediaUploader from '@/shared/components/ui/FileUploader/MultimediaUploader';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
 
@@ -23,45 +24,18 @@ export default function CreateProductDialog({ open, onClose, categories, units }
   const [unitId, setUnitId] = useState('');
   const [category, setCategory] = useState('');
   const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      setError('Por favor selecciona una imagen válida');
-      return;
-    }
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setError('La imagen no debe exceder 5MB');
-      return;
-    }
-
-    setImage(file);
-    setError(null);
-
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
 
-    if (!unitId) {
-      setError('Por favor selecciona una unidad de medida');
+    const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+    if (!unitId || !uuidRegex.test(unitId)) {
+      setError('Por favor selecciona una unidad de medida válida');
       setIsLoading(false);
       return;
     }
@@ -90,13 +64,13 @@ export default function CreateProductDialog({ open, onClose, categories, units }
       setUnitId('');
       setCategory('');
       setImage(null);
-      setImagePreview('');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error desconocido');
+      let message = err instanceof Error ? err.message : 'Error desconocido';
+      if (typeof message === 'string' && message.includes('Body exceeded')) {
+        message = 'El archivo es demasiado grande y supera el límite permitido por el servidor';
+      }
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -112,11 +86,6 @@ export default function CreateProductDialog({ open, onClose, categories, units }
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
-          {error && (
-            <Alert variant="error">
-              {error}
-            </Alert>
-          )}
 
           <TextField
             label="Nombre del Producto"
@@ -169,56 +138,28 @@ export default function CreateProductDialog({ open, onClose, categories, units }
             allowClear={true}
           />
 
-          {/* Image Upload Section */}
+          {/* Image upload */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-foreground">
               Imagen del Producto
             </label>
-            
-            {/* Image Preview */}
-            {imagePreview && (
-              <div className="relative w-full h-32 rounded-md overflow-hidden bg-gray-100 border border-border">
-                <img
-                  src={imagePreview}
-                  alt="Preview"
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setImage(null);
-                    setImagePreview('');
-                    if (fileInputRef.current) {
-                      fileInputRef.current.value = '';
-                    }
-                  }}
-                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-
-            {/* File Input */}
-            <input
-              ref={fileInputRef}
-              type="file"
+            <MultimediaUploader
+              uploadPath="products"
+              onChange={(files) => setImage(files[0] || null)}
+              variant="banner"
               accept="image/*"
-              onChange={handleImageChange}
-              disabled={isLoading}
-              className="block w-full text-sm text-gray-500
-                file:mr-4 file:py-2 file:px-4
-                file:rounded file:border-0
-                file:text-sm file:font-semibold
-                file:bg-primary file:text-white
-                hover:file:bg-primary/90
-                disabled:opacity-50 disabled:cursor-not-allowed"
+              maxFiles={1}
             />
-            <p className="text-xs text-muted-foreground">
-              {image ? `${image.name} (${(image.size / 1024).toFixed(2)}KB)` : 'Formato: JPG, PNG, WebP (Máx 5MB)'}
-            </p>
           </div>
+          
+          
 
+
+          {error && (
+            <Alert variant="error">
+              {error}
+            </Alert>
+          )}
           <div className="flex gap-3 pt-4 justify-between">
             <Button
               type="button"

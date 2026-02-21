@@ -14,7 +14,7 @@ interface MultimediaUploaderProps {
   maxSize?: number; // Tamaño máximo en MB
   aspectRatio?: 'square' | 'video' | '16:9' | 'auto';
   buttonType?: 'icon' | 'normal';
-  variant?: 'default' | 'avatar'; // Nueva prop para variante avatar
+  variant?: 'default' | 'avatar' | 'banner'; // Added banner variant
   previewSize?: 'xs' | 'sm' | 'normal' | 'lg' | 'xl'; // Opciones de tamaño de miniatura
 }
 
@@ -27,7 +27,7 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
   maxSize = 9, // 9MB por defecto (margen con el límite de 10MB de Next.js)
   aspectRatio = '16:9',
   buttonType = 'icon',
-  variant = 'default', // Valor por defecto
+  variant = 'default', // Valor por defecto ('avatar' o 'banner' para usos especiales)
   previewSize = 'normal', // xs | sm | normal | lg | xl
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -63,24 +63,20 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
     if (selectedFiles.length === 0) return;
 
     // Para variante avatar: solo un archivo y solo imágenes
-    if (variant === 'avatar') {
+    if (variant === 'avatar' || variant === 'banner') {
       const file = selectedFiles[0];
       
-      // Validar que sea imagen
+      // Solo imágenes
       if (!file.type.startsWith('image/')) {
-        // TODO: Implement useAlert hook
-        // error(`${file.name}: Solo se permiten imágenes para avatares`);
-        console.error(`${file.name}: Solo se permiten imágenes para avatares`);
+        console.error(`${file.name}: Solo se permiten imágenes para esta variante`);
         if (inputRef.current) inputRef.current.value = "";
         return;
       }
 
-      // Validar tamaño (máximo 2MB para avatares)
+      // Validar tamaño (2MB máximo, igual que avatar)
       const maxSizeInBytes = 2 * 1024 * 1024;
       if (file.size > maxSizeInBytes) {
-        // TODO: Implement useAlert hook
-        // error(`${file.name}: El archivo excede el límite de 2MB para avatares`);
-        console.error(`${file.name}: El archivo excede el límite de 2MB para avatares`);
+        console.error(`${file.name}: El archivo excede el límite de 2MB`);
         if (inputRef.current) inputRef.current.value = "";
         return;
       }
@@ -88,7 +84,7 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
       // Limpiar URLs de preview anteriores
       previewUrls.forEach(url => URL.revokeObjectURL(url));
 
-      // Para avatar: reemplazar completamente (no agregar)
+      // Reemplazar completamente (no agregar)
       const newFiles = [file];
       const newPreviewUrls = [URL.createObjectURL(file)];
 
@@ -192,8 +188,8 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
             <input
         ref={inputRef}
         type="file"
-        accept={variant === 'avatar' ? 'image/*' : accept}
-        multiple={variant !== 'avatar'} // Solo múltiple para variante default
+        accept={variant === 'avatar' || variant === 'banner' ? 'image/*' : accept}
+        multiple={variant !== 'avatar' && variant !== 'banner'} // solamente single para avatar/banner
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
@@ -222,6 +218,33 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
             variant="containedSecondary"
             onClick={() => inputRef.current?.click()}
             ariaLabel="Seleccionar avatar"
+          />
+        </div>
+      ) : variant === 'banner' ? (
+        // Renderizado para variante banner (16:9 rectangle)
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className="relative w-full max-w-[480px] aspect-video  flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors rounded-lg"
+            onClick={() => inputRef.current?.click()}
+          >
+            {previewUrls.length > 0 ? (
+              <img
+                src={previewUrls[0]}
+                alt="Preview"
+                className="w-full h-full object-cover rounded-lg"
+              />
+            ) : (
+              <span className="material-symbols-outlined text-secondary" style={{ fontSize: '4rem' }}>
+                image
+              </span>
+            )}
+          </div>
+
+          <IconButton
+            icon="add"
+            variant="containedSecondary"
+            onClick={() => inputRef.current?.click()}
+            ariaLabel="Seleccionar imagen"
           />
         </div>
       ) : (

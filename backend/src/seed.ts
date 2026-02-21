@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
 import { User, UserRole } from './modules/user/domain/user.entity';
 import { Person } from './modules/person/domain/person.entity';
 import { Company } from './modules/company/domain/company.entity';
@@ -38,8 +39,29 @@ async function seed() {
     // Get repositories
     const userRepository = dataSource.getRepository(User);
     const unitRepository = dataSource.getRepository(Unit);
+    const productRepository = dataSource.getRepository(Product);
+    const categoryRepository = dataSource.getRepository(Category);
+    const customerRepository = dataSource.getRepository(Customer);
+    // Add any other repositories you want to clear
 
-    // Check if admin user already exists
+    // clean database tables before seeding
+    console.log('🧹  Clearing existing data...');
+    // turn off foreign key checks so TRUNCATE/clear won't fail due to constraints
+    await dataSource.query('SET FOREIGN_KEY_CHECKS = 0;');
+    try {
+      // use clear() to remove all rows rather than delete({})
+      await productRepository.clear();
+      await categoryRepository.clear();
+      await unitRepository.clear();
+      await customerRepository.clear();
+      await userRepository.clear();
+      console.log('🧹  Tables emptied');
+    } finally {
+      // always re-enable checks
+      await dataSource.query('SET FOREIGN_KEY_CHECKS = 1;');
+    }
+
+    // Create admin user
     const existingAdmin = await userRepository.findOne({
       where: { userName: 'admin' },
     });
@@ -49,6 +71,7 @@ async function seed() {
     } else {
       // Create admin user
       const adminUser = userRepository.create({
+        id: uuidv4(),
         userName: 'admin',
         pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
         mail: 'admin@ayg.cl',
@@ -69,6 +92,7 @@ async function seed() {
       const units = [
         // Mass units
         {
+          id: uuidv4(),
           name: 'Kilogramo',
           symbol: 'kg',
           dimension: UnitDimension.MASS,
@@ -78,6 +102,7 @@ async function seed() {
           active: true,
         },
         {
+          id: uuidv4(),
           name: 'Gramo',
           symbol: 'g',
           dimension: UnitDimension.MASS,
@@ -87,6 +112,7 @@ async function seed() {
           active: true,
         },
         {
+          id: uuidv4(),
           name: 'Tonelada',
           symbol: 't',
           dimension: UnitDimension.MASS,
@@ -97,6 +123,7 @@ async function seed() {
         },
         // Volume units
         {
+          id: uuidv4(),
           name: 'Litro',
           symbol: 'l',
           dimension: UnitDimension.VOLUME,
@@ -106,6 +133,7 @@ async function seed() {
           active: true,
         },
         {
+          id: uuidv4(),
           name: 'Mililitro',
           symbol: 'ml',
           dimension: UnitDimension.VOLUME,
@@ -116,6 +144,7 @@ async function seed() {
         },
         // Count units
         {
+          id: uuidv4(),
           name: 'Unidad',
           symbol: 'un',
           dimension: UnitDimension.COUNT,
@@ -125,6 +154,7 @@ async function seed() {
           active: true,
         },
         {
+          id: uuidv4(),
           name: 'Docena',
           symbol: 'doc',
           dimension: UnitDimension.COUNT,
@@ -134,6 +164,7 @@ async function seed() {
           active: true,
         },
         {
+          id: uuidv4(),
           name: 'Saco',
           symbol: 'saco',
           dimension: UnitDimension.COUNT,
