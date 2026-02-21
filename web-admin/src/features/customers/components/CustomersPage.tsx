@@ -17,10 +17,23 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
   const router = useRouter();
   const searchParams = useSearchParams();
   const [rows, setRows] = useState<Customer[]>(initialRows);
+  const [totalRows, setTotalRows] = useState<number>(total);
+
+  // keep state aligned with server-rendered props when URL/search params change
+  useEffect(() => {
+    setRows(initialRows);
+    setTotalRows(total);
+  }, [initialRows, total]);
+
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [current, setCurrent] = useState<Customer | null>(null);
   const [search, setSearch] = useState(searchParams.get('search') || '');
+
+  // keep search input in sync when URL is manually edited or replaced
+  useEffect(() => {
+    setSearch(searchParams.get('search') || '');
+  }, [searchParams]);
   const [isPending, startTransition] = useTransition();
 
   const handleSearchChange = (value: string) => {
@@ -55,7 +68,7 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
     <>
       <CustomerDataGrid
         rows={rows}
-        totalRows={total}
+        totalRows={totalRows}
         search={search}
         onSearchChange={(s) => handleSearchChange(s)}
         onCreate={() => setOpenCreate(true)}
