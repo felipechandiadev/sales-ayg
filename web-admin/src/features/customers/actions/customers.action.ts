@@ -26,7 +26,8 @@ export async function getCustomers(params: Record<string, any> = {}) {
       Authorization: `Bearer ${session.user.accessToken}`,
       'Content-Type': 'application/json',
     },
-    next: { revalidate: 300 },
+    // disable caching so that queries like ?search=abc always fetch fresh data
+    cache: 'no-store',
   });
   if (!resp.ok) throw new Error('Error al cargar clientes');
   const json = await resp.json();
