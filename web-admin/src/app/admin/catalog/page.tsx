@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-export default function InventoryPage() {
-  redirect("/admin/inventory/products");
+export default function CatalogPage() {
+  redirect("/admin/catalog/products");
 }
 

@@ -46,7 +46,7 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
         params.delete('search');
       }
 
-      router.replace(`/admin/inventory/units?${params.toString()}`);
+      router.replace(`/admin/catalog/units?${params.toString()}`);
     });
   };
 

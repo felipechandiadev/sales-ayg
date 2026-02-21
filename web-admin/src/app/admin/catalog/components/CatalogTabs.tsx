@@ -4,12 +4,12 @@ import { usePathname, useRouter } from "next/navigation";
 import styles from "./InventoryTabs.module.css";
 
 const tabs = [
-  { label: "Productos", path: "/admin/inventory/products" },
-  { label: "Categorías", path: "/admin/inventory/categories" },
-  { label: "Unidades", path: "/admin/inventory/units" },
+  { label: "Productos", path: "/admin/catalog/products" },
+  { label: "Categorías", path: "/admin/catalog/categories" },
+  { label: "Unidades", path: "/admin/catalog/units" },
 ];
 
-export default function InventoryTabs() {
+export default function CatalogTabs() {
   const router = useRouter();
   const pathname = usePathname();
 

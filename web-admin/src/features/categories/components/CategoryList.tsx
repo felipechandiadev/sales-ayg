@@ -33,7 +33,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
       }
 
       // ensure we stay in the inventory/categories route
-      router.replace(`/admin/inventory/categories?${params.toString()}`);
+      router.replace(`/admin/catalog/categories?${params.toString()}`);
     });
   };
 

@@ -36,7 +36,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
         params.delete('search');
       }
 
-      router.replace(`/admin/inventory/products?${params.toString()}`);
+      router.replace(`/admin/catalog/products?${params.toString()}`);
     });
   };
 

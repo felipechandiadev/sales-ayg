@@ -24,7 +24,7 @@ const menuItems: { label: string; url: string }[] = [
   },
   {
     label: 'Productos',
-    url: '/admin/inventory?tab=products',
+    url: '/admin/catalog?tab=products',
   },
   {
     label: 'Usuarios',
@@ -39,7 +39,7 @@ const getPageTitle = (pathname: string): string => {
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
   }
-  if (pathname.startsWith('/admin/inventory')) {
+  if (pathname.startsWith('/admin/catalog')) {
     // Use inline type assertion for globalThis
     if (typeof globalThis !== 'undefined' && (globalThis as any).__activeTab) {
       if ((globalThis as any).__activeTab === 'products') return 'Gestión de Productos';
