@@ -54,22 +54,15 @@ export default function ProductCard({ product, categories = [], units = [], data
               </Badge>
             </div>
           )}
-          {product.unitId && (
-            <div className="w-full flex justify-start mb-1">
-              <Badge variant="secondary-outlined" className="mt-1">
-                {units.find((u) => u.id === product.unitId)?.symbol || ''}
-              </Badge>
-            </div>
+
+          {/* Product Description */}
+          {product.description && (
+            <p className="text-sm text-neutral-600 text-center mb-4 line-clamp-2">
+              {product.description}
+            </p>
           )}
 
-        {/* Product Description */}
-        {product.description && (
-          <p className="text-sm text-neutral-600 text-center mb-4 line-clamp-2">
-            {product.description}
-          </p>
-        )}
-
-        {/* Product Info */}
+          {/* Product Info */}
           <div className="space-y-2 mb-4">
             <div className="flex items-center gap-2 text-sm text-neutral-700">
               <span className="font-medium">
@@ -77,19 +70,27 @@ export default function ProductCard({ product, categories = [], units = [], data
               </span>
             </div>
           </div>
+
+          {product.unitId && (
+            <div className="w-full flex justify-start mb-1">
+              <Badge variant="secondary-outlined" className="mt-1">
+                {units.find((u) => u.id === product.unitId)?.symbol || ''}
+              </Badge>
+            </div>
+          )}
         </div>
 
         {/* Actions */}
         <div className="flex gap-2 justify-end pt-2 border-t border-gray-200">
           <IconButton
             icon="edit"
-            variant="ghost"
+            variant="basicSecondary"
             onClick={() => setOpenUpdateDialog(true)}
             title="Editar producto"
           />
           <IconButton
             icon="delete"
-            variant="ghost"
+            variant="basicSecondary"
             onClick={() => setOpenDeleteDialog(true)}
             title="Eliminar producto"
           />

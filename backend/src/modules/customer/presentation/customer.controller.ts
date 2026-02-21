@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { CustomerService } from '../application/customer.service';
 import { CreateCustomerDto } from '../application/dto/create-customer.dto';
 import { UpdateCustomerDto } from '../application/dto/update-customer.dto';
@@ -13,8 +13,9 @@ export class CustomerController {
   }
 
   @Get()
-  findAll() {
-    return this.svc.findAll();
+  findAll(@Query() query: Record<string, any>) {
+    // forward query parameters (search, limit, offset, sellerId, etc.)
+    return this.svc.findAll(query);
   }
 
   @Get(':id')

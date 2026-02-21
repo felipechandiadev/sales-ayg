@@ -531,6 +531,10 @@ Gestiona relaciones con clientes con gestión de crédito, seguimiento de saldo 
 
 **Parámetros de Consulta:**
 - `role`: Si es SELLER, automáticamente filtra a clientes asignados
+- `search` (opcional): texto libre que busca en nombre, apellido, razón social o DNI
+- `limit` (opcional): número máximo de registros devueltos
+- `offset` (opcional): desplazamiento para paginación
+- `sellerId` (opcional): filtrar clientes asignados a un vendedor específico
 
 **Respuesta (200):** Array de objetos cliente
 

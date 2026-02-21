@@ -27,6 +27,10 @@ const menuItems: { label: string; url: string }[] = [
     url: '/admin/catalog?tab=products',
   },
   {
+    label: 'Clientes',
+    url: '/admin/customers',
+  },
+    {
     label: 'Usuarios',
     url: '/admin/users',
   },

@@ -51,8 +51,42 @@ export class CustomerService {
     return this.repo.save(customer);
   }
 
-  findAll() {
-    return this.repo.find({ relations: ['person', 'assignedSeller'] });
+  /**
+   * Obtiene clientes con opcional filtrado y paginación.
+   * @param params.search - texto libre que busca en nombre, apellido, razón social o DNI
+   * @param params.limit - número máximo de registros a devolver
+   * @param params.offset - desplazamiento para paginación
+   * @param params.sellerId - filtrar por vendedor asignado
+   */
+  async findAll(params?: Record<string, any>) {
+    const qb = this.repo.createQueryBuilder('customer')
+      .leftJoinAndSelect('customer.person', 'person')
+      .leftJoinAndSelect('customer.assignedSeller', 'assignedSeller');
+
+    if (params) {
+      if (params.search) {
+        const s = `%${String(params.search).toLowerCase()}%`;
+        qb.andWhere(
+          '(LOWER(person.firstName) LIKE :s OR LOWER(person.lastName) LIKE :s OR LOWER(person.businessName) LIKE :s OR LOWER(person.documentNumber) LIKE :s)',
+          { s },
+        );
+      }
+      if (params.sellerId) {
+        qb.andWhere('assignedSeller.id = :sellerId', {
+          sellerId: String(params.sellerId),
+        });
+      }
+      if (params.limit) {
+        const l = Number(params.limit);
+        if (!isNaN(l)) qb.limit(l);
+      }
+      if (params.offset) {
+        const o = Number(params.offset);
+        if (!isNaN(o)) qb.offset(o);
+      }
+    }
+
+    return qb.getMany();
   }
 
   async findOne(id: string) {

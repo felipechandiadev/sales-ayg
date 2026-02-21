@@ -15,9 +15,25 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
   ...props
 }) => {
   const columns: DataGridColumn[] = [
-    { field: 'firstName', headerName: 'Nombre', flex: 1 },
-    { field: 'lastName', headerName: 'Apellido', flex: 1 },
-    { field: 'documentNumber', headerName: 'DNI', width: 120 },
+    {
+      field: 'firstName',
+      headerName: 'Nombre',
+      flex: 1,
+      valueGetter: (params) => params.row.person?.firstName || '',
+    },
+    {
+      field: 'lastName',
+      headerName: 'Apellido',
+      flex: 1,
+      valueGetter: (params) => params.row.person?.lastName || '',
+    },
+    {
+      field: 'documentNumber',
+      headerName: 'DNI',
+      width: 120,
+      valueGetter: (params) =>
+        params.row.person?.documentNumber || params.row.person?.dni || '',
+    },
     { field: 'currentBalance', headerName: 'Saldo', type: 'number', renderType: 'currency' },
     {
       field: 'actions',
@@ -45,13 +61,10 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
 
   return (
     <div className="w-full">
-      <div className="flex justify-between mb-4">
-        {onCreate && (
-          <IconButton icon="add" variant="ghost" onClick={onCreate} />
-        )}
-      </div>
-      <DataGrid columns={columns} {...props} />
-    </div>
+        <DataGrid columns={columns} 
+        onAddClick={onCreate} {...props} 
+        />
+        </div>
   );
 };
 
