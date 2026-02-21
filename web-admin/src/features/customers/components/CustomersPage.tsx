@@ -38,6 +38,7 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
+    // keep URL in sync for bookmarking, but we do filtering locally
     startTransition(() => {
       const params = new URLSearchParams(searchParams);
       if (value) params.set('search', value);
@@ -64,10 +65,24 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
 
   // on successful create/edit we should refresh or manipulate rows state
 
+  // apply local filter on the rows so the search box behaves identically to users page
+  const filteredRows = rows.filter((cust) => {
+    const q = search.toLowerCase();
+    return (
+      cust.person?.firstName?.toLowerCase().includes(q) ||
+      cust.person?.lastName?.toLowerCase().includes(q) ||
+      cust.person?.businessName?.toLowerCase().includes(q) ||
+      cust.person?.documentNumber?.toLowerCase().includes(q) ||
+      cust.person?.dni?.toLowerCase().includes(q) ||
+      String(cust.currentBalance).includes(q) ||
+      String(cust.creditLimit).includes(q)
+    );
+  });
+
   return (
     <>
       <CustomerDataGrid
-        rows={rows}
+        rows={filteredRows}
         totalRows={totalRows}
         search={search}
         onSearchChange={(s) => handleSearchChange(s)}
