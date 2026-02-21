@@ -18,6 +18,11 @@ export default function UpdateUserDialog({ open, onClose, user }: UpdateUserDial
   const [userName, setUserName] = useState('');
   const [mail, setMail] = useState('');
   const [rol, setRol] = useState<'ADMIN' | 'SELLER'>('SELLER');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [documentType, setDocumentType] = useState<'RUN' | 'RUT' | 'PASSPORT' | 'OTHER'>('RUN');
+  const [documentNumber, setDocumentNumber] = useState('');
+  const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -26,6 +31,10 @@ export default function UpdateUserDialog({ open, onClose, user }: UpdateUserDial
       setUserName(user.userName);
       setMail(user.mail);
       setRol((user.rol as 'ADMIN' | 'SELLER') || 'SELLER');
+      setFirstName(user.person?.firstName || user.person?.name || '');
+      setLastName(user.person?.lastName || '');
+      setDocumentNumber(user.person?.documentNumber || user.person?.dni || '');
+      setPhone(user.person?.phone || '');
       setError(null);
     }
   }, [open, user]);
@@ -41,6 +50,13 @@ export default function UpdateUserDialog({ open, onClose, user }: UpdateUserDial
         userName,
         mail,
         rol,
+        person: {
+          firstName,
+          lastName: lastName || undefined,
+          documentType,
+          documentNumber: documentNumber || undefined,
+          phone: phone || undefined,
+        },
       });
 
       if (!result.success) {
@@ -95,6 +111,45 @@ export default function UpdateUserDialog({ open, onClose, user }: UpdateUserDial
               { id: 'SELLER', label: 'Vendedor' },
             ]}
             required
+          />
+
+          {/* persona info */}
+          <hr />
+          <h4 className="text-md font-semibold">Datos de persona</h4>
+          <TextField
+            label="Nombre"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            required
+          />
+          <TextField
+            label="Apellido"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+          />
+          <Select
+            label="Tipo documento"
+            value={documentType}
+            onChange={(id) => setDocumentType(id as any)}
+            options={[
+              { id: 'RUN', label: 'RUN' },
+              { id: 'RUT', label: 'RUT' },
+              { id: 'PASSPORT', label: 'Passport' },
+              { id: 'OTHER', label: 'Other' },
+            ]}
+          />
+          <TextField
+            label="DNI"
+            type="dni"
+            value={documentNumber}
+            onChange={(e) => setDocumentNumber(e.target.value)}
+          />
+          <TextField
+            label="Teléfono"
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            phonePrefix="+56"
           />
 
           {error && (

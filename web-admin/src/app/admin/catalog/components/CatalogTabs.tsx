@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import styles from "./InventoryTabs.module.css";
+import styles from "./CatalogTabs.module.css";
 
 const tabs = [
   { label: "Productos", path: "/admin/catalog/products" },

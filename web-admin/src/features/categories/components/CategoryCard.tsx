@@ -25,7 +25,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
   return (
     <>
       <article
-        className="border border-neutral-200 bg-white rounded-lg shadow-sm p-2 flex flex-col justify-between min-w-[260px] hover:shadow-md transition-shadow duration-200"
+        className="border border-neutral-200 bg-white rounded-lg shadow-sm p-2 flex flex-col justify-between min-w-[260px]"
         data-test-id={dataTestId}
       >
         {/* Content */}

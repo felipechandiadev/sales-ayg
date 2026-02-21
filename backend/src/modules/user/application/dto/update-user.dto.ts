@@ -1,5 +1,29 @@
 import { IsEmail, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { Index } from 'typeorm';
 import { UserRole } from '../../domain/user.entity';
+import { DocumentType } from '../../../person/domain/person.entity';
+
+class PersonInfoDto {
+  @IsString()
+  @IsOptional()
+  firstName?: string;
+
+  @IsString()
+  @IsOptional()
+  lastName?: string;
+
+  @IsEnum(DocumentType)
+  @IsOptional()
+  documentType?: DocumentType;
+
+  @IsString()
+  @IsOptional()
+  documentNumber?: string;
+
+  @IsString()
+  @IsOptional()
+  phone?: string;
+}
 
 export class UpdateUserDto {
   @IsString()
@@ -21,4 +45,7 @@ export class UpdateUserDto {
   @IsUUID()
   @IsOptional()
   personId?: string | null;
+
+  @IsOptional()
+  person?: PersonInfoDto;
 }

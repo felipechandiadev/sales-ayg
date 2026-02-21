@@ -4,11 +4,20 @@ import { revalidatePath } from 'next/cache';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
+export interface PersonInfo {
+  firstName: string;
+  lastName?: string;
+  documentType?: 'RUN' | 'RUT' | 'PASSPORT' | 'OTHER';
+  documentNumber?: string;
+  phone?: string;
+}
+
 export interface CreateUserInput {
   userName: string;
   mail: string;
   pass: string;
   rol: 'ADMIN' | 'SELLER';
+  person?: PersonInfo; // datos opcionales de persona
 }
 
 export interface UpdateUserInput {
@@ -16,6 +25,7 @@ export interface UpdateUserInput {
   userName?: string;
   mail?: string;
   rol?: 'ADMIN' | 'SELLER';
+  person?: PersonInfo;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';

@@ -57,7 +57,7 @@ const getPageTitle = (pathname: string): string => {
     if (search.includes('tab=units')) {
       return 'Gestión de Unidades';
     }
-    return 'Gestión de Inventario';
+    return 'Gestión de Catálogo';
   }
   return 'AYG Admin';
 };

@@ -81,8 +81,8 @@ export class Person {
     @Column({ type: 'varchar', nullable: true })
     documentType?: DocumentType | null;
 
-    @Index()
-    @Column({ type: 'varchar', length: 50, nullable: true })
+    @Index({ unique: true }) // DNI debe ser único
+    @Column({ type: 'varchar', length: 50, nullable: true, unique: true })
     documentNumber?: string;
 
     @Column({ type: 'varchar', length: 255, nullable: true })

@@ -41,7 +41,8 @@ const UserList: React.FC<UserListProps> = ({ users }) => {
     return (
       user.userName.toLowerCase().includes(searchLower) ||
       user.mail.toLowerCase().includes(searchLower) ||
-      (user.person?.name?.toLowerCase().includes(searchLower) ?? false)
+      (user.person?.name?.toLowerCase().includes(searchLower) ?? false) ||
+      (user.person?.documentNumber?.toLowerCase().includes(searchLower) ?? false)
     );
   });
 
@@ -61,7 +62,7 @@ const UserList: React.FC<UserListProps> = ({ users }) => {
             label="Buscar"
             value={search}
             onChange={handleSearchChange}
-            placeholder="Buscar"
+            placeholder="Buscar por usuario, nombre o DNI"
             startIcon="search"
           />
         </div>

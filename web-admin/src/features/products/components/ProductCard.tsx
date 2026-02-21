@@ -23,7 +23,7 @@ export default function ProductCard({ product, categories = [], units = [], data
   return (
     <>
       <div
-        className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200 overflow-hidden"
+        className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden p-2"
         data-test-id={dataTestId}
       >
         {/* Product Image full width */}

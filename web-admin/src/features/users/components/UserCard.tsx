@@ -12,8 +12,11 @@ export interface UserType {
   mail: string;
   rol?: string;
   person?: {
-    name?: string;
+    firstName?: string;
+    lastName?: string;
+    name?: string; // legacy/full name
     dni?: string;
+    documentNumber?: string; // alias for dni
     phone?: string;
   };
 }
@@ -27,7 +30,11 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
 
-  const fullName = user.person?.name || user.userName || user.mail;
+  const fullName =
+    (user.person?.firstName || user.person?.name || '') +
+    (user.person?.lastName ? ' ' + user.person.lastName : '') ||
+    user.userName ||
+    user.mail;
   const isAdmin = user.userName === 'admin';
 
   const getRolBadgeVariant = (rol?: string): 'primary' | 'secondary' | 'success' | 'error' => {
@@ -55,7 +62,7 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
   return (
     <>
       <article
-        className="border border-neutral-200 bg-white rounded-lg shadow-sm p-4 flex flex-col justify-between min-w-[260px]"
+        className="border border-neutral-200 bg-white rounded-lg shadow-sm p-2 flex flex-col justify-between min-w-[260px]"
         data-test-id={dataTestId}
       >
         <div className="flex gap-4 mb-4">
@@ -77,6 +84,13 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             <h3 className="text-lg font-semibold text-foreground truncate">
               {fullName}
             </h3>
+
+            {/* Persona nombre (si distinto) */}
+            {user.person?.firstName && (
+              <p className="text-xs text-neutral-500 truncate">
+                {user.person.firstName} {user.person.lastName}
+              </p>
+            )}
 
             {/* Username */}
             <p className="text-xs font-light text-neutral-600 truncate">
@@ -112,18 +126,18 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             </div>
           )}
 
-          {user.person?.dni && (
+          { (user.person?.documentNumber || user.person?.dni) && (
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-neutral-500" style={{ fontSize: '0.875rem' }}>
                 badge
               </span>
-              <p className="text-neutral-500 truncate">{user.person.dni}</p>
+              <p className="text-neutral-500 truncate">{user.person.documentNumber || user.person.dni}</p>
             </div>
           )}
         </div>
 
         {/* Botones de acción */}
-        <div className="flex justify-end items-center gap-1 pt-4 border-t border-neutral-100">
+        <div className="flex justify-end items-center gap-1 pt-2 border-t border-neutral-100">
           <IconButton
             icon="edit"
             variant="basic"

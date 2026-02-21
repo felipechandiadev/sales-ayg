@@ -51,7 +51,7 @@ export default function UnitCard({
   return (
     <>
       <div
-        className="bg-white border border-neutral-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+        className="bg-white border border-neutral-200 rounded-lg p-2 shadow-sm"
         data-test-id={dataTestId}
       >
         <div className="flex items-start justify-between gap-3">

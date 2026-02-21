@@ -38,6 +38,7 @@ async function seed() {
 
     // Get repositories
     const userRepository = dataSource.getRepository(User);
+    const personRepository = dataSource.getRepository(Person);
     const unitRepository = dataSource.getRepository(Unit);
     const productRepository = dataSource.getRepository(Product);
     const categoryRepository = dataSource.getRepository(Category);
@@ -54,6 +55,7 @@ async function seed() {
       await categoryRepository.clear();
       await unitRepository.clear();
       await customerRepository.clear();
+      await personRepository.clear();
       await userRepository.clear();
       console.log('🧹  Tables emptied');
     } finally {
@@ -69,13 +71,24 @@ async function seed() {
     if (existingAdmin) {
       console.log('⚠️  Admin user already exists, skipping creation');
     } else {
-      // Create admin user
+      // create person record for admin
+      const adminPerson = personRepository.create({
+        id: uuidv4(),
+        firstName: 'Administrador',
+        lastName: 'de Sistema',
+        documentType: null,
+        documentNumber: '11.111.111-1',
+      });
+      await personRepository.save(adminPerson);
+
+      // Create admin user linked to person
       const adminUser = userRepository.create({
         id: uuidv4(),
         userName: 'admin',
         pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
         mail: 'admin@ayg.cl',
         rol: UserRole.ADMIN,
+        person: adminPerson,
       });
 
       await userRepository.save(adminUser);
@@ -84,6 +97,7 @@ async function seed() {
       console.log('   Password: 098098');
       console.log('   Email: admin@ayg.cl');
       console.log('   Role: ADMIN');
+      console.log('   Linked person DNI: 11.111.111-1');
     }
 
     // Create base units if they don't exist
@@ -182,6 +196,22 @@ async function seed() {
       console.log(`✅ Created ${units.length} base units`);
     } else {
       console.log(`⚠️  Units already exist (${existingUnits.length} units), skipping creation`);
+    }
+
+    // create two industry-related categories if missing
+    const existingCats = await categoryRepository.find();
+    if (existingCats.length === 0) {
+      const riceCat = categoryRepository.create({
+        name: 'Arroces',
+        isActive: true,
+      });
+      const polishedCat = categoryRepository.create({
+        name: 'Arroz Pulido',
+        isActive: true,
+      });
+      await categoryRepository.save(riceCat);
+      await categoryRepository.save(polishedCat);
+      console.log('✅ Created 2 seed categories for rice business');
     }
 
     console.log('🎉 Seed completed successfully!');

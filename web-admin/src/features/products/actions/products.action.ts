@@ -118,7 +118,7 @@ export async function createProductAction(
     }
 
     const data = await response.json();
-    revalidatePath('/admin/inventory/products');
+    revalidatePath('/admin/catalog/products');
     return { success: true, data: data.data };
   } catch (error) {
     console.error('Error in createProductAction:', error);
@@ -185,7 +185,7 @@ export async function updateProductAction(
     }
 
     const data = await response.json();
-    revalidatePath('/admin/inventory/products');
+    revalidatePath('/admin/catalog/products');
     return { success: true, data };
   } catch (error) {
     console.error('Error in updateProductAction:', error);
@@ -223,7 +223,7 @@ export async function deleteProductAction(
       return { success: false, error: `Error al eliminar producto: ${response.status}` };
     }
 
-    revalidatePath('/admin/inventory/products');
+    revalidatePath('/admin/catalog/products');
     return { success: true };
   } catch (error) {
     console.error('Error in deleteProductAction:', error);
