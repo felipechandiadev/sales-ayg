@@ -9,8 +9,19 @@ export async function getCustomers(params: Record<string, any> = {}) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.accessToken) throw new Error('No autenticado');
 
-  const qs = new URLSearchParams(params).toString();
-  const resp = await fetch(`${API_URL}/customers${qs ? `?${qs}` : ''}`, {
+  // URLSearchParams throws if non-string/symbol values are passed (e.g. Symbols).
+  const qp = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v === undefined || v === null) return;
+    if (typeof v === 'symbol') return; // skip
+    qp.append(k, String(v));
+  });
+  const qs = qp.toString();
+  const url = `${API_URL}/customers${qs ? `?${qs}` : ''}`;
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[getCustomers] fetching', url);
+  }
+  const resp = await fetch(url, {
     headers: {
       Authorization: `Bearer ${session.user.accessToken}`,
       'Content-Type': 'application/json',
@@ -18,7 +29,16 @@ export async function getCustomers(params: Record<string, any> = {}) {
     next: { revalidate: 300 },
   });
   if (!resp.ok) throw new Error('Error al cargar clientes');
-  return resp.json();
+  const json = await resp.json();
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[getCustomers] response', JSON.stringify(json, null, 2));
+  }
+  // backend currently returns plain array; wrap to {data,total}
+  if (Array.isArray(json)) {
+    return { data: json, total: json.length };
+  }
+  // otherwise assume already in shape
+  return json;
 }
 
 export async function createCustomer(data: any) {

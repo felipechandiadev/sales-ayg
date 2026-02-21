@@ -63,9 +63,15 @@ const Body: React.FC<BodyProps> = ({
                 </div>
               )}
               {visibleColumns.map((column, colIndex) => {
-                const value = row[column.field];
+                // compute raw value from row field
+                const rawValue = row[column.field];
                 const style = computedStyles[colIndex];
-                
+
+                // if a valueGetter is provided, use it to derive the value
+                const value = column.valueGetter
+                  ? column.valueGetter({ row, value: rawValue, column, rowIndex })
+                  : rawValue;
+
                 // Renderizar actionComponent si existe
                 if (column.actionComponent) {
                   const ActionComponent = column.actionComponent;
@@ -84,7 +90,7 @@ const Body: React.FC<BodyProps> = ({
                     </div>
                   );
                 }
-                
+
                 // Usar renderCell personalizado si existe
                 if (column.renderCell) {
                   return (
@@ -98,11 +104,11 @@ const Body: React.FC<BodyProps> = ({
                       onMouseEnter={() => setHoveredRowId(rowId)}
                       onMouseLeave={() => setHoveredRowId(null)}
                     >
-                      {column.renderCell({ row, value: row[column.field], column })}
+                      {column.renderCell({ row, value, column })}
                     </div>
                   );
                 }
-                
+
                 return (
                   <div
                     key={`${column.field}-${rowId}`}
