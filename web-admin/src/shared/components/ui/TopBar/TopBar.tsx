@@ -10,7 +10,9 @@ interface TopBarProps {
   logoSrc: string;
   menuItems: { label: string; url: string }[]; // Updated href to url
   showUserButton?: boolean;
-  userName?: string;
+  userName?: string;            // login name, prefixed with @ when displayed
+  firstName?: string;           // persona first name
+  lastName?: string;            // persona last name
   onOpenChangePassword?: () => void;
 }
 
@@ -40,6 +42,8 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
   menuItems = [],
   showUserButton = false,
   userName,
+  firstName,
+  lastName,
   onOpenChangePassword,
   className = ""
 }) => {
@@ -94,10 +98,10 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
 
           {/* Right side elements */}
           <div className="flex items-center gap-2">
-            {/* User name */}
-            {userName && (
-              <span className="text-sm font-weight-300 text-foreground" data-test-id="top-bar-user-name">
-                {userName}
+            {/* Display persona name + username before menu button */}
+            {(firstName || lastName || userName) && (
+              <span className="text-sm font-normal text-foreground" data-test-id="top-bar-user-name">
+                {firstName || ''} {lastName || ''}{userName ? ` @${userName}` : ''}
               </span>
             )}
 
