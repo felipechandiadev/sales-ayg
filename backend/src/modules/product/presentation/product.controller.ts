@@ -26,7 +26,7 @@ export class ProductController {
 
     @Post()
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image'))
+    @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
     async create(
         @Body() createProductDto: CreateProductDto,
         @UploadedFile() file?: any,
@@ -55,7 +55,7 @@ export class ProductController {
 
     @Patch(':id')
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image'))
+    @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
     async update(
         @Param('id') id: string,
         @Body() updateProductDto: UpdateProductDto,
@@ -79,7 +79,7 @@ export class ProductController {
 
     @Post('upload/image')
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image'))
+    @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
     async uploadImage(@UploadedFile() file: any) {
         try {
             const { url, key } = await this.storageService.uploadFile(

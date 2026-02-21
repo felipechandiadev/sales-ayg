@@ -123,10 +123,8 @@ export async function createProductAction(
   } catch (error) {
     console.error('Error in createProductAction:', error);
     let msg = error instanceof Error ? error.message : 'Error desconocido';
-    // detect Next.js body limit error
-    if (typeof msg === 'string' && msg.includes('Body exceeded')) {
-      msg = 'El archivo es demasiado grande y supera el límite permitido por el servidor';
-    }
+    // previously we detected body-limit errors from Next.js; now we allow large uploads
+    // and simply surface whatever message the backend returns
     return {
       success: false,
       error: msg,

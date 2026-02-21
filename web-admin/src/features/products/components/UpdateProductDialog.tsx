@@ -73,10 +73,7 @@ export default function UpdateProductDialog({ open, onClose, product, categories
 
       onClose();
     } catch (err) {
-      let message = err instanceof Error ? err.message : 'Error desconocido';
-      if (typeof message === 'string' && message.includes('Body exceeded')) {
-        message = 'El archivo es demasiado grande y supera el límite permitido por el servidor';
-      }
+      const message = err instanceof Error ? err.message : 'Error desconocido';
       setError(message);
     } finally {
       setIsLoading(false);
@@ -113,12 +110,11 @@ export default function UpdateProductDialog({ open, onClose, product, categories
           <TextField
             label="Precio"
             required
-            type="number"
+            type="currency"
+            currencySymbol="$"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             placeholder="Precio"
-            min="0"
-            step="0.01"
           />
 
           <Select
