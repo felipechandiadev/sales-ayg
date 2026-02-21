@@ -183,7 +183,7 @@ const SideBar: React.FC<SideBarProps> = ({
                 </div>
               </div>
               <IconButton
-                icon="lock"
+                icon="key_vertical"
                 variant="basic"
                 size="sm"
                 onClick={onOpenChangePassword}
