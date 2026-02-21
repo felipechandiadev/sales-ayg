@@ -103,7 +103,7 @@ export async function createUnitAction(
 
       const responseData = await response.json();
       const unit = responseData.data || responseData;
-      revalidatePath('/admin/inventory/units');
+      revalidatePath('/admin/catalog/units');
       return { success: true, data: unit };
     } catch (fetchError) {
       clearTimeout(timeoutId);
@@ -159,7 +159,7 @@ export async function updateUnitAction(
 
       const responseData = await response.json();
       const unit = responseData.data || responseData;
-      revalidatePath('/admin/inventory/units');
+      revalidatePath('/admin/catalog/units');
       return { success: true, data: unit };
     } catch (fetchError) {
       clearTimeout(timeoutId);
@@ -210,9 +210,8 @@ export async function deleteUnitAction(
         return { success: false, error: `Error al eliminar unidad: ${response.status}` };
       }
 
-      revalidatePath('/admin/inventory/units');
-      return { success: true };
-    } catch (fetchError) {
+      revalidatePath('/admin/catalog/units');
+      return { success: true };    } catch (fetchError) {
       clearTimeout(timeoutId);
       if (fetchError instanceof Error && fetchError.name === 'AbortError') {
         return { success: false, error: 'Timeout al conectar con el servidor' };
