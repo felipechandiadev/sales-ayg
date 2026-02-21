@@ -23,7 +23,7 @@ export default function ProductCard({ product, categories = [], units = [], data
   return (
     <>
       <div
-        className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden p-2"
+        className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
         data-test-id={dataTestId}
       >
         {/* Product Image full width */}
@@ -42,7 +42,7 @@ export default function ProductCard({ product, categories = [], units = [], data
         </div>
 
         {/* content container */}
-        <div className="px-6 py-4">
+        <div className="px-6 py-4 p-2">
           {/* Product Name */}
           <div className="text-center mb-2">
             <h3 className="text-lg font-bold text-foreground">{product.name}</h3>
