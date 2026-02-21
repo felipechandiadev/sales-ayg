@@ -619,7 +619,8 @@ body {
     }
 
     .select-trigger {
-      @apply w-full px-3 py-2 border border-border rounded-md bg-background text-left flex items-center justify-between cursor-pointer focus:outline-none text-sm font-light text-foreground disabled:opacity-50;
+      @apply w-full px-3 py-2 border border-border rounded-md bg-background text-left flex items-center justify-between cursor-pointer focus:outline-none text-sm font-normal text-foreground disabled:opacity-50;
+      /* font-weight increased from light to normal for better readability */
     }
 
     .select-dropdown {
@@ -628,8 +629,9 @@ body {
     }
 
     .select-option:hover {
-      @apply cursor-pointer text-sm font-light text-foreground transition-colors duration-200;
+      @apply cursor-pointer text-sm font-normal text-foreground transition-colors duration-200;
       background-color: var(--color-neutral);
+      /* increased weight matches trigger style */
     }
 
     .select-option-active {

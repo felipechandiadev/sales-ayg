@@ -66,9 +66,32 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
         data-test-id={dataTestId}
       >
         <div className="flex gap-4 mb-4">
-          {/* Avatar */}
+        
+          {/* Información */}
+          <div className="flex-1 min-w-0">
+            {/* Nombre */}
+            <h3 className="text-lg font-semibold text-foreground truncate">
+              {fullName}
+            </h3>
+
+
+            {/* Username and role on same line */}
+            <div className="flex items-center gap-2">
+                 {user.rol && (
+                <Badge variant={getRolBadgeVariant(user.rol)}>
+                  {getRolLabel(user.rol)}
+                </Badge>
+              )}
+              <p className="text-xs font-light text-neutral-600 truncate">
+                @{user.userName}
+              </p>
+           
+            </div>
+          </div>
+
+            {/* Avatar */}
           <div className="flex-shrink-0">
-            <div className="h-16 w-16 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center">
+            <div className="h-16 w-16  bg-primary/20  flex items-center justify-center">
               <span
                 className="material-symbols-outlined text-primary"
                 style={{ fontSize: '1.8rem' }}
@@ -78,32 +101,8 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             </div>
           </div>
 
-          {/* Información */}
-          <div className="flex-1 min-w-0">
-            {/* Nombre */}
-            <h3 className="text-lg font-semibold text-foreground truncate">
-              {fullName}
-            </h3>
 
-            {/* Persona nombre (si distinto) */}
-            {/* {user.person?.firstName && (
-              <p className="text-xs text-neutral-500 truncate">
-                {user.person.firstName} {user.person.lastName}
-              </p>
-            )} */}
 
-            {/* Username and role on same line */}
-            <div className="flex items-center gap-2">
-              <p className="text-xs font-light text-neutral-600 truncate">
-                @{user.userName}
-              </p>
-              {user.rol && (
-                <Badge variant={getRolBadgeVariant(user.rol)}>
-                  {getRolLabel(user.rol)}
-                </Badge>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Contacto */}
