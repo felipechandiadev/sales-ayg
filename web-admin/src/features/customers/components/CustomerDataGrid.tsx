@@ -2,7 +2,7 @@ import React from 'react';
 import DataGrid, { DataGridColumn, DataGridProps } from '@/shared/components/ui/DataGrid';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 
-export interface CustomerDataGridProps extends DataGridProps {
+export interface CustomerDataGridProps extends Omit<DataGridProps, 'columns'> {
   onCreate?: () => void;
   onEdit?: (row: any) => void;
   onDelete?: (row: any) => void;
@@ -28,13 +28,13 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
         <>
           <IconButton
             icon="edit"
-            variant="BasicSecondary"
+            variant="basicSecondary"
             size="sm"
             onClick={() => onEdit?.(row)}
           />
           <IconButton
             icon="delete"
-            variant="BasicSecondary"
+            variant="basicSecondary"
             size="sm"
             onClick={() => onDelete?.(row)}
           />

@@ -42,4 +42,40 @@ export async function createCustomer(data: any) {
   return resp.json();
 }
 
-// TODO: add updateCustomer, deleteCustomer, etc.
+export async function updateCustomer(id: string, data: any) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.accessToken) throw new Error('No autenticado');
+
+  const resp = await fetch(`${API_URL}/customers/${id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session.user.accessToken}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!resp.ok) {
+    const err = await resp.json();
+    throw new Error(err.message || 'Error al actualizar cliente');
+  }
+  return resp.json();
+}
+
+export async function deleteCustomer(id: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.accessToken) throw new Error('No autenticado');
+
+  const resp = await fetch(`${API_URL}/customers/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${session.user.accessToken}`,
+    },
+  });
+
+  if (!resp.ok) {
+    const err = await resp.text();
+    throw new Error(err || 'Error al eliminar cliente');
+  }
+  return { success: true };
+}

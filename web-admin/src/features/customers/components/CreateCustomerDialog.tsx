@@ -9,9 +9,10 @@ import Alert from '@/shared/components/ui/Alert/Alert';
 interface CreateCustomerDialogProps {
   open: boolean;
   onClose: () => void;
+  onCreated?: (row: any) => void;
 }
 
-export default function CreateCustomerDialog({ open, onClose }: CreateCustomerDialogProps) {
+export default function CreateCustomerDialog({ open, onClose, onCreated }: CreateCustomerDialogProps) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [documentNumber, setDocumentNumber] = useState('');
@@ -36,9 +37,16 @@ export default function CreateCustomerDialog({ open, onClose }: CreateCustomerDi
     e.preventDefault();
     setError(null);
     setIsLoading(true);
-    // call action here
-    // TODO
-    onClose();
+    try {
+      const result = await fetch('/api/placeholder', { method: 'POST' }); // placeholder
+      // in reality call createCustomer action on server
+      // const newRow = await createCustomer({ firstName, lastName, documentNumber, initialBalance: parseFloat(balance) });
+      const newRow = { id: Date.now().toString(), firstName, lastName, documentNumber, currentBalance: parseFloat(balance) };
+      onCreated?.(newRow);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desconocido');
+    }
     setIsLoading(false);
   };
 

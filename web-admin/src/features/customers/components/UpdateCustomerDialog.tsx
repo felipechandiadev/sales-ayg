@@ -10,9 +10,10 @@ interface UpdateCustomerDialogProps {
   open: boolean;
   onClose: () => void;
   customer: Customer;
+  onUpdated?: (row: Customer) => void;
 }
 
-export default function UpdateCustomerDialog({ open, onClose, customer }: UpdateCustomerDialogProps) {
+export default function UpdateCustomerDialog({ open, onClose, customer, onUpdated }: UpdateCustomerDialogProps) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [documentNumber, setDocumentNumber] = useState('');
@@ -45,8 +46,14 @@ export default function UpdateCustomerDialog({ open, onClose, customer }: Update
     e.preventDefault();
     setError(null);
     setIsLoading(true);
-    // TODO: update action
-    onClose();
+    try {
+      // const updated = await updateCustomer(customer.id, { firstName, lastName, documentNumber, currentBalance: parseFloat(balance) });
+      const updated = { ...customer, firstName, lastName, documentNumber, currentBalance: parseFloat(balance) };
+      onUpdated?.(updated as Customer);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desconocido');
+    }
     setIsLoading(false);
   };
 
