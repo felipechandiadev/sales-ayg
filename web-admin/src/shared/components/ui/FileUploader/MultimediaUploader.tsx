@@ -73,13 +73,9 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
         return;
       }
 
-      // Validar tamaño (2MB máximo, igual que avatar)
-      const maxSizeInBytes = 2 * 1024 * 1024;
-      if (file.size > maxSizeInBytes) {
-        console.error(`${file.name}: El archivo excede el límite de 2MB`);
-        if (inputRef.current) inputRef.current.value = "";
-        return;
-      }
+      // No se aplica límite de tamaño en el front para avatar/banner;
+      // el backend se encargará de cualquier restricción adicional.
+      // (antes se imponía un máximo de 2MB, ahora se elimina)
 
       // Limpiar URLs de preview anteriores
       previewUrls.forEach(url => URL.revokeObjectURL(url));
