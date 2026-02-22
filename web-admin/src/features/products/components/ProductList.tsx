@@ -23,6 +23,17 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
   const [_isPending, startTransition] = useTransition();
 
+  // maintain local copy so we can update UI after create/update without navigation
+  const [localProducts, setLocalProducts] = useState<Product[]>(products);
+
+  const handleCreated = (prod: Product) => {
+    setLocalProducts((prev) => [prod, ...prev]);
+  };
+
+  const handleUpdated = (prod: Product) => {
+    setLocalProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)));
+  };
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = e.target.value;
     setSearch(value);
@@ -41,7 +52,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   };
 
   // Filter products by local search
-  const filteredProducts = (Array.isArray(products) ? products : []).filter((product) => {
+  const filteredProducts = (Array.isArray(localProducts) ? localProducts : []).filter((product) => {
     const searchLower = search.toLowerCase();
     // convert category to string for search
     const categoryText =
@@ -87,6 +98,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
               categories={categories}
               units={units}
               dataTestId={`product-card-${product.id}`}
+              onUpdated={handleUpdated}
             />
           ))
         ) : (
@@ -102,6 +114,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
         onClose={() => setOpenCreateDialog(false)}
         categories={categories}
         units={units}
+        onCreated={handleCreated}
       />
     </div>
   );
