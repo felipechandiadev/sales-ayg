@@ -143,42 +143,99 @@ const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({
 
   return (
     <div className={`space-y-4 mt-2 ${className}`}>
-      {/* Preview Container */}
-      <div
-        className={`relative overflow-hidden cursor-pointer ${
-          variant === 'avatar'
-            ? `w-24 h-24 mx-auto rounded-full border-4 border-secondary ${
-                !previewUrl ? 'bg-neutral-100' : ''
-              } ${isDragOver ? 'border-blue-500 bg-blue-50' : ''} flex items-center justify-center`
-            : `border border-border rounded-lg ${aspectRatioClass} ${previewSizeClass} mx-auto ${isDragOver ? 'bg-blue-50' : ''}`
-        }`}
-        onClick={() => fileInputRef.current?.click()}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        {renderPreview()}
-        {allowDragDrop && isDragOver && (
-          <div className="absolute inset-0 bg-blue-500 bg-opacity-50 flex items-center justify-center text-white font-semibold rounded-full">
-            Arrastra aquí
+      {variant === 'avatar' ? (
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className="relative w-24 h-24 mx-auto rounded-full border-4 border-secondary bg-neutral-100 flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors"
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            {previewUrl ? (
+              renderPreview()
+            ) : (
+              <span className="material-symbols-outlined text-secondary" style={{ fontSize: '4rem' }}>
+                person
+              </span>
+            )}
+            {allowDragDrop && isDragOver && (
+              <div className="absolute inset-0 bg-blue-500 bg-opacity-50 flex items-center justify-center text-white font-semibold rounded-full">
+                Arrastra aquí
+              </div>
+            )}
           </div>
-        )}
-      </div>
+          <IconButton
+            icon="add"
+            variant="containedSecondary"
+            onClick={() => fileInputRef.current?.click()}
+            ariaLabel="Seleccionar avatar"
+          />
+        </div>
+      ) : variant === 'banner' ? (
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className="relative w-full max-w-[480px] aspect-video flex items-center justify-center cursor-pointer hover:border-blue-500 transition-colors rounded-lg"
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            {previewUrl ? (
+              renderPreview()
+            ) : (
+              <span className="material-symbols-outlined text-secondary" style={{ fontSize: '4rem' }}>
+                image
+              </span>
+            )}
+            {allowDragDrop && isDragOver && (
+              <div className="absolute inset-0 bg-blue-500 bg-opacity-50 flex items-center justify-center text-white font-semibold rounded-lg">
+                Arrastra aquí
+              </div>
+            )}
+          </div>
+          <IconButton
+            icon="add"
+            variant="containedSecondary"
+            onClick={() => fileInputRef.current?.click()}
+            ariaLabel="Seleccionar imagen"
+          />
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col items-start gap-0.5">
+            {labelText && !previewUrl && (
+              <span className="text-xs font-normal text-foreground leading-none">
+                {labelText}
+              </span>
+            )}
+            <IconButton
+              icon="add"
+              variant="containedSecondary"
+              onClick={() => fileInputRef.current?.click()}
+              ariaLabel="Subir multimedia"
+            />
+          </div>
+          {previewUrl && (
+            <div className={`${previewContainerClass} relative`}>{renderPreview()}</div>
+          )}
+        </>
+      )}
 
+      {/* Error Alert */}
+      {error && <Alert variant="error">{error}</Alert>}
 
-      {/* Buttons */}
-      <div className="flex flex-col items-center gap-1">
-        {/* Optional Label */}
-        {labelText && (
-          <span className="text-xs font-normal text-foreground leading-none">{labelText}</span>
-        )}
-        <IconButton
-          icon={previewUrl ? 'refresh' : 'add'}
-          variant="outlined"
-          onClick={() => fileInputRef.current?.click()}
-        />
-      </div>
-
+      {/* Hidden File Input */}
+      <input
+        id="multimedia-input"
+        ref={fileInputRef}
+        type="file"
+        accept={acceptedTypes.join(',')}
+        onChange={handleInputChange}
+        className="hidden"
+      />
+    </div>
+  );
       {/* Error Alert */}
       {error && <Alert variant="error">{error}</Alert>}
 
