@@ -47,13 +47,6 @@ export default function ProductCard({ product, categories = [], units = [], data
           <div className="text-center mb-2">
             <h3 className="text-lg font-bold text-foreground">{product.name}</h3>
           </div>
-          {product.category && (
-            <div className="w-full flex justify-start mb-1">
-              <Badge variant="primary-outlined" className="mt-1">
-                {product.category}
-              </Badge>
-            </div>
-          )}
 
           {/* Product Description */}
           {product.description && (
@@ -71,11 +64,18 @@ export default function ProductCard({ product, categories = [], units = [], data
             </div>
           </div>
 
-          {product.unitId && (
-            <div className="w-full flex justify-start mb-1">
-              <Badge variant="secondary-outlined" className="mt-1">
-                {units.find((u) => u.id === product.unitId)?.symbol || ''}
-              </Badge>
+          {(product.category || product.unitId) && (
+            <div className="w-full flex items-center gap-2 mb-1">
+              {product.category && (
+                <Badge variant="primary-outlined" className="mt-1">
+                  {product.category}
+                </Badge>
+              )}
+              {product.unitId && (
+                <Badge variant="secondary-outlined" className="mt-1">
+                  {units.find((u) => u.id === product.unitId)?.symbol || ''}
+                </Badge>
+              )}
             </div>
           )}
         </div>
