@@ -20,7 +20,7 @@ interface UpdateProductDialogProps {
   onUpdated?: (prod: Product) => void;
 }
 
-export default function UpdateProductDialog({ open, onClose, product, categories = [], units = [] }: UpdateProductDialogProps) {
+export default function UpdateProductDialog({ open, onClose, product, categories = [], units = [], onUpdated }: UpdateProductDialogProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
