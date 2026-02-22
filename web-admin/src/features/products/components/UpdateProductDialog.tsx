@@ -48,7 +48,12 @@ export default function UpdateProductDialog({ open, onClose, product, categories
       setName(product.name);
       setDescription(product.description || '');
       setPrice(product.price.toString());
-      setCategory(product.category || '');
+      // product.category may be id or object
+      if (typeof product.category === 'object' && product.category !== null) {
+        setCategory((product.category as { id: string; name: string }).id);
+      } else {
+        setCategory((product.category as string) || '');
+      }
       setUnitId(product.unitId || '');
       setImageFile(null);
       setError(null);
