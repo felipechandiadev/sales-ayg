@@ -7,7 +7,7 @@ export interface MultimediaUpdaterProps {
   acceptedTypes?: string[];
   maxSize?: number;
   aspectRatio?: '1:1' | '16:9' | '9:16';
-  variant?: 'default' | 'avatar';
+  variant?: 'default' | 'avatar' | 'banner';
   allowDragDrop?: boolean;
   className?: string;
   previewSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
