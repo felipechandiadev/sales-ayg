@@ -173,7 +173,7 @@ const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({
           <span className="text-xs font-normal text-foreground leading-none">{labelText}</span>
         )}
         <IconButton
-          icon="refresh"
+          icon={previewUrl ? 'refresh' : 'add'}
           variant="outlined"
           onClick={() => fileInputRef.current?.click()}
         />
