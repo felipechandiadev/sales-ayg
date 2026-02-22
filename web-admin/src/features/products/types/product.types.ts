@@ -24,6 +24,6 @@ export interface UpdateProductDTO {
   description?: string;
   price?: number;
   unitId?: string;
-  category?: string;
+  categoryId?: string;
   imageUrl?: string;
 }
