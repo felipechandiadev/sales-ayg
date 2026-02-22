@@ -43,10 +43,15 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   // Filter products by local search
   const filteredProducts = (Array.isArray(products) ? products : []).filter((product) => {
     const searchLower = search.toLowerCase();
+    // convert category to string for search
+    const categoryText =
+      typeof product.category === 'object'
+        ? (product.category as { id: string; name: string }).name
+        : (product.category as string) || '';
     return (
       product.name.toLowerCase().includes(searchLower) ||
       (product.description?.toLowerCase().includes(searchLower) ?? false) ||
-      (product.category?.toLowerCase().includes(searchLower) ?? false)
+      categoryText.toLowerCase().includes(searchLower)
     );
   });
 
