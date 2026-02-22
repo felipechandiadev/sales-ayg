@@ -68,7 +68,7 @@ export default function ProductCard({ product, categories = [], units = [], data
             <div className="w-full flex items-center gap-2 mb-1">
               {product.category && (
                 <Badge variant="primary-outlined" className="mt-1">
-                  {product.category}
+                  {categories.find((c) => c.id === product.category)?.name || product.category}
                 </Badge>
               )}
               {product.unitId && (
