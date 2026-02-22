@@ -17,7 +17,7 @@ interface ProductCardProps {
   onUpdated?: (prod: Product) => void;
 }
 
-export default function ProductCard({ product, categories = [], units = [], dataTestId }: ProductCardProps) {
+export default function ProductCard({ product, categories = [], units = [], dataTestId, onUpdated }: ProductCardProps) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
 
