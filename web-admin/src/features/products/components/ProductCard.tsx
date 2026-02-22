@@ -14,6 +14,7 @@ interface ProductCardProps {
   categories?: Category[];
   units?: Unit[];
   dataTestId?: string;
+  onUpdated?: (prod: Product) => void;
 }
 
 export default function ProductCard({ product, categories = [], units = [], dataTestId }: ProductCardProps) {
@@ -117,6 +118,10 @@ export default function ProductCard({ product, categories = [], units = [], data
         product={product}
         categories={categories}
         units={units}
+        onUpdated={(updated) => {
+          setOpenUpdateDialog(false);
+          onUpdated?.(updated);
+        }}
       />
     </>
   );
