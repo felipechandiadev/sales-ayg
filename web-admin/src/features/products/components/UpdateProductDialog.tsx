@@ -6,7 +6,7 @@ import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
-import MultimediaUpdater from '@/shared/components/ui/FileUploader/MultimediaUpdater';
+import MultimediaUploader from '@/shared/components/ui/FileUploader/MultimediaUploader';
 import { Product, UpdateProductDTO } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
@@ -161,9 +161,12 @@ export default function UpdateProductDialog({ open, onClose, product, categories
                 />
               </div>
             )}
-            <MultimediaUpdater
-              onFileChange={(file) => setImageFile(file || null)}
-              variant="avatar"
+            <MultimediaUploader
+              uploadPath="products"
+              onChange={(files) => setImageFile(files[0] || null)}
+              variant="banner"
+              accept="image/*"
+              maxFiles={1}
             />
           </div>
 
