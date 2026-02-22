@@ -1,4 +1,5 @@
 import { IsString, IsNumber, IsUUID, IsOptional, Length, Min, IsNotEmpty } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateProductDto {
     @IsString()
@@ -9,6 +10,7 @@ export class CreateProductDto {
     @IsString()
     description?: string; // Descripción opcional
 
+    @Type(() => Number)
     @IsNumber()
     @Min(0.01)
     price!: number; // Precio del producto

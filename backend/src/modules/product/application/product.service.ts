@@ -69,7 +69,9 @@ export class ProductService {
                 active: true,
             } as Partial<Product>);
 
-            return await this.productRepo.save(product);
+            const saved = await this.productRepo.save(product);
+            // reload to include relations (unit + category)
+            return this.findOne(saved.id);
         } catch (error) {
             if (error instanceof QueryFailedError) {
                 if (error.driverError?.code === 'ER_DUP_ENTRY' || error.message.includes('Duplicate entry')) {
@@ -82,14 +84,14 @@ export class ProductService {
 
     async findAll(): Promise<Product[]> {
         return this.productRepo.find({
-            relations: ['unit'],
+            relations: ['unit', 'category'],
         });
     }
 
     async findOne(id: string): Promise<Product> {
         const product = await this.productRepo.findOne({
             where: { id },
-            relations: ['unit'],
+            relations: ['unit', 'category'],
         });
         if (!product) {
             throw new NotFoundException('Producto no encontrado');
@@ -104,7 +106,9 @@ export class ProductService {
     ): Promise<Product> {
         const product = await this.findOne(id);
 
-        // Verificar que la unidad exista si se proporciona
+        // Verificar que la unidad exista si se proporciona (null/undefined
+        // means no change; we don't allow clearing the unit since every
+        // product must have a unit)
         if (updateDto.unitId) {
             const unit = await this.unitRepo.findOne({
                 where: { id: updateDto.unitId },
@@ -138,11 +142,38 @@ export class ProductService {
             }
         }
 
+        // normalize empty-string markers from the client into real nulls so
+        // that clearing a category or description works via the "allowClear"
+        // selects.  when using multipart/form-data we receive '' for these
+        // fields, which would otherwise fail UUID validation or simply be
+        // ignored by Object.assign.  converting early avoids further
+        // confusion.
+        if ('categoryId' in updateDto && updateDto.categoryId === '') {
+            updateDto.categoryId = null;
+        }
+        if ('description' in updateDto && updateDto.description === '') {
+            updateDto.description = null;
+        }
+
+        // if the caller provided a new categoryId (including null) we must
+        // update the relation object as well.  Otherwise `product.category`
+        // remains the old entity and TypeORM will ignore the changed fk when
+        // saving.  set a minimal stub object so the relationship is replaced.
+        if ('categoryId' in updateDto) {
+            if (updateDto.categoryId) {
+                product.category = { id: updateDto.categoryId } as any;
+            } else {
+                product.category = null as any;
+            }
+        }
+
         // Actualizar campos
         Object.assign(product, updateDto);
 
         try {
-            return await this.productRepo.save(product);
+            const saved = await this.productRepo.save(product);
+            // reload to ensure relations are current
+            return this.findOne(saved.id);
         } catch (error) {
             if (error instanceof QueryFailedError) {
                 if (error.driverError?.code === 'ER_DUP_ENTRY' || error.message.includes('Duplicate entry')) {

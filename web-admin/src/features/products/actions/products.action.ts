@@ -148,33 +148,36 @@ export async function updateProductAction(
 
     const { id, ...updateData } = productData;
 
-    let response;
+    // always use FormData for updates so that the NestJS FileInterceptor can
+    // parse the body regardless of whether an image is sent.  previously we
+    // sent JSON when no file was provided which meant the interceptor would
+    // ignore the payload and updateDto arrived empty on the server.  this was
+    // causing cases where a category change or other field modifications would
+    // silently not persist.
+    const formData = new FormData();
+    Object.entries(updateData).forEach(([key, value]) => {
+      // include every key except undefined; null and empty string are valid
+      // signals (null==clear relation, ''==clear text)
+      if (value === undefined) return;
+      // convert null to empty string because FormData cannot carry real null
+      formData.append(key, value === null ? '' : String(value));
+    });
     if (file) {
-      // send as multipart with file
-      const formData = new FormData();
-      Object.entries(updateData).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          formData.append(key, String(value));
-        }
-      });
       formData.append('image', file);
-      response = await fetch(`${API_URL}/products/${id}`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${session.user.accessToken}`,
-        },
-        body: formData,
-      });
-    } else {
-      response = await fetch(`${API_URL}/products/${id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.user.accessToken}`,
-        },
-        body: JSON.stringify(updateData),
-      });
     }
+
+    // debug log in case we need to inspect the outgoing request during
+    // development
+    // console.log('updateProductAction sending formData', Object.fromEntries(formData.entries()));
+
+    const response = await fetch(`${API_URL}/products/${id}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${session.user.accessToken}`,
+        // don't set Content-Type; browser will add multipart boundary
+      },
+      body: formData,
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -184,7 +187,8 @@ export async function updateProductAction(
 
     const data = await response.json();
     revalidatePath('/admin/catalog/products');
-    return { success: true, data };
+    // backend returns { data: Product, timestamp: string }
+    return { success: true, data: data.data };
   } catch (error) {
     console.error('Error in updateProductAction:', error);
     return {

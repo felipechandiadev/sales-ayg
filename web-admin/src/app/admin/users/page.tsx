@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { getUsers } from '@/features/users/actions/users.action';
 import UserList from '@/features/users/components/UserList';

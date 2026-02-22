@@ -74,16 +74,28 @@ export default function UpdateProductDialog({ open, onClose, product, categories
     }
 
     try {
+      // build payload explicitly so we can send empty values when the user
+      // wants to clear a field.  the backend will convert '' into null.
       const data: UpdateProductDTO = {
         id: product.id,
         name,
-        description: description || undefined,
+        // always include description (even empty) so user can clear it
+        description: description,
         price: parseFloat(price),
-        categoryId: category || undefined,
-        unitId: unitId || undefined,
+        // when category is cleared we store '' instead of undefined so that
+        // the interceptor sees the key; backend treats '' as null and
+        // removes the relation.
+        categoryId: category === '' ? '' : category,
+        unitId: unitId || undefined, // unit can't be removed
       };
 
+      console.log('UpdateProductDialog submitting data', data, imageFile);
       const result = await updateProductAction(data, imageFile || undefined);
+      console.log('UpdateProductDialog result', result);
+      // also log the updated product reference for clarity
+      if (result.data) {
+        console.log('Updated product from API', JSON.stringify(result.data));
+      }
 
       if (!result.success) {
         setError(result.error || 'Error al actualizar producto');

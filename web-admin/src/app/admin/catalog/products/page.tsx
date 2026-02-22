@@ -9,10 +9,13 @@ export const metadata = {
   description: 'Administra los productos del sistema',
 };
 
-export default async function ProductsPage({ searchParams }: { searchParams: { search?: string } }) {
+export default async function ProductsPage({ searchParams }: { searchParams: any }) {
   try {
+    // searchParams is a promise in Next.js 13+; unwrap it first
+    const sp = await searchParams;
+
     const [prodRes, catRes, unitRes] = await Promise.all([
-      getProducts(searchParams.search),
+      getProducts(sp.search),
       getCategories(),
       getUnits(),
     ]);

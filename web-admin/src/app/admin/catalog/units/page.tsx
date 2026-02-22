@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { getUnits } from '@/features/units/actions/units.action';
 import UnitList from '@/features/units/components/UnitList';

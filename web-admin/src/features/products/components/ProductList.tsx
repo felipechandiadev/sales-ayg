@@ -31,7 +31,12 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   };
 
   const handleUpdated = (prod: Product) => {
-    setLocalProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)));
+    console.log('ProductList.handleUpdated called with', prod);
+    setLocalProducts((prev) => {
+      const updated = prev.map((p) => (p.id === prod.id ? prod : p));
+      console.log('ProductList.localProducts after update', updated);
+      return updated;
+    });
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

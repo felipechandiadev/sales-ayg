@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { getCategories } from '@/features/categories/actions/categories.action';
 import CategoryList from '@/features/categories/components/CategoryList';

@@ -29,14 +29,17 @@ export const dynamic = "force-dynamic";
 
 export default function CatalogLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ActiveTabProvider>
-      <div>
-
-        <CatalogTabs />
-        <Suspense fallback={<div>Cargando...</div>}>
+    // wrap the entire client block in a suspense boundary.  ActiveTabProvider
+    // uses `useSearchParams()` internally, which Next requires to be
+    // rendered within a <Suspense> when doing server pre‑render checks.  This
+    // was the source of the earlier build-time warning on "/admin/catalog".
+    <Suspense fallback={<div>Cargando...</div>}>
+      <ActiveTabProvider>
+        <div>
+          <CatalogTabs />
           {children}
-        </Suspense>
-      </div>
-    </ActiveTabProvider>
+        </div>
+      </ActiveTabProvider>
+    </Suspense>
   );
 }
