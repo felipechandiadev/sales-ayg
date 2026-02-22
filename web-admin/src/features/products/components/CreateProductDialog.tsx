@@ -15,6 +15,7 @@ interface CreateProductDialogProps {
   onClose: () => void;
   categories: Category[];
   units: Unit[];
+  onCreated?: (prod: Product) => void;
 }
 
 export default function CreateProductDialog({ open, onClose, categories, units }: CreateProductDialogProps) {
@@ -70,6 +71,11 @@ export default function CreateProductDialog({ open, onClose, categories, units }
       if (!result.success) {
         setError(result.error || 'Error al crear producto');
         return;
+      }
+
+      // notify list
+      if (result.data) {
+        onCreated?.(result.data);
       }
 
       // Reset form and close
