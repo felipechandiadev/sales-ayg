@@ -9,6 +9,7 @@ import Alert from '@/shared/components/ui/Alert/Alert';
 import MultimediaUploader from '@/shared/components/ui/FileUploader/MultimediaUploader';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
+import { Product } from '../types/product.types';
 
 interface CreateProductDialogProps {
   open: boolean;
