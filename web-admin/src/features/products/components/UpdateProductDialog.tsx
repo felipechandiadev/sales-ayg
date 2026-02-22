@@ -73,7 +73,7 @@ export default function UpdateProductDialog({ open, onClose, product, categories
         name,
         description: description || undefined,
         price: parseFloat(price),
-        category: category || undefined,
+        categoryId: category || undefined,
         unitId: unitId || undefined,
       };
 
