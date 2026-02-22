@@ -19,7 +19,7 @@ interface CreateProductDialogProps {
   onCreated?: (prod: Product) => void;
 }
 
-export default function CreateProductDialog({ open, onClose, categories, units }: CreateProductDialogProps) {
+export default function CreateProductDialog({ open, onClose, categories, units, onCreated }: CreateProductDialogProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
