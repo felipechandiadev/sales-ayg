@@ -17,6 +17,7 @@ interface UpdateProductDialogProps {
   product: Product;
   categories?: Category[];
   units?: Unit[];
+  onUpdated?: (prod: Product) => void;
 }
 
 export default function UpdateProductDialog({ open, onClose, product, categories = [], units = [] }: UpdateProductDialogProps) {
@@ -89,6 +90,10 @@ export default function UpdateProductDialog({ open, onClose, product, categories
         return;
       }
 
+      // notify parent list of updated product
+      if (result.data) {
+        onUpdated?.(result.data);
+      }
       onClose();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Error desconocido';
