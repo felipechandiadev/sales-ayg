@@ -48,6 +48,24 @@ const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({
     'xl': 'max-w-96 max-h-96',
   } as const)[previewSize || 'md'] || 'max-w-48 max-h-48';
 
+  const getPreviewSizeClasses = () => {
+    switch (previewSize) {
+      case 'xs':
+        return 'w-full max-w-[120px] mx-auto';
+      case 'sm':
+        return 'w-full max-w-[180px] mx-auto';
+      case 'lg':
+        return 'w-full max-w-[320px] mx-auto';
+      case 'xl':
+        return 'w-full max-w-[420px] mx-auto';
+      case 'md':
+      default:
+        return 'w-full';
+    }
+  };
+
+  const previewContainerClass = getPreviewSizeClasses();
+
   const validateFile = (file: File): boolean => {
     if (!acceptedTypes.some((type: string) => file.type.match(type))) {
       setError(`Tipo de archivo no permitido. Permitidos: ${acceptedTypes.join(', ')}`);
@@ -166,7 +184,7 @@ const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({
             )}
           </div>
           <IconButton
-            icon="add"
+            icon={previewUrl ? 'refresh' : 'add'}
             variant="containedSecondary"
             onClick={() => fileInputRef.current?.click()}
             ariaLabel="Seleccionar avatar"
@@ -195,7 +213,7 @@ const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({
             )}
           </div>
           <IconButton
-            icon="add"
+            icon={previewUrl ? 'refresh' : 'add'}
             variant="containedSecondary"
             onClick={() => fileInputRef.current?.click()}
             ariaLabel="Seleccionar imagen"
@@ -222,20 +240,6 @@ const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({
         </>
       )}
 
-      {/* Error Alert */}
-      {error && <Alert variant="error">{error}</Alert>}
-
-      {/* Hidden File Input */}
-      <input
-        id="multimedia-input"
-        ref={fileInputRef}
-        type="file"
-        accept={acceptedTypes.join(',')}
-        onChange={handleInputChange}
-        className="hidden"
-      />
-    </div>
-  );
       {/* Error Alert */}
       {error && <Alert variant="error">{error}</Alert>}
 
