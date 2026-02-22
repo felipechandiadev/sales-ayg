@@ -4,7 +4,8 @@ export interface Product {
   description?: string;
   price: number;
   unitId: string;
-  category?: string;
+  // backend may include relation object; store either id or object
+  category?: string | { id: string; name: string };
   imageUrl?: string;
   createdAt?: string;
   updatedAt?: string;
