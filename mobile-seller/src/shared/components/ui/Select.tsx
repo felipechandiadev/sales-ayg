@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Picker } from '@react-native-picker/picker';

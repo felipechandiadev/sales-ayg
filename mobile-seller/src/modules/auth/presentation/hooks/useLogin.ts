@@ -1,5 +1,3 @@
-'use client';
-
 import { useMutation } from '@tanstack/react-query';
 import { authService, LoginDto, LoginResponse } from '../../application/auth.service';
 import { useAuthStore } from '@/shared/store/auth.store';

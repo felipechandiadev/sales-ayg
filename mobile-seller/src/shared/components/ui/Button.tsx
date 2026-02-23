@@ -1,5 +1,3 @@
-'use client';
-
 import { TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
 import React from 'react';
 
