@@ -637,6 +637,7 @@ Gestiona el catálogo de productos con información de precios, unidades de medi
   "name": "Arroz Grado 1 - Selección Especial",
   "description": "Arroz de excelente calidad, apto para consumo directo",
   "sku": "ARZ-G1-SS",
+  "barcode": "1234567890123",
   "pricePerUnit": 1250.50,
   "unitId": "550e8400-e29b-41d4-a716-446655440000",
   "image": [archivo binario]
@@ -651,6 +652,7 @@ Gestiona el catálogo de productos con información de precios, unidades de medi
     "name": "Arroz Grado 1 - Selección Especial",
     "description": "Arroz de excelente calidad, apto para consumo directo",
     "sku": "ARZ-G1-SS",
+    "barcode": "1234567890123",
     "pricePerUnit": 1250.50,
     "unit": {
       "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -683,6 +685,7 @@ Gestiona el catálogo de productos con información de precios, unidades de medi
     "name": "Arroz Grado 1 - Selección Especial",
     "description": "Arroz de excelente calidad, apto para consumo directo",
     "sku": "ARZ-G1-SS",
+    "barcode": "1234567890123",
     "pricePerUnit": 1250.50,
     "unit": {
       "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -705,11 +708,18 @@ Gestiona el catálogo de productos con información de precios, unidades de medi
 {
   "name": "Arroz Grado 1 Premium",
   "pricePerUnit": 1350.00,
+  "barcode": "9999999999999",      
   "image": [archivo binario opcional]
 }
 ```
 
+**Campos adicionales:**
+- `barcode` (string opcional) para actualizar el código de barras.
+
 **Nota:** Si se proporciona una nueva imagen, la anterior se elimina automáticamente de Cloudflare R2.
+
+**Campos adicionales:**
+- `barcode` (string opcional): código de barras del producto.
 
 #### DELETE /products/:id
 **Eliminación lógica del producto**
@@ -1263,6 +1273,89 @@ Motor transaccional para operaciones financieras con contabilidad por doble part
       "id": "uuid-commitment",
       "dueDate": "2026-03-01",
       "amount": 297500,
+---
+
+### GET /transactions/pending-payments-summary
+**Propósito:** Resumen agrupado por cliente de deudas pendientes (total y próxima fecha de vencimiento).
+
+**Respuesta (200):**
+```json
+{
+  "data": [
+    {
+      "customerId": "uuid-cliente",
+      "customerName": "Cliente Ejemplo",
+      "totalPending": 450000,
+      "nextDue": "2026-03-10T00:00:00Z"
+    }
+  ],
+  "timestamp": "2026-02-23T15:00:00.000Z"
+}
+```
+
+---
+
+### GET /transactions/sales-summary?from=YYYY-MM-DD
+**Propósito:** Resumen de monto total de ventas por día a partir de la fecha indicada.
+
+**Respuesta (200):**
+```json
+{
+  "data": [
+    { "date": "2026-02-23", "total": 1250000 }
+  ],
+  "timestamp": "2026-02-23T15:01:00.000Z"
+}
+```
+
+---
+
+### GET /products/barcode/:code
+**Propósito:** Buscar un producto activo por su código de barras.
+
+**Respuesta (200):**
+```json
+{
+  "data": null | { "id": "uuid", "name": "Arroz" },
+  "timestamp": "..."
+}
+```
+---
+
+### GET /transactions/sale-orders
+**Propósito:** Obtener todas las notas de venta (tipo `SALE_ORDER`) en orden descendente.
+
+**Respuesta (200):**
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "documentNumber": "NV-000123",
+      "type": "SALE_ORDER",
+      "amount": 150000,
+      "customer": { "id": "...", "name": "Cliente" },
+      "user": { "id": "...", "name": "Vendedor" },
+      "createdAt": "2026-02-23T12:00:00Z"
+    }
+  ],
+  "timestamp": "2026-02-23T12:01:00.000Z"
+}
+```
+
+---
+
+### GET /transactions/sales
+**Propósito:** Obtener todas las ventas confirmadas (`SALE`).
+
+**Respuesta (200):** similar al endpoint anterior pero con `type: SALE`.
+
+---
+
+### GET /transactions/credit-notes
+**Propósito:** Obtener todas las notas de crédito (`CREDIT_NOTE`) emitidas.
+
+**Respuesta (200):** similar al anterior con `type: CREDIT_NOTE`.
       "status": "PENDING",
       "paymentMethod": "CHECK",
       "referenceNumber": "12345678",

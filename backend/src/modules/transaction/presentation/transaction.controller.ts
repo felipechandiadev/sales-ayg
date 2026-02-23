@@ -6,12 +6,15 @@ import {
     Param,
     UseGuards,
     ParseUUIDPipe,
+    Query,
 } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
+import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
 import { CreateSaleDto } from '../application/dto/create-sale.dto';
 import { CreatePaymentDto } from '../application/dto/create-payment.dto';
 import { VoidTransactionDto } from '../application/dto/void-transaction.dto';
+import { CreateCreditNoteDto } from '../application/dto/create-credit-note.dto';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 
 @Controller('transactions')
@@ -68,6 +71,18 @@ export class TransactionController {
     }
 
     /**
+     * POST /transactions/credit-note
+     * Emite una nota de crédito (devolución)
+     */
+    @Post('credit-note')
+    async createCreditNote(@Body() dto: CreateCreditNoteDto) {
+        return {
+            data: await this.transactionService.createCreditNote(dto),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
      * GET /transactions
      * Lista todas las transacciones
      */
@@ -117,5 +132,56 @@ export class TransactionController {
             data: await this.transactionService.getPendingDebts(customerId),
             timestamp: new Date().toISOString(),
         };
+    }
+
+    /**
+     * GET /transactions/sale-orders
+     * Lista notas de venta (borradores)
+     */
+    @Get('sale-orders')
+    async getSaleOrders() {
+        const data = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+        return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/sales
+     * Lista ventas confirmadas
+     */
+    @Get('sales')
+    async getSales() {
+        const data = await this.transactionService.findByType(TransactionType.SALE);
+        return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/credit-notes
+     * Lista notas de crédito emitidas
+     */
+    @Get('credit-notes')
+    async getCreditNotes() {
+        const data = await this.transactionService.findByType(TransactionType.CREDIT_NOTE);
+        return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/pending-payments-summary
+     * Resumen total por cliente de deudas pendientes.
+     */
+    @Get('pending-payments-summary')
+    async pendingPaymentsSummary() {
+        const data = await this.transactionService.getPendingPaymentsSummary();
+        return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/sales-summary
+     * Ventas por día desde la fecha indicada (query param `from`).
+     */
+    @Get('sales-summary')
+    async salesSummary(@Query('from') from: string) {
+        const date = from ? new Date(from) : new Date();
+        const data = await this.transactionService.getSalesSummary(date);
+        return { data, timestamp: new Date().toISOString() };
     }
 }

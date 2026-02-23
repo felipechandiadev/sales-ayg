@@ -53,6 +53,16 @@ export class ProductController {
         };
     }
 
+    /**
+     * GET /products/barcode/:code
+     * Buscar producto por código de barras.
+     */
+    @Get('barcode/:code')
+    async findByBarcode(@Param('code') code: string) {
+        const data = await this.productService.findByBarcode(code);
+        return { data, timestamp: new Date().toISOString() };
+    }
+
     @Patch(':id')
     @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))

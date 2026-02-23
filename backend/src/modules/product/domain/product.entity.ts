@@ -59,6 +59,10 @@ export class Product {
     @Column({ type: 'varchar', nullable: true })
     imageKey?: string; // Nombre del archivo en el bucket (para borrarlo o editarlo)
 
+    // Código de barras del producto. Se almacena como string único opcional
+    @Column({ type: 'varchar', length: 100, unique: true, nullable: true })
+    barcode?: string;
+
     @Column({ type: 'boolean', default: true })
     active!: boolean;
 

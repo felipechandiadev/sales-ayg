@@ -251,6 +251,7 @@ Customer (N) ──── (1) User (assignedSeller)
 | name | varchar(255) | No | No | Nombre del producto (ej: "Arroz Grado 1 - Selección Especial") |
 | description | text | Sí | No | Descripción detallada del producto |
 | sku | varchar(50) | No | Sí | Código único de producto para inventario |
+| barcode | varchar(100) | Sí | Sí | Código de barras escaneable (opcional) |
 | pricePerUnit | decimal(12,2) | No | No | Precio basado en la unidad de medida (default: 0) |
 | unitId | UUID (FK) | No | No | Referencia a la unidad de medida (Kg, Saco 25kg, etc.) |
 | imageUrl | varchar | Sí | No | URL pública de la imagen en Cloudflare R2 (ej: https://r2.example.com/products/...) |

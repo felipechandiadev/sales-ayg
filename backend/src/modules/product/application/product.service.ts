@@ -66,6 +66,7 @@ export class ProductService {
                 categoryId: createDto.categoryId,
                 imageUrl: imageData.url || null,
                 imageKey: imageData.key || null,
+                barcode: (createDto as any).barcode ?? null,
                 active: true,
             } as Partial<Product>);
 
@@ -88,6 +89,13 @@ export class ProductService {
         });
     }
 
+    async findByBarcode(barcode: string): Promise<Product | null> {
+        return this.productRepo.findOne({
+            where: { barcode, active: true },
+            relations: ['unit', 'category'],
+        });
+    }
+
     async findOne(id: string): Promise<Product> {
         const product = await this.productRepo.findOne({
             where: { id },
@@ -104,6 +112,10 @@ export class ProductService {
         updateDto: UpdateProductDto,
         imageFile?: any,
     ): Promise<Product> {
+        // allow barcode update as well (updateDto may contain it)
+        if ('barcode' in updateDto && updateDto.barcode !== undefined) {
+            // nothing special to do here, repository.save will handle field
+        }
         const product = await this.findOne(id);
 
         // Verificar que la unidad exista si se proporciona (null/undefined

@@ -15,7 +15,8 @@ import { CreateSaleDto } from './dto/create-sale.dto';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { VoidTransactionDto } from './dto/void-transaction.dto';
 import { AccountCodes, VAT_RATE } from '@shared/constants/account-codes';
-import { TransactionType, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
+import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
+import { CreateCreditNoteDto } from './dto/create-credit-note.dto';
 
 @Injectable()
 export class TransactionService {
@@ -76,6 +77,7 @@ export class TransactionService {
             const transaction = manager.getRepository(Transaction).create({
                 documentNumber,
                 type: TransactionType.SALE_ORDER,
+                status: TransactionStatus.OPEN,
                 customerId: dto.customerId,
                 userId: dto.userId,
                 amount: dto.amount,
@@ -115,6 +117,7 @@ export class TransactionService {
             const transaction = manager.getRepository(Transaction).create({
                 documentNumber,
                 type: TransactionType.SALE,
+                status: TransactionStatus.PENDING,
                 customerId: dto.customerId,
                 userId: dto.userId,
                 amount: dto.amount,
@@ -246,6 +249,7 @@ export class TransactionService {
             const transaction = manager.getRepository(Transaction).create({
                 documentNumber,
                 type: TransactionType.CUSTOMER_PAYMENT,
+                status: TransactionStatus.PAID,
                 customerId: dto.customerId,
                 userId: dto.userId,
                 amount: dto.amount,
@@ -386,6 +390,75 @@ export class TransactionService {
     }
 
     /**
+     * Crea una nota de crédito para una venta existente
+     */
+    async createCreditNote(dto: CreateCreditNoteDto): Promise<Transaction> {
+        return this.dataSource.transaction(async (manager) => {
+            const original = await manager
+                .getRepository(Transaction)
+                .findOne({ where: { id: dto.originalTransactionId }, relations: ['customer'] });
+            if (!original) throw new NotFoundException('Transacción original no encontrada');
+            if (original.type !== TransactionType.SALE) {
+                throw new BadRequestException('Sólo se puede generar nota de crédito sobre ventas');
+            }
+            if (dto.amount > original.amount) {
+                throw new BadRequestException('Monto de nota excede monto de la venta');
+            }
+            // generar documento
+            const documentNumber = await this.generateDocumentNumber('NC', manager);
+            const credit = manager.getRepository(Transaction).create({
+                documentNumber,
+                type: TransactionType.CREDIT_NOTE,
+                status: TransactionStatus.PAID,
+                customerId: original.customerId,
+                userId: original.userId,
+                amount: dto.amount,
+                metadata: { reason: dto.reason },
+                relatedTransactionId: original.id,
+            });
+            const saved = await manager.getRepository(Transaction).save(credit);
+            // asientos contables: debitar ventas+IVA, acreditar cuentas por cobrar
+            const net = dto.amount / (1 + VAT_RATE);
+            const tax = dto.amount - net;
+            const entries = [];
+            entries.push(
+                manager.getRepository(Ledger).create({
+                    accountCode: AccountCodes.SALES,
+                    debit: net,
+                    credit: 0,
+                    transactionId: saved.id,
+                    description: `NC ${documentNumber}`,
+                }),
+            );
+            entries.push(
+                manager.getRepository(Ledger).create({
+                    accountCode: AccountCodes.VAT_PAYABLE,
+                    debit: tax,
+                    credit: 0,
+                    transactionId: saved.id,
+                    description: `NC IVA ${documentNumber}`,
+                }),
+            );
+            entries.push(
+                manager.getRepository(Ledger).create({
+                    accountCode: AccountCodes.ACCOUNTS_RECEIVABLE,
+                    debit: 0,
+                    credit: dto.amount,
+                    transactionId: saved.id,
+                    customerId: original.customerId,
+                    description: `NC aplicado ${documentNumber}`,
+                }),
+            );
+            await manager.getRepository(Ledger).save(entries);
+            // ajustar saldo cliente
+            const cust = original.customer;
+            cust.currentBalance = (cust.currentBalance ?? 0) - dto.amount;
+            await manager.getRepository(Customer).save(cust);
+            return saved;
+        });
+    }
+
+    /**
      * Obtiene el estado de cuenta de un cliente (reconstruido desde Ledger)
      */
     async getCustomerStatement(customerId: string): Promise<{
@@ -449,6 +522,17 @@ export class TransactionService {
     }
 
     /**
+     * Lista transacciones filtradas por tipo
+     */
+    async findByType(type: TransactionType): Promise<Transaction[]> {
+        return await this.transactionRepo.find({
+            where: { type },
+            relations: ['customer', 'user'],
+            order: { createdAt: 'DESC' },
+        });
+    }
+
+    /**
      * Obtiene una transacción específica con todas sus relaciones
      */
     async findOne(id: string): Promise<Transaction> {
@@ -475,5 +559,46 @@ export class TransactionService {
             relations: ['transaction', 'transaction.customer'],
             order: { dueDate: 'ASC' },
         });
+    }
+
+    /**
+     * Resumen de deudas pendientes por cliente (para dashboard).
+     */
+    async getPendingPaymentsSummary(): Promise<
+        Array<{ customerId: string; customerName: string; totalPending: number; nextDue: Date }>
+    > {
+        const rows = await this.debtRepo
+            .createQueryBuilder('d')
+            .select('d.customerId', 'customerId')
+            .addSelect('c.name', 'customerName')
+            .addSelect('SUM(d.amount)', 'totalPending')
+            .addSelect('MIN(d.dueDate)', 'nextDue')
+            .innerJoin('d.transaction', 't')
+            .innerJoin('t.customer', 'c')
+            .where('d.status = :status', { status: DebtStatus.PENDING })
+            .groupBy('d.customerId')
+            .addGroupBy('c.name')
+            .getRawMany();
+
+        return rows.map((r) => ({
+            customerId: r.customerId,
+            customerName: r.customerName,
+            totalPending: parseFloat(r.totalPending),
+            nextDue: new Date(r.nextDue),
+        }));
+    }
+
+    /**
+     * Aggregate sales totals per day (simple report).
+     */
+    async getSalesSummary(byDate: Date): Promise<{ date: string; total: number }[]> {
+        const qb = this.transactionRepo.createQueryBuilder('t');
+        qb.select("DATE(t.createdAt)", 'date')
+            .addSelect('SUM(t.amount)', 'total')
+            .where('t.type = :type', { type: TransactionType.SALE })
+            .andWhere('t.createdAt >= :start', { start: byDate.toISOString() })
+            .groupBy("DATE(t.createdAt)");
+        const rows = await qb.getRawMany();
+        return rows.map((r) => ({ date: r.date, total: parseFloat(r.total) }));
     }
 }

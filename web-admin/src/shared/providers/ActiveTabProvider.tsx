@@ -13,7 +13,17 @@ const ActiveTabContext = createContext<ActiveTabContextProps | undefined>(undefi
 export function ActiveTabProvider({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(tabParam || 'products');
+  const defaultTab =
+    tabParam ||
+    (typeof window !== 'undefined' &&
+    (window.location.pathname.includes('/admin/accounting') ||
+      window.location.pathname.includes('/admin/sales'))
+      ? // choose first tab depending on section
+        window.location.pathname.includes('/admin/accounting')
+        ? 'accounts-receivable'
+        : 'sale-notes'
+      : 'products');
+  const [activeTab, setActiveTab] = useState(defaultTab);
 
   return (
     <ActiveTabContext.Provider value={{ activeTab, setActiveTab }}>

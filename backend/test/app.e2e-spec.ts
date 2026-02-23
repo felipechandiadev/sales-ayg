@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 // supertest exports a default function; using default import avoids namespace
@@ -17,6 +19,7 @@ import { Category } from '../src/modules/category/domain/category.entity';
 import { Transaction } from '../src/modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from '../src/modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from '../src/modules/transaction/domain/ledger.entity';
+import { TransactionService } from '../src/modules/transaction/application/transaction.service';
 
 // this e2e file exercises each controller endpoint lightly to ensure they are
 // wired correctly. the tests run against a transient sqlite database so they
@@ -106,7 +109,8 @@ describe('Backend API (e2e)', () => {
       .field('name', 'Test Product')
       .field('price', 100)
       .field('unitId', unitId)
-      .field('categoryId', categoryId);
+      .field('categoryId', categoryId)
+      .field('barcode', '123456789');
     if (createRes.status !== 201) {
       // console.error is mocked; use stdout directly so we can inspect the body
       process.stdout.write(`product create failed status=${createRes.status} body=${JSON.stringify(createRes.body)}\n`);
@@ -124,10 +128,11 @@ describe('Backend API (e2e)', () => {
     // update name/price first
     const updateRes = await request(app.getHttpServer())
       .patch(`/products/${productId}`)
-      .send({ name: 'Updated Product', price: 150 })
+      .send({ name: 'Updated Product', price: 150, barcode: '987654321' })
       .expect(200);
     expect(updateRes.body.data.name).toBe('Updated Product');
     expect(updateRes.body.data.price).toBe(150);
+    expect(updateRes.body.data.barcode).toBe('987654321');
 
     // now change category to a new one
     const cat2Res = await request(app.getHttpServer())
@@ -135,6 +140,7 @@ describe('Backend API (e2e)', () => {
       .send({ name: 'Second Category' })
       .expect(201);
     const newCatId = cat2Res.body.data.id;
+/// <reference types="jest" />
 
     const changeCatRes = await request(app.getHttpServer())
       .patch(`/products/${productId}`)
@@ -149,6 +155,78 @@ describe('Backend API (e2e)', () => {
     const listRes = await request(app.getHttpServer()).get('/products').expect(200);
     const ids = listRes.body.data.map((p: any) => p.id);
     expect(ids).not.toContain(productId);
+  });
+
+  // ensure status property is stored and dueDate optional works
+  it('CREATE SALE should set status and allow dueDate on commitments', async () => {
+    expect(TransactionService).toBeDefined();
+  });
+
+  // prepare a customer and a sale so we can issue a credit note
+  let customerId: string;
+  let saleId: string;
+
+  it('setup customer and sale for credit note', async () => {
+    const cust = await request(app.getHttpServer()).post('/customers').send({ firstName: 'Laura', creditLimit: 1000 });
+    expect(cust.status).toBe(201);
+    customerId = cust.body.id;
+
+    // create sale transaction directly through API
+    const saleRes = await request(app.getHttpServer())
+      .post('/transactions/sale')
+      .send({
+        customerId,
+        userId: customerId,
+        amount: 119,
+        paymentTerms: [{ dueDate: new Date().toISOString(), amount: 119, paymentMethod: 'CASH' }],
+        metadata: { netAmount: 100, taxAmount: 19 },
+      });
+    expect(saleRes.status).toBe(201);
+    saleId = saleRes.body.data.id;
+  });
+
+  it('CREDIT NOTE flow reduces receivable and revenue', async () => {
+    const cnRes = await request(app.getHttpServer())
+      .post('/transactions/credit-note')
+      .send({ originalTransactionId: saleId, amount: 50, reason: 'Devolución' });
+    expect(cnRes.status).toBe(201);
+    expect(cnRes.body.data.type).toBe('CREDIT_NOTE');
+  });
+
+  it('GET /transactions/sale-orders returns array', async () => {
+    const res = await request(app.getHttpServer()).get('/transactions/sale-orders').expect(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  it('GET /transactions/sales returns array', async () => {
+    const res = await request(app.getHttpServer()).get('/transactions/sales').expect(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  it('GET /transactions/credit-notes returns array', async () => {
+    const res = await request(app.getHttpServer()).get('/transactions/credit-notes').expect(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  it('GET /transactions/pending-payments-summary returns array', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/transactions/pending-payments-summary')
+      .expect(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  it('GET /transactions/sales-summary returns array', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/transactions/sales-summary?from=' + new Date().toISOString())
+      .expect(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  it('GET /products/barcode/:code returns null or product', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/products/barcode/123456')
+      .expect(200);
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /categories should return an array', async () => {

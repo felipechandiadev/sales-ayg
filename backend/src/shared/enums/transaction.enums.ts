@@ -7,7 +7,15 @@ export enum TransactionType {
     SALE = 'SALE', // Venta confirmada
     CUSTOMER_PAYMENT = 'CUSTOMER_PAYMENT', // Pago de cliente
     CASH_SETTLEMENT = 'CASH_SETTLEMENT', // Liquidación de caja
+    CREDIT_NOTE = 'CREDIT_NOTE', // Nota de crédito (devolución)
     VOID_ADJUSTMENT = 'VOID_ADJUSTMENT', // Anulación
+}
+
+export enum TransactionStatus {
+    PENDING = 'PENDING',  // Pendiente de pago
+    PAID = 'PAID',        // Liquidado totalmente
+    VOIDED = 'VOIDED',    // Anulado
+    OPEN = 'OPEN',        // Borrador o preventa activa
 }
 
 export enum PaymentMethod {

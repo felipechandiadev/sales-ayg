@@ -13,7 +13,7 @@ import { Customer } from '../../customer/domain/customer.entity';
 import { User } from '../../user/domain/user.entity';
 import { DebtCommitment } from './debt-commitment.entity';
 import { Ledger } from './ledger.entity';
-import { TransactionType, PaymentMethod } from '@shared/enums/transaction.enums';
+import { TransactionType, TransactionStatus, PaymentMethod } from '@shared/enums/transaction.enums';
 
 // Transformer para manejar decimales con precisión
 const decimalTransformer = {
@@ -35,6 +35,19 @@ export class Transaction {
 
     @Column({ type: 'varchar' })
     type!: TransactionType;
+
+    @Column({
+        type: 'enum',
+        enum: TransactionStatus,
+        default: TransactionStatus.PENDING,
+    })
+    status!: TransactionStatus;
+
+    /**
+     * Fecha de vencimiento (usada en compromisos/DEBT_COMMITMENT)
+     */
+    @Column({ type: 'date', nullable: true })
+    dueDate?: Date;
 
     @ManyToOne(() => Customer, { eager: true })
     @JoinColumn({ name: 'customerId' })

@@ -17,7 +17,8 @@
     "paths": {
       "@modules/*": ["src/modules/*"],
       "@shared/*": ["src/shared/*"]
-    }
+    },
+    "types": ["node", "jest"]
   },
   "ts-node": {
     "transpileOnly": true,
@@ -27,5 +28,5 @@
     },
     "require": ["tsconfig-paths/register"]
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "test/**/*"]
 }

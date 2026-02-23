@@ -1,11 +1,5 @@
 "use client";
-// Fix TS7017: Add index signature for globalThis
-declare global {
-  interface Global {
-    __activeTab?: 'products' | 'categories' | 'units';
-    [key: string]: any;
-  }
-}
+// previously declared global in global.d.ts, removed duplicate to avoid conflicts
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -33,6 +27,14 @@ const menuItems: { label: string; url: string }[] = [
     {
     label: 'Usuarios',
     url: '/admin/users',
+  },
+  {
+    label: 'Contabilidad',
+    url: '/admin/accounting?tab=accounts-receivable',
+  },
+  {
+    label: 'Transacciones de ventas',
+    url: '/admin/sales?tab=sale-notes',
   },
 ];
 
@@ -62,8 +64,12 @@ const getPageTitle = (pathname: string): string => {
       return 'Gestión de Unidades';
     }
     return 'Gestión de Catálogo';
+  }  if (pathname.startsWith('/admin/accounting')) {
+    return 'Contabilidad';
   }
-  return 'AYG Admin';
+  if (pathname.startsWith('/admin/sales')) {
+    return 'Transacciones de ventas';
+  }  return 'AYG Admin';
 };
 
 export default function AdminLayout({ children }: AdminLayoutProps) {

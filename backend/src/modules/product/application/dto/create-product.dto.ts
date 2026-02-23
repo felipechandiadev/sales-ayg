@@ -22,5 +22,10 @@ export class CreateProductDto {
     @IsOptional()
     @IsUUID()
     categoryId?: string; // ID de la categoría (opcional)
+
+    @IsOptional()
+    @IsString()
+    @Length(1, 100)
+    barcode?: string; // Código de barras opcional
 }
 

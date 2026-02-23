@@ -26,6 +26,11 @@ export class UpdateProductDto {
     categoryId?: string | null;
 
     @IsOptional()
+    @IsString()
+    @Length(1, 100)
+    barcode?: string | null;
+
+    @IsOptional()
     @IsBoolean()
     active?: boolean;
 }
