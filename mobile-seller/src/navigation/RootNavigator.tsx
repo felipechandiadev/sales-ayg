@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LoginScreen from '@modules/auth/presentation/screens/Login.screen';
 import HomeScreen from '@modules/home/presentation/screens/Home.screen';
+import CustomersScreen from '@modules/customers/presentation/screens/Customers.screen';
 import { useAuthStore } from '@shared/store/auth.store';
 
 const Stack = createNativeStackNavigator();
@@ -11,6 +12,7 @@ function AppStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Customers" component={CustomersScreen} />
     </Stack.Navigator>
   );
 }

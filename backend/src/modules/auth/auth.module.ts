@@ -10,7 +10,7 @@ import { UserModule } from '../user/user.module';
   imports: [
     PassportModule,
     JwtModule.register({
-      secret: process.env.JWT_SECRET || 'your-secret-key-change-in-production',
+      secret: process.env.JWT_SECRET || 'ayg-sales-jwt-secret-key-2026-super-secret',
       signOptions: { expiresIn: parseInt(process.env.JWT_EXPIRES_IN || '86400') }, // 24h in seconds
     }),
     UserModule,

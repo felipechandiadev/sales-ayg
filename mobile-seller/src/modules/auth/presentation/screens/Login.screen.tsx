@@ -51,15 +51,6 @@ export default function LoginScreen() {
             <Text style={styles.title}>Ventas AYG</Text>
           </View>
           
-          {/* Development credentials banner */}
-          {__DEV__ && (
-            <View style={styles.devBanner}>
-              <Text style={styles.devText}>🔧 Modo Desarrollo</Text>
-              <Text style={styles.devCredentials}>Usuario: admin</Text>
-              <Text style={styles.devCredentials}>Contraseña: 098098</Text>
-            </View>
-          )}
-          
           <View style={styles.formContainer}>
             <TextField
               value={username}
@@ -112,24 +103,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     color: '#1976d2',
-  },
-  devBanner: {
-    backgroundColor: '#fff3cd',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#ffc107',
-  },
-  devText: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#856404',
-    marginBottom: 4,
-  },
-  devCredentials: {
-    fontSize: 12,
-    color: '#856404',
   },
   formContainer: {
     width: '100%',

@@ -4,7 +4,7 @@ import { Person } from '../../person/domain/person.entity';
 
 export enum UserRole {
     ADMIN = 'ADMIN',
-    OPERATOR = 'SELLER'
+    SELLER = 'SELLER'
 }
 
 @Entity("users")

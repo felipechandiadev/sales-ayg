@@ -12,9 +12,10 @@ interface SidebarProps {
   userName?: string;
   userEmail?: string;
   onLogout?: () => void;
+  onNavigate?: (screen: string) => void;
 }
 
-export function Sidebar({ visible, onClose, userName, userEmail, onLogout }: SidebarProps) {
+export function Sidebar({ visible, onClose, userName, userEmail, onLogout, onNavigate }: SidebarProps) {
   const slideAnim = React.useRef(new Animated.Value(-SIDEBAR_WIDTH)).current;
 
   React.useEffect(() => {
@@ -71,7 +72,13 @@ export function Sidebar({ visible, onClose, userName, userEmail, onLogout }: Sid
 
             {/* Menu Items */}
             <View style={styles.menuItems}>
-              <TouchableOpacity style={styles.menuItem}>
+              <TouchableOpacity 
+                style={styles.menuItem}
+                onPress={() => {
+                  onNavigate?.('Home');
+                  onClose();
+                }}
+              >
                 <IconButton icon="home" size={24} color="#1976d2" onPress={() => {}} />
                 <Text style={styles.menuText}>Inicio</Text>
               </TouchableOpacity>
@@ -81,7 +88,13 @@ export function Sidebar({ visible, onClose, userName, userEmail, onLogout }: Sid
                 <Text style={styles.menuText}>Ventas</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.menuItem}>
+              <TouchableOpacity 
+                style={styles.menuItem}
+                onPress={() => {
+                  onNavigate?.('Customers');
+                  onClose();
+                }}
+              >
                 <IconButton icon="people" size={24} color="#1976d2" onPress={() => {}} />
                 <Text style={styles.menuText}>Clientes</Text>
               </TouchableOpacity>

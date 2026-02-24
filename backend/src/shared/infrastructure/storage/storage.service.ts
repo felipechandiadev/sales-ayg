@@ -7,7 +7,7 @@ import * as path from 'path';
 export class StorageService {
     private s3Client: S3Client | null = null;
     private bucketName = process.env.R2_BUCKET_NAME;
-    private publicDomain = process.env.R2_PUBLIC_DOMAIN;
+    private publicUrl = process.env.R2_PUBLIC_URL;
     private isConfigured = false;
 
     constructor() {
@@ -15,7 +15,7 @@ export class StorageService {
         const accessKeyId = process.env.R2_ACCESS_KEY_ID;
         const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
-        if (!endpoint || !accessKeyId || !secretAccessKey || !this.bucketName) {
+        if (!endpoint || !accessKeyId || !secretAccessKey || !this.bucketName || !this.publicUrl) {
             console.warn(
                 '⚠️  Cloudflare R2 environment variables are not configured. Storage features will be disabled.',
             );
@@ -81,7 +81,7 @@ export class StorageService {
                 }),
             );
 
-            const publicUrl = `${this.publicDomain}/${fileKey}`;
+            const publicUrl = `${this.publicUrl}/${fileKey}`;
             return { url: publicUrl, key: fileKey };
         } catch (error) {
             throw new BadRequestException(

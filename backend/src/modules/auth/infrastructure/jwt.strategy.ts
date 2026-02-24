@@ -7,10 +7,12 @@ import { JwtPayload, AuthContext } from '../domain/auth.interface';
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(private readonly authService: AuthService) {
+    const jwtSecret = process.env.JWT_SECRET || 'ayg-sales-jwt-secret-key-2026-super-secret';
+    console.log('[JwtStrategy] Initializing with secret:', jwtSecret.substring(0, 20) + '...');
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || 'your-secret-key-change-in-production',
+      secretOrKey: jwtSecret,
     });
   }
 

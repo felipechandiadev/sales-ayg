@@ -1,11 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { IconButton } from '@shared/components/ui/IconButton';
 import { Sidebar } from '@shared/components/ui/Sidebar';
 import { useAuthStore } from '@shared/store/auth.store';
 
 export default function HomeScreen() {
+  const navigation = useNavigation<any>();
   const [sidebarVisible, setSidebarVisible] = React.useState(false);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -13,6 +15,10 @@ export default function HomeScreen() {
   const handleLogout = async () => {
     setSidebarVisible(false);
     await logout();
+  };
+
+  const handleNavigate = (screen: string) => {
+    navigation.navigate(screen);
   };
 
   return (
@@ -44,6 +50,7 @@ export default function HomeScreen() {
         userName={user?.userName || 'Usuario'}
         userEmail={user?.mail || ''}
         onLogout={handleLogout}
+        onNavigate={handleNavigate}
       />
     </SafeAreaView>
   );

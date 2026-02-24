@@ -100,6 +100,44 @@ async function seed() {
       console.log('   Linked person DNI: 11.111.111-1');
     }
 
+    // Create seller user
+    const existingSeller = await userRepository.findOne({
+      where: { userName: 'seller' },
+    });
+
+    if (existingSeller) {
+      console.log('⚠️  Seller user already exists, skipping creation');
+    } else {
+      // create person record for seller
+      const sellerPerson = personRepository.create({
+        id: uuidv4(),
+        firstName: 'Carlos',
+        lastName: 'Muñoz González',
+        documentType: null,
+        documentNumber: '18.456.789-3',
+      });
+      await personRepository.save(sellerPerson);
+
+      // Create seller user linked to person
+      const sellerUser = userRepository.create({
+        id: uuidv4(),
+        userName: 'seller',
+        pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
+        mail: 'seller@ayg.cl',
+        rol: UserRole.SELLER,
+        person: sellerPerson,
+      });
+
+      await userRepository.save(sellerUser);
+      console.log('✅ Seller user created successfully');
+      console.log('   Username: seller');
+      console.log('   Password: 098098');
+      console.log('   Email: seller@ayg.cl');
+      console.log('   Role: SELLER');
+      console.log('   Person: Carlos Muñoz González');
+      console.log('   Linked person DNI: 18.456.789-3');
+    }
+
     // Create base units if they don't exist
     const existingUnits = await unitRepository.find();
     if (existingUnits.length === 0) {
