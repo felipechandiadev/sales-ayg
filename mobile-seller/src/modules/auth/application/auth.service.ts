@@ -6,13 +6,23 @@ export interface LoginDto {
 }
 
 export interface LoginResponse {
-  accessToken: string;
-  expiresIn: number;
+  access_token: string;
+  user: {
+    id: string;
+    userName: string;
+    mail: string;
+    rol: string;
+  };
 }
 
 export const authService = {
   async login(dto: LoginDto): Promise<LoginResponse> {
-    const res = await apiClient.post('/auth/login', dto);
+    // Map to backend expected fields: userName and pass
+    const backendDto = {
+      userName: dto.username,
+      pass: dto.password,
+    };
+    const res = await apiClient.post('/auth/login', backendDto);
     return res.data;
   },
 };

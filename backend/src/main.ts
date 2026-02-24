@@ -15,7 +15,7 @@ async function bootstrap() {
 
   // Enable CORS for frontend communication
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002'],
+    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3020'],
     credentials: true,
   });
   
@@ -27,8 +27,10 @@ async function bootstrap() {
       transformOptions: { enableImplicitConversion: true },
     }),
   );
-  await app.listen(3001);
-  console.log('Server listening on http://localhost:3001');
+  
+  const port = process.env.PORT || 3020;
+  await app.listen(port);
+  console.log(`Server listening on http://localhost:${port}`);
 }
 
 bootstrap();

@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1976d2"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": true,
@@ -31,7 +31,8 @@
     },
     "extra": {
       "developer": "Felipe Chandía Castillo",
-      "company": "AYG"
+      "company": "AYG",
+      "apiUrl": "http://localhost:3020"
     }
   }
 }

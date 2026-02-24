@@ -9,7 +9,7 @@ const Stack = createNativeStackNavigator();
 
 function AppStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Home" component={HomeScreen} />
     </Stack.Navigator>
   );
@@ -22,7 +22,7 @@ export default function RootNavigator() {
   }, [token]);
   return (
     <NavigationContainer>
-      {token ? <AppStack /> : <Stack.Navigator><Stack.Screen name="Login" component={LoginScreen} /></Stack.Navigator>}
+      {token ? <AppStack /> : <Stack.Navigator screenOptions={{ headerShown: false }}><Stack.Screen name="Login" component={LoginScreen} /></Stack.Navigator>}
     </NavigationContainer>
   );
 }

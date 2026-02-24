@@ -7,9 +7,10 @@ interface TextFieldProps {
   placeholder?: string;
   style?: ViewStyle;
   inputStyle?: TextStyle;
+  secureTextEntry?: boolean;
 }
 
-export function TextField({ value, onChangeText, placeholder, style, inputStyle }: TextFieldProps) {
+export function TextField({ value, onChangeText, placeholder, style, inputStyle, secureTextEntry }: TextFieldProps) {
   return (
     <View style={[styles.container, style]}>
       <TextInput
@@ -17,6 +18,7 @@ export function TextField({ value, onChangeText, placeholder, style, inputStyle 
         onChangeText={onChangeText}
         placeholder={placeholder}
         style={[styles.input, inputStyle]}
+        secureTextEntry={secureTextEntry}
       />
     </View>
   );
