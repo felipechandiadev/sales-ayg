@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>4. Mobile Seller (React Native)</h2>
+
+        <h3>Descripción General</h3>
+        <p>
+            <strong>Mobile Seller</strong> es una aplicación multiplataforma (iOS/Android) 
+            que permite a vendedores de campo crear órdenes de venta, registrar pagos y 
+            sincronizar transacciones con el backend. Funciona <strong>offline-first</strong>, 
+            manteniendo funcionalidad incluso sin conexión de red.
+        </p>
+
+        <h3>Stack Tecnológico</h3>
+        <ul>
+            <li><strong>Framework:</strong> React Native 0.81.5</li>
+            <li><strong>Runtime:</strong> Expo 54.0.33</li>
+            <li><strong>Lenguaje:</strong> TypeScript</li>
+            <li><strong>State Management:</strong> Zustand + React Query</li>
+            <li><strong>HTTP Client:</strong> Axios</li>
+            <li><strong>Local Storage:</strong> AsyncStorage + SQLite</li>
+            <li><strong>Navigation:</strong> React Navigation</li>
+        </ul>
+
+        <h3>Arquitectura: Clean Architecture</h3>
+        <p>
+            Cada módulo (feature) sigue Clean Architecture con capas bien separadas:
+        </p>
+
+        <pre><code>modules/{feature}/
+  ├── domain/              # Modelos y reglas de negocio
+  │   ├── {feature}.model.ts
+  │   └── {feature}.interface.ts
+  ├── application/         # Casos de uso
+  │   └── {feature}.usecase.ts
+  ├── infrastructure/      # API calls y storage
+  │   └── {feature}.repository.ts
+  └── presentation/        # UI
+      ├── screens/
+      ├── hooks/
+      ├── components/
+      └── navigation.tsx</code></pre>
+
+        <h3>Características Principales</h3>
+
+        <h4>1. Crear Orden de Venta</h4>
+        <p>
+            El vendedor selecciona un cliente, agrega productos (búsqueda o escaneo de código), 
+            especifica cantidades y términos de pago, luego envía la orden.
+        </p>
+
+        <div class="diagram">
+            <div class="diagram-title">Flujo: Crear Orden</div>
+            <pre><code>Abrir app → Login
+    ↓
+Seleccionar cliente
+    ↓
+Agregar productos (búsqueda/escaneo)
+    ↓
+Especificar cantidades y términos
+    ↓
+Enviar orden ← Intento de sincronización
+    ↓
+Confirmación o cola offline</code></pre>
+        </div>
+
+        <h4>2. Sincronización Offline-First</h4>
+        <p>
+            Si la aplicación no tiene conexión de red al enviar una orden, ésta se guarda 
+            localmente en SQLite. Cuando la conexión se restablece, la app automáticamente 
+            sincroniza las órdenes pendientes.
+        </p>
+
+        <div class="success">
+            <strong>Ventaja:</strong>
+            Los vendedores pueden seguir trabajando sin importar la cobertura de red, 
+            mejorando productividad en áreas rurales.
+        </div>
+
+        <h4>3. Ver Balance de Cliente</h4>
+        <p>
+            Consulta el saldo pendiente del cliente seleccionado, incluyendo deudas 
+            vencidas y términos de pago.
+        </p>
+
+        <h4>4. Registrar Pago</h4>
+        <p>
+            Cuando el vendedor recibe un pago en efectivo o transferencia, puede registrarlo 
+            asociándolo al cliente y especificando el monto y método de pago.
+        </p>
+
+        <h4>5. Crear Nota de Crédito</h4>
+        <p>
+            Permite devolver parcial o totalmente una venta registrando una nota de crédito 
+            contra una orden existente.
+        </p>
+
+        <h4>6. Escaneo de Código de Barras</h4>
+        <p>
+            Integración con cámara del dispositivo para escanear códigos de barras de productos, 
+            agilizando la adición de ítems a la orden.
+        </p>
+
+        <h3>Storage Local</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Tipo de Dato</th>
+                    <th style="width: 35%;">Almacenamiento</th>
+                    <th style="width: 35%;">Nota</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Órdenes pendientes</td>
+                    <td>SQLite</td>
+                    <td>Se sincroniza cuando hay conexión</td>
+                </tr>
+                <tr>
+                    <td>Catálogo de productos</td>
+                    <td>SQLite (caché)</td>
+                    <td>Se actualiza desde backend</td>
+                </tr>
+                <tr>
+                    <td>Clientes</td>
+                    <td>SQLite (caché)</td>
+                    <td>Lista de clientes asignados</td>
+                </tr>
+                <tr>
+                    <td>Token JWT</td>
+                    <td>AsyncStorage</td>
+                    <td>Persiste entre sesiones</td>
+                </tr>
+                <tr>
+                    <td>Historial de ventas</td>
+                    <td>SQLite</td>
+                    <td>Local primero, sincroniza cambios</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Flujo de Sincronización</h3>
+        <p>
+            La app ejecuta sincronización automática cada cierto tiempo o cuando detecta 
+            cambio de conectividad:
+        </p>
+
+        <pre><code>1. Detectar conexión disponible
+2. Obtener órdenes locales no sincronizadas
+3. Enviar cada orden a backend
+4. Esperar confirmación del servidor
+5. Marcar como sincronizadas en SQLite
+6. Descargar actualizaciones (nuevos clientes, cambios de precios)
+7. Actualizar caché local</code></pre>
+
+        <div class="warning">
+            <strong>Consideración Importante:</strong>
+            En caso de conflicto (orden enviada desde dos dispositivos vs el mismo cliente), 
+            el backend usa timestamp para resolver automáticamente.
+        </div>
+
+        <h3>Seguridad</h3>
+        <ul>
+            <li>Token JWT se almacena de forma segura en AsyncStorage</li>
+            <li>Todos los requests incluyen Authorization header</li>
+            <li>Token se refresca automáticamente si expira</li>
+            <li>Logout limpia datos locales sensibles</li>
+        </ul>
+
+        <div class="info">
+            <strong>Nota de Desarrollo:</strong>
+            La app está construida con Expo, permitiendo desarrollo rápido 
+            sin necesidad de compilar nativo. Usa EAS Build para generar APK/IPA.
+        </div>
+    </section>
+</body>
+</html>

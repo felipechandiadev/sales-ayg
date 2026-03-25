@@ -184,4 +184,14 @@ export class TransactionController {
         const data = await this.transactionService.getSalesSummary(date);
         return { data, timestamp: new Date().toISOString() };
     }
+
+    /**
+     * GET /transactions/salesperson-cash
+     * Obtiene movimientos de caja de vendedores (transacciones en efectivo)
+     */
+    @Get('salesperson-cash')
+    async getSalespersonCash() {
+        const data = await this.transactionService.getSalespersonCash();
+        return { data, timestamp: new Date().toISOString() };
+    }
 }

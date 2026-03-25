@@ -10,7 +10,8 @@ export class CreateCustomerDto {
 
   @IsString()
   @MaxLength(100)
-  firstName!: string;
+  @IsOptional()
+  firstName?: string;
 
   @IsString()
   @MaxLength(100)

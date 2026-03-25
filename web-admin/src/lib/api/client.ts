@@ -2,7 +2,7 @@
  * API Client centralizado para comunicación con el backend NestJS
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3021';
 
 interface RequestOptions extends RequestInit {
   token?: string;

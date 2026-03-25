@@ -23,9 +23,9 @@ export default function UpdateCustomerDialog({ open, onClose, customer, onUpdate
 
   useEffect(() => {
     if (open && customer) {
-      setFirstName(customer.firstName || '');
-      setLastName(customer.lastName || '');
-      setDocumentNumber(customer.documentNumber || '');
+      setFirstName(customer.person?.firstName || '');
+      setLastName(customer.person?.lastName || '');
+      setDocumentNumber(customer.person?.documentNumber || '');
       setBalance(String(customer.currentBalance || 0));
       setError(null);
     }

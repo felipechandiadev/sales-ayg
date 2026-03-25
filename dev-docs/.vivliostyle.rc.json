@@ -1,0 +1,10 @@
+{
+  "vivliostyle": {
+    "exports": [
+      {
+        "file": "./output.pdf",
+        "printRanges": []
+      }
+    ]
+  }
+}

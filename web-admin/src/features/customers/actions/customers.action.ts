@@ -3,7 +3,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3021';
 
 export async function getCustomers(params: Record<string, any> = {}) {
   const session = await getServerSession(authOptions);
@@ -46,17 +46,32 @@ export async function createCustomer(data: any) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.accessToken) throw new Error('No autenticado');
 
+  // Remove undefined and null values before sending to backend
+  const cleanData = Object.fromEntries(
+    Object.entries(data).filter(([key, v]) => {
+      const isValid = v !== undefined && v !== null && v !== '';
+      if (!isValid) {
+        console.log(`[createCustomer] Removing field "${key}" (value: ${JSON.stringify(v)})`);
+      }
+      return isValid;
+    })
+  );
+
+  console.log('[createCustomer] Final payload:', JSON.stringify(cleanData, null, 2));
+  console.log('[createCustomer] Payload fields:', Object.keys(cleanData));
+
   const resp = await fetch(`${API_URL}/customers`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${session.user.accessToken}`,
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(cleanData),
   });
 
   if (!resp.ok) {
     const err = await resp.json();
+    console.error('[createCustomer] Backend error:', err);
     throw new Error(err.message || 'Error al crear cliente');
   }
 

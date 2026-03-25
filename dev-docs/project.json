@@ -1,0 +1,302 @@
+{
+  "project": {
+    "name": "Sales AYG - dev-docs",
+    "description": "Sistema profesional de documentación basado en Vivliostyle",
+    "type": "documentation-generator",
+    "version": "1.0.0",
+    "status": "ready",
+    "createdAt": "2026-03-24"
+  },
+  
+  "stack": {
+    "runtime": "Node.js 18+",
+    "packageManager": "npm 9+",
+    "buildTool": "Vite 7.2.4",
+    "documentationEngine": "Vivliostyle 2019.8.101",
+    "styling": "Tailwind CSS",
+    "language": "TypeScript"
+  },
+
+  "scripts": {
+    "install": "npm install",
+    "dev": "vite",
+    "build": "vite build && cp dist/assets/*.css public/styles.css",
+    "preview": "vite preview",
+    "vivliostyle:preview": "vivliostyle preview",
+    "vivliostyle:build": "vivliostyle build"
+  },
+
+  "files": {
+    "config": [
+      "package.json",
+      "vite.config.js",
+      "vivliostyle.config.js",
+      "tailwind.config.js",
+      "postcss.config.js",
+      ".vivliostyle.rc.json",
+      ".gitignore"
+    ],
+    "styles": [
+      "src/style.css (base - NO EDITAR)",
+      "content/styles/main.css (personalizado)"
+    ],
+    "content": [
+      "content/01-portada.html",
+      "content/02-indice.html",
+      "content/03-arquitectura.html",
+      "content/04-backend.html",
+      "content/05-mobile.html",
+      "content/06-web-admin.html"
+    ],
+    "documentation": [
+      "README.md (guía completa)",
+      "SETUP.md (configuración inicial)",
+      "QUICK_START.md (referencia rápida)",
+      "index.html (página de inicio)"
+    ]
+  },
+
+  "folders": {
+    "content": "Archivos HTML de documentación",
+    "content/styles": "Hojas de estilos personalizadas",
+    "content/data": "Datos/configuración (JSON)",
+    "src": "Estilos base y assets",
+    "src/assets": "Assets compartidos",
+    "public": "Recursos estáticos públicos",
+    "public/images": "Logos e imágenes para documentación",
+    ".vivliostyle": "Workspace autogenerado de Vivliostyle (ignorar)"
+  },
+
+  "outputs": {
+    "primary": "output.pdf - PDF final generado",
+    "secondary": "book/ - Web Publication (EPUB-like)",
+    "temporary": ".vivliostyle/ - Caché de compilación"
+  },
+
+  "quickstarting": {
+    "step1": "npm install",
+    "step2": "npm run vivliostyle:preview",
+    "step3": "npm run vivliostyle:build"
+  },
+
+  "features": {
+    "pageBreakControl": "Control preciso de saltos de página con CSS",
+    "autoPageNumbers": "Numeración automática de páginas",
+    "tableOfContents": "Tabla de contenidos manual/automática",
+    "styling": "Tailwind CSS + custom CSS",
+    "responsive": "Layouts adaptativos con CSS",
+    "sectionCallouts": "Notas, advertencias, éxitos",
+    "codeHighlight": "Bloques de código con formato",
+    "tables": "Tablas profesionales",
+    "diagrams": "Diagramas ASCII con CSS styling"
+  },
+
+  "cssClasses": {
+    "structure": [
+      ".cover - Portada profesional",
+      ".chapter - Capítulo normal",
+      ".toc - Tabla de contenidos"
+    ],
+    "callouts": [
+      ".note - Nota informativa",
+      ".warning - Advertencia importante",
+      ".success - Información positiva",
+      ".info - Información general"
+    ],
+    "layout": [
+      ".page-break - Forzar salto de página",
+      ".avoid-break - Evitar ruptura de elemento",
+      ".diagram - Contenedor de diagrama",
+      ".code-block - Bloque de código"
+    ]
+  },
+
+  "documentation": {
+    "readme": {
+      "file": "README.md",
+      "contains": [
+        "Descripción general",
+        "Guía de instalación",
+        "Scripts disponibles",
+        "Estructura de archivos",
+        "Cómo agregar contenido",
+        "Estilos CSS disponibles",
+        "Configuración avanzada",
+        "Troubleshooting"
+      ]
+    },
+    "setup": {
+      "file": "SETUP.md",
+      "contains": [
+        "Primer uso paso a paso",
+        "Personalización para Sales AYG",
+        "Próximas acciones",
+        "Debugging",
+        "Estructura explicada",
+        "Checklist inicial",
+        "Roadmap futuro"
+      ]
+    },
+    "quickStart": {
+      "file": "QUICK_START.md",
+      "contains": [
+        "Referencia rápida",
+        "Contenido incluido",
+        "Inicio en 3 pasos",
+        "Scripts disponibles",
+        "Personalización rápida",
+        "Clases CSS útiles",
+        "Páginas incluidas",
+        "Próximos pasos"
+      ]
+    }
+  },
+
+  "pageStructure": {
+    "pages": [
+      {
+        "name": "Portada",
+        "file": "01-portada.html",
+        "type": "cover",
+        "included": true
+      },
+      {
+        "name": "Tabla de Contenidos",
+        "file": "02-indice.html",
+        "type": "toc",
+        "included": true
+      },
+      {
+        "name": "Arquitectura General",
+        "file": "03-arquitectura.html",
+        "type": "chapter",
+        "sections": [
+          "Resumen Ejecutivo",
+          "Stack Tecnológico",
+          "Características Principales",
+          "Arquitectura General",
+          "Patrones Arquitectónicos"
+        ],
+        "included": true
+      },
+      {
+        "name": "Backend (NestJS)",
+        "file": "04-backend.html",
+        "type": "chapter",
+        "sections": [
+          "Descripción General",
+          "Stack Tecnológico",
+          "Arquitectura DDD",
+          "Módulos Principales",
+          "Endpoints REST"
+        ],
+        "included": true
+      },
+      {
+        "name": "Mobile Seller (React Native)",
+        "file": "05-mobile.html",
+        "type": "chapter",
+        "sections": [
+          "Descripción General",
+          "Stack Tecnológico",
+          "Arquitectura Clean",
+          "Características Principales",
+          "Storage Local",
+          "Sincronización Offline",
+          "Seguridad"
+        ],
+        "included": true
+      },
+      {
+        "name": "Web Admin (Next.js)",
+        "file": "06-web-admin.html",
+        "type": "chapter",
+        "sections": [
+          "Descripción General",
+          "Stack Tecnológico",
+          "Arquitectura Feature-First",
+          "Estructura del Proyecto",
+          "Flujo de Datos",
+          "Features Principales",
+          "Design System",
+          "Autenticación"
+        ],
+        "included": true
+      }
+    ],
+    "total": 6,
+    "estimatedPages": "50-70 páginas PDF"
+  },
+
+  "personalization": {
+    "colors": {
+      "file": "content/styles/main.css",
+      "variables": [
+        "--color-primary: #3b82f6",
+        "--color-secondary: #1e40af",
+        "--color-accent: #f59e0b",
+        "--color-dark: #1f2937",
+        "--color-light: #f9fafb",
+        "--color-success: #10b981",
+        "--color-warning: #f59e0b",
+        "--color-danger: #ef4444"
+      ]
+    },
+    "metadata": {
+      "file": "vivliostyle.config.js",
+      "fields": [
+        "title",
+        "author",
+        "language",
+        "size",
+        "theme"
+      ]
+    },
+    "assets": {
+      "location": "public/images/",
+      "note": "Coloca logos y imágenes aquí"
+    }
+  },
+
+  "nextSteps": [
+    "Agregar 4-5 páginas más de contenido",
+    "Personalizar colores según branding",
+    "Agregar logo en portada",
+    "Setup GitHub Actions para generación automática",
+    "Crear versiones para distribución",
+    "Publicar en servidor o Drive"
+  ],
+
+  "gitIgnore": [
+    "node_modules/",
+    ".vivliostyle/",
+    "output.pdf",
+    "book/",
+    "dist/",
+    ".DS_Store"
+  ],
+
+  "resources": {
+    "vivliostyle": "https://docs.vivliostyle.org/",
+    "cssPagedMedia": "https://www.w3.org/TR/css-page-3/",
+    "vite": "https://vitejs.dev/",
+    "tailwind": "https://tailwindcss.com/"
+  },
+
+  "notes": {
+    "important": [
+      "NO editar src/style.css - Solo personalizar en content/styles/main.css",
+      "Registrar nuevas páginas en vivliostyle.config.js entry[]",
+      "Usar npm run vivliostyle:preview para debugging",
+      "Guardar cambios antes de generar PDF"
+    ],
+    "tips": [
+      "Divide documentos largos en múltiples capítulos",
+      "Usa break-inside:avoid para mantener tablas intactas",
+      "Los estilos se aplican automáticamente a todas las páginas",
+      "El PDF se optimiza automáticamente"
+    ]
+  },
+
+  "lastUpdated": "2026-03-24T00:00:00Z"
+}

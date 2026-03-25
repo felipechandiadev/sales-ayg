@@ -2,19 +2,25 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
-// Dynamically import Leaflet components to avoid SSR issues
+/**
+ * Carga diferida de componentes de react-leaflet para evitar errores de SSR/hidratación.
+ * Este componente es client-only y depende de APIs del navegador/DOM.
+ */
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
 const Marker = dynamic(() => import('react-leaflet').then(mod => mod.Marker), { ssr: false });
 
-// Import Leaflet CSS in component to ensure it's loaded
+// Import local del CSS para garantizar estilos del mapa en cualquier ruta que use el componente.
 import 'leaflet/dist/leaflet.css';
 
-// Custom draggable marker icon - will be created on client side
+// Íconos de marcador inicializados únicamente en cliente.
 let customIcon: L.Icon | null = null;
 let draggingIcon: L.Icon | null = null;
 
-// Fix for default markers in react-leaflet - Only on client side
+/**
+ * Ajuste del marcador default de Leaflet para que funcione correctamente en Next.js.
+ * También define íconos custom para estado normal y durante drag.
+ */
 if (typeof window !== 'undefined') {
   import('leaflet').then(L => {
     delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -53,9 +59,20 @@ type LocationPickerRounded = 'none' | 'sm' | 'md' | 'lg' | 'full';
 type CursorState = 'default' | 'targeting' | 'grabbing' | 'clicked';
 type LocationPickerMode = 'viewer' | 'edit' | 'update';
 
+/**
+ * Props públicas de LocationPicker.
+ *
+ * Modos:
+ * - viewer: solo visualización (sin interacción)
+ * - edit: creación/selección de ubicación (intenta geolocalizar al usuario)
+ * - update: edición de ubicación existente (prioriza externalPosition)
+ */
 interface LocationPickerProps {
+  /** Callback principal que emite la coordenada seleccionada o null. */
   onChange?: (coordinates: { lat: number; lng: number } | null) => void;
+  /** Latitud inicial cuando no existe posición previa. */
   initialLat?: number;
+  /** Longitud inicial cuando no existe posición previa. */
   initialLng?: number;
   /** Estilo predefinido: default (borde + rounded), flat (sin borde), borderless (sin borde ni fondo) */
   variant?: LocationPickerVariant;
@@ -69,7 +86,7 @@ interface LocationPickerProps {
   mode?: LocationPickerMode;
   /** Zoom inicial del mapa (default: 13) */
   zoom?: number;
-  /** Altura del mapa en vh. Si no se especifica, usa aspect-ratio 16:9 */
+  /** Altura del mapa en vh. Si no se especifica, usa altura fija de 200px */
   height?: number;
   /** Posición externa para modo update (se ignora en otros modos) */
   externalPosition?: { lat: number; lng: number };
@@ -89,7 +106,7 @@ const variantClasses: Record<LocationPickerVariant, string> = {
   borderless: '',
 };
 
-// Cursor classes para diferentes estados de interacción
+// Clases CSS para feedback visual del cursor según interacción con el mapa.
 const cursorClasses: Record<CursorState, string> = {
   default: 'cursor-default',
   targeting: 'cursor-crosshair',   // Buscando dónde hacer click
@@ -98,7 +115,9 @@ const cursorClasses: Record<CursorState, string> = {
 };
 
 /**
- * Componente interno para manejar el marcador arrastrable
+ * Marcador arrastrable encapsulado para:
+ * - cambiar ícono durante drag
+ * - normalizar el callback de posición final
  */
 const DraggableMarker = ({ 
   position, 
@@ -141,7 +160,8 @@ const DraggableMarker = ({
 };
 
 /**
- * Componente interno para manejar el centrado inicial del mapa
+ * Controlador de centrado inicial del mapa.
+ * Evita recentrados repetidos usando una referencia mutable.
  */
 const MapController = ({ 
   positionToCenter, 
@@ -186,37 +206,43 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
   const hasCenteredInitially = useRef(false);
   const [positionToCenter, setPositionToCenter] = useState<{ lat: number; lng: number } | null>(null);
 
-  // Determinar si es modo edición (permite interacción)
+  // El mapa solo es interactivo en edit/update.
   const isEditable = mode === 'edit' || mode === 'update';
   
-  // Determinar posición inicial basada en el modo
+  /**
+   * Flujo de inicialización de posición:
+   * 1) update + externalPosition -> usa posición externa.
+   * 2) edit sin posición previa -> intenta geolocalización del navegador.
+   * 3) initialLat/initialLng válidos -> usa coordenadas iniciales.
+   * 4) fallback final -> Santiago, Chile.
+   */
   useEffect(() => {
-    // Resetear el flag de centrado cuando cambian las props iniciales
+    // Permite recentrar una única vez cuando cambian datos fuente.
     hasCenteredInitially.current = false;
     
     if (mode === 'update' && externalPosition) {
-      // Modo update: usar posición externa
+      // update: siempre prioriza coordenadas externas.
       setPosition(externalPosition);
-      // No necesitamos setPositionToCenter porque el center del MapContainer ya está en externalPosition
+      // No requiere setPositionToCenter: MapContainer ya nace centrado ahí.
     } else if (mode === 'edit' && !position) {
-      // Modo edit: intentar obtener ubicación actual del usuario
+      // edit: intenta ubicar al usuario para acelerar selección.
       if (typeof window === 'undefined') {
         return;
       }
 
-      // Pequeño delay para asegurar que el componente esté completamente montado
+      // Delay corto para asegurar mapa/DOM listos antes de geolocalizar.
       const timer = setTimeout(() => {
         getCurrentLocation();
       }, 100);
 
       return () => clearTimeout(timer);
     } else if (initialLat && initialLng && !position) {
-      // Usar coordenadas iniciales si no hay posición
+      // Usa coordenadas iniciales provistas por props.
       const initialPos = { lat: initialLat, lng: initialLng };
       setPosition(initialPos);
       setPositionToCenter(initialPos);
     } else if (!position) {
-      // Última opción: usar ubicación por defecto si no hay nada
+      // Última alternativa para garantizar render consistente.
       const defaultPos = { lat: -33.4489, lng: -70.6693 }; // Santiago, Chile
       setPosition(defaultPos);
       setPositionToCenter(defaultPos);
@@ -224,7 +250,10 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
     }
   }, [mode, externalPosition, initialLat, initialLng, position]);
 
-  // Función para obtener la ubicación actual del usuario
+  /**
+   * Intenta obtener ubicación actual del usuario vía Geolocation API.
+   * En error/permisos denegados aplica fallback seguro (Santiago).
+   */
   const getCurrentLocation = () => {
     if (!navigator.geolocation) {
       setLocationError('La geolocalización no está soportada por este navegador');
@@ -255,7 +284,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
         }
         setLocationError(errorMessage);
 
-        // Si falla la geolocalización, usar una ubicación por defecto
+        // Fallback defensivo para no dejar el mapa sin referencia.
         const fallbackPos = { lat: -33.4489, lng: -70.6693 }; // Santiago, Chile
         setPosition(fallbackPos);
         setPositionToCenter(fallbackPos);
@@ -270,13 +299,13 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
   };
 
   const handleMapClick = (e: L.LeafletMouseEvent) => {
-    if (!isEditable) return; // No hacer nada en modo viewer
+    if (!isEditable) return; // viewer: ignora clicks para mantener modo solo lectura.
     
     const newPosition = { lat: e.latlng.lat, lng: e.latlng.lng };
     setPosition(newPosition);
     onChange?.(newPosition);
     
-    // Efecto visual de click
+    // Ripple visual para confirmar interacción al usuario.
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
       setClickPosition({
@@ -288,7 +317,11 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
     }
   };
 
-  // Component to handle map events
+  /**
+   * Bridge de eventos de Leaflet:
+   * - click: define nueva posición
+   * - drag/mouse: actualiza estado del cursor para feedback UX
+   */
   const MapEvents = () => {
     const map = (require('react-leaflet') as any).useMapEvents({
       click: (e: L.LeafletMouseEvent) => {
@@ -308,12 +341,12 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
     'location-container overflow-hidden relative',
     variantClasses[variant],
     roundedClasses[rounded],
-    !isEditable ? 'pointer-events-none' : '',
+    !isEditable ? 'pointer-events-none' : '', // Bloquea interacción en modo viewer.
     className,
   ].filter(Boolean).join(' ');
 
-  // Si se pasa height, usar vh; si no, usar altura fija para formularios
-  // Usamos zIndex 0 para evitar que el mapa tape elementos del footer
+  // Altura configurable por vh o fija para uso en formularios compactos.
+  // zIndex 0 evita superposición con overlays/footers externos.
   const containerStyle: React.CSSProperties = height 
     ? { zIndex: 0, height: `${height}vh`, width: '100%' }
     : { zIndex: 0, height: '200px', width: '100%' };
@@ -324,7 +357,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
       className={containerClasses} 
       style={containerStyle}
     >
-      {/* Mensaje de error de ubicación */}
+      {/* Banner de error de geolocalización (no bloquea uso manual del mapa). */}
       {locationError && (
         <div className="absolute top-2 right-2 z-[1000] max-w-xs">
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 shadow-sm">
@@ -336,7 +369,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
         </div>
       )}
 
-      {/* Click ripple effect */}
+      {/* Ripple visual al seleccionar una coordenada por click. */}
       {isEditable && showClickEffect && clickPosition && (
         <div
           className="absolute pointer-events-none z-[1000]"
@@ -353,6 +386,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
       )}
       
       <MapContainer
+        // En update se centra en externalPosition; en otros modos usa inicial o fallback.
         center={
           mode === 'update' && externalPosition
             ? [externalPosition.lat, externalPosition.lng]

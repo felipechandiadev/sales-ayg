@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguridad y Auditoría</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>VI. SEGURIDAD Y AUDITORÍA</h2>
+
+        <h3>6.1 Autenticación y Autorización (JWT, RBAC)</h3>
+
+        <h4>Flujo de Autenticación</h4>
+        <pre><code>1. Usuario ingresa username + password en app
+   
+2. Backend valida credenciales
+   ├─ Busca User en BD
+   └─ Compara password hasheado con bcrypt
+   
+3. Si válido: Backend genera JWT token
+   ├─ Header: { alg: "HS256", typ: "JWT" }
+   ├─ Payload: { userId, rol, email, exp: ahora + 24h }
+   └─ Signature: HMAC-SHA256 con secret key
+   
+4. Cliente almacena token
+   ├─ Mobile PWA: IndexedDB / LocalStorage
+   └─ Web Admin: Secure httpOnly cookie (NextAuth)
+   
+5. Futuras requests: Incluir Authorization header
+   ├─ Authorization: Bearer &lt;token&gt;
+   └─ Backend valida firma antes de procesar</code></pre>
+
+        <h4>Control de Acceso Basado en Roles (RBAC)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Rol</th>
+                    <th style="width: 50%;">Permisos</th>
+                    <th style="width: 20%;">Restricciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>ADMIN</strong></td>
+                    <td>Acceso total: gestionar vendedores, aprobar créditos, ajustar límites, ver reportes, auditoría</td>
+                    <td>Ninguna</td>
+                </tr>
+                <tr>
+                    <td><strong>SELLER</strong></td>
+                    <td>Crear órdenes, registrar pagos, consultar clientes asignados, ver comisión acumulada</td>
+                    <td>Solo ve clientes asignados, propias órdenes, sin acceso a reportes globales</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning">
+            <strong>Tokens Expirados:</strong>
+            Si el token expira, el cliente debe re-autenticarse. El backend puede emitir 
+            refresh tokens de mayor duración para mejorar UX sin sacrificar seguridad.
+        </div>
+
+        <h3>6.2 Trazabilidad y Logs de Auditoría</h3>
+
+        <p>
+            La auditoría es crítica para cumplimiento fiscal y control interno. Se registran 
+            todos los cambios sensibles:
+        </p>
+
+        <h4>Eventos Auditados</h4>
+        <ul>
+            <li><strong>Login:</strong> Usuario, hora, IP (si aplica)</li>
+            <li><strong>Creación de Orden:</strong> Usuario, cliente, montos, fecha</li>
+            <li><strong>Cambios de Precio:</strong> Producto, precio anterior, nuevo precio, usuario, fecha</li>
+            <li><strong>Ajustes de Límite de Crédito:</strong> Cliente, límite anterior, nuevo, usuario, motivo</li>
+            <li><strong>Anulación de Documentos:</strong> Tipo (orden, factura), usuario, motivo</li>
+            <li><strong>Cambios de Rol:</strong> Usuario, rol anterior, nuevo, admin que cambió, fecha</li>
+            <li><strong>Deactivación de Usuario:</strong> Usuario, fecha, admin</li>
+        </ul>
+
+        <h4>Tabla de Auditoría</h4>
+        <pre><code>AuditLog {
+  id: UUID
+  entidad: String        // "Order", "CreditLimit", "Price"
+  accion: String        // "CREATE", "UPDATE", "DELETE"
+  usuarioId: UUID       // Quién hizo el cambio
+  datosAntes: JSON      // Estado anterior
+  datosDespues: JSON    // Estado nuevo
+  razon: String         // Motivo del cambio
+  timestamp: DateTime   // Inmutable
+  ipAddress: String     // De dónde se hizo (si aplicable)
+}</code></pre>
+
+        <h3>6.3 Encriptación y Protección de Datos</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Dato</th>
+                    <th style="width: 35%;">Protección</th>
+                    <th style="width: 35%;">Justificación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Password</strong></td>
+                    <td>Hasheado con bcrypt (rounds=10)</td>
+                    <td>Nunca se almacena en claro</td>
+                </tr>
+                <tr>
+                    <td><strong>Tokens JWT</strong></td>
+                    <td>Firmados con HMAC-SHA256, secret key seguro</td>
+                    <td>No pueden ser falsificados</td>
+                </tr>
+                <tr>
+                    <td><strong>Datos en Tránsito</strong></td>
+                    <td>HTTPS/TLS 1.2+ obligatorio</td>
+                    <td>Cifrado end-to-end</td>
+                </tr>
+                <tr>
+                    <td><strong>Base de Datos</strong></td>
+                    <td>PostgreSQL en servidor seguro, backups encriptados</td>
+                    <td>Acceso restringido por IP/VPN</td>
+                </tr>
+                <tr>
+                    <td><strong>IndexedDB (PWA Mobile)</strong></td>
+                    <td>Cifrado a nivel de navegador; para sensible: use encriptación en-app</td>
+                    <td>Base de datos local para órdenes offline</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>6.4 Cumplimiento Normativo</h3>
+
+        <h4>Regulaciones Aplicables (Chile)</h4>
+        <ul>
+            <li><strong>Ley 19496:</strong> Protección de derechos del consumidor (si aplica)</li>
+            <li><strong>Ley 19628:</strong> Protección de datos personales</li>
+            <li><strong>Normativa SII:</strong> Mantener registros de operaciones comerciales (6 años mínimo)</li>
+            <li><strong>IFRS:</strong> Estándares de contabilidad para reconocimiento de ingresos</li>
+        </ul>
+
+        <h4>Medidas Implementadas</h4>
+        <ul>
+            <li>Información de clientes no se comparte sin consentimiento</li>
+            <li>Logs de auditoría inmutables por 6 años</li>
+            <li>Eliminación segura de datos (soft delete, no destrucción física)</li>
+            <li>Backup diario de base de datos (encrypted)</li>
+            <li>Respaldo de documentos generados (órdenes, facturas)</li>
+        </ul>
+
+        <div class="success">
+            <strong>Cumplimiento:</strong>
+            El sistema está diseñado para cumplir con normativas fiscales y de privacidad. 
+            Auditoría completa permite responder a eventuales fiscalizaciones.
+        </div>
+
+        <h3>6.5 Seguridad de WebSocket (Comunicación en Tiempo Real)</h3>
+
+        <ul>
+            <li>
+                <strong>Autenticación:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>JWT validado en handshake de Socket.io</li>
+                    <li>Extraer userId del token para marcar sesión</li>
+                    <li>Rechazar conexión si JWT inválido o expirado</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Autorización:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Usuario solo puede recibir notificaciones de sí mismo</li>
+                    <li>Admin puede enviar broadcasts globales (endpoints especiales)</li>
+                    <li>Implementar checks: "¿El usuario puede ver esta notificación?"</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Rate Limiting:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Max 100 mensajes/minuto por socket</li>
+                    <li>Throttle broadcasts para no sobrecargar red</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Encriptación:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>TLS/SSL obligatorio en producción (WSS:// en vez de WS://)</li>
+                    <li>Payloads no contienen PII sin encriptar</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Logging:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Log all socket connections/disconnections con userId y timestamp</li>
+                    <li>Log intentos fallidos de conexión</li>
+                    <li>Auditar broadcasts de admin</li>
+                </ul>
+            </li>
+        </ul>
+    </section>
+</body>
+</html>

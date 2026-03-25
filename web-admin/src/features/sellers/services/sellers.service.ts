@@ -1,0 +1,21 @@
+import { apiClient } from '@/lib/api/client';
+import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
+
+export const sellersService = {
+  async getSellers(limit?: number, offset?: number): Promise<Seller[]> {
+    const params = new URLSearchParams();
+    if (limit) params.append('limit', limit.toString());
+    if (offset) params.append('offset', offset.toString());
+    
+    const query = params.toString();
+    const endpoint = query ? `/sellers?${query}` : '/sellers';
+    return apiClient.get(endpoint);
+  },
+
+  async updateSellerCommission(
+    id: string,
+    data: UpdateSellerCommissionDTO,
+  ): Promise<Seller> {
+    return apiClient.patch(`/sellers/${id}/commission`, data);
+  },
+};

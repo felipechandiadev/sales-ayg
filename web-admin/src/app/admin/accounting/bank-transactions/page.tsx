@@ -7,8 +7,7 @@ export default function BankTransactionsPage() {
   const { entries, isLoading } = useBankTransactions();
 
   return (
-    <div>
-      <h1 className="text-xl font-bold mb-4">Transacciones Bancarias</h1>
+    <div className="w-full">
       <BankTransactionsTable entries={entries} loading={isLoading} />
     </div>
   );

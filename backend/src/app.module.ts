@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { Person } from './modules/person/domain/person.entity';
 import { User } from './modules/user/domain/user.entity';
 import { Company } from './modules/company/domain/company.entity';
@@ -10,6 +11,12 @@ import { Category } from './modules/category/domain/category.entity';
 import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
+import { Seller } from './modules/seller/domain/seller.entity';
+import { Payment } from './modules/payments/domain/payment.entity';
+import { Account } from './modules/accounting/domain/account.entity';
+import { JournalEntry } from './modules/accounting/domain/journal-entry.entity';
+import { Media } from './modules/media/domain/media.entity';
+import { Notification } from './modules/notification/domain/notification.entity';
 import { PersonModule } from './modules/person/person.module';
 import { UserModule } from './modules/user/user.module';
 import { RegionsModule } from './modules/regions/regions.module';
@@ -20,20 +27,44 @@ import { ProductModule } from './modules/product/product.module';
 import { CategoryModule } from './modules/category/category.module';
 import { TransactionModule } from './modules/transaction/transaction.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { SellerModule } from './modules/seller/seller.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { AccountingModule } from './modules/accounting/accounting.module';
+import { MediaModule } from './modules/media/media.module';
+import { NotificationModule } from './modules/notification/notification.module';
 import { SharedModule } from './shared/shared.module';
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'root',
-      password: 'redbull90',
-      database: 'sales-ayg',
-      entities: [Person, User, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
+      type: 'postgres',
+      host: process.env.DATABASE_HOST || 'localhost',
+      port: parseInt(process.env.DATABASE_PORT || '5432'),
+      username: process.env.DATABASE_USER || 'postgres',
+      password: process.env.DATABASE_PASSWORD || 'postgres',
+      database: process.env.DATABASE_NAME || 'sales-ayg',
+      entities: [
+        Person,
+        User,
+        Company,
+        Unit,
+        Customer,
+        Product,
+        Category,
+        Transaction,
+        DebtCommitment,
+        Ledger,
+        Seller,
+        Payment,
+        Account,
+        JournalEntry,
+        Media,
+        Notification,
+      ],
       synchronize: true,
+      logging: process.env.NODE_ENV === 'development',
     }),
+    EventEmitterModule.forRoot(),
     SharedModule,
     PersonModule,
     UserModule,
@@ -45,6 +76,11 @@ import { SharedModule } from './shared/shared.module';
     CategoryModule,
     TransactionModule,
     AuthModule,
+    SellerModule,
+    PaymentsModule,
+    AccountingModule,
+    MediaModule,
+    NotificationModule,
   ],
 })
 export class AppModule {}

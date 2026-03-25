@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo de Datos</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>IV. MODELO DE DATOS</h2>
+
+        <h3>4.1 Entidad: NOTIFICATION</h3>
+
+        <p>
+            <strong>Tabla:</strong> <code>notification</code><br>
+            <strong>Descripción:</strong> Registro centralizado de todos los eventos de notificación del sistema. Proporciona una bandeja de entrada auditable y recuperable para usuarios.
+        </p>
+
+        <h4>Estructura de Campos</h4>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+            <tr style="background-color: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 8px;">Campo</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Tipo</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Nuleable</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Único</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Descripción</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>id</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">UUID</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí (PK)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Identificador único de la notificación</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>userId</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">UUID (FK)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Usuario que recibe la notificación (FK → User.id)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>type</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">ENUM</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Tipo de notificación (ver enumeration abajo)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>title</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">VARCHAR(150)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Título corto de la notificación</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>message</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TEXT</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Cuerpo/descripción de la notificación</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>icon</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">VARCHAR(50)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Ícono de la notificación (Ej: "check", "alert", "info")</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>action</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">VARCHAR(255)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Ruta o deeplink donde ir al hacer clic (Ej: "/transactions/123")</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>priority</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">ENUM ('HIGH', 'NORMAL', 'LOW')</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Nivel de prioridad (controla visualización y urgencia)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>isRead</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">BOOLEAN</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Indica si el usuario ha visto la notificación</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>readAt</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TIMESTAMP</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Momento en que el usuario marcó como leído</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>channels</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">JSON</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Canales por los que fue enviada {web: bool, mobile: bool, email: bool}</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>sentAt</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TIMESTAMP</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Momento en que se envió la notificación al usuario</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>metadata</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">JSON</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Datos contextuales según tipo (transactionId, paymentId, customerId, etc)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>createdAt</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TIMESTAMP</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Timestamp de creación (DEFAULT: now())</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>updatedAt</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TIMESTAMP</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Timestamp de última actualización</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>deletedAt</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TIMESTAMP</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Soft delete timestamp (NULL si no está borrada)</td>
+            </tr>
+        </table>
+
+        <h4>Enumerations</h4>
+
+        <p><strong>NotificationType:</strong> Categorías de notificaciones automáticas del sistema</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+            <tr style="background-color: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 8px;">Tipo</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Descripción</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Roles</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">TRANSACTION_CONFIRMED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Venta/transacción confirmada</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller (propietario)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">TRANSACTION_CANCELLED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Venta/transacción cancelada</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller (propietario)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">PAYMENT_APPROVED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Pago confirmado en el sistema</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller (propietario)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">PAYMENT_DECLINED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Pago rechazado o fallido</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller (propietario)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">CUSTOMER_BLOCKED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Cliente bloqueado por crédito límite excedido</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">CUSTOMER_UNBLOCKED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Cliente desbloqueado (crédito recuperado)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">CUSTOMER_DEBT_UPDATED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Deuda del cliente actualizada</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">COMMISSION_CALCULATED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Comisión de vendedor calculada</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Seller</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">COMMISSION_PAID</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Comisión pagada al vendedor</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Seller</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">DEBT_ABOUT_TO_EXPIRE</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Factura próxima a vencer (7 días antes)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, Seller</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">DEBT_OVERDUE</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Factura vencida</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">SYNC_COMPLETED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sincronización offline completada</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Mobile User</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">SYNC_FAILED</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sincronización falló (requiere reintentar)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Mobile User</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">SYSTEM_ALERT</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Alerta de sistema (mantenimiento, cambios, etc)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Admin, All Users</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">MANUAL_NOTIFICATION</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Notificación manual enviada por admin</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Cualquier usuario (admin specifies)</td>
+            </tr>
+        </table>
+
+        <h4>Relaciones</h4>
+
+        <ul>
+            <li>
+                <strong>FK: User (userId)</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Relación: ManyToOne</li>
+                    <li>Referencia: <code>user.id</code></li>
+                    <li>Comportamiento: Delete Cascade (borrar notificaciones si usuario se borra)</li>
+                    <li>Índice: idx_notification_user_id para búsquedas rápidas</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Polimórfica (metadata.entityType + metadata.entityId)</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Puede referenciar: Transaction, Payment, Customer, Commission, DebtCommitment</li>
+                    <li>Almacenado en: <code>metadata</code> JSON campo</li>
+                    <li>Ejemplo: <code>{"entityType": "Transaction", "entityId": "uuid-123", "transactionId": "uuid-123"}</code></li>
+                </ul>
+            </li>
+        </ul>
+
+        <h4>Índices y Optimizaciones</h4>
+
+        <ul>
+            <li><strong>idx_notification_user_id:</strong> (userId) - Búsquedas por usuario</li>
+            <li><strong>idx_notification_user_created:</strong> (userId, createdAt DESC) - Ordenado por fecha</li>
+            <li><strong>idx_notification_is_read:</strong> (userId, isRead) - Filtros de leídas/no leídas</li>
+            <li><strong>idx_notification_type:</strong> (type) - Filtros por tipo de notificación</li>
+        </ul>
+
+        <h4>Notas de Implementación</h4>
+
+        <ul>
+            <li><strong>Soft Delete:</strong> Usa columna <code>deletedAt</code> para borrado lógico. Las notificaciones nunca se borran físicamente.</li>
+            <li><strong>Auditoría:</strong> Todas las notificaciones quedan registradas para historial completo de eventos.</li>
+            <li><strong>Retención:</strong> Considerar política de retención (borrado lógico después de 90 días).</li>
+            <li><strong>Canales JSON:</strong> Estructura: <code>{"web": true, "mobile": true, "email": false}</code></li>
+            <li><strong>Priority Impact:</strong> Notificaciones HIGH muestran inmediatamente; NORMAL en bandeja; LOW como resumen.</li>
+            <li><strong>WebSocket Real-Time:</strong> Al crear notificación, EventListener en NotificationModule emite evento vía Socket.io al usuario.</li>
+        </ul>
+    </section>
+</body>
+</html>

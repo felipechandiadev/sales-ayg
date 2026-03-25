@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, EntityManager } from 'typeorm';
 import { Customer } from '../domain/customer.entity';
 import { PersonService } from '../../person/application/person.service';
+import { PersonType } from '../../person/domain/person.entity';
 import { UserService } from '../../user/application/user.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
@@ -17,12 +18,36 @@ export class CustomerService {
   ) {}
 
   async createCustomer(data: CreateCustomerDto) {
-    // Crear o buscar Person
+    // Detectar el tipo de persona basado en los datos enviados
+    // Si businessName está presente y firstName no, es una EMPRESA
+    // Si firstName está presente, es una PERSONA NATURAL
+    let personType = data.personType;
+    
+    if (!personType) {
+      if (data.businessName?.trim()) {
+        personType = PersonType.COMPANY;
+      } else if (data.firstName?.trim()) {
+        personType = PersonType.NATURAL;
+      } else {
+        throw new BadRequestException('Se debe enviar firstName (persona) o businessName (empresa)');
+      }
+    }
+
+    // Validar que NATURAL tenga firstName y COMPANY tenga businessName
+    if (personType === PersonType.NATURAL && !data.firstName?.trim()) {
+      throw new BadRequestException('firstName es requerido para personas naturales');
+    }
+    
+    if (personType === PersonType.COMPANY && !data.businessName?.trim()) {
+      throw new BadRequestException('businessName es requerido para empresas');
+    }
+
+    // Crear o buscar Person (asegurarse de no pasar datos vacíos)
     const person = await this.personService.create({
-      type: data.personType,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      businessName: data.businessName,
+      type: personType,
+      firstName: personType === PersonType.NATURAL ? data.firstName : undefined,
+      lastName: personType === PersonType.NATURAL ? data.lastName : undefined,
+      businessName: personType === PersonType.COMPANY ? data.businessName : undefined,
       documentType: data.documentType,
       documentNumber: data.documentNumber,
       email: data.email,

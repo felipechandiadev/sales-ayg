@@ -55,7 +55,7 @@ export class Unit {
     @Column({ type: 'boolean', default: false })
     isBase!: boolean; // Indicates reference unit (e.g., kg)
 
-    @Column({ type: 'varchar', length: 36, name: 'base_unit_id', nullable: true })
+    @Column({ type: 'uuid', nullable: true, name: 'base_unit_id' })
     baseUnitId?: string | null;
 
     // Recursive relation for derived units

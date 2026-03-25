@@ -1,0 +1,19 @@
+{
+  "project": {
+    "name": "Sales AYG",
+    "version": "1.0.0",
+    "description": "Sistema integral de gestión de ventas para empresas arroceras"
+  },
+  "documentation": {
+    "title": "Documentación Técnica - Sales AYG",
+    "author": "Sales AYG Team",
+    "revision": "1.0",
+    "date": "2026-03-24",
+    "language": "es"
+  },
+  "technologies": {
+    "backend": ["NestJS", "TypeScript", "PostgreSQL", "Prisma"],
+    "mobile": ["React Native", "Expo", "Zustand", "React Query"],
+    "web": ["Next.js", "React", "TypeScript", "Tailwind CSS"]
+  }
+}

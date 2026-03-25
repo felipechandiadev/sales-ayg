@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>III. ARQUITECTURA Y STACK TECNOLÓGICO</h2>
+
+        <h3>3.1 Diagrama de Arquitectura General</h3>
+
+        <p>
+            El sistema está organizado como un <strong>monorepo con tres aplicaciones independientes</strong> 
+            que se comunican exclusivamente a través de una API REST centralizada.
+        </p>
+
+        <div class="diagram">
+            <div class="diagram-title">Arquitectura Macro - Componentes Principales</div>
+            <pre><code>┌─────────────────────────────────────────┐
+│      Backend API (NestJS)               │
+│  - REST Endpoints                       │
+│  - Business Logic                       │
+│  - JWT Authentication                   │
+│  - PostgreSQL Database                  │
+│  - Transactional Consistency            │
+└───────────────┬─────────────────────────┘
+        │                       │
+        │                       │
+    ┌───▼──────┐         ┌─────▼──────┐
+    │ Mobile   │         │ Web Admin  │
+    │ Seller   │         │ Panel      │
+    │(PWA)     │         │(PWA)       │
+    │Next.js   │         │Next.js     │
+    │+ NextAuth│         │+ NextAuth  │
+    └──────────┘         └────────────┘</code></pre>
+        </div>
+
+
+
+ 
+        <h3>3.2 Arquitectura Basada en Eventos (Event-Driven)</h3>
+
+        <p>
+            <strong>Patrón:</strong> Desacoplamiento de módulos mediante emisión y consumo de eventos asíncronos.
+        </p>
+
+        <ul>
+            <li>
+                <strong>Event Emitters (NestJS):</strong>
+                <ul style="margin-left: 20px;">
+                    <li>TransactionModule emite: TransactionCreatedEvent, TransactionConfirmedEvent, TransactionCancelledEvent</li>
+                    <li>PaymentModule emite: PaymentProcessedEvent, PaymentFailedEvent</li>
+                    <li>CustomerModule emite: CustomerCreatedEvent, CustomerDebtUpdatedEvent</li>
+                    <li>CommissionModule emite: CommissionCalculatedEvent</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Event Listeners (Handlers):</strong>
+                <ul style="margin-left: 20px;">
+                    <li>AccountingModule escucha: TransactionConfirmedEvent → Genera asientos contables</li>
+                    <li>DebtCommitmentModule escucha: TransactionConfirmedEvent → Calcula deuda pendiente</li>
+                    <li>NotificationModule escucha: Todos los eventos → Crea notificaciones</li>
+                    <li>SyncModule escucha: TransactionConfirmedEvent → Fuerza resincronización mobile</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Implementación con RxJS:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>EventBus centralizado usando EventEmitter de NestJS</li>
+                    <li>Listeners registrados al iniciar módulos</li>
+                    <li>Error handling con reintentos exponenciales</li>
+                    <li>Dead Letter Queue (DLQ) para eventos fallidos</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Beneficios del patrón:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Desacoplamiento entre módulos de negocio</li>
+                    <li>Facilita adición de nuevos listeners sin modificar existentes</li>
+                    <li>Auditoría completa de cambios de estado</li>
+                    <li>Sincronización en tiempo real (WebSocket)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3.3 Arquitectura de WebSockets en Tiempo Real</h3>
+
+        <p>
+            <strong>Patrón:</strong> Comunicación bidireccional en tiempo real usando Socket.io para notificaciones y sincronización.
+        </p>
+
+        <ul>
+            <li>
+                <strong>Gateway WebSocket (Backend):</strong>
+                <ul style="margin-left: 20px;">
+                    <li>NotificationsGateway: Gestiona conexiones de clientes y emite notificaciones</li>
+                    <li>Namespaces: /notifications (eventos), /sync (sincronización)</li>
+                    <li>Autenticación JWT para validar usuario en handshake</li>
+                    <li>User - Socket mapping para broadcasts selectivos</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Cliente Web (Next.js):</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Socket.io-client en layout raíz</li>
+                    <li>Context + Hook useNotifications para consumir eventos</li>
+                    <li>Auto-reconexión con exponential backoff</li>
+                    <li>Fallback a long-polling si WebSocket falla</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Cliente Mobile (React Native):</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Socket.io-client con soporte para React Native</li>
+                    <li>Sincronización automática cuando vuelve a conectarse</li>
+                    <li>Firebase Cloud Messaging para notificaciones en background</li>
+                    <li>LocalDB (SQLite + IndexedDB) para datos offline</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Eventos principales:</strong>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Server → Client:</strong> notification:received, sync:batch, system:alert</li>
+                    <li><strong>Client → Server:</strong> notification:read, sync:request, heartbeat</li>
+                    <li><strong>Broadcast tipos:</strong> Usuario específico, Rol (admin/seller), Global</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3.4 Mobile Seller (PWA de Next.js)</h3>
+
+        <h4>Responsabilidades</h4>
+        <ul>
+            <li>Interfaz de toma de pedidos (offline-first)</li>
+            <li>Almacenamiento local de órdenes pendientes (IndexedDB / LocalStorage)</li>
+            <li>Sincronización automática cuando hay conexión</li>
+            <li>Consulta de catálogo de clientes y productos (caché local con Service Worker)</li>
+            <li>Registro de pagos en campo</li>
+            <li>Escaneo de códigos de barras (acceso a cámara vía Web APIs)</li>
+            <li>Instalable en home screen (PWA manifest)</li>
+        </ul>
+
+        <h4>Característica Clave: Progressive Web App (PWA)</h4>
+        <p>
+            La aplicación es una PWA accesible desde dispositivos móviles y escritorio:
+        </p>
+        <ul>
+            <li><strong>Offline-first:</strong> Service Worker cachea requests y permite operación sin conexión</li>
+            <li><strong>IndexedDB:</strong> Almacena órdenes localmente con sincronización automática</li>
+            <li><strong>Responsive:</strong> Interfaz adaptada para pantallas pequeñas (mobile) y grandes (tablet/desktop)</li>
+            <li><strong>Installable:</strong> Puede instalarse desde navegador a home screen (APK-like experience)</li>
+            <li><strong>Push Notifications:</strong> Web Push API para notificaciones de órdenes confirmadas</li>
+            <li><strong>Resolución de conflictos:</strong> Timestamp del servidor gana en sincronización</li>
+        </ul>
+
+        <h4>Stack Mobile PWA</h4>
+        <ul>
+            <li><strong>Framework:</strong> Next.js 16.1.6 (routing, SSR, API routes)</li>
+            <li><strong>Autenticación:</strong> NextAuth (sesiones JWT-based)</li>
+            <li><strong>UI:</strong> React 19.2.3 + Tailwind CSS + componentes responsivos</li>
+            <li><strong>State:</strong> Zustand + React Query</li>
+            <li><strong>Storage:</strong> IndexedDB (via dexie.js) + LocalStorage</li>
+            <li><strong>Offline:</strong> Service Worker (workbox) + Background Sync API</li>
+            <li><strong>HTTP:</strong> Axios con retry logic automático</li>
+            <li><strong>Lenguaje:</strong> TypeScript</li>
+        </ul>
+
+        <h4>Ventajas PWA vs App Nativa</h4>
+        <table style="margin-top: 12pt;">
+            <thead>
+                <tr>
+                    <th style="width: 35%;">Aspecto</th>
+                    <th style="width: 65%;">Ventaja PWA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Distribución</strong></td>
+                    <td>URL única, sin App Store, instalación instantánea</td>
+                </tr>
+                <tr>
+                    <td><strong>Actualizaciones</strong></td>
+                    <td>Automáticas y transparentes (no requiere re-deploy en stores)</td>
+                </tr>
+                <tr>
+                    <td><strong>Mantenimiento</strong></td>
+                    <td>Una única codebase (web) vs código separado (iOS + Android)</td>
+                </tr>
+                <tr>
+                    <td><strong>Debugging</strong></td>
+                    <td>DevTools del navegador, no necesita emuladores costosos</td>
+                </tr>
+                <tr>
+                    <td><strong>Offline</strong></td>
+                    <td>Service Workers proveen experiencia offline comparable a app nativa</td>
+                </tr>
+                <tr>
+                    <td><strong>Performance</strong></td>
+                    <td>Carga inicial ~100KB gzipped, actualizaciones incrementales (Delta Sync)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>3.5 Web Admin Panel (PWA de Next.js)</h3>
+
+        <h4>Responsabilidades</h4>
+        <ul>
+            <li>Dashboard ejecutivo (métricas de ventas, recaudación, comisiones)</li>
+            <li>Gestión de usuarios y roles</li>
+            <li>Aprobación de créditos y ajustes de límites</li>
+            <li>Reportes de comisiones por vendedor</li>
+            <li>Monitoreo de clientes morosos</li>
+            <li>Configuración de parámetros del sistema</li>
+            <li>Acceso desde desktop y tablets (pantalla completa optimizada)</li>
+        </ul>
+
+        <h4>Diferencias con Mobile PWA</h4>
+        <ul>
+            <li><strong>Layout:</strong> Optimizado para pantallas grandes (desktop first)</li>
+            <li><strong>Features:</strong> Algunas features offline son opcionales (admin suele tener conexión)</li>
+            <li><strong>Charts:</strong> Carga más pesada de visualizaciones (aprox 200KB gzipped)</li>
+            <li><strong>Permisos:</strong> Solo accesible a usuarios con rol ADMIN</li>
+        </ul>
+
+        <h4>Stack Web Admin</h4>
+        <ul>
+            <li><strong>Framework:</strong> Next.js 16.1.6 (compartido con Mobile PWA)</li>
+            <li><strong>Autenticación:</strong> NextAuth v5 (sesiones seguras con JWT refresh tokens)</li>
+            <li><strong>UI:</strong> React 19.2.3 + Tailwind CSS + shadcn/ui para componentes avanzados</li>
+            <li><strong>State:</strong> Zustand + React Query (SWR para datos en tiempo real)</li>
+            <li><strong>Charts:</strong> Recharts / Chart.js para visualizaciones de reportes</li>
+            <li><strong>Tables:</strong> TanStack Table v8 (sorting, filtering, pagination avanzada)</li>
+            <li><strong>Lenguaje:</strong> TypeScript</li>
+        </ul>
+
+        <h3>3.6 Infraestructura y Servicios</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Componente</th>
+                    <th style="width: 40%;">Descripción</th>
+                    <th style="width: 35%;">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Hosting Backend</strong></td>
+                    <td>Servidor NestJS con APIs REST</td>
+                    <td>AWS/Azure/DigitalOcean (Docker container)</td>
+                </tr>
+                <tr>
+                    <td><strong>Base de Datos</strong></td>
+                    <td>PostgreSQL con backups automáticos</td>
+                    <td>AWS RDS / Azure Database / Self-hosted</td>
+                </tr>
+                <tr>
+                    <td><strong>Hosting PWA (Mobile + Web Admin)</strong></td>
+                    <td>Servidor Next.js con SSR (App Router)</td>
+                    <td>Vercel (native Next.js) / AWS Amplify / Azure App Service</td>
+                </tr>
+                <tr>
+                    <td><strong>Distribution Mobile PWA</strong></td>
+                    <td>URL única (PWA), accesible desde navegador o instalable a home screen</td>
+                    <td>No requiere App Store; distribución web estándar</td>
+                </tr>
+                <tr>
+                    <td><strong>CDN</strong></td>
+                    <td>Distribución de assets (si necesario)</td>
+                    <td>CloudFront / Azure CDN / Cloudflare</td>
+                </tr>
+                <tr>
+                    <td><strong>Monitoreo</strong></td>
+                    <td>Logs, métricas y alertas</td>
+                    <td>CloudWatch / Datadog / ELK Stack</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="success">
+            <strong>Escalabilidad Horizontal:</strong>
+            Backend puede escalar horizontalmente usando load balancer (nginx/HAProxy). 
+            Sesiones y estado se pueden distribuir con Redis cache.
+        </div>
+    </section>
+</body>
+</html>

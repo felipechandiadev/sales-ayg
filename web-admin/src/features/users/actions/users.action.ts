@@ -28,7 +28,7 @@ export interface UpdateUserInput {
   person?: PersonInfo;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3021';
 
 /**
  * Obtener lista de usuarios

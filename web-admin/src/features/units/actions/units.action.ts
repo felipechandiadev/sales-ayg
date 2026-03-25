@@ -5,7 +5,7 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { revalidatePath } from 'next/cache';
 import type { Unit, CreateUnitDTO, UpdateUnitDTO } from '../types/unit.types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3021';
 
 /**
  * Get all units

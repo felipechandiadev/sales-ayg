@@ -16,32 +16,66 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
 }) => {
   const columns: DataGridColumn[] = [
     {
-      field: 'firstName',
-      headerName: 'Nombre',
-      flex: 1,
-      valueGetter: (params) => params.row.person?.firstName || '',
-    },
-    {
-      field: 'lastName',
-      headerName: 'Apellido',
-      flex: 1,
-      valueGetter: (params) => params.row.person?.lastName || '',
+      field: 'name',
+      headerName: 'Cliente',
+      flex: 1.5,
+      valueGetter: (params) => {
+        const person = params.row.person;
+        if (!person) return '';
+        if (person.type === 'COMPANY') {
+          return person.businessName || '';
+        }
+        return `${person.firstName || ''} ${person.lastName || ''}`.trim();
+      },
     },
     {
       field: 'documentNumber',
-      headerName: 'DNI',
-      width: 120,
-      valueGetter: (params) =>
-        params.row.person?.documentNumber || params.row.person?.dni || '',
+      headerName: 'RUT/DNI',
+      width: 140,
+      valueGetter: (params) => params.row.person?.documentNumber || '',
     },
-    { field: 'currentBalance', headerName: 'Saldo', type: 'number', renderType: 'currency' },
+    {
+      field: 'email',
+      headerName: 'Email',
+      flex: 1.2,
+      valueGetter: (params) => params.row.person?.email || '',
+    },
+    {
+      field: 'phone',
+      headerName: 'Teléfono',
+      width: 130,
+      valueGetter: (params) => params.row.person?.phone || '',
+    },
+    {
+      field: 'currentBalance',
+      headerName: 'Deuda',
+      width: 120,
+      type: 'number',
+      renderType: 'currency',
+      valueGetter: (params) => params.row.currentBalance || 0,
+    },
+    {
+      field: 'creditLimit',
+      headerName: 'Límite Crédito',
+      width: 150,
+      type: 'number',
+      renderType: 'currency',
+      valueGetter: (params) => params.row.creditLimit || 0,
+    },
+    {
+      field: 'paymentTermsDays',
+      headerName: 'Plazo (días)',
+      width: 120,
+      valueGetter: (params) => params.row.paymentTermsDays || 0,
+    },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
       filterable: false,
+      width: 100,
       actionComponent: ({ row }) => (
-        <>
+        <div className="flex gap-2">
           <IconButton
             icon="edit"
             variant="basicSecondary"
@@ -54,17 +88,15 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
             size="sm"
             onClick={() => onDelete?.(row)}
           />
-        </>
+        </div>
       ),
     },
   ];
 
   return (
     <div className="w-full">
-        <DataGrid columns={columns} 
-        onAddClick={onCreate} {...props} 
-        />
-        </div>
+      <DataGrid columns={columns} onAddClick={onCreate} {...props} />
+    </div>
   );
 };
 

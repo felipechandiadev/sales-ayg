@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { User, UserRole } from './modules/user/domain/user.entity';
@@ -12,6 +13,9 @@ import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
 
+// Load environment variables
+dotenv.config();
+
 /**
  * Database Seed Script
  * Creates initial data for the application
@@ -21,12 +25,12 @@ async function seed() {
 
   // Create database connection
   const dataSource = new DataSource({
-    type: 'mysql',
-    host: 'localhost',
-    port: 3306,
-    username: 'root',
-    password: 'redbull90',
-    database: 'sales-ayg',
+    type: 'postgres',
+    host: process.env.DATABASE_HOST || 'localhost',
+    port: parseInt(process.env.DATABASE_PORT || '5432'),
+    username: process.env.DATABASE_USER || 'postgres',
+    password: process.env.DATABASE_PASSWORD || 'postgres',
+    database: process.env.DATABASE_NAME || 'sales-ayg',
     entities: [Person, User, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
     synchronize: true,
   });
@@ -47,20 +51,19 @@ async function seed() {
 
     // clean database tables before seeding
     console.log('🧹  Clearing existing data...');
-    // turn off foreign key checks so TRUNCATE/clear won't fail due to constraints
-    await dataSource.query('SET FOREIGN_KEY_CHECKS = 0;');
     try {
-      // use clear() to remove all rows rather than delete({})
-      await productRepository.clear();
-      await categoryRepository.clear();
-      await unitRepository.clear();
-      await customerRepository.clear();
-      await personRepository.clear();
-      await userRepository.clear();
+      // Use TRUNCATE CASCADE to handle foreign key constraints
+      await dataSource.query(`
+        TRUNCATE TABLE "products" CASCADE;
+        TRUNCATE TABLE "categories" CASCADE;
+        TRUNCATE TABLE "units" CASCADE;
+        TRUNCATE TABLE "customers" CASCADE;
+        TRUNCATE TABLE "people" CASCADE;
+        TRUNCATE TABLE "users" CASCADE;
+      `);
       console.log('🧹  Tables emptied');
-    } finally {
-      // always re-enable checks
-      await dataSource.query('SET FOREIGN_KEY_CHECKS = 1;');
+    } catch (error) {
+      console.log('ℹ️  Some tables may be empty already, continuing...');
     }
 
     // Create admin user

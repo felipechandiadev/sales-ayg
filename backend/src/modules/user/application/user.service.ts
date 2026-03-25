@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../domain/user.entity';
+import { User, UserRole } from '../domain/user.entity';
 import { Person } from '../../person/domain/person.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { SellerService } from '../../seller/application/seller.service';
 
 @Injectable()
 export class UserService {
@@ -13,6 +14,7 @@ export class UserService {
     private readonly repo: Repository<User>,
     @InjectRepository(Person)
     private readonly personRepo: Repository<Person>,
+    private readonly sellerService: SellerService,
   ) {}
 
   async create(data: CreateUserDto | Partial<User>) {
@@ -59,7 +61,13 @@ export class UserService {
       person: personEntity, // associate relation directly
     });
 
-    return this.repo.save(ent);
+    const savedUser = await this.repo.save(ent);
+
+    if (savedUser.rol === UserRole.SELLER) {
+      await this.sellerService.createSeller(savedUser);
+    }
+
+    return savedUser;
   }
 
   findAll() {

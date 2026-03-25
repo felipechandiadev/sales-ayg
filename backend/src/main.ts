@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import 'reflect-metadata';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { join } from 'path';
 import * as dotenv from 'dotenv';
 
@@ -12,6 +13,9 @@ dotenv.config();
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  // Enable WebSocket support with Socket.IO adapter
+  app.useWebSocketAdapter(new IoAdapter(app));
+
   // serve public/uploads folder so local images are accessible
   app.useStaticAssets(join(__dirname, '..', 'public'), {
     prefix: '/uploads/',
@@ -19,7 +23,7 @@ async function bootstrap() {
 
   // Enable CORS for frontend communication
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3020'],
+    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3020', 'http://localhost:3021'],
     credentials: true,
   });
   
@@ -35,6 +39,7 @@ async function bootstrap() {
   const port = process.env.PORT || 3020;
   await app.listen(port);
   console.log(`Server listening on http://localhost:${port}`);
+  console.log(`WebSocket server available at ws://localhost:${port}`);
 }
 
 bootstrap();

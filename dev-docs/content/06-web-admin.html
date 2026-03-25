@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Admin</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>5. Web Admin (Next.js)</h2>
+
+        <h3>Descripción General</h3>
+        <p>
+            <strong>Web Admin</strong> es el panel administrativo de Sales AYG, 
+            una interfaz moderna para gestionar usuarios, clientes, vendedores, 
+            productos y consultar reportes de ventas.
+        </p>
+
+        <h3>Stack Tecnológico</h3>
+        <ul>
+            <li><strong>Framework:</strong> Next.js 16.1.6</li>
+            <li><strong>UI Library:</strong> React 19.2.3</li>
+            <li><strong>Lenguaje:</strong> TypeScript</li>
+            <li><strong>Styling:</strong> Tailwind CSS</li>
+            <li><strong>Autenticación:</strong> NextAuth 4.24.13</li>
+            <li><strong>State Management:</strong> Zustand + React Query</li>
+            <li><strong>HTTP Client:</strong> Axios</li>
+            <li><strong>Maps:</strong> Leaflet + React Leaflet</li>
+            <li><strong>Icons:</strong> Lucide React</li>
+        </ul>
+
+        <h3>Arquitectura: Feature-First + Clean Architecture</h3>
+        <p>
+            La aplicación sigue una arquitectura Feature-First donde la lógica de negocio 
+            vive en features, mientras que /app solo contiene rutas y layouts.
+        </p>
+
+        <h4>Regla Fundamental</h4>
+        <div class="warning">
+            <strong>Importante:</strong>
+            <code>/app</code> <strong>NO</strong> contiene lógica de negocio, solo rutas y componentes de layout.
+            Toda lógica reside en <code>/features</code>.
+        </div>
+
+        <h3>Estructura del Proyecto</h3>
+        <pre><code>web-admin/src/
+  ├── app/                    # Next.js App Router (solo rutas)
+  │   ├── (dashboard)/        # Route group
+  │   │   ├── layout.tsx
+  │   │   ├── orders/
+  │   │   ├── customers/
+  │   │   ├── products/
+  │   │   ├── reports/
+  │   │   └── [id]/
+  │   └── layout.tsx
+  │
+  ├── features/               # Lógica de negocio (organizadas por feature)
+  │   ├── orders/
+  │   │   ├── actions/         # Server Actions
+  │   │   ├── hooks/           # Custom hooks
+  │   │   ├── services/        # API calls
+  │   │   ├── store/           # Zustand store
+  │   │   ├── components/      # UI components
+  │   │   ├── types/           # TypeScript types
+  │   │   └── utils/           # Helper functions
+  │   ├── customers/
+  │   ├── products/
+  │   └── auth/
+  │
+  ├── shared/                 # Código compartido
+  │   ├── components/ui/       # Design System
+  │   ├── hooks/
+  │   ├── store/
+  │   ├── services/
+  │   ├── utils/
+  │   └── types/
+  │
+  ├── lib/                    # HTTP client y utilidades
+  ├── providers/              # Providers globales
+  ├── config/                 # Configuración
+  └── styles/                 # Estilos globales</code></pre>
+
+        <h3>Flujo de Datos en Pages</h3>
+        <p>
+            El flujo correcto de una página es:
+        </p>
+
+        <div class="diagram">
+            <div class="diagram-title">Flujo de Datos - Web Admin</div>
+            <pre><code>Page (en /app)
+    ↓
+    ├→ Usa Feature Component
+    │   ↓
+    │   ├→ Custom Hook (useXXX)
+    │   │   ↓
+    │   │   ├→ Server Action
+    │   │   │   ↓
+    │   │   │   └→ API Service
+    │   │   │       ↓
+    │   │   │       └→ Backend
+    │   │   │
+    │   │   └→ React Query
+    │   │       ↓
+    │   │       └→ API Service
+    │   │           ↓
+    │   │           └→ Backend
+    │   │
+    │   └→ Global UI Components</code></pre>
+        </div>
+
+        <h3>Features Principales</h3>
+
+        <h4>1. Gestión de Órdenes</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 40%;">Funcionalidad</th>
+                    <th style="width: 60%;">Descripción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Listar órdenes</td>
+                    <td>Tabla con filtros por fecha, cliente, estado</td>
+                </tr>
+                <tr>
+                    <td>Ver detalle de orden</td>
+                    <td>Líneas de ítems, montos, cliente asociado</td>
+                </tr>
+                <tr>
+                    <td>Confirmar orden</td>
+                    <td>Cambiar estado de PENDING a CONFIRMED</td>
+                </tr>
+                <tr>
+                    <td>Cancelar orden</td>
+                    <td>Cancelar orden con registrar motivo</td>
+                </tr>
+                <tr>
+                    <td>Generar reportes</td>
+                    <td>Exportar a PDF/CSV con resumenss</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>2. Gestión de Clientes</h4>
+        <ul>
+            <li>Listar todos los clientes con búsqueda y filtros</li>
+            <li>Crear nuevo cliente con datos básicos y límite de crédito</li>
+            <li>Editar información de cliente</li>
+            <li>Ver historial de compras y pagos</li>
+            <li>Consultar saldo pendiente y deudas vencidas</li>
+        </ul>
+
+        <h4>3. Catálogo de Productos</h4>
+        <ul>
+            <li>Listar productos por categoría</li>
+            <li>Crear/editar productos con precio y stock</li>
+            <li>Gestionar categorías</li>
+            <li>Control de inventario</li>
+        </ul>
+
+        <h4>4. Reportes y Análisis</h4>
+        <ul>
+            <li>Dashboard con métricas principales (ventas, ingresos, clientes activos)</li>
+            <li>Gráficos de tendencias de ventas</li>
+            <li>Reporte de deudas por cliente</li>
+            <li>Análisis de productos más vendidos</li>
+        </ul>
+
+        <h3>Design System</h3>
+        <p>
+            La aplicación usa un Design System consistente ubicado en 
+            <code>/shared/components/ui/</code> con componentes reutilizables:
+        </p>
+
+        <ul>
+            <li>Formularios: TextField, Select, AutoComplete, DatePicker</li>
+            <li>Tablas: DataGrid con sorting y paginación</li>
+            <li>Alertas: Dialog, Alert, Notification</li>
+            <li>Layout: Card, TopBar, SideBar, Button</li>
+            <li>Visualización: Badge, Progress, Tabs</li>
+        </ul>
+
+        <div class="info">
+            <strong>Patrón Obligatorio:</strong>
+            NO usar elementos HTML nativos (<code>&lt;div&gt;</code>, <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>). 
+            Siempre usar componentes del Design System.
+        </div>
+
+        <h3>Autenticación y Autorización</h3>
+        <p>
+            NextAuth gestiona sesiones y tokens JWT:
+        </p>
+
+        <ul>
+            <li>Login redirige a página de autenticación</li>
+            <li>Credenciales se validan en backend</li>
+            <li>Token se almacena de forma segura (httpOnly cookie)</li>
+            <li>Renovación automática de token antes de expirar</li>
+            <li>Logout limpia sesión del navegador</li>
+        </ul>
+
+        <h3>Integraciones Especiales</h3>
+
+        <h4>Mapas (Leaflet)</h4>
+        <p>
+            Geolocalización de clientes y visualización de territorio de ventas 
+            usando mapas interactivos.
+        </p>
+
+        <h4>Exportación de Reportes</h4>
+        <p>
+            Descarga de reportes en PDF (órdenes, clientes) y CSV (datos tabulares) 
+            para análisis externo.
+        </p>
+
+        <div class="success">
+            <strong>Interfaz Moderna:</strong>
+            El panel es responsive y funciona en desktop, tablet y dispositivos móviles, 
+            permitiendo trabajo desde cualquier dispositivo.
+        </div>
+    </section>
+</body>
+</html>

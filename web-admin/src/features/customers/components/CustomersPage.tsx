@@ -53,7 +53,7 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
   };
 
   const handleDelete = async (row: Customer) => {
-    if (!confirm('¿Eliminar cliente?')) return;
+    if (!row.id || !confirm('¿Eliminar cliente?')) return;
     try {
       await deleteCustomer(row.id);
       setRows((prev) => prev.filter((r) => r.id !== row.id));
@@ -73,7 +73,6 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
       cust.person?.lastName?.toLowerCase().includes(q) ||
       cust.person?.businessName?.toLowerCase().includes(q) ||
       cust.person?.documentNumber?.toLowerCase().includes(q) ||
-      cust.person?.dni?.toLowerCase().includes(q) ||
       String(cust.currentBalance).includes(q) ||
       String(cust.creditLimit).includes(q)
     );

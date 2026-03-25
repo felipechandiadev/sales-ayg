@@ -1,0 +1,45 @@
+import type { Seller } from './seller.types';
+
+export interface PersonData {
+  id?: string;
+  firstName?: string;
+  lastName?: string;
+  businessName?: string;
+  documentType?: 'RUN' | 'RUT' | 'PASSPORT' | 'OTHER';
+  documentNumber?: string;
+  email?: string;
+  phoneNumber?: string;
+  region?: string;
+  commune?: string;
+  address?: string;
+}
+
+export interface BankAccount {
+  id?: string;
+  bankName?: string;
+  accountType?: string;
+  accountNumber?: string;
+  accountHolderName?: string;
+  isPrimary?: boolean;
+  currentBalance?: number;
+}
+
+export interface AssignedCustomer {
+  id: string;
+  name: string;
+  totalSales?: number;
+  lastSaleDate?: string;
+}
+
+export interface SellerDetail extends Seller {
+  person?: PersonData;
+  bankAccounts?: BankAccount[];
+  assignedCustomers?: AssignedCustomer[];
+}
+
+export interface CommissionHistoryEntry {
+  date: string;
+  oldCommission: number;
+  newCommission: number;
+  change: number;
+}

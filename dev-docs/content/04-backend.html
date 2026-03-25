@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>3. Backend (NestJS)</h2>
+
+        <h3>Descripción General</h3>
+        <p>
+            El backend es un servidor REST API construido con <strong>NestJS</strong> que centraliza 
+            toda la lógica de negocio y la persistencia de datos. Maneja autenticación, validación, 
+            transacciones complejas y reportes.
+        </p>
+
+        <h3>Stack Tecnológico</h3>
+        <ul>
+            <li><strong>Framework:</strong> NestJS (TypeScript)</li>
+            <li><strong>Base de Datos:</strong> PostgreSQL</li>
+            <li><strong>ORM:</strong> Prisma</li>
+            <li><strong>Validación:</strong> class-validator</li>
+            <li><strong>Autenticación:</strong> JWT</li>
+            <li><strong>Testing:</strong> Jest</li>
+        </ul>
+
+        <h3>Arquitectura: Feature-Based DDD</h3>
+        <p>
+            Cada módulo de negocio (feature) está organizado siguiendo principios de 
+            <strong>Domain-Driven Design</strong>, con capas bien definidas:
+        </p>
+
+        <pre><code>modules/{feature}/
+  ├── domain/              # Reglas de negocio
+  │   ├── {feature}.entity.ts
+  │   └── {feature}.interface.ts
+  ├── application/         # Casos de uso
+  │   ├── {feature}.service.ts
+  │   └── dto/
+  │       ├── create-{feature}.dto.ts
+  │       └── update-{feature}.dto.ts
+  ├── infrastructure/      # Acceso a datos
+  │   └── {feature}.repository.ts
+  ├── presentation/        # Endpoints HTTP
+  │   └── {feature}.controller.ts
+  └── {feature}.module.ts</code></pre>
+
+        <h3>Flujo de Capas</h3>
+        <p>
+            Las capas se comunican siguiendo este flujo unidireccional:
+        </p>
+
+        <div class="diagram">
+            <div class="diagram-title">Flujo de Capas - Backend</div>
+            <pre><code>Client Request
+    ↓
+Controller (presentation/)
+    ↓
+Service (application/)
+    ↓
+Repository (infrastructure/)
+    ↓
+Database</code></pre>
+        </div>
+
+        <h3>Módulos Principales</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Módulo</th>
+                    <th>Responsabilidad</th>
+                    <th>Entidades</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>auth</code></td>
+                    <td>Autenticación y tokens JWT</td>
+                    <td>Login, validación de credenciales</td>
+                </tr>
+                <tr>
+                    <td><code>user</code></td>
+                    <td>Gestión de usuarios del sistema</td>
+                    <td>User, Role, Permission</td>
+                </tr>
+                <tr>
+                    <td><code>person</code></td>
+                    <td>Usuarios, vendedores y administradores</td>
+                    <td>Person, DocumentType</td>
+                </tr>
+                <tr>
+                    <td><code>customer</code></td>
+                    <td>Clientes y gestión de crédito</td>
+                    <td>Customer (lista de clientes)</td>
+                </tr>
+                <tr>
+                    <td><code>customer</code></td>
+                    <td>Clientes y créditos</td>
+                    <td>Customer, CreditLimit</td>
+                </tr>
+                <tr>
+                    <td><code>product</code></td>
+                    <td>Catálogo de productos</td>
+                    <td>Product, Category, Inventory</td>
+                </tr>
+                <tr>
+                    <td><code>transaction</code></td>
+                    <td>Ventas, pagos, notas de crédito</td>
+                    <td>Transaction, TransactionLine</td>
+                </tr>
+                <tr>
+                    <td><code>regions</code></td>
+                    <td>Comunas y regiones de Chile</td>
+                    <td>Region, Comuna</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Endpoints Principales</h3>
+        <p>El backend expone endpoints organizados por módulo:</p>
+
+        <div class="module-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Módulo</th>
+                        <th style="width: 15%;">Método</th>
+                        <th style="width: 40%;">Endpoint</th>
+                        <th style="width: 30%;">Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Auth</td>
+                        <td>POST</td>
+                        <td>/auth/login</td>
+                        <td>Autenticar usuario</td>
+                    </tr>
+                    <tr>
+                        <td>User</td>
+                        <td>GET</td>
+                        <td>/users</td>
+                        <td>Listar usuarios</td>
+                    </tr>
+                    <tr>
+                        <td>Customer</td>
+                        <td>GET</td>
+                        <td>/customers</td>
+                        <td>Listar clientes</td>
+                    </tr>
+                    <tr>
+                        <td>Customer</td>
+                        <td>POST</td>
+                        <td>/customers</td>
+                        <td>Crear cliente</td>
+                    </tr>
+                    <tr>
+                        <td>Product</td>
+                        <td>GET</td>
+                        <td>/products</td>
+                        <td>Catálogo de productos</td>
+                    </tr>
+                    <tr>
+                        <td>Transaction</td>
+                        <td>POST</td>
+                        <td>/transactions/sale</td>
+                        <td>Crear venta</td>
+                    </tr>
+                    <tr>
+                        <td>Transaction</td>
+                        <td>POST</td>
+                        <td>/transactions/payment</td>
+                        <td>Registrar pago</td>
+                    </tr>
+                    <tr>
+                        <td>Transaction</td>
+                        <td>GET</td>
+                        <td>/transactions</td>
+                        <td>Listar transacciones</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info">
+            <strong>Autenticación:</strong>
+            Todos los endpoints (excepto /auth/login) requieren token JWT en header: 
+            <code>Authorization: Bearer &lt;token&gt;</code>
+        </div>
+
+        <h3>Guarda de Transacciones</h3>
+        <p>
+            Transacciones complejas (ventas con múltiples ítems) se manejan en una <strong>transacción atómica</strong>, 
+            garantizando consistencia de datos. Si algún paso falla, toda la transacción se revierte.
+        </p>
+
+        <div class="success">
+            <strong>Datos Confiables:</strong>
+            El backend garantiza que la base de datos siempre queda en estado consistente, 
+            incluso ante errores o desconexiones.
+        </div>
+    </section>
+</body>
+</html>

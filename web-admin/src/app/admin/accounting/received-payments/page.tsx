@@ -7,8 +7,7 @@ export default function ReceivedPaymentsPage() {
   const { payments, isLoading } = useReceivedPayments();
 
   return (
-    <div>
-      <h1 className="text-xl font-bold mb-4">Pagos Recibidos</h1>
+    <div className="w-full">
       <ReceivedPaymentsTable payments={payments} loading={isLoading} />
     </div>
   );

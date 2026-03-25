@@ -42,6 +42,9 @@ export interface DataGridProps {
   columns: DataGridColumn[];
   title?: string;
   rows?: any[];
+  loading?: boolean;
+  enableSearch?: boolean;
+  enablePagination?: boolean;
   sort?: 'asc' | 'desc';
   sortField?: string;
   search?: string;
@@ -75,6 +78,9 @@ const DataGrid: React.FC<DataGridProps> = ({
   columns,
   title,
   rows,
+  loading = false,
+  enableSearch,
+  enablePagination,
   sort,
   sortField,
   search,
@@ -104,7 +110,6 @@ const DataGrid: React.FC<DataGridProps> = ({
   const searchParams = useSearchParams();
   const router = useRouter();
   const [data, setData] = useState<any[]>(rows || []);
-  const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(totalRows || (rows ? rows.length : 0));
   const [expandedRowIds, setExpandedRowIds] = useState<Set<string | number>>(new Set(defaultExpandedRowIds));
   // Inicializar filterMode basado en si hay filtros activos en la URL
@@ -172,7 +177,7 @@ const DataGrid: React.FC<DataGridProps> = ({
         showSortButton={showSortButton}
         showFilterButton={showFilterButton}
         showExportButton={showExportButton}
-        showSearch={showSearch}
+        showSearch={enableSearch ?? showSearch}
         onSearchChange={onSearchChange}
       />
       {/* Scrollable container for columns header and body */}

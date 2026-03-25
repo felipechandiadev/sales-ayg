@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despliegue y Mantenimiento</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>VII. PLAN DE DESPLIEGUE Y MANTENIMIENTO</h2>
+
+        <h3>7.1 Estrategia de Testing</h3>
+
+        <h4>Tipos de Tests</h4>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Tipo</th>
+                    <th style="width: 40%;">Responsabilidad</th>
+                    <th style="width: 35%;">Herramienta</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Unitarios</strong></td>
+                    <td>Funciones individuales (servicios, repositorios, helpers)</td>
+                    <td>Jest (Backend + Frontend)</td>
+                </tr>
+                <tr>
+                    <td><strong>Integración</strong></td>
+                    <td>Flujos completos (crear orden, procesar pago)</td>
+                    <td>Jest + supertest (API)</td>
+                </tr>
+                <tr>
+                    <td><strong>E2E</strong></td>
+                    <td>Escenarios reales (mobile app completa, web admin)</td>
+                    <td>Detox (mobile), Cypress (web)</td>
+                </tr>
+                <tr>
+                    <td><strong>Performance</strong></td>
+                    <td>Carga de API (1000+ requests/min), tiempo de respuesta</td>
+                    <td>JMeter, Artillery</td>
+                </tr>
+                <tr>
+                    <td><strong>Seguridad</strong></td>
+                    <td>Validación de JWT, inyección SQL, XSS</td>
+                    <td>OWASP ZAP, manual</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Casos de Test Críticos</h4>
+        <ul>
+            <li><strong>Motor de Comisiones:</strong> Cálculo correcto de % venta vs recaudo, descuentos</li>
+            <li><strong>Límite de Crédito:</strong> Validación cuando cliente intenta exceder</li>
+            <li><strong>Sincronización Offline:</strong> Orden creada sin conexión se sincroniza correctamente</li>
+            <li><strong>Cambio de Límite de Crédito:</strong> Si admin reduce límite mid-operación, orden rechazada si la excede</li>
+            <li><strong>Autenticación:</strong> Token expirado rechazado, refresh funciona</li>
+        </ul>
+
+        <h3>7.2 Plan de Despliegue (MVP, V1.0, V2.0)</h3>
+
+        <h4>MVP (Minimum Viable Product) - 3 meses</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 35%;">Componente</th>
+                    <th style="width: 65%;">Scope MVP</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Mobile</strong></td>
+                    <td>✅ Login, crear orden, registrar pago, sincronización offline-first</td>
+                </tr>
+                <tr>
+                    <td><strong>Backend API</strong></td>
+                    <td>✅ Autenticationación, CRUD básico, transacciones, límite de crédito</td>
+                </tr>
+                <tr>
+                    <td><strong>Web Admin</strong></td>
+                    <td>✅ Dashboard, tabla de órdenes, ajuste de límites de crédito</td>
+                </tr>
+                <tr>
+                    <td><strong>Comisiones</strong></td>
+                    <td>❌ Pospuesto a V1.0</td>
+                </tr>
+                <tr>
+                    <td><strong>Logística</strong></td>
+                    <td>❌ Pospuesto a V2.0</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>V1.0 - 6 meses total (3 meses post-MVP)</h4>
+        <ul>
+            <li>✅ Motor completo de comisiones (cálculo y liquidación)</li>
+            <li>✅ Reportes ejecutivos (PDF, CSV)</li>
+            <li>✅ Notificaciones push (nuevas órdenes, pagos confirmados)</li>
+            <li>✅ Historial de clientes y análisis de comportamiento</li>
+            <li>✅ Mejoras UI/UX basadas en feedback de MVP</li>
+        </ul>
+
+        <h4>V2.0 - 10 meses total (4 meses post-V1.0)</h4>
+        <ul>
+            <li>Módulo de Logística (gestión de stock, despachos) - Opcional</li>
+            <li>Integraciones adicionales con plataformas de pagos</li>
+            <li>Reportes integrados de cobranza (previsión de flujo)</li>
+            <li>Soporte multi-empresa (para franquicias)</li>
+        </ul>
+
+        <h3>7.3 Monitoreo y Mantenimiento</h3>
+
+        <h4>Monitoreo en Producción</h4>
+        <ul>
+            <li><strong>Uptime:</strong> Alertas si backend cae (meta: 99.5%)</li>
+            <li><strong>Latencia API:</strong> Alerta si respuesta &gt; 500ms (60% de requests)</li>
+            <li><strong>Errores:</strong> Dashboard de errores 5xx, tracking de stack traces</li>
+            <li><strong>Base de Datos:</strong> Monitoreo de conexiones, queries lentas, tamaño de BD</li>
+            <li><strong>Mobile:</strong> Crash reports, sesiones abandonadas, version tracking</li>
+        </ul>
+
+        <h4>Ventanas de Mantenimiento</h4>
+        <ul>
+            <li><strong>Programado:</strong> Cada domingo 2 AM (fuera de horario laboral)</li>
+            <li><strong>Duración:</strong> Máximo 1 hora para updates y backups</li>
+            <li><strong>Notificación:</strong> Email a administradores 24h antes</li>
+            <li><strong>Rollback:</strong> Procedimiento automático si actualización falla</li>
+        </ul>
+
+        <h3>7.4 Disaster Recovery y Backups</h3>
+
+        <h4>Estrategia de Backups</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Componente</th>
+                    <th style="width: 30%;">Frecuencia</th>
+                    <th style="width: 45%;">Ubicación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Base de Datos</strong></td>
+                    <td>Cada 6 horas (4x/día)</td>
+                    <td>AWS S3 (geo-redundante, 30 días retención)</td>
+                </tr>
+                <tr>
+                    <td><strong>Código Fuente</strong></td>
+                    <td>Cada push a GitHub</td>
+                    <td>GitHub + AWS CodePipeline</td>
+                </tr>
+                <tr>
+                    <td><strong>Logs</strong></td>
+                    <td>Streaming en tiempo real</td>
+                    <td>CloudWatch / ELK Stack (90 días)</td>
+                </tr>
+                <tr>
+                    <td><strong>Certificados SSL</strong></td>
+                    <td>Anual (renovación automática)</td>
+                    <td>AWS Certificate Manager</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Procedimiento de Recuperación</h4>
+        <pre><code>Escenario: Base de datos corrupta en producción
+Tiempo permitido: 4 horas máximo
+
+1. Detección (5 min)
+   └─ Alerta automática de checksum inválido
+
+2. Evaluación (15 min)
+   ├─ Analizar qué datos se perdieron
+   ├─ Revisar últimos backups integros
+   └─ Calcular RTO (Recovery Time Objective) = 1 hora
+
+3. Restauración (45 min)
+   ├─ Spin-up de nueva instancia BD
+   ├─ Restaurar último backup íntegro (máx 6h anterior)
+   ├─ Validar integridad
+   └─ Redirigir tráfico
+
+4. Sincronización (15 min)
+   ├─ Notificar a vendedores de órdenes en cola
+   ├─ Re-sincronizar mobile apps automáticamente
+   └─ Confirmar todos los datos en fase post-recuperación
+
+5. Post-Mortem (siguiente día)
+   ├─ Análisis de causa raíz
+   ├─ Mejoras preventivas
+   └─ Actualizar procedimientos</code></pre>
+
+        <div class="note">
+            <strong>SLO (Service Level Objective):</strong>
+            Backend: 99.5% uptime
+            Mobile: Funcionar offline indefinidamente, sincronizar cuando hay conexión
+            Web Admin: 99% uptime (menos crítico)
+        </div>
+
+        <h3>7.5 Roadmap de Tecnología</h3>
+
+        <ul>
+            <li><strong>Y1-Q2:</strong> Actualizar NestJS v10, Node 20 LTS</li>
+            <li><strong>Y1-Q4:</strong> Migrar a GraphQL API (junto con REST para compatibilidad)</li>
+            <li><strong>Y2-Q1:</strong> Implementar cache distribuido (Redis) para performance</li>
+            <li><strong>Y2-Q2:</strong> Agregar analytics (Google Analytics / Segment)</li>
+            <li><strong>Y2-Q3:</strong> Migrar a Kubernetes (de Docker compose)</li>
+        </ul>
+
+        <div class="success">
+            <strong>Sostenibilidad:</strong>
+            El plan de despliegue y mantenimiento asegura que Sales AYG pueda crecer desde 
+            MVP hasta enterprise sin perder estabilidad ni seguridad.
+        </div>
+    </section>
+</body>
+</html>

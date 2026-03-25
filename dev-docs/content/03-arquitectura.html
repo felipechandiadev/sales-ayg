@@ -1,0 +1,229 @@
+<!DOCTYPE html><!DOCTYPE html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</html></body>    </section>        </div>            facilitando el entendimiento y mantenimiento del código.            Cada aplicación es independiente pero comparte convenciones arquitectónicas,             <strong>Ventaja Clave:</strong>        <div class="success">        </table>            </tbody>                </tr>                    <td>Organización clara, componentes reutilizables</td>                    <td>Feature-First + Clean</td>                    <td><strong>Web</strong></td>                <tr>                </tr>                    <td>Independencia de frameworks, testing, reutilización</td>                    <td>Clean Architecture</td>                    <td><strong>Mobile</strong></td>                <tr>                </tr>                    <td>Escalabilidad, separación de capas, lógica de negocio clara</td>                    <td>Feature-Based DDD</td>                    <td><strong>Backend</strong></td>                <tr>            <tbody>            </thead>                </tr>                    <th>Beneficios</th>                    <th>Patrón</th>                    <th>Aplicación</th>                <tr>            <thead>        <table>        <h3>Patrones Arquitectónicos</h3>        </div>    └─────────┘         └────────────┘</code></pre>    │(Expo)   │         │(Next.js)   │    │ Seller  │         │ Panel      │    │ Mobile  │         │ Web Admin  │    ┌───▼─────┐         ┌────▼──────┐        │                    │        │                    │└───────────────┬─────────────────────┘│    - PostgreSQL Database            ││    - JWT Authentication             ││    - REST Endpoints                 ││    Backend API (NestJS)             │            <pre><code>┌─────────────────────────────────────┐            <div class="diagram-title">Arquitectura General - Comunicación</div>        <div class="diagram">        </p>            El backend es la fuente única de verdad para datos persistentes.            Las tres aplicaciones se comunican exclusivamente a través del Backend API.         <p>        <h3>Flujo de Comunicación</h3>└── dev-docs/         # Sistema de documentación</code></pre>├── doc/              # Documentación├── web-admin/        # Next.js├── mobile-seller/    # React Native + Expo├── backend/          # NestJS REST API        <pre><code>sales-ayg/                <p>El proyecto está organizado como monorepo con tres aplicaciones independientes:</p>        <h3>Estructura Monorepo</h3>        <h2>2. Arquitectura General</h2>    <section class="chapter">    <!-- ARQUITECTURA GENERAL -->    </section>        </div>            Feature-Based DDD en backend, Clean Architecture en móvil, y Feature-First en web.            El sistema sigue patrones de arquitectura moderna:             <strong>Nota Técnica:</strong>        <div class="info">        </ul>            <li><strong>Seguridad:</strong> Autenticación JWT con roles y permisos</li>            <li><strong>Reportes:</strong> Análisis de ventas, ingresos y estado de cuentas</li>            <li><strong>Transacciones:</strong> Ventas, pagos, notas de crédito con auditoría</li>            <li><strong>Catálogo:</strong> Productos con precios, unidades de medida y categorías</li>            <li><strong>Gestión de Clientes:</strong> Catálogo centralizado con créditos y deudas</li>            <li><strong>Ventas de Campo:</strong> Vendedores crean órdenes offline, se sincronizan al conectar</li>        <ul>        <h3>Características Principales</h3>        </table>            </tbody>                </tr>                    <td>Tokens seguros y sesiones manejadas</td>                    <td>JWT + NextAuth</td>                    <td><strong>Autenticación</strong></td>                <tr>                </tr>                    <td>Gestión de estado local y remoto</td>                    <td>Zustand + React Query</td>                    <td><strong>Estado</strong></td>                <tr>                </tr>                    <td>Framework SSR/SSG con App Router</td>                    <td>Next.js 16 + React 19</td>                    <td><strong>Web Admin</strong></td>                <tr>                </tr>                    <td>App multiplataforma (iOS/Android) con soporte offline</td>                    <td>React Native + Expo</td>                    <td><strong>Mobile</strong></td>                <tr>                </tr>                    <td>Base de datos relacional con ORM type-safe</td>                    <td>PostgreSQL + Prisma</td>                    <td><strong>Base de Datos</strong></td>                <tr>                </tr>                    <td>Framework robusto con inyección de dependencias, validación y testing</td>                    <td>NestJS + TypeScript</td>                    <td><strong>Backend</strong></td>                <tr>            <tbody>            </thead>                </tr>                    <th style="width: 40%;">Detalles</th>                    <th style="width: 35%;">Tecnología</th>                    <th style="width: 25%;">Componente</th>                <tr>            <thead>        <table>        <h3>Stack Tecnológico</h3>        </p>            independientes pero interconectadas.            web moderno. El proyecto está estructurado como un <strong>monorepo</strong> que integra tres aplicaciones             Combina un backend REST API robusto, una aplicación móvil para vendedores de campo y un panel administrativo             <strong>Sales AYG</strong> es un sistema integral de gestión de ventas diseñado para empresas arroceras.         <p>        <h3>Descripción del Proyecto</h3>                <h2>1. Resumen Ejecutivo</h2>    <section class="chapter">    <!-- PORTADA CAPÍTULO --><body></head>    <link rel="stylesheet" href="styles/main.css">    <title>Arquitectura</title>    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <meta charset="UTF-8"><head><html lang="es"><html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Índice</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="toc">
+        <h2>Tabla de Contenidos</h2>
+        
+        <ul>
+            <li><strong>1. Resumen Ejecutivo</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                1.1 Descripción del Proyecto<br>
+                1.2 Stack Tecnológico<br>
+                1.3 Características Principales
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>2. Arquitectura General</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                2.1 Estructura Monorepo<br>
+                2.2 Patrones Arquitectónicos<br>
+                2.3 Flujo de Datos
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>3. Backend (NestJS)</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                3.1 Arquitectura DDD<br>
+                3.2 Módulos Principales<br>
+                3.3 Entidades de Base de Datos<br>
+                3.4 Endpoints REST
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>4. Mobile Seller (React Native)</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                4.1 Arquitectura Clean<br>
+                4.2 Características Principales<br>
+                4.3 Flujos de Usuario<br>
+                4.4 Sincronización Offline
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>5. Web Admin (Next.js)</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                5.1 Arquitectura Feature-First<br>
+                5.2 Componentes y Páginas<br>
+                5.3 Design System<br>
+                5.4 Flujos Administrativos
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>6. Autenticación y Seguridad</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                6.1 Flujo JWT<br>
+                6.2 Roles y Permisos<br>
+                6.3 Mejores Prácticas
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>7. Base de Datos</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                7.1 Modelo Relacional<br>
+                7.2 Entidades Principales<br>
+                7.3 Índices y Constraints
+            </li>
+            
+            <li style="margin-top: 8pt;"><strong>8. Guía de Instalación</strong></li>
+            <li style="margin-left: 18pt; font-size: 10pt;">
+                8.1 Requisitos Previos<br>
+                8.2 Setup Completo<br>
+                8.3 Configuración de Entorno
+            </li>
+        </ul>
+    </section>
+</body>
+</html>

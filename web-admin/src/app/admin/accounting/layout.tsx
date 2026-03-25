@@ -1,21 +1,17 @@
-"use client";
+'use client';
 
 import { Suspense } from "react";
-import Tabs from "@/shared/components/ui/Tabs/Tabs";
-import { ActiveTabProvider } from "@/shared/providers/ActiveTabProvider";
-import AccountingTabs from "./components/AccountingTabs";
-
-export const dynamic = "force-dynamic";
+import AccountingTabs from './components/AccountingTabs';
 
 export default function AccountingLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<div>Cargando contabilidad...</div>}>
-      <ActiveTabProvider>
-        <div className="px-4 py-6">
+      <div className="w-full">
+        <div className="border-b border-gray-200 mb-6">
           <AccountingTabs />
-          <div className="mt-4">{children}</div>
         </div>
-      </ActiveTabProvider>
+        <div className="w-full">{children}</div>
+      </div>
     </Suspense>
   );
 }

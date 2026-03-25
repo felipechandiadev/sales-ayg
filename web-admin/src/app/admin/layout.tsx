@@ -5,36 +5,79 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import TopBar from "@/shared/components/ui/TopBar/TopBar";
+import SideBar, { SideBarMenuItem } from "@/shared/components/ui/TopBar/SideBar";
 import ChangePasswordDialog from "@/shared/components/ui/Dialog/ChangePasswordDialog";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
-const menuItems: { label: string; url: string }[] = [
+const menuItems: SideBarMenuItem[] = [
   {
-    label: 'Dashboard',
+    id: 'dashboard',
+    label: 'Panel',
     url: '/admin',
   },
   {
+    id: 'transactions',
+    label: 'Transacciones de venta',
+    url: '/admin/transactions',
+  },
+  {
+    id: 'sellers',
+    label: 'Vendedores',
+    url: '/admin/sellers',
+  },
+  {
+    id: 'customers',
+    label: 'Clientes',
+    url: '/admin/customers',
+  },
+  {
+    id: 'products',
     label: 'Productos',
     url: '/admin/catalog?tab=products',
   },
   {
-    label: 'Clientes',
-    url: '/admin/customers',
+    id: 'accounting',
+    label: 'Contabilidad',
+    url: '/admin/accounting',
   },
-    {
+  {
+    id: 'users',
     label: 'Usuarios',
     url: '/admin/users',
   },
   {
-    label: 'Contabilidad',
-    url: '/admin/accounting?tab=accounts-receivable',
+    id: 'audit',
+    label: 'Auditoría',
+    url: '/admin/audit',
   },
   {
-    label: 'Transacciones de ventas',
-    url: '/admin/sales?tab=sale-notes',
+    id: 'reports',
+    label: 'Reportes',
+    children: [
+      {
+        id: 'reports-sales',
+        label: 'Resumen de Ventas',
+        url: '/admin/reports/sales-summary',
+      },
+      {
+        id: 'reports-pending',
+        label: 'Pagos Pendientes',
+        url: '/admin/reports/pending-payments',
+      },
+      {
+        id: 'reports-cashflow',
+        label: 'Movimiento de Caja',
+        url: '/admin/reports/cash-flow',
+      },
+      {
+        id: 'reports-salesperson',
+        label: 'Análisis por Vendedor',
+        url: '/admin/reports/salesperson-analytics',
+      },
+    ],
   },
 ];
 
@@ -44,6 +87,22 @@ const getPageTitle = (pathname: string): string => {
   }
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
+  }
+  if (pathname === '/admin/sellers' || pathname === '/admin/sellers/') {
+    return 'Gestión de Vendedores';
+  }
+  if (pathname === '/admin/audit' || pathname === '/admin/audit/') {
+    return 'Auditoría';
+  }
+  if (pathname === '/admin/notifications' || pathname === '/admin/notifications/') {
+    return 'Notificaciones';
+  }
+  if (pathname.startsWith('/admin/reports')) {
+    if (pathname.includes('sales-summary')) return 'Resumen de Ventas';
+    if (pathname.includes('pending-payments')) return 'Pagos Pendientes';
+    if (pathname.includes('cash-flow')) return 'Movimiento de Caja';
+    if (pathname.includes('salesperson-analytics')) return 'Análisis por Vendedor';
+    return 'Reportes';
   }
   if (pathname.startsWith('/admin/catalog')) {
     // Use inline type assertion for globalThis

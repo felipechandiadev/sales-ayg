@@ -1,19 +1,15 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
-export default function BankingIndexPage() {
+export default function AccountingIndexPage() {
   const router = useRouter();
-  const params = useSearchParams();
 
   useEffect(() => {
-    // if no tab specified, redirect to accounts receivable
-    const tab = params.get('tab');
-    if (!tab) {
-      router.replace('/admin/accounting/accounts-receivable?tab=accounts-receivable');
-    }
-  }, [params, router]);
+    // Redirect to first accounting tab
+    router.replace('/admin/accounting/accounts-receivable');
+  }, [router]);
 
   return null;
 }

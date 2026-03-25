@@ -601,4 +601,41 @@ export class TransactionService {
         const rows = await qb.getRawMany();
         return rows.map((r) => ({ date: r.date, total: parseFloat(r.total) }));
     }
+
+    /**
+     * Obtiene movimientos de caja de vendedores (CASH transactions)
+     */
+    async getSalespersonCash(): Promise<
+        Array<{
+            id: string;
+            vendor: string;
+            amount: number;
+            date: string;
+            status: string;
+        }>
+    > {
+        const transactions = await this.transactionRepo.find({
+            where: [
+                { type: TransactionType.SALE, status: TransactionStatus.PAID },
+                { type: TransactionType.CUSTOMER_PAYMENT },
+                { type: TransactionType.CASH_SETTLEMENT },
+            ],
+            relations: ['user', 'user.person'],
+            order: { createdAt: 'DESC' },
+        });
+
+        return transactions.map((t) => {
+            const personName = t.user?.person
+                ? `${t.user.person.firstName} ${t.user.person.lastName || ''}`
+                : t.user?.userName || 'Unknown';
+
+            return {
+                id: t.id,
+                vendor: personName.trim(),
+                amount: t.amount,
+                date: new Date(t.createdAt).toISOString().split('T')[0],
+                status: t.status,
+            };
+        });
+    }
 }

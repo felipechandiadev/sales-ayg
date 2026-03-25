@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interfaces y UX</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>V. DISEÑO DE INTERFACES (UI/UX)</h2>
+
+        <h3>5.1 Aplicación Móvil del Vendedor (PWA)</h3>
+
+        <p>
+            La PWA móvil es la herramienta principal del vendedor en campo. Accesible desde navegador 
+            o instalable a home screen como app nativa. Debe ser intuitiva, rápida 
+            y funcionar completamente offline con sincronización automática.
+        </p>
+
+        <h4>Características PWA</h4>
+        <ul>
+            <li><strong>URL Única:</strong> https://mobile.sales-ayg.com (acceso directo vía navegador)</li>
+            <li><strong>Installable:</strong> Botón "Instalar" en navegador → app en home screen (sin App Store)</li>
+            <li><strong>Offline:</strong> Service Worker cachea UI y permite crear órdenes sin conexión</li>
+            <li><strong>Responsive:</strong> Optimizada para teléfonos (320px+), tablets y pequeños laptops</li>
+            <li><strong>Notificaciones:</strong> Web Push para alertas de órdenes confirmadas (opt-in)</li>
+            <li><strong>Cámara:</strong> Acceso a cámara para escanear códigos de barras (via Web APIs)</li>
+        </ul>
+
+        <h4>Pantallas Principales</h4>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Pantalla</th>
+                    <th style="width: 50%;">Funcionalidad</th>
+                    <th style="width: 25%;">Entrada/Salida</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Login</strong></td>
+                    <td>Autenticación con usuario/contraseña</td>
+                    <td>Token JWT guardado localmente</td>
+                </tr>
+                <tr>
+                    <td><strong>Dashboard</strong></td>
+                    <td>Vista de clientes asignados, órdenes pendientes, comisión acumulada</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>Clientes</strong></td>
+                    <td>Búsqueda de clientes, filtros, historial de compras</td>
+                    <td>Seleccionar cliente</td>
+                </tr>
+                <tr>
+                    <td><strong>Nueva Orden</strong></td>
+                    <td>Agregar productos (búsqueda/escaneo), cantidad, términos de pago</td>
+                    <td>Objeto Order (draft)</td>
+                </tr>
+                <tr>
+                    <td><strong>Mis Órdenes</strong></td>
+                    <td>Lista de órdenes (pendientes, enviadas, confirmadas)</td>
+                    <td>Filtros por estado</td>
+                </tr>
+                <tr>
+                    <td><strong>Registrar Pago</strong></td>
+                    <td>Forma para ingresar pago, método, referencia</td>
+                    <td>Objeto Payment</td>
+                </tr>
+                <tr>
+                    <td><strong>Mi Perfil</strong></td>
+                    <td>Datos personales, comisión del mes, historial de liquidaciones</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>Configuración</strong></td>
+                    <td>Frecuencia de sincronización, método de pago predeterminado, sobre offline</td>
+                    <td>-</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Flujo Principal: Crear Nueva Orden</h4>
+        <pre><code>1. Abrir app → Login
+   └─ Si ya logged: ir a Dashboard
+   
+2. Dashboard → Botón "Nueva Orden"
+
+3. Seleccionar Cliente
+   ├─ Búsqueda rápida (autocomplete)
+   ├─ Ver saldo disponible de crédito
+   ├─ Ver historial reciente
+   └─ Si límite alcanzado: mostrar alerta
+
+4. Agregar Productos
+   ├─ Campo búsqueda (nombre/código)
+   ├─ Click/Escanear código de barras
+   ├─ Seleccionar cantidad
+   └─ Aplicar descuento si aplica
+
+5. Revisar Orden (resumen)
+   ├─ Ítems agregados
+   ├─ Montos parciales
+   ├─ Total final
+   └─ Términos de pago
+
+6. Confirmar Orden
+   ├─ Si hay conexión: enviar inmediatamente
+   ├─ Si sin conexión: guardar localmente
+   └─ Mostrar comprobante/referencia
+
+7. Volver a Dashboard</code></pre>
+
+        <h3>5.2 Panel Administrativo Web</h3>
+
+        <p>
+            El panel web es la interfaz para administradores y gerentes de ventas. 
+            Proporciona visibilidad en tiempo real y herramientas de control.
+        </p>
+
+        <h4>Módulos Principales</h4>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Módulo</th>
+                    <th style="width: 55%;">Funcionalidad</th>
+                    <th style="width: 20%;">Rol</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Dashboard</strong></td>
+                    <td>Métricas: ventas en el mes, recaudación, clientes activos, comisiones</td>
+                    <td>Todos</td>
+                </tr>
+                <tr>
+                    <td><strong>Ventas</strong></td>
+                    <td>Tabla de órdenes (filtrable), estado, detalles, aprobación</td>
+                    <td>Manager</td>
+                </tr>
+                <tr>
+                    <td><strong>Clientes</strong></td>
+                    <td>CRUD de clientes, límite de crédito, saldo deuda, historial</td>
+                    <td>Manager</td>
+                </tr>
+                <tr>
+                    <td><strong>Cobranzas</strong></td>
+                    <td>Tabla de recaudación, clientes morosos, bloqueos, alertas</td>
+                    <td>Manager</td>
+                </tr>
+                <tr>
+                    <td><strong>Comisiones</strong></td>
+                    <td>Cálculo mensual, aprobación, registración de liquidaciones</td>
+                    <td>Admin</td>
+                </tr>
+                <tr>
+                    <td><strong>Vendedores</strong></td>
+                    <td>Gestión de usuarios vendedor, asignación de clientes, desactivación</td>
+                    <td>Admin</td>
+                </tr>
+                <tr>
+                    <td><strong>Reportes</strong></td>
+                    <td>Generación y descarga de reportes (PDF, CSV)</td>
+                    <td>Todos</td>
+                </tr>
+                <tr>
+                    <td><strong>Auditoría</strong></td>
+                    <td>Logs de cambios (precios, anulaciones, descuentos)</td>
+                    <td>Admin</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Dashboard Ejecutivo (Principales Widgets)</h4>
+        <ul>
+            <li><strong>Ventas del período:</strong> Monto total, comparativo mes anterior, gráfico de tendencia</li>
+            <li><strong>Recaudación:</strong> Monto cobrado, % de cobranza, deuda pendiente</li>
+            <li><strong>Top Vendedores:</strong> Ranking por monto de venta, comisión acumulada</li>
+            <li><strong>Clientes Morosos:</strong> Tabla de clientes con deuda vencida, alertas</li>
+            <li><strong>Comisiones Pendientes:</strong> Total a liquidar en el período actual, ranking de comisiones</li>
+        </ul>
+
+        <h3>5.3 Design System y Componentes</h3>
+
+        <p>
+            Ambas aplicaciones (mobile y web) usan un Design System consistente con principios comunes:
+        </p>
+
+        <h4>Componentes Compartidos</h4>
+        <ul>
+            <li><strong>Forms:</strong> Inputs, selects, date pickers con validación en tiempo real</li>
+            <li><strong>Tables:</strong> DataGrid con sorting, paginación, filtros avanzados</li>
+            <li><strong>Cards:</strong> Containers reutilizables con shadow y espaciado</li>
+            <li><strong>Modals:</strong> Diálogos para confirmación y formas</li>
+            <li><strong>Alerts:</strong> Notificaciones (info, warning, error, success)</li>
+            <li><strong>Buttons:</strong> Primary, secondary, danger con estados (normal, disabled, loading)</li>
+            <li><strong>Loading:</strong> Spinners y skeleton screens</li>
+        </ul>
+
+        <h4>Paleta de Colores</h4>
+        <ul>
+            <li><strong>Primario:</strong> #3b82f6 (azul) - Acciones principales</li>
+            <li><strong>Secundario:</strong> #1e40af (azul oscuro) - Elemento activo</li>
+            <li><strong>Éxito:</strong> #10b981 (verde) - Operaciones exitosas</li>
+            <li><strong>Advertencia:</strong> #f59e0b (ámbar) - Alertas no críticas</li>
+            <li><strong>Error:</strong> #ef4444 (rojo) - Errores y límites alcanzados</li>
+            <li><strong>Neutral:</strong> #6b7280 (gris) - Texto secundario</li>
+        </ul>
+
+        <h3>5.4 Flujos de Usuario Principales</h3>
+
+        <h4>Flujo 1: Vendedor Crea y Sincroniza Orden</h4>
+        <pre><code>├─ Abrir App (offline OK)
+├─ Navigate a "Nueva Orden"
+├─ Seleccionar Cliente
+├─ Agregar 3-5 productos
+├─ Confirmar (sin conexión: guarda localmente)
+├─ Mostrar comprobante
+├─ App detecta conexión → Sincroniza automáticamente
+├─ Backend confirma orden
+└─ Notificación al vendedor</code></pre>
+
+        <h4>Flujo 2: Administrador Aprueba Orden y Ajusta Crédito</h4>
+        <pre><code>├─ Log in a Web Admin
+├─ Ir a Ventas → Órdenes Pendientes
+├─ Ver orden no confirmada
+├─ Click en orden → Ver detalles
+├─ Revisar: cliente, monto, límite de crédito disponible
+├─ Si OK: Click "Confirmar"
+├─ Si límite insuficiente: Click "Ajustar Límite" → Form
+├─ Confirmar cambios
+└─ Sistema actualiza deuda y notifica vendedor</code></pre>
+
+        <div class="success">
+            <strong>Usabilidad:</strong>
+            Tanto mobile como web deben ser intuitivas y requieren mínima capacitación. 
+            Mobile enfatiza velocidad y click mínimos. Web enfatiza control y visibilidad de datos.
+        </div>
+
+        <h3>5.5 Centro de Notificaciones (Notification Center)</h3>
+
+        <p>
+            <strong>Ubicación en Web Admin:</strong> Header derecho (icono de campana con contador de no leídas)
+        </p>
+
+        <ul>
+            <li>
+                <strong>Componentes:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>NotificationBell: Icono con badge rojo (contador de notificaciones no leídas)</li>
+                    <li>NotificationDropdown: Panel desplegable con lista de últimas 10 notificaciones</li>
+                    <li>NotificationCenter (full page): Bandeja completa con filtros y búsqueda</li>
+                    <li>NotificationToast: Alert temporal (3s) al recibir notificación en tiempo real</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Funcionalidades:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Listar notificaciones ordenadas por fecha descendente</li>
+                    <li>Marcar como leída / Marcar todas como leídas</li>
+                    <li>Filtrar por tipo (TRANSACTION, PAYMENT, CUSTOMER, etc)</li>
+                    <li>Filtrar por estado (leídas / no leídas)</li>
+                    <li>Click en notificación → navega a la entidad relacionada (ej: /transactions/id)</li>
+                    <li>Eliminar notificación individual o todas</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Indicadores Visuales:</strong>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Color por prioridad:</strong> HIGH=rojo, NORMAL=azul, LOW=gris</li>
+                    <li><strong>Icono por tipo:</strong> Checkmark ✓ para confirmada, ⚠️ para alerta, etc</li>
+                    <li><strong>Estado leído:</strong> Fuente normal (leído) vs bold (no leído)</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Comportamiento Real-Time:</strong>
+                <ul style="margin-left: 20px;">
+                    <li>Notificación nueva aparece en tiempo real (Socket.io)</li>
+                    <li>Badge se actualiza automáticamente</li>
+                    <li>Toast notification suena/vibra para alertas HIGH</li>
+                </ul>
+            </li>
+        </ul>
+    </section>
+</body>
+</html>

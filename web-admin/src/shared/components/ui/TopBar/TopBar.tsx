@@ -2,13 +2,15 @@
 import React, { useState, useContext, useTransition } from 'react';
 import Image from 'next/image';
 import SideBar, { SideBarMenuItem } from './SideBar';
+import { NotificationBell } from '@/features/notifications/components/NotificationBell';
+import { useNotificationsSocket } from '@/features/notifications/hooks/useNotificationsSocket';
 // TODO: Create UserProfileDropdown component
 // import UserProfileDropdown from '@/shared/components/ui/TopBar/UserProfileDropdown';
 
 interface TopBarProps {
   title: string;
   logoSrc: string;
-  menuItems: { label: string; url: string }[]; // Updated href to url
+  menuItems: SideBarMenuItem[];
   showUserButton?: boolean;
   userName?: string;            // login name, prefixed with @ when displayed
   firstName?: string;           // persona first name
@@ -51,6 +53,15 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
   const [sidebarExpanded, setSidebarExpanded] = useState<Record<string, boolean>>({});
   const [logoLoaded, setLogoLoaded] = useState(false);
   const [logoError, setLogoError] = useState(false);
+
+  // Notificaciones WebSocket
+  const {
+    notifications,
+    unreadCount,
+    isConnected,
+    markAsRead,
+    markAllAsRead,
+  } = useNotificationsSocket();
 
   const open = () => setShowSidebar(true);
   const close = () => setShowSidebar(false);
@@ -104,6 +115,15 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
                 {firstName || ''} {lastName || ''}{userName ? ` @${userName}` : ''}
               </span>
             )}
+
+            {/* Notification Bell */}
+            <NotificationBell
+              unreadCount={unreadCount}
+              isConnected={isConnected}
+              onMarkAsRead={markAsRead}
+              onMarkAllAsRead={markAllAsRead}
+              notifications={notifications}
+            />
 
             {/* User Profile Dropdown */}
             {showUserButton && (

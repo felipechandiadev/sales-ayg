@@ -7,8 +7,7 @@ export default function AccountsReceivablePage() {
   const { entries, isLoading } = useAccountsReceivable();
 
   return (
-    <div>
-      <h1 className="text-xl font-bold mb-4">Cuentas por Cobrar</h1>
+    <div className="w-full">
       <AccountsReceivableTable entries={entries} loading={isLoading} />
     </div>
   );

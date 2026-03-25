@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event-Driven Architecture</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="chapter">
+        <h2>X. ARQUITECTURA EVENT-DRIVEN (IMPULSADA POR EVENTOS)</h2>
+
+        <h3>10.1 Visión General</h3>
+
+        <p>
+            <strong>Objetivo:</strong> Desacoplar módulos de negocio mediante emisión y consumo de eventos asíncronos, mejorando escalabilidad, mantenibilidad y capacidad de auditoría del sistema.
+        </p>
+
+        <div class="success">
+            <strong>Principio Clave:</strong> Cuando algo importante sucede en el negocio (transacción confirmada, pago aprobado, cliente bloqueado), 
+            se emite un evento. Los módulos interesados se suscriben y reaccionan de forma desacoplada.
+        </div>
+
+        <h3>10.2 Catálogo de Eventos Principales</h3>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+            <tr style="background-color: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 8px;">Evento</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Módulo Emisor</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Módulos Listeners</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Contexto</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>transaction.created</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TransactionModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, AuditModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Nueva transacción registrada</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>transaction.confirmed</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TransactionModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">AccountingModule, DebtCommitmentModule, CommissionModule, NotificationModule, SyncModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Transacción confirmada (pago recibido)</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>transaction.cancelled</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TransactionModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">AccountingModule, CommissionModule, NotificationModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Transacción cancelada</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>payment.processed</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">PaymentModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, TransactionModule, AuditModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Pago procesado exitosamente</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>payment.failed</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">PaymentModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, AuditModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Pago rechazado/falló</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>customer.created</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">CustomerModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, AuditModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Nuevo cliente registrado</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>customer.debt-updated</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">DebtCommitmentModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">CustomerModule, NotificationModule, SyncModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Deuda del cliente ha cambiado</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>customer.credit-limit-exceeded</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">CustomerModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, TransactionModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Cliente excedió límite de crédito</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>commission.calculated</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">CommissionModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, PaymentModule, AuditModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Comisión de vendedor calculada</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>debt.about-to-expire</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">DebtCommitmentModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Factura a vencer en 7 días</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>sync.requested</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">SyncModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">TransactionModule, PaymentModule, CustomerModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Mobile solicita sincronización</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><code>sync.completed</code></td>
+                <td style="border: 1px solid #ddd; padding: 8px;">SyncModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NotificationModule, WebSocketModule</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Sincronización completada</td>
+            </tr>
+        </table>
+
+        <h3>10.3 Estructura de un Evento Estándar</h3>
+
+        <p><strong>Interfaz TypeScript:</strong></p>
+
+        <pre style="background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto;"><code>export interface DomainEvent {
+  // Metadatos del evento
+  eventId: UUID;
+  eventType: string; // Ej: "transaction.confirmed"
+  eventVersion: number; // Versionado para evolución
+  timestamp: Date;
+  
+  // Trazabilidad
+  aggregateId: UUID; // ID de la entidad raíz (Ej: transactionId)
+  aggregateType: string; // Ej: "Transaction"
+  userId: UUID; // Usuario que causó el evento
+  
+  // Datos del evento
+  data: Record&lt;string, any&gt;; // Payload específico del dominio
+  
+  // Correlación (para rastrear cadenas de eventos)
+  correlationId: UUID;
+  causationId: UUID;
+}
+
+// Ejemplo concreto: TransactionConfirmedEvent
+export class TransactionConfirmedEvent implements DomainEvent {
+  eventId = uuid();
+  eventType = 'transaction.confirmed';
+  timestamp = new Date();
+  
+  constructor(
+    public aggregateId: UUID, // transactionId
+    public userId: UUID,
+    public data: {
+      transactionId: UUID;
+      customerId: UUID;
+      totalAmount: number;
+      confirmationTime: Date;
+      metadata?: Record&lt;string, any&gt;;
+    }
+  ) {}
+}</code></pre>
+
+        <h3>10.4 Patrón de Implementación: Event Listener</h3>
+
+        <p><strong>Estructura en NestJS:</strong></p>
+
+        <pre style="background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto;"><code>import { Injectable } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
+
+@Injectable()
+export class TransactionConfirmedListener {
+  constructor(
+    private readonly accountingService: AccountingService,
+    private readonly debtService: DebtCommitmentService,
+    private readonly commissionService: CommissionService,
+    private readonly notificationService: NotificationService,
+  ) {}
+
+  // Escucha el evento 'transaction.confirmed'
+  @OnEvent('transaction.confirmed')
+  async handleTransactionConfirmed(event: TransactionConfirmedEvent) {
+    try {
+      // 1. Generar asientos contables
+      await this.accountingService.createFromTransaction(event.data);
+      
+      // 2. Actualizar deuda del cliente
+      await this.debtService.recordFromTransaction(event.data);
+      
+      // 3. Calcular comisión
+      await this.commissionService.calculateCommission(event.data);
+      
+      // 4. Notificar a usuarios
+      await this.notificationService.create({
+        type: 'TRANSACTION_CONFIRMED',
+        userId: event.userId,
+        title: 'Transacción Confirmada',
+        message: `Venta de $${event.data.totalAmount} confirmada`,
+        metadata: { transactionId: event.data.transactionId },
+      });
+      
+    } catch (error) {
+      // Log del error y enqueue para reintento
+      console.error('Error procesando transacción confirmada:', error);
+      throw error; // NestJS EventEmitter reintentará
+    }
+  }
+}</code></pre>
+
+        <h3>10.5 Publicación de Eventos (En Control)</h3>
+
+        <pre style="background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto;"><code>// En TransactionController o TransactionService
+
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class TransactionService {
+  constructor(private eventEmitter: EventEmitter2) {}
+
+  async confirmTransaction(transactionId: UUID, userId: UUID) {
+    // Lógica básica
+    const transaction = await this.db.transaction.findById(transactionId);
+    transaction.status = 'CONFIRMED';
+    await transaction.save();
+
+    // Emitir evento DESPUÉS de persistir
+    this.eventEmitter.emit('transaction.confirmed', new TransactionConfirmedEvent(
+      transactionId,
+      userId,
+      {
+        transactionId,
+        customerId: transaction.customerId,
+        totalAmount: transaction.totalAmount,
+        confirmationTime: new Date(),
+      }
+    ));
+
+    return transaction;
+  }
+}</code></pre>
+
+        <h3>10.6 Manejo de Errores y Reintentos</h3>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+            <tr style="background-color: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 8px;">Escenario</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Comportamiento</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Configuración</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Listener falla la 1ª vez</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">NestJS reintenta automáticamente</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">maxRetries: 3, retryDelay: 1000ms exponencial</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Listener falla después de N reintentos</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Evento movido a Dead Letter Queue (DLQ)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Almacenado para análisis manual</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Listener async tarda demasiado</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Timeout + fallback a procesamiento background</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">timeout: 30s, background: Bull Queue</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Evento crítico (TRANSACTION_CONFIRMED)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Reintento síncrono (bloquea confirmación hasta que todos los listeners terminen)</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Transacción de BD envuelve evento + listeners</td>
+            </tr>
+        </table>
+
+        <h3>10.7 Integración con WebSockets</h3>
+
+        <p><strong>Flujo en tiempo real:</strong></p>
+
+        <ul>
+            <li>
+                <strong>1. Evento emitido:</strong> <code>transaction.confirmed</code> dispara en backend
+            </li>
+            <li>
+                <strong>2. Listener en NotificationModule:</strong> Crea registro en DB de Notification
+            </li>
+            <li>
+                <strong>3. Emisión WebSocket:</strong> NotificationListener emite evento al usuario vía Socket.io
+            </li>
+            <li>
+                <strong>4. Cliente recibe en real-time:</strong> Toast/Alert en web, Push en mobile
+            </li>
+        </ul>
+
+        <pre style="background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto;"><code>// NotificationsGateway (WebSocket)
+@Injectable()
+export class NotificationsGateway {
+  @SubscribeMessage('notification:mark-as-read')
+  async markAsRead(client: Socket, data: { notificationId: UUID }) {
+    // Cliente marcó como leído
+    await this.notificationService.markAsRead(data.notificationId);
+    
+    // Emitir confirmación
+    client.emit('notification:read-confirmed', { notificationId: data.notificationId });
+  }
+
+  // Emitir desde backend (vía listener)
+  sendNotificationToUser(userId: UUID, notification: Notification) {
+    const socketId = this.userSockets.get(userId);
+    if (socketId) {
+      this.server.to(socketId).emit('notification:received', notification);
+    }
+  }
+}</code></pre>
+
+        <h3>10.8 Testing de Eventos</h3>
+
+        <pre style="background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto;"><code>describe('TransactionConfirmedListener', () => {
+  let listener: TransactionConfirmedListener;
+  let eventEmitter: EventEmitter2;
+
+  beforeEach(async () => {
+    const module = await Test.createTestingModule({
+      providers: [
+        TransactionConfirmedListener,
+        { provide: AccountingService, useValue: mockAccountingService },
+      ],
+    }).compile();
+
+    listener = module.get(TransactionConfirmedListener);
+    eventEmitter = module.get(EventEmitter2);
+  });
+
+  it('debería procesar transacción confirmada correctamente', async () => {
+    const event = new TransactionConfirmedEvent(
+      'txn-123',
+      'user-456',
+      { transactionId: 'txn-123', customerId: 'cust-789', totalAmount: 1000 }
+    );
+
+    // Emitir evento
+    await eventEmitter.emitAsync('transaction.confirmed', event);
+
+    // Verificar que servicios fueron llamados
+    expect(mockAccountingService.createFromTransaction).toHaveBeenCalledWith(event.data);
+  });
+});</code></pre>
+
+        <h3>10.9 Mejores Prácticas</h3>
+
+        <ul>
+            <li>
+                <strong>Listeners idempotentes:</strong> Si un listener se ejecuta 2 veces con el mismo evento, debe producir el mismo resultado
+            </li>
+            <li>
+                <strong>No lanzar excepciones en listeners críticos:</strong> Loguear y continuar a menos que sea crítico (ej: transacción financiera)
+            </li>
+            <li>
+                <strong>Versionado de eventos:</strong> Si cambias estructura de evento, mantén versión anterior para compatibilidad
+            </li>
+            <li>
+                <strong>Correlación:</strong> Usar correlationId para rastrear cadenas de eventos (Ej: evento A causa evento B causa evento C)
+            </li>
+            <li>
+                <strong>Auditoría completa:</strong> Todos los eventos deben loguarse para cumplimiento y debugging
+            </li>
+            <li>
+                <strong>Dead Letter Queue:</strong> Implementar DLQ para eventos que fallen consistentemente
+            </li>
+        </ul>
+
+        <h3>10.10 Troubleshooting Eventos</h3>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+            <tr style="background-color: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 8px;">Problema</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Causa</th>
+                <th style="border: 1px solid #ddd; padding: 8px;">Solución</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Listener no se ejecuta</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Nombre de evento mal escrito en @OnEvent()</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Verificar que coincida exactamente con emit()</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Datos inconsistentes después del evento</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Listener falla pero transacción ya fue persistida</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Envolver en transacción BD o usar patrón saga</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Notificación no llega al usuario</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">WebSocket desconectado o socket no encontrado</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Verificar userSockets map, implementar fallback a long-polling</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">Performance degradada</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Muchos listeners síncronos esperando secuencialmente</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Hacer listeners async donde sea posible, usar Bull Queue para background</td>
+            </tr>
+        </table>
+
+        <h3>10.11 Hoja de Ruta de Implementación</h3>
+
+        <ul>
+            <li>
+                <strong>Fase 1 (MVP):</strong> Implementar TransactionConfirmedEvent con 3 listeners (Accounting, Debt, Notification)
+            </li>
+            <li>
+                <strong>Fase 2:</strong> Agregar PaymentProcessedEvent, CommissionCalculatedEvent
+            </li>
+            <li>
+                <strong>Fase 3:</strong> Implementar WebSocket real-time + FCM push notifications
+            </li>
+            <li>
+                <strong>Fase 4:</strong> Event Sourcing completo + replicas de lectura
+            </li>
+        </ul>
+    </section>
+</body>
+</html>

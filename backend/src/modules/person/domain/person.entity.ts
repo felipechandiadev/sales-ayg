@@ -69,8 +69,8 @@ export class Person {
     @Column({ type: 'varchar', default: PersonType.NATURAL })
     type!: PersonType;
 
-    @Column({ type: 'varchar', length: 100 })
-    firstName!: string;
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    firstName?: string;
 
     @Column({ type: 'varchar', length: 100, nullable: true })
     lastName?: string;

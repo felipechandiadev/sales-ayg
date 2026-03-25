@@ -1,0 +1,71 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Notification } from '../domain/notification.entity';
+
+@Injectable()
+export class NotificationRepository extends Repository<Notification> {
+  constructor(
+    @InjectRepository(Notification)
+    private readonly repo: Repository<Notification>,
+  ) {
+    super(repo.target, repo.manager, repo.queryRunner);
+  }
+
+  async findByUser(
+    userId: string,
+    page = 1,
+    limit = 10,
+  ): Promise<[Notification[], number]> {
+    return this.repo.findAndCount({
+      where: { user: { id: userId } },
+      relations: ['user'],
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+  }
+
+  async findUnreadByUser(userId: string): Promise<Notification[]> {
+    return this.repo.find({
+      where: { user: { id: userId }, isRead: false },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findByType(userId: string, type: string): Promise<Notification[]> {
+    return this.repo.find({
+      where: { user: { id: userId }, type },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async markAsRead(notificationId: string): Promise<Notification> {
+    await this.repo.update(notificationId, {
+      isRead: true,
+      readAt: new Date(),
+    });
+    const updated = await this.repo.findOne({ where: { id: notificationId } });
+    if (!updated) throw new Error('Notification not found');
+    return updated;
+  }
+
+  async markAllAsRead(userId: string): Promise<void> {
+    await this.repo.update(
+      { user: { id: userId }, isRead: false },
+      { isRead: true, readAt: new Date() },
+    );
+  }
+
+  async unreadCount(userId: string): Promise<number> {
+    return this.repo.count({
+      where: { user: { id: userId }, isRead: false },
+    });
+  }
+
+  async deleteAllByUser(userId: string): Promise<void> {
+    await this.repo.softDelete({
+      user: { id: userId },
+    });
+  }
+}

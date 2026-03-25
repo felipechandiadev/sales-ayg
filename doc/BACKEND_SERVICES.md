@@ -251,6 +251,8 @@ Gestiona usuarios del sistema (administradores, operadores/vendedores) con crede
 
 **Nota:** el flujo obliga a crear una persona asociada en el mismo momento. El cliente debe enviar los datos de la persona dentro de la misma petición; si el DNI ya existe en otra persona, se retornará un error *409 Conflict* indicando duplicidad.
 
+**Regla de negocio:** cuando el campo `rol` se establece en `SELLER`, el backend crea automáticamente un registro relacionado en `sellers` con comisión inicial `0.00` y un historial de comisión vacío.
+
 **Solicitud:**
 ```json
 {
