@@ -4,9 +4,33 @@ export interface SaleNote {
   id: string;
   documentNumber: string;
   customerName: string;
-  total: number;
+  amount?: number;
+  total?: number;
   status: string;
   createdAt: string;
+  metadata?: {
+    items?: Array<{
+      productId: string;
+      productName: string;
+      quantity: number;
+      unitPrice: number;
+      total: number;
+    }>;
+    netAmount?: number;
+    taxAmount?: number;
+  };
+  customer?: {
+    person?: {
+      firstName?: string;
+      lastName?: string;
+      businessName?: string;
+      documentType?: string;
+      documentNumber?: string;
+      address?: string;
+      phone?: string;
+      email?: string;
+    };
+  };
 }
 
 export interface Sale {

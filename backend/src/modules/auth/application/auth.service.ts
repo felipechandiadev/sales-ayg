@@ -76,13 +76,20 @@ export class AuthService {
    */
   async validateJwtPayload(payload: JwtPayload) {
     console.log('[Auth] validateJwtPayload - Looking for user with ID:', payload.sub);
-    const user = await this.userService.findOne(payload.sub);
-    if (!user) {
-      console.error('[Auth] validateJwtPayload - User NOT found for ID:', payload.sub);
+    try {
+      const user = await this.userService.findOne(payload.sub);
+      if (!user) {
+        console.error('[Auth] validateJwtPayload - User NOT found for ID:', payload.sub);
+        throw new UnauthorizedException('User not found');
+      }
+      console.log('[Auth] validateJwtPayload - User found:', user.userName);
+      return user;
+    } catch (error: any) {
+      // userService.findOne throws NotFoundException if user doesn't exist
+      // Convert to UnauthorizedException for proper 401 response
+      console.error('[Auth] validateJwtPayload - Error finding user:', error.message);
       throw new UnauthorizedException('User not found');
     }
-    console.log('[Auth] validateJwtPayload - User found:', user.userName);
-    return user;
   }
 
   /**

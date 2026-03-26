@@ -419,10 +419,11 @@ async function seed() {
     }
 
     // -----------------------------------------------------------------
-    // Create 20 sale transactions (notas de venta): 10 previous month, 10 current month
+    // Create 20 sale transactions (notas de venta SALE_ORDER): 10 previous month, 10 current month
     const transactionRepository = dataSource.getRepository(Transaction);
-    const products = await productRepository.find();
-    const customers = await customerRepository.find();
+    const debtCommitmentRepository = dataSource.getRepository(DebtCommitment);
+    const products = await productRepository.find({ relations: ['unit'] });
+    const customers = await customerRepository.find({ relations: ['person'] });
     const sellerUsers = await userRepository.find({ where: { rol: UserRole.SELLER }, relations: ['person'] });
 
     if (products.length === 0 || customers.length === 0 || sellerUsers.length === 0) {
@@ -432,6 +433,7 @@ async function seed() {
       const now = new Date();
       const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15);
 
+      // ===== CREATE SALE_ORDER (Notas de Venta - Borradores) =====
       for (let i = 0; i < totalToCreate; i++) {
         const isPrevious = i < 10; // first 10 -> previous month, next 10 -> current month
         const createdAt = new Date(isPrevious ? prevMonth : now);
@@ -455,6 +457,7 @@ async function seed() {
             quantity,
             unitPrice,
             total,
+            unit: prod.unit ? { id: prod.unit.id, name: prod.unit.name, symbol: prod.unit.symbol } : undefined,
           });
         }
 
@@ -465,8 +468,8 @@ async function seed() {
 
         const tx = transactionRepository.create({
           documentNumber: docNumber,
-          type: TransactionType.SALE,
-          status: TransactionStatus.PAID,
+          type: TransactionType.SALE_ORDER,
+          status: TransactionStatus.OPEN,
           customer,
           customerId: customer.id,
           user: seller,
@@ -485,7 +488,97 @@ async function seed() {
         await transactionRepository.save(tx);
       }
 
-      console.log(`✅ Created ${totalToCreate} seeded sale transactions (notas de venta)`);
+      console.log(`✅ Created ${totalToCreate} seeded SALE_ORDER transactions (notas de venta borradores)`);
+
+      // ===== CREATE SALE (Ventas Confirmadas con DebtCommitments) =====
+      const totalSalesCreate = 20;
+      for (let i = 0; i < totalSalesCreate; i++) {
+        const isPrevious = i < 10; // first 10 -> previous month, next 10 -> current month
+        const createdAt = new Date(isPrevious ? prevMonth : now);
+        const seller = sellerUsers[i % sellerUsers.length];
+        const customer = customers[(i + 1) % customers.length]; // offset to differentiate from SALE_ORDER
+
+        // generate 2-3 items per sale
+        const itemsCount = ((i % 2) + 2); // 2 or 3 items
+        const items: Array<any> = [];
+        let netAmount = 0;
+        for (let j = 0; j < itemsCount; j++) {
+          const prod = products[(i * 2 + j) % products.length];
+          const quantity = ((i + j) % 3) + 2; // 2..4 units per item
+          const unitPrice = prod.price ?? Math.floor(1000 + ((i + j) * 150));
+          const total = quantity * unitPrice; // Already integer
+          netAmount += total;
+          items.push({
+            productId: prod.id,
+            productName: prod.name,
+            quantity,
+            unitPrice,
+            total,
+            unit: prod.unit ? { id: prod.unit.id, name: prod.unit.name, symbol: prod.unit.symbol } : undefined,
+          });
+        }
+
+        const taxAmount = Math.round(netAmount * 0.19); // Integer tax (IVA 19%)
+        const totalAmount = netAmount + taxAmount; // Integer total
+
+        const docNumber = `VTA-${String(i + 1).padStart(5, '0')}`;
+
+        // Create SALE transaction
+        const saleTx = transactionRepository.create({
+          documentNumber: docNumber,
+          type: TransactionType.SALE,
+          status: TransactionStatus.PENDING,
+          customer,
+          customerId: customer.id,
+          user: seller,
+          userId: seller.id,
+          amount: totalAmount,
+          paymentMethod: undefined,
+          metadata: {
+            items,
+            netAmount,
+            taxAmount,
+            notes: `Seeded confirmed sale ${docNumber}`,
+          },
+          createdAt,
+        } as any);
+
+        const savedSale = await transactionRepository.save(saleTx);
+
+        // Create payment terms (2 términos: 50% a 30 días, 50% a 60 días)
+        const term1DueDate = new Date(createdAt);
+        term1DueDate.setDate(term1DueDate.getDate() + 30);
+
+        const term2DueDate = new Date(createdAt);
+        term2DueDate.setDate(term2DueDate.getDate() + 60);
+
+        const halfAmount = Math.round(totalAmount / 2);
+        const remainingAmount = totalAmount - halfAmount;
+
+        // Create DebtCommitment 1 (50%)
+        const dc1 = debtCommitmentRepository.create({
+          transactionId: savedSale.id,
+          dueDate: term1DueDate,
+          amount: halfAmount,
+          status: 'PENDING',
+          paymentMethod: i % 2 === 0 ? 'CHECK' : 'TRANSFER',
+          referenceNumber: i % 2 === 0 ? `CHK-${String(i + 1000).padStart(6, '0')}` : undefined,
+        });
+        await debtCommitmentRepository.save(dc1);
+
+        // Create DebtCommitment 2 (50%)
+        const dc2 = debtCommitmentRepository.create({
+          transactionId: savedSale.id,
+          dueDate: term2DueDate,
+          amount: remainingAmount,
+          status: 'PENDING',
+          paymentMethod: i % 2 === 0 ? 'TRANSFER' : 'CHECK',
+          referenceNumber: i % 2 === 1 ? `CHK-${String(i + 2000).padStart(6, '0')}` : undefined,
+        });
+        await debtCommitmentRepository.save(dc2);
+      }
+
+      console.log(`✅ Created ${totalSalesCreate} seeded SALE transactions (ventas confirmadas con DebtCommitments)`);
     }
 
     console.log('🎉 Seed completed successfully!');

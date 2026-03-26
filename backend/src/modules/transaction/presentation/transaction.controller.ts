@@ -9,6 +9,7 @@ import {
     Query,
 } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
+import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
 import { CreateSaleDto } from '../application/dto/create-sale.dto';
@@ -93,7 +94,31 @@ export class TransactionController {
     @Get('sale-orders')
     async getSaleOrders() {
         const data = await this.transactionService.findByType(TransactionType.SALE_ORDER);
-        return { data, timestamp: new Date().toISOString() };
+
+        const mapped = data.map((t) => {
+            const items = t.metadata?.items ?? [];
+            const itemsCount = items.length;
+            const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
+            const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
+            const customerPerson = (t as any).customer?.person;
+            const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
+
+            return {
+                id: t.id,
+                documentNumber: t.documentNumber,
+                amount: t.amount,
+                netAmount,
+                taxAmount,
+                itemsCount,
+                customerName: customerName || t['customerName'] || (t as any).customer?.person?.firstName || null,
+                createdAt: t.createdAt,
+                metadata: t.metadata,
+                // keep status for backward compatibility, frontends can ignore
+                status: t.status,
+            };
+        });
+
+        return { data: mapped, timestamp: new Date().toISOString() };
     }
 
     /**
@@ -103,7 +128,30 @@ export class TransactionController {
     @Get('sales')
     async getSales() {
         const data = await this.transactionService.findByType(TransactionType.SALE);
-        return { data, timestamp: new Date().toISOString() };
+
+        const mapped = data.map((t) => {
+            const items = t.metadata?.items ?? [];
+            const itemsCount = items.length;
+            const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
+            const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
+            const customerPerson = (t as any).customer?.person;
+            const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
+
+            return {
+                id: t.id,
+                documentNumber: t.documentNumber,
+                amount: t.amount,
+                netAmount,
+                taxAmount,
+                itemsCount,
+                customerName: customerName || t['customerName'] || (t as any).customer?.person?.firstName || null,
+                createdAt: t.createdAt,
+                metadata: t.metadata,
+                status: t.status,
+            };
+        });
+
+        return { data: mapped, timestamp: new Date().toISOString() };
     }
 
     /**

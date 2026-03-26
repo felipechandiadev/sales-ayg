@@ -4,6 +4,7 @@ import { Transaction } from './domain/transaction.entity';
 import { DebtCommitment } from './domain/debt-commitment.entity';
 import { Ledger } from './domain/ledger.entity';
 import { Customer } from '../customer/domain/customer.entity';
+import { Product } from '../product/domain/product.entity';
 import { TransactionService } from './application/transaction.service';
 import { TransactionRepository } from './infrastructure/transaction.repository';
 import { DebtCommitmentRepository } from './infrastructure/debt-commitment.repository';
@@ -17,6 +18,7 @@ import { TransactionController } from './presentation/transaction.controller';
             DebtCommitment,
             Ledger,
             Customer,
+            Product,
         ]),
     ],
     controllers: [TransactionController],

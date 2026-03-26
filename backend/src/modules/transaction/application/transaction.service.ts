@@ -7,6 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
+import { Product } from '../../product/domain/product.entity';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { Ledger } from '../domain/ledger.entity';
 import { Customer } from '../../customer/domain/customer.entity';
@@ -23,6 +24,8 @@ export class TransactionService {
     constructor(
         @InjectRepository(Transaction)
         private readonly transactionRepo: Repository<Transaction>,
+        @InjectRepository(Product)
+        private readonly productRepo: Repository<Product>,
         @InjectRepository(DebtCommitment)
         private readonly debtRepo: Repository<DebtCommitment>,
         @InjectRepository(Ledger)
@@ -543,6 +546,29 @@ export class TransactionService {
 
         if (!transaction) {
             throw new NotFoundException('Transacción no encontrada');
+        }
+
+        // Enrich metadata.items with product unit information when available
+        if (transaction.metadata?.items && Array.isArray(transaction.metadata.items)) {
+            for (const item of transaction.metadata.items) {
+                try {
+                    if (item.productId) {
+                        const prod = await this.productRepo.findOne({ where: { id: item.productId }, relations: ['unit'] });
+                        if (prod) {
+                            (item as any).unit = {
+                                id: prod.unit?.id,
+                                name: prod.unit?.name,
+                                symbol: prod.unit?.symbol,
+                            };
+                        } else {
+                            (item as any).unit = null;
+                        }
+                    }
+                } catch (err) {
+                    // Non-fatal: keep item as-is if product lookup fails
+                    (item as any).unit = null;
+                }
+            }
         }
 
         return transaction;
