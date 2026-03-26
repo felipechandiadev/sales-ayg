@@ -15,6 +15,8 @@ import { Product } from '../modules/product/domain/product.entity';
 import { Category } from '../modules/category/domain/category.entity';
 import { Unit, UnitDimension } from '../modules/unit/domain/unit.entity';
 import { Account } from '../modules/accounting/domain/account.entity';
+import { Transaction } from '../modules/transaction/domain/transaction.entity';
+import { TransactionType, TransactionStatus } from '../shared/enums/transaction.enums';
 import {
   generateSellerNames,
   generateCustomerNames,
@@ -44,7 +46,7 @@ export async function seedPhase1(dataSource: DataSource) {
       
       // Delete all data from tables
       const tables = [
-        'accounts', 'products', 'sellers',
+        'transactions', 'accounts', 'products', 'sellers',
         'customers', 'users', 'persons', 'people', 'categories', 'units', 'companies'
       ];
       
@@ -101,12 +103,17 @@ export async function seedPhase1(dataSource: DataSource) {
     const customers = await createCustomers(dataSource, company, sellers);
     console.log(`✅ Customers created: ${customers.length}\n`);
 
-    // 8. Create Chart of Accounts
+    // 8. Create Sales Notes (30 total: 20 current month, 10 previous month)
+    logWithTime('Creating Sales Notes...');
+    const salesNotes = await createSalesNotes(dataSource, customers, sellers, products);
+    console.log(`✅ Sales notes created: ${salesNotes.length} (20 current month, 10 previous month)\n`);
+
+    // 9. Create Chart of Accounts
     logWithTime('Creating Chart of Accounts...');
     const accountsCount = await createChartOfAccounts(dataSource);
     console.log(`✅ Chart of Accounts created: ${accountsCount} accounts\n`);
 
-    // 9. Create Bank Accounts (both as JSON array in Company and as separate entities)
+    // 10. Create Bank Accounts (both as JSON array in Company and as separate entities)
     logWithTime('Creating Bank Accounts...');
     const bankAccountsData = await createCompanyBankAccounts();
     
@@ -126,6 +133,7 @@ export async function seedPhase1(dataSource: DataSource) {
       products,
       units,
       categories,
+      salesNotes,
       accountsCount,
       bankAccounts: bankAccountsData,
     };
@@ -138,7 +146,6 @@ export async function seedPhase1(dataSource: DataSource) {
 async function createCompany(dataSource: DataSource): Promise<Company> {
   const repo = dataSource.getRepository(Company);
   const company = repo.create({
-    id: generateUUID(),
     razonSocial: 'Aparicio y Garcia Ltda.',
     rut: '76.019.456-8',
     giro: 'Venta al por mayor de alimentos',
@@ -153,7 +160,6 @@ async function createCompany(dataSource: DataSource): Promise<Company> {
 async function createAdminUsers(dataSource: DataSource, company: Company): Promise<User[]> {
   // Create only admin/098098
   const adminPerson = dataSource.getRepository(Person).create({
-    id: generateUUID(),
     type: PersonType.NATURAL,
     firstName: 'Administrador',
     lastName: 'Sistema',
@@ -166,7 +172,7 @@ async function createAdminUsers(dataSource: DataSource, company: Company): Promi
   await dataSource.getRepository(Person).save(adminPerson);
 
   const adminUser = dataSource.getRepository(User).create({
-    id: generateUUID(),
+    // Let TypeORM generate the UUID, don't assign one manually
     userName: 'admin',
     mail: adminPerson.email!,
     pass: '098098',
@@ -190,7 +196,6 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
     const sellerCommission = commissionValues[i] || generateCommissionPercentage();
 
     const person = dataSource.getRepository(Person).create({
-      id: generateUUID(),
       type: PersonType.NATURAL,
       firstName,
       lastName,
@@ -203,7 +208,6 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
     await dataSource.getRepository(Person).save(person);
 
     const user = dataSource.getRepository(User).create({
-      id: generateUUID(),
       userName: `seller${i + 1}`,
       mail: person.email!,
       pass: 'Seller@123',
@@ -213,7 +217,6 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
     const savedUser = await dataSource.getRepository(User).save(user);
 
     const seller = dataSource.getRepository(Seller).create({
-      id: generateUUID(),
       user: savedUser,
       commissionPercentage: sellerCommission,
       commissionHistory: [
@@ -244,7 +247,6 @@ async function createUnits(dataSource: DataSource): Promise<Unit[]> {
   const units: Unit[] = [];
   for (const def of unitDefs) {
     const unit = dataSource.getRepository(Unit).create({
-      id: generateUUID(),
       name: def.name,
       symbol: def.symbol,
       dimension: def.dimension,
@@ -310,7 +312,6 @@ async function createCompanyAccountEntities(
 
   for (const def of accountDefs) {
     const account = repo.create({
-      id: generateUUID(),
       companyId: company.id,
       bankName: def.bankName,
       accountNumber: def.accountNumber,
@@ -337,7 +338,6 @@ async function createCategories(dataSource: DataSource): Promise<Category[]> {
   const categories: Category[] = [];
   for (const name of categoryNames) {
     const cat = dataSource.getRepository(Category).create({
-      id: generateUUID(),
       name,
       description: `Categoría de productos: ${name}`,
       isActive: true,
@@ -384,7 +384,6 @@ async function createProducts(
     const price = generateProductPrice(def.price);
 
     const prod = dataSource.getRepository(Product).create({
-      id: generateUUID(),
       name: def.name,
       description: `Producto: ${def.name}`,
       sku: `ARR-${String(i + 1).padStart(6, '0')}`,
@@ -415,7 +414,6 @@ async function createCustomers(
     const lastName = names.slice(1).join(' ');
 
     const person = dataSource.getRepository(Person).create({
-      id: generateUUID(),
       type: PersonType.COMPANY,
       businessName: businessNames[i],
       firstName,
@@ -444,6 +442,74 @@ async function createCustomers(
   }
 
   return customers;
+}
+
+/**
+ * Create sales notes (transactions) seeded into DB.
+ * - total 20: first 10 => previous month, next 10 => current month
+ * - max 2 products per sale
+ */
+async function createSalesNotes(
+  dataSource: DataSource,
+  customers: Customer[],
+  sellers: Seller[],
+  products: Product[],
+): Promise<Transaction[]> {
+  const repo = dataSource.getRepository(Transaction);
+  const created: Transaction[] = [];
+
+  if (!products.length || !customers.length || !sellers.length) return created;
+
+  const now = new Date();
+  const prevMonthBase = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+
+  const total = 20;
+  for (let i = 0; i < total; i++) {
+    const isPrev = i < 10;
+    // pick a seller and customer (round-robin)
+    const seller = sellers[i % sellers.length];
+    const customer = customers[i % customers.length];
+
+    const itemsCount = (i % 2) + 1; // 1 or 2
+    const items: Array<any> = [];
+    let netAmount = 0;
+    for (let j = 0; j < itemsCount; j++) {
+      const prod = products[(i + j) % products.length];
+      const qty = ((i + j) % 5) + 1; // 1..5
+      const unitPrice = prod.price ?? 1000; // Already integer
+      const totalLine = qty * unitPrice;
+      netAmount += totalLine;
+      items.push({ productId: prod.id, productName: prod.name, quantity: qty, unitPrice, total: totalLine });
+    }
+
+    const tax = Math.round(netAmount * 0.19);
+    const amount = netAmount + tax;
+
+    // date: day distributes across month
+    const day = (i % 25) + 1;
+    const createdAt = new Date(isPrev ? new Date(prevMonthBase.getFullYear(), prevMonthBase.getMonth(), day) : new Date(now.getFullYear(), now.getMonth(), day));
+
+    const docNumber = `NV-${String(i + 1).padStart(5, '0')}`;
+
+    const tx = repo.create({
+      documentNumber: docNumber,
+      type: TransactionType.SALE_ORDER,
+      status: TransactionStatus.OPEN,
+      customer,
+      customerId: customer.id,
+      user: seller.user,
+      userId: seller.user.id,
+      amount,
+      paymentMethod: undefined,
+      metadata: { items, netAmount, taxAmount: tax, notes: `Seeded sale ${docNumber}` },
+      createdAt,
+    } as any);
+
+    const saved = (await repo.save(tx) as unknown) as Transaction;
+    created.push(saved);
+  }
+
+  return created;
 }
 
 async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
@@ -518,7 +584,6 @@ async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
   let created = 0;
   for (const def of accountDefs) {
     const account = dataSource.getRepository(Account).create({
-      id: generateUUID(),
       code: def.code,
       name: def.name,
       type: def.type as 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE',

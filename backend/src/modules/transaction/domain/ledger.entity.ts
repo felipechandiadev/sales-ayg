@@ -28,20 +28,14 @@ export class Ledger {
     accountCode!: string; // Plan de cuentas: 1.1.01, 1.1.02, etc.
 
     @Column({
-        type: 'decimal',
-        precision: 15,
-        scale: 2,
+        type: 'integer',
         default: 0,
-        transformer: decimalTransformer,
     })
     debit!: number;
 
     @Column({
-        type: 'decimal',
-        precision: 15,
-        scale: 2,
+        type: 'integer',
         default: 0,
-        transformer: decimalTransformer,
     })
     credit!: number;
 

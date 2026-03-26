@@ -29,9 +29,7 @@ export class Account {
   normalBalance!: 'DEBIT' | 'CREDIT';
 
   @Column({
-    type: 'decimal',
-    precision: 12,
-    scale: 2,
+    type: 'integer',
     default: 0,
   })
   balance!: number;

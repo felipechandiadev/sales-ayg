@@ -1,14 +1,81 @@
 import { apiClient } from '@/lib/api/client';
 import type { SaleNote, Sale, CreditNote } from '../types/sales.types';
 
+// Helper function to extract customer name from various possible structures
+function getCustomerName(transaction: any): string {
+  // Try direct customer object with person
+  if (transaction.customer?.person?.firstName) {
+    const first = transaction.customer.person.firstName || '';
+    const last = transaction.customer.person.lastName || '';
+    return `${first} ${last}`.trim();
+  }
+  // Try customer with businessName
+  if (transaction.customer?.person?.businessName) {
+    return transaction.customer.person.businessName;
+  }
+  // Try direct businessName on customer
+  if (transaction.customer?.businessName) {
+    return transaction.customer.businessName;
+  }
+  // Try direct firstName/lastName on customer
+  if (transaction.customer?.firstName) {
+    const first = transaction.customer.firstName || '';
+    const last = transaction.customer.lastName || '';
+    return `${first} ${last}`.trim();
+  }
+  // Fallback
+  return 'N/A';
+}
+
 export const salesService = {
-  async getSaleNotes(): Promise<SaleNote[]> {
-    return apiClient.get('/transactions/sale-orders');
+  async getSaleNotes(token?: string): Promise<SaleNote[]> {
+    try {
+      const response = await apiClient.get<{ data: any[] }>('/transactions/sale-orders', token);
+      console.log('Sale notes response:', response); // Debug log
+      
+      // Transform backend Transaction objects to SaleNote format
+      return (response.data || []).map((tx: any) => ({
+        id: tx.id,
+        documentNumber: tx.documentNumber,
+        customerName: getCustomerName(tx),
+        total: Number(tx.amount),
+        status: tx.status,
+        createdAt: tx.createdAt,
+      }));
+    } catch (error) {
+      console.error('Error fetching sale notes:', error);
+      throw error;
+    }
   },
-  async getSales(): Promise<Sale[]> {
-    return apiClient.get('/transactions/sales');
+
+  async getSales(token?: string): Promise<Sale[]> {
+    try {
+      const response = await apiClient.get<{ data: any[] }>('/transactions/sales', token);
+      return (response.data || []).map((tx: any) => ({
+        id: tx.id,
+        documentNumber: tx.documentNumber,
+        amount: Number(tx.amount),
+        customerName: getCustomerName(tx),
+        createdAt: tx.createdAt,
+      }));
+    } catch (error) {
+      console.error('Error fetching sales:', error);
+      throw error;
+    }
   },
-  async getCreditNotes(): Promise<CreditNote[]> {
-    return apiClient.get('/transactions/credit-notes');
+
+  async getCreditNotes(token?: string): Promise<CreditNote[]> {
+    try {
+      const response = await apiClient.get<{ data: any[] }>('/transactions/credit-notes', token);
+      return (response.data || []).map((tx: any) => ({
+        id: tx.id,
+        referenceDocument: tx.documentNumber,
+        amount: Number(tx.amount),
+        createdAt: tx.createdAt,
+      }));
+    } catch (error) {
+      console.error('Error fetching credit notes:', error);
+      throw error;
+    }
   },
 };

@@ -27,15 +27,9 @@ export class Product {
     sku?: string; // Código único de producto (se genera automáticamente)
 
     @Column({
-        type: 'decimal',
-        precision: 12,
-        scale: 2,
+        type: 'integer',
         default: 0,
         nullable: true,
-        transformer: {
-            to: (value?: number | null) => (value ?? null),
-            from: (value?: string | null) => (value === null || value === undefined ? null : Number(value)),
-        },
     })
     price?: number; // Precio del producto
 

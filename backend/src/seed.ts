@@ -13,6 +13,7 @@ import { Category } from './modules/category/domain/category.entity';
 import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
+import { TransactionType, TransactionStatus } from './shared/enums/transaction.enums';
 
 // Load environment variables
 dotenv.config();
@@ -34,6 +35,7 @@ async function seed() {
     database: process.env.DATABASE_NAME || 'sales-ayg',
     entities: [Person, User, Seller, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
     synchronize: true,
+    dropSchema: true, // Drop schema before synchronizing to ensure integer types
   });
 
   try {
@@ -387,6 +389,103 @@ async function seed() {
         await customerRepository.save(customer);
       }
       console.log('✅ Seeded 4 customers with corresponding persons');
+    }
+
+    // -----------------------------------------------------------------
+    // Seed some products (if none exist) so we can create sale transactions
+    const existingProducts = await productRepository.find();
+    if (existingProducts.length === 0) {
+      const baseUnits = await unitRepository.find();
+      const defaultUnit = baseUnits[0];
+      const sampleProducts = [
+        { name: 'Arroz Grado 1 - Selección', price: 1200 },
+        { name: 'Arroz Grado 2 - Industrial', price: 900 },
+        { name: 'Harina Trigo 25kg', price: 25000 },
+        { name: 'Aceite Comestible 5l', price: 7800 },
+      ];
+
+      for (const p of sampleProducts) {
+        const prod = productRepository.create({
+          id: uuidv4(),
+          name: p.name,
+          price: p.price,
+          unit: defaultUnit,
+          unitId: defaultUnit.id,
+          active: true,
+        });
+        await productRepository.save(prod);
+      }
+      console.log(`✅ Created ${sampleProducts.length} sample products`);
+    }
+
+    // -----------------------------------------------------------------
+    // Create 20 sale transactions (notas de venta): 10 previous month, 10 current month
+    const transactionRepository = dataSource.getRepository(Transaction);
+    const products = await productRepository.find();
+    const customers = await customerRepository.find();
+    const sellerUsers = await userRepository.find({ where: { rol: UserRole.SELLER }, relations: ['person'] });
+
+    if (products.length === 0 || customers.length === 0 || sellerUsers.length === 0) {
+      console.log('⚠️  Skipping transactions seed: missing products/customers/sellers');
+    } else {
+      const totalToCreate = 20;
+      const now = new Date();
+      const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+
+      for (let i = 0; i < totalToCreate; i++) {
+        const isPrevious = i < 10; // first 10 -> previous month, next 10 -> current month
+        const createdAt = new Date(isPrevious ? prevMonth : now);
+        // distribute sellers and customers
+        const seller = sellerUsers[i % sellerUsers.length];
+        const customer = customers[i % customers.length];
+
+        // up to two products
+        const itemsCount = (i % 2) + 1; // 1 or 2
+        const items: Array<any> = [];
+        let netAmount = 0;
+        for (let j = 0; j < itemsCount; j++) {
+          const prod = products[(i + j) % products.length];
+          const quantity = ((i + j) % 5) + 1; // 1..5
+          const unitPrice = prod.price ?? Math.floor(1000 + ((i + j) * 100));
+          const total = quantity * unitPrice; // Already integer
+          netAmount += total;
+          items.push({
+            productId: prod.id,
+            productName: prod.name,
+            quantity,
+            unitPrice,
+            total,
+          });
+        }
+
+        const taxAmount = Math.round(netAmount * 0.19); // Integer tax
+        const totalAmount = netAmount + taxAmount; // Integer total
+
+        const docNumber = `NV-${String(i + 1).padStart(5, '0')}`;
+
+        const tx = transactionRepository.create({
+          documentNumber: docNumber,
+          type: TransactionType.SALE,
+          status: TransactionStatus.PAID,
+          customer,
+          customerId: customer.id,
+          user: seller,
+          userId: seller.id,
+          amount: totalAmount,
+          paymentMethod: undefined,
+          metadata: {
+            items,
+            netAmount,
+            taxAmount,
+            notes: `Seeded sale ${docNumber}`,
+          },
+          createdAt,
+        } as any);
+
+        await transactionRepository.save(tx);
+      }
+
+      console.log(`✅ Created ${totalToCreate} seeded sale transactions (notas de venta)`);
     }
 
     console.log('🎉 Seed completed successfully!');

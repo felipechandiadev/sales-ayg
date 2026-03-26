@@ -17,10 +17,10 @@ export class JournalEntry {
   @ManyToOne(() => Account, (account) => account.journalEntries)
   account!: Account;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({ type: 'integer' })
   debit!: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({ type: 'integer' })
   credit!: number;
 
   @Column({ type: 'text' })

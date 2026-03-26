@@ -5,10 +5,9 @@ import type { Sale } from '../types/sales.types';
 
 interface Props {
   sales: Sale[];
-  loading?: boolean;
 }
 
-export function SalesTable({ sales, loading }: Props) {
+export function SalesTable({ sales }: Props) {
   const columns: DataGridColumn[] = [
     { field: 'createdAt', headerName: 'Fecha', type: 'dateTime' },
     { field: 'documentNumber', headerName: 'Documento', width: 150 },
@@ -20,7 +19,6 @@ export function SalesTable({ sales, loading }: Props) {
     <DataGrid
       columns={columns}
       rows={sales}
-      loading={loading}
       enableSearch
       enablePagination
     />

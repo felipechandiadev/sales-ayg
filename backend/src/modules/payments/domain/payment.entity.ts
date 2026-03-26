@@ -8,7 +8,7 @@ export class Payment {
   @Column('varchar')
   supplier!: string;
 
-  @Column('decimal', { precision: 10, scale: 2 })
+  @Column('integer')
   amount!: number;
 
   @Column('timestamp')

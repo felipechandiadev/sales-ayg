@@ -36,10 +36,7 @@ export class DebtCommitment {
     dueDate!: Date;
 
     @Column({
-        type: 'decimal',
-        precision: 15,
-        scale: 2,
-        transformer: decimalTransformer,
+        type: 'integer',
     })
     amount!: number;
 

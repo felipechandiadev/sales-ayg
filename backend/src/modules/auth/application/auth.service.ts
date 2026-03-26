@@ -16,6 +16,8 @@ export class AuthService {
    * Validate user credentials and return login response with JWT token
    */
   async login(credentials: LoginDto): Promise<LoginResponse> {
+    console.log('[Auth] login - Attempting login for user:', credentials.userName);
+    
     // Find user by userName
     const user = await this.userService.findAll(); // Get all users to search
     const foundUser = (await Promise.all(
@@ -29,12 +31,16 @@ export class AuthService {
     )).find((u) => u && u.userName === credentials.userName);
 
     if (!foundUser) {
+      console.error('[Auth] login - User not found:', credentials.userName);
       throw new UnauthorizedException('Invalid credentials');
     }
+
+    console.log('[Auth] login - User found with ID:', foundUser.id);
 
     // Validate password (in production, use bcrypt comparison)
     // For now, direct comparison (should be hashed in real app)
     if (foundUser.pass !== credentials.pass) {
+      console.error('[Auth] login - Invalid password for user:', foundUser.userName);
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -46,8 +52,12 @@ export class AuthService {
       role: foundUser.rol,
     };
 
+    console.log('[Auth] login - Creating JWT with payload:', { sub: payload.sub, userName: payload.userName });
+
     // Generate JWT token
     const access_token = this.jwtService.sign(payload);
+
+    console.log('[Auth] login - JWT generated successfully');
 
     // Return login response
     return {
@@ -65,10 +75,13 @@ export class AuthService {
    * Validate JWT payload (used by Passport strategy)
    */
   async validateJwtPayload(payload: JwtPayload) {
+    console.log('[Auth] validateJwtPayload - Looking for user with ID:', payload.sub);
     const user = await this.userService.findOne(payload.sub);
     if (!user) {
+      console.error('[Auth] validateJwtPayload - User NOT found for ID:', payload.sub);
       throw new UnauthorizedException('User not found');
     }
+    console.log('[Auth] validateJwtPayload - User found:', user.userName);
     return user;
   }
 

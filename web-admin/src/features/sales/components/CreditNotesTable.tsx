@@ -5,10 +5,9 @@ import type { CreditNote } from '../types/sales.types';
 
 interface Props {
   creditNotes: CreditNote[];
-  loading?: boolean;
 }
 
-export function CreditNotesTable({ creditNotes, loading }: Props) {
+export function CreditNotesTable({ creditNotes }: Props) {
   const columns: DataGridColumn[] = [
     { field: 'createdAt', headerName: 'Fecha', type: 'dateTime' },
     { field: 'referenceDocument', headerName: 'Documento Ref.', width: 150 },
@@ -19,7 +18,6 @@ export function CreditNotesTable({ creditNotes, loading }: Props) {
     <DataGrid
       columns={columns}
       rows={creditNotes}
-      loading={loading}
       enableSearch
       enablePagination
     />

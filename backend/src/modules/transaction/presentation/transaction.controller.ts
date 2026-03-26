@@ -83,56 +83,8 @@ export class TransactionController {
     }
 
     /**
-     * GET /transactions
-     * Lista todas las transacciones
+     * GET ALL - Specific routes must come BEFORE generic :id route
      */
-    @Get()
-    async findAll() {
-        return {
-            data: await this.transactionService.findAll(),
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions/:id
-     * Obtiene una transacción específica con todas sus relaciones
-     */
-    @Get(':id')
-    async findOne(@Param('id', ParseUUIDPipe) id: string) {
-        return {
-            data: await this.transactionService.findOne(id),
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions/customer/:customerId/statement
-     * Obtiene el estado de cuenta de un cliente
-     */
-    @Get('customer/:customerId/statement')
-    async getCustomerStatement(
-        @Param('customerId', ParseUUIDPipe) customerId: string,
-    ) {
-        return {
-            data: await this.transactionService.getCustomerStatement(customerId),
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions/customer/:customerId/pending-debts
-     * Obtiene compromisos de deuda pendientes de un cliente
-     */
-    @Get('customer/:customerId/pending-debts')
-    async getPendingDebts(
-        @Param('customerId', ParseUUIDPipe) customerId: string,
-    ) {
-        return {
-            data: await this.transactionService.getPendingDebts(customerId),
-            timestamp: new Date().toISOString(),
-        };
-    }
 
     /**
      * GET /transactions/sale-orders
@@ -193,5 +145,57 @@ export class TransactionController {
     async getSalespersonCash() {
         const data = await this.transactionService.getSalespersonCash();
         return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/customer/:customerId/statement
+     * Obtiene el estado de cuenta de un cliente
+     */
+    @Get('customer/:customerId/statement')
+    async getCustomerStatement(
+        @Param('customerId', ParseUUIDPipe) customerId: string,
+    ) {
+        return {
+            data: await this.transactionService.getCustomerStatement(customerId),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions/customer/:customerId/pending-debts
+     * Obtiene compromisos de deuda pendientes de un cliente
+     */
+    @Get('customer/:customerId/pending-debts')
+    async getPendingDebts(
+        @Param('customerId', ParseUUIDPipe) customerId: string,
+    ) {
+        return {
+            data: await this.transactionService.getPendingDebts(customerId),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions
+     * Lista todas las transacciones
+     */
+    @Get()
+    async findAll() {
+        return {
+            data: await this.transactionService.findAll(),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions/:id
+     * Obtiene una transacción específica con todas sus relaciones
+     */
+    @Get(':id')
+    async findOne(@Param('id', ParseUUIDPipe) id: string) {
+        return {
+            data: await this.transactionService.findOne(id),
+            timestamp: new Date().toISOString(),
+        };
     }
 }

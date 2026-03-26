@@ -29,20 +29,14 @@ export class Customer {
   person!: Person;
 
   @Column({
-    type: 'decimal',
-    precision: 12,
-    scale: 2,
+    type: 'integer',
     default: 0,
-    transformer: decimalTransformer,
   })
   creditLimit!: number; // Límite de crédito permitido
 
   @Column({
-    type: 'decimal',
-    precision: 12,
-    scale: 2,
+    type: 'integer',
     default: 0,
-    transformer: decimalTransformer,
   })
   currentBalance!: number; // Saldo actual (Deuda)
 

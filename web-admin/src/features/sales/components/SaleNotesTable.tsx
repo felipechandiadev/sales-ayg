@@ -5,10 +5,9 @@ import type { SaleNote } from '../types/sales.types';
 
 interface Props {
   notes: SaleNote[];
-  loading?: boolean;
 }
 
-export function SaleNotesTable({ notes, loading }: Props) {
+export function SaleNotesTable({ notes }: Props) {
   const columns: DataGridColumn[] = [
     { field: 'createdAt', headerName: 'Fecha', type: 'dateTime' },
     { field: 'documentNumber', headerName: 'Documento', width: 150 },
@@ -21,7 +20,6 @@ export function SaleNotesTable({ notes, loading }: Props) {
     <DataGrid
       columns={columns}
       rows={notes}
-      loading={loading}
       enableSearch
       enablePagination
     />
