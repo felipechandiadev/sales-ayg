@@ -63,21 +63,21 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       // Add user data and token to JWT on sign in
       if (user) {
         token.id = user.id;
-        token.role = user.role;
-        token.accessToken = user.accessToken;
+        token.role = (user as any).role;
+        token.accessToken = (user as any).accessToken;
       }
       return token;
     },
     async session({ session, token }) {
       // Add user data to session
       if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as string;
-        session.user.accessToken = token.accessToken as string;
+        (session.user as any).id = token.id as string;
+        (session.user as any).role = (token as any).role as string;
+        (session.user as any).accessToken = (token as any).accessToken as string;
       }
       return session;
     },

@@ -40,9 +40,11 @@ export class AccountingController {
   @Get('accounts')
   async getAllAccounts() {
     this.logger.log('GET /accounting/accounts called');
+    this.logger.debug('Request authenticated via JWT guard');
     try {
       const accounts = await this.accountingService.getAllAccounts();
       this.logger.log(`Found ${accounts.length} accounts`);
+      this.logger.debug(`Returning accounts: ${JSON.stringify(accounts.map(a => ({ id: a.id, code: a.code, name: a.name })))}`);
       return accounts;
     } catch (error) {
       this.logger.error('Error fetching accounts:', error);
