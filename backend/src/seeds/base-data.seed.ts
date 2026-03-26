@@ -268,7 +268,7 @@ async function createCompanyAccounts(
       bankName: 'Banco Santander',
       accountNumber: '22345678902',
       accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta de Ahorros',
+      accountType: 'Cuenta de Ahorro',
       currency: 'CLP',
       notes: 'Cuenta secundaria',
     },
@@ -292,24 +292,24 @@ async function createCompanyAccounts(
       bankName: 'Scotiabank',
       accountNumber: '52345678905',
       accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta de Ahorros',
+      accountType: 'Cuenta de Ahorro',
       currency: 'CLP',
       notes: 'Fondo de contingencia',
     },
   ];
 
   for (const def of accountDefs) {
-    const accountData = {
+    const accountData: Partial<CompanyAccount> = {
       companyId: company.id,
       bankName: def.bankName,
       accountNumber: def.accountNumber,
       accountHolder: def.accountHolder,
-      accountType: def.accountType,
-      currency: def.currency,
+      accountType: def.accountType as 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión',
+      currency: def.currency as 'CLP' | 'USD' | 'EUR' | 'UF',
       isActive: true,
       notes: def.notes,
     };
-    const account = bankAccountRepo.create(accountData);
+    const account = bankAccountRepo.create(accountData as any);
     const saved = await bankAccountRepo.save(account);
     bankAccounts.push(saved);
   }
