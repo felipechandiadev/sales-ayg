@@ -6,6 +6,7 @@
 
 import { DataSource } from 'typeorm';
 import { Company } from '../modules/company/domain/company.entity';
+import { CompanyAccount } from '../modules/company/domain/company-account.entity';
 import { Person, PersonType, DocumentType } from '../modules/person/domain/person.entity';
 import { User, UserRole } from '../modules/user/domain/user.entity';
 import { Customer } from '../modules/customer/domain/customer.entity';
@@ -70,10 +71,10 @@ export async function seedPhase1(dataSource: DataSource) {
     const company = await createCompany(dataSource);
     console.log(`✅ Company created: ${company.razonSocial}\n`);
 
-    // 2. Create Admin Users
-    logWithTime('Creating Admin Users (3x)...');
+    // 2. Create Admin User
+    logWithTime('Creating Admin User...');
     const admins = await createAdminUsers(dataSource, company);
-    console.log(`✅ Admin users created: ${admins.length}\n`);
+    console.log(`✅ Admin user created: admin/098098\n`);
 
     // 3. Create Units
     logWithTime('Creating Units (5x)...');
@@ -105,6 +106,11 @@ export async function seedPhase1(dataSource: DataSource) {
     const accountsCount = await createChartOfAccounts(dataSource);
     console.log(`✅ Chart of Accounts created: ${accountsCount} accounts\n`);
 
+    // 9. Create Company Bank Accounts
+    logWithTime('Creating Company Bank Accounts...');
+    const companyAccounts = await createCompanyAccounts(dataSource, company);
+    console.log(`✅ Company bank accounts created: ${companyAccounts.length}\n`);
+
     return {
       company,
       admins,
@@ -114,6 +120,7 @@ export async function seedPhase1(dataSource: DataSource) {
       units,
       categories,
       accountsCount,
+      companyAccounts,
     };
 
   } catch (error) {
@@ -138,39 +145,8 @@ async function createCompany(dataSource: DataSource): Promise<Company> {
 }
 
 async function createAdminUsers(dataSource: DataSource, company: Company): Promise<User[]> {
-  const adminNames = ['Felipe García', 'Claudia Pérez', 'Roberto Martínez'];
-  const admins: User[] = [];
-
-  for (let i = 0; i < adminNames.length; i++) {
-    const [firstName, lastName] = adminNames[i].split(' ');
-
-    const person = dataSource.getRepository(Person).create({
-      id: generateUUID(),
-      type: PersonType.NATURAL,
-      firstName,
-      lastName,
-      documentType: DocumentType.RUT,
-      documentNumber: generateRUT(i),
-      email: generateEmail(adminNames[i], 'admin.arroceria-central.cl'),
-      phone: generatePhoneNumber(),
-      address: generateAddress(),
-    });
-    await dataSource.getRepository(Person).save(person);
-
-    const user = dataSource.getRepository(User).create({
-      id: generateUUID(),
-      userName: `admin${i + 1}`,
-      mail: person.email!,
-      pass: 'Admin@123',
-      rol: UserRole.ADMIN,
-      person,
-    });
-    const savedUser = await dataSource.getRepository(User).save(user);
-    admins.push(savedUser);
-  }
-
-  // Add explicit legacy admin credentials for QA/dev overlays
-  const legacyAdminPerson = dataSource.getRepository(Person).create({
+  // Create only admin/098098
+  const adminPerson = dataSource.getRepository(Person).create({
     id: generateUUID(),
     type: PersonType.NATURAL,
     firstName: 'Administrador',
@@ -181,20 +157,19 @@ async function createAdminUsers(dataSource: DataSource, company: Company): Promi
     phone: generatePhoneNumber(),
     address: generateAddress(),
   });
-  await dataSource.getRepository(Person).save(legacyAdminPerson);
+  await dataSource.getRepository(Person).save(adminPerson);
 
-  const legacyAdminUser = dataSource.getRepository(User).create({
+  const adminUser = dataSource.getRepository(User).create({
     id: generateUUID(),
     userName: 'admin',
-    mail: legacyAdminPerson.email!,
+    mail: adminPerson.email!,
     pass: '098098',
     rol: UserRole.ADMIN,
-    person: legacyAdminPerson,
+    person: adminPerson,
   });
-  const legacySaved = await dataSource.getRepository(User).save(legacyAdminUser);
-  admins.push(legacySaved);
+  const savedAdmin = await dataSource.getRepository(User).save(adminUser);
 
-  return admins;
+  return [savedAdmin];
 }
 
 async function createSellers(dataSource: DataSource, company: Company): Promise<Seller[]> {
@@ -271,6 +246,75 @@ async function createUnits(dataSource: DataSource): Promise<Unit[]> {
     units.push(saved);
   }
   return units;
+}
+
+async function createCompanyAccounts(
+  dataSource: DataSource,
+  company: Company
+): Promise<CompanyAccount[]> {
+  const bankAccountRepo = dataSource.getRepository(CompanyAccount);
+  const bankAccounts: CompanyAccount[] = [];
+
+  const accountDefs = [
+    {
+      bankName: 'Banco Estado',
+      accountNumber: '12345678901',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta Corriente',
+      currency: 'CLP',
+      notes: 'Cuenta principal para ventas',
+    },
+    {
+      bankName: 'Banco Santander',
+      accountNumber: '22345678902',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta de Ahorros',
+      currency: 'CLP',
+      notes: 'Cuenta secundaria',
+    },
+    {
+      bankName: 'Banco Itaú',
+      accountNumber: '32345678903',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta Corriente',
+      currency: 'CLP',
+      notes: 'Pagos a proveedores',
+    },
+    {
+      bankName: 'BancoChile',
+      accountNumber: '42345678904',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta Corriente',
+      currency: 'USD',
+      notes: 'Cuenta en dólares',
+    },
+    {
+      bankName: 'Scotiabank',
+      accountNumber: '52345678905',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta de Ahorros',
+      currency: 'CLP',
+      notes: 'Fondo de contingencia',
+    },
+  ];
+
+  for (const def of accountDefs) {
+    const accountData = {
+      companyId: company.id,
+      bankName: def.bankName,
+      accountNumber: def.accountNumber,
+      accountHolder: def.accountHolder,
+      accountType: def.accountType,
+      currency: def.currency,
+      isActive: true,
+      notes: def.notes,
+    };
+    const account = bankAccountRepo.create(accountData);
+    const saved = await bankAccountRepo.save(account);
+    bankAccounts.push(saved);
+  }
+
+  return bankAccounts;
 }
 
 async function createCategories(dataSource: DataSource): Promise<Category[]> {
