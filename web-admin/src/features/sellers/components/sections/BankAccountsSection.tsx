@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Edit2, Trash2, Plus, CreditCard } from 'lucide-react';
+import { Edit2, Trash2, CreditCard } from 'lucide-react';
 import type { SellerDetail, BankAccount } from '../../types/seller-detail.types';
-import { Button } from '@/shared/components/ui/Button/Button';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { BankAccountFormDialog } from '../BankAccountFormDialog';
 import { sellerBankAccountsService } from '../../services/seller-bank-accounts.service';
 
@@ -85,14 +85,13 @@ export function BankAccountsSection({ seller }: BankAccountsSectionProps) {
             <p className="text-sm text-muted">Gestionar cuentas bancarias del vendedor</p>
           </div>
         </div>
-        <Button
+        <IconButton
+          icon="add"
+          variant="basic"
           onClick={handleAddClick}
-          className="flex items-center gap-2 bg-primary hover:bg-primary/90"
           disabled={isPending}
-        >
-          <Plus className="w-4 h-4" />
-          Agregar Cuenta
-        </Button>
+          title="Agregar cuenta bancaria"
+        />
       </div>
 
       {/* Accounts List */}
@@ -155,16 +154,7 @@ export function BankAccountsSection({ seller }: BankAccountsSectionProps) {
         </div>
       ) : (
         <div className="text-center py-8 border border-dashed border-gray-300 rounded-lg bg-gray-50">
-          <p className="text-muted mb-3">No hay cuentas bancarias registradas</p>
-          <Button
-            onClick={handleAddClick}
-            variant="outlined"
-            size="sm"
-            className="inline-flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Agregar primera cuenta
-          </Button>
+          <p className="text-muted">No hay cuentas bancarias registradas</p>
         </div>
       )}
 

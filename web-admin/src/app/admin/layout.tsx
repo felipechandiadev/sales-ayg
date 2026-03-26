@@ -97,7 +97,7 @@ const getPageTitle = (pathname: string): string => {
     return 'Gestión de Usuarios';
   }
   if (pathname === '/admin/sellers' || pathname === '/admin/sellers/') {
-    return 'Gestión de Vendedores';
+    return 'Vendedores';
   }
   if (pathname === '/admin/audit' || pathname === '/admin/audit/') {
     return 'Auditoría';
