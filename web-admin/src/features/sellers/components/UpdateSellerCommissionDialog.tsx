@@ -81,34 +81,7 @@ export default function UpdateSellerCommissionDialog({
           max={100}
           step="0.01"
           required
-          autoFocus
         />
-
-        {error && <Alert variant="error">{error}</Alert>}
-
-        <div className="flex items-center justify-between pt-2">
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={onClose}
-            disabled={isLoading}
-          >
-            Cancelar
-          </Button>
-
-          <Button
-            type="submit"
-            variant="primary"
-            loading={isLoading}
-            disabled={isLoading}
-          >
-            Guardar
-          </Button>
-        </div>
-      </form>
-    </Dialog>
-  );
-}
 
         {error && <Alert variant="error">{error}</Alert>}
 
