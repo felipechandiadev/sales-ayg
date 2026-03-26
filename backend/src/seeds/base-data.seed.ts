@@ -707,10 +707,22 @@ async function createConfirmedSales(
     await dcRepo.save(dc2);
 
     // ===== GENERAR ASIENTOS CONTABLES (Doble Partida) =====
-    const ledgerEntries: any[] = [];
+    // Venta = DEBIT Cuentas por Cobrar | CREDIT Ventas + IVA
 
-    // 1. CRÉDITO: Ventas (Ingreso Neto)
-    ledgerEntries.push({
+    // 1. DÉBITO: Cuentas por Cobrar (monto total = neto + IVA)
+    const ledger1 = ledgerRepo.create({
+      accountCode: '1.1.01', // Cuentas por Cobrar
+      debit: amount, // Total: neto + IVA
+      credit: 0,
+      transactionId: savedTx.id,
+      customerId: customer.id,
+      description: `Cta. Cte. Venta ${docNumber}`,
+      createdAt,
+    });
+    await ledgerRepo.save(ledger1);
+
+    // 2. CRÉDITO: Ventas (Ingreso Neto)
+    const ledger2 = ledgerRepo.create({
       accountCode: '4.1.01', // Ventas
       debit: 0,
       credit: netAmount,
@@ -719,9 +731,10 @@ async function createConfirmedSales(
       description: `Venta ${docNumber}`,
       createdAt,
     });
+    await ledgerRepo.save(ledger2);
 
-    // 2. CRÉDITO: IVA Débito Fiscal
-    ledgerEntries.push({
+    // 3. CRÉDITO: IVA Débito Fiscal
+    const ledger3 = ledgerRepo.create({
       accountCode: '2.1.01', // IVA Débito Fiscal
       debit: 0,
       credit: tax,
@@ -729,34 +742,7 @@ async function createConfirmedSales(
       description: `IVA Venta ${docNumber}`,
       createdAt,
     });
-
-    // 3. DÉBITO: Cuentas por Cobrar (50%)
-    ledgerEntries.push({
-      accountCode: '1.1.01', // Cuentas por Cobrar
-      debit: halfAmount,
-      credit: 0,
-      transactionId: savedTx.id,
-      customerId: customer.id,
-      description: `Cta. Cte. ${docNumber} (CASH) - Vence ${term1DueDate.toISOString().split('T')[0]}`,
-      createdAt,
-    });
-
-    // 4. DÉBITO: Cheques por Cobrar (50%)
-    ledgerEntries.push({
-      accountCode: '1.1.04', // Cheques por Cobrar
-      debit: remainingAmount,
-      credit: 0,
-      transactionId: savedTx.id,
-      customerId: customer.id,
-      description: `Cheque ${docNumber} - Vence ${term2DueDate.toISOString().split('T')[0]}`,
-      createdAt,
-    });
-
-    // Guardar asientos contables
-    for (const entry of ledgerEntries) {
-      const ledger = ledgerRepo.create(entry);
-      await ledgerRepo.save(ledger);
-    }
+    await ledgerRepo.save(ledger3);
 
     // Actualizar balance del cliente
     customer.currentBalance += amount;
