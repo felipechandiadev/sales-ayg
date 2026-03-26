@@ -153,9 +153,10 @@ export function generatePaymentTerms(): number {
 
 /**
  * Generate commission percentage for sellers
+ * Returns values between 5% - 15% for realistic seller commissions
  */
 export function generateCommissionPercentage(): number {
-  return parseFloat((Math.random() * 1 + 1.5).toFixed(2)); // 1.5% - 2.5%
+  return parseFloat((Math.random() * 10 + 5).toFixed(2)); // 5% - 15%
 }
 
 /**

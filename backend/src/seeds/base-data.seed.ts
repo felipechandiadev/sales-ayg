@@ -181,9 +181,13 @@ async function createAdminUsers(dataSource: DataSource, company: Company): Promi
 async function createSellers(dataSource: DataSource, company: Company): Promise<Seller[]> {
   const sellerNames = generateSellerNames();
   const sellers: Seller[] = [];
+  
+  // Predefined commission values for each seller (realistic range: 5-15%)
+  const commissionValues = [8.5, 10.0, 7.5, 12.0, 6.5, 9.5, 11.0, 7.0, 13.5, 8.0];
 
   for (let i = 0; i < sellerNames.length; i++) {
     const [firstName, lastName] = sellerNames[i].split(' ');
+    const sellerCommission = commissionValues[i] || generateCommissionPercentage();
 
     const person = dataSource.getRepository(Person).create({
       id: generateUUID(),
@@ -211,16 +215,17 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
     const seller = dataSource.getRepository(Seller).create({
       id: generateUUID(),
       user: savedUser,
-      commissionPercentage: generateCommissionPercentage(),
+      commissionPercentage: sellerCommission,
       commissionHistory: [
         {
           date: new Date(),
           oldCommission: null,
-          newCommission: generateCommissionPercentage(),
+          newCommission: sellerCommission,
         },
       ],
     });
     const savedSeller = await dataSource.getRepository(Seller).save(seller);
+    console.log(`   📊 ${firstName} ${lastName}: ${sellerCommission}% commission`);
     sellers.push(savedSeller);
   }
 
