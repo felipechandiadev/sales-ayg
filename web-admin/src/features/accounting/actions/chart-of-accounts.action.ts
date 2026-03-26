@@ -4,10 +4,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { Account } from '../types/account.types';
 
-const BACKEND_API_URL =
-  process.env.BACKEND_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  'http://localhost:3020';
+const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
 
 export async function getChartOfAccountsAction(): Promise<Account[]> {
   try {
