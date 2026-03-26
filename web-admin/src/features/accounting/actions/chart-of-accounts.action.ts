@@ -46,54 +46,6 @@ export async function getChartOfAccountsAction(): Promise<Account[]> {
 
     console.log(`[getChartOfAccountsAction] Response status: ${response.status} ${response.statusText}`);
 
-    if (response.status === 404) {
-      console.warn('[getChartOfAccountsAction] Chart of accounts not found (404). Trying to initialize...');
-      const initUrl = `${BACKEND_API_URL}/accounting/init`;
-      console.log(`[getChartOfAccountsAction] Initializing at: ${initUrl}`);
-      
-      const initializeResponse = await fetch(initUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      console.log(`[getChartOfAccountsAction] Init response status: ${initializeResponse.status} ${initializeResponse.statusText}`);
-
-      if (!initializeResponse.ok) {
-        const initErrorText = await initializeResponse.text();
-        console.error(
-          `[getChartOfAccountsAction] Failed to initialize chart of accounts: ${initializeResponse.status} ${initializeResponse.statusText}`,
-          initErrorText,
-        );
-        throw new Error(`No se puede inicializar plan de cuentas (status ${initializeResponse.status})`);
-      }
-
-      // Retry fetch after initialization
-      console.log(`[getChartOfAccountsAction] Retrying fetch after init...`);
-      const response2 = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        next: { revalidate: 5 * 60 },
-      });
-
-      console.log(`[getChartOfAccountsAction] Retry response status: ${response2.status} ${response2.statusText}`);
-
-      if (!response2.ok) {
-        const errorText = await response2.text();
-        console.error(`[getChartOfAccountsAction] Backend error after init: ${response2.status} ${response2.statusText}`, errorText);
-        throw new Error(`Error del servidor (${response2.status}): ${response2.statusText}`);
-      }
-
-      const data2 = await response2.json();
-      console.log(`[getChartOfAccountsAction] Retry successful! Got ${Array.isArray(data2) ? data2.length : 1} items`);
-      return Array.isArray(data2) ? data2 : [data2];
-    }
-
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`[getChartOfAccountsAction] Backend error: ${response.status} ${response.statusText}`, errorText);
