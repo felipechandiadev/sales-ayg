@@ -14,6 +14,19 @@ export interface PersonData {
   address?: string;
 }
 
+export interface UpdatePersonalInfoDTO {
+  firstName?: string;
+  lastName?: string;
+  businessName?: string;
+  documentType?: 'RUN' | 'RUT' | 'PASSPORT' | 'OTHER';
+  documentNumber?: string;
+  email?: string;
+  phoneNumber?: string;
+  region?: string;
+  commune?: string;
+  address?: string;
+}
+
 export interface BankAccount {
   id?: string;
   bankName?: string;

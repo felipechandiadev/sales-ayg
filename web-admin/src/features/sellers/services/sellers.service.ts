@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api/client';
 import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
+import type { UpdatePersonalInfoDTO } from '../types/seller-detail.types';
 
 export const sellersService = {
   async getSellers(limit?: number, offset?: number): Promise<Seller[]> {
@@ -17,5 +18,12 @@ export const sellersService = {
     data: UpdateSellerCommissionDTO,
   ): Promise<Seller> {
     return apiClient.patch(`/sellers/${id}/commission`, data);
+  },
+
+  async updateSellerPersonalInfo(
+    personId: string,
+    data: UpdatePersonalInfoDTO,
+  ): Promise<any> {
+    return apiClient.patch(`/persons/${personId}`, data);
   },
 };

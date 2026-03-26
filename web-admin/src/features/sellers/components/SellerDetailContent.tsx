@@ -59,6 +59,11 @@ const sections: Section[] = [
 
 export function SellerDetailContent({ seller, isLoading }: SellerDetailContentProps) {
   const [activeSection, setActiveSection] = useState<SectionId>('info');
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const handleUpdate = () => {
+    setRefreshTrigger((prev) => prev + 1);
+  };
 
   if (isLoading) {
     return (
@@ -111,11 +116,15 @@ export function SellerDetailContent({ seller, isLoading }: SellerDetailContentPr
 
         {/* Content area */}
         <div className="flex-1 overflow-y-auto p-6 bg-white">
-          {ActiveComponent && (
+          {activeSection === 'info' ? (
+            <div className="max-w-4xl">
+              <SellerInfoSection seller={seller} onUpdate={handleUpdate} />
+            </div>
+          ) : ActiveComponent ? (
             <div className="max-w-4xl">
               <ActiveComponent seller={seller} />
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
