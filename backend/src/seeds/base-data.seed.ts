@@ -16,6 +16,8 @@ import { Category } from '../modules/category/domain/category.entity';
 import { Unit, UnitDimension } from '../modules/unit/domain/unit.entity';
 import { Account } from '../modules/accounting/domain/account.entity';
 import { Transaction } from '../modules/transaction/domain/transaction.entity';
+import { DebtCommitment } from '../modules/transaction/domain/debt-commitment.entity';
+import { Ledger } from '../modules/transaction/domain/ledger.entity';
 import { TransactionType, TransactionStatus } from '../shared/enums/transaction.enums';
 import {
   generateSellerNames,
@@ -107,6 +109,11 @@ export async function seedPhase1(dataSource: DataSource) {
     logWithTime('Creating Sales Notes...');
     const salesNotes = await createSalesNotes(dataSource, customers, sellers, products);
     console.log(`✅ Sales notes created: ${salesNotes.length} (20 current month, 10 previous month)\n`);
+
+    // 8.5 Create Confirmed Sales with DebtCommitments (20 total: 10 current month, 10 previous month)
+    logWithTime('Creating Confirmed Sales with DebtCommitments...');
+    const confirmedSales = await createConfirmedSales(dataSource, customers, sellers, products);
+    console.log(`✅ Confirmed sales created: ${confirmedSales.length} (10 current month, 10 previous month)\n`);
 
     // 9. Create Chart of Accounts
     logWithTime('Creating Chart of Accounts...');
@@ -592,6 +599,170 @@ async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
     });
     await dataSource.getRepository(Account).save(account);
     created++;
+  }
+
+  return created;
+}
+
+async function createConfirmedSales(
+  dataSource: DataSource,
+  customers: Customer[],
+  sellers: Seller[],
+  products: Product[],
+): Promise<Transaction[]> {
+  const txRepo = dataSource.getRepository(Transaction);
+  const dcRepo = dataSource.getRepository(DebtCommitment);
+  const ledgerRepo = dataSource.getRepository(Ledger);
+  const customerRepo = dataSource.getRepository(Customer);
+  const created: Transaction[] = [];
+
+  if (!products.length || !customers.length || !sellers.length) return created;
+
+  const now = new Date();
+  const prevMonthBase = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+  const VAT_RATE = 0.19;
+
+  const total = 20;
+  for (let i = 0; i < total; i++) {
+    const isPrev = i < 10;
+    const seller = sellers[i % sellers.length];
+    const customer = customers[(i + 1) % customers.length];
+
+    // 2-3 items per sale
+    const itemsCount = (i % 2) + 2; // 2 or 3
+    const items: Array<any> = [];
+    let netAmount = 0;
+    for (let j = 0; j < itemsCount; j++) {
+      const prod = products[(i * 2 + j) % products.length];
+      const qty = ((i + j) % 3) + 2; // 2..4 units
+      const unitPrice = prod.price ?? 1000; // Already integer
+      const totalLine = qty * unitPrice;
+      netAmount += totalLine;
+      items.push({
+        productId: prod.id,
+        productName: prod.name,
+        quantity: qty,
+        unitPrice,
+        total: totalLine,
+        unit: prod.unit ? { id: prod.unit.id, name: prod.unit.name, symbol: prod.unit.symbol } : undefined,
+      });
+    }
+
+    const tax = Math.round(netAmount * VAT_RATE);
+    const amount = netAmount + tax;
+
+    // date: day distributes across month
+    const day = (i % 25) + 1;
+    const createdAt = new Date(isPrev ? new Date(prevMonthBase.getFullYear(), prevMonthBase.getMonth(), day) : new Date(now.getFullYear(), now.getMonth(), day));
+
+    const docNumber = `VTA-${String(i + 1).padStart(5, '0')}`;
+
+    // Create SALE transaction
+    const tx = txRepo.create({
+      documentNumber: docNumber,
+      type: TransactionType.SALE,
+      status: TransactionStatus.PENDING,
+      customer,
+      customerId: customer.id,
+      user: seller.user,
+      userId: seller.user.id,
+      amount,
+      paymentMethod: undefined,
+      metadata: { items, netAmount, taxAmount: tax, notes: `Seeded confirmed sale ${docNumber}` },
+      createdAt,
+    } as any);
+
+    const savedTx = (await txRepo.save(tx) as unknown) as Transaction;
+
+    // Create DebtCommitments: 2 payment terms (50% each at 30 and 60 days)
+    const term1DueDate = new Date(createdAt);
+    term1DueDate.setDate(term1DueDate.getDate() + 30);
+
+    const term2DueDate = new Date(createdAt);
+    term2DueDate.setDate(term2DueDate.getDate() + 60);
+
+    const halfAmount = Math.round(amount / 2);
+    const remainingAmount = amount - halfAmount;
+
+    // DebtCommitment 1 (50% at 30 days)
+    const dc1 = dcRepo.create({
+      transactionId: savedTx.id,
+      dueDate: term1DueDate,
+      amount: halfAmount,
+      status: 'PENDING',
+      paymentMethod: i % 2 === 0 ? 'CHECK' : 'TRANSFER',
+      referenceNumber: i % 2 === 0 ? `CHK-${String(i + 1000).padStart(6, '0')}` : undefined,
+    } as any);
+    await dcRepo.save(dc1);
+
+    // DebtCommitment 2 (50% at 60 days)
+    const dc2 = dcRepo.create({
+      transactionId: savedTx.id,
+      dueDate: term2DueDate,
+      amount: remainingAmount,
+      status: 'PENDING',
+      paymentMethod: i % 2 === 0 ? 'TRANSFER' : 'CHECK',
+      referenceNumber: i % 2 === 1 ? `CHK-${String(i + 2000).padStart(6, '0')}` : undefined,
+    } as any);
+    await dcRepo.save(dc2);
+
+    // ===== GENERAR ASIENTOS CONTABLES (Doble Partida) =====
+    const ledgerEntries: any[] = [];
+
+    // 1. CRÉDITO: Ventas (Ingreso Neto)
+    ledgerEntries.push({
+      accountCode: '4.1.01', // Ventas
+      debit: 0,
+      credit: netAmount,
+      transactionId: savedTx.id,
+      customerId: customer.id,
+      description: `Venta ${docNumber}`,
+      createdAt,
+    });
+
+    // 2. CRÉDITO: IVA Débito Fiscal
+    ledgerEntries.push({
+      accountCode: '2.1.01', // IVA Débito Fiscal
+      debit: 0,
+      credit: tax,
+      transactionId: savedTx.id,
+      description: `IVA Venta ${docNumber}`,
+      createdAt,
+    });
+
+    // 3. DÉBITO: Cuentas por Cobrar (50%)
+    ledgerEntries.push({
+      accountCode: '1.1.01', // Cuentas por Cobrar
+      debit: halfAmount,
+      credit: 0,
+      transactionId: savedTx.id,
+      customerId: customer.id,
+      description: `Cta. Cte. ${docNumber} (CASH) - Vence ${term1DueDate.toISOString().split('T')[0]}`,
+      createdAt,
+    });
+
+    // 4. DÉBITO: Cheques por Cobrar (50%)
+    ledgerEntries.push({
+      accountCode: '1.1.04', // Cheques por Cobrar
+      debit: remainingAmount,
+      credit: 0,
+      transactionId: savedTx.id,
+      customerId: customer.id,
+      description: `Cheque ${docNumber} - Vence ${term2DueDate.toISOString().split('T')[0]}`,
+      createdAt,
+    });
+
+    // Guardar asientos contables
+    for (const entry of ledgerEntries) {
+      const ledger = ledgerRepo.create(entry);
+      await ledgerRepo.save(ledger);
+    }
+
+    // Actualizar balance del cliente
+    customer.currentBalance += amount;
+    await customerRepo.save(customer);
+
+    created.push(savedTx);
   }
 
   return created;
