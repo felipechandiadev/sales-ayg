@@ -2,7 +2,7 @@
 
 import type { SellerDetail } from '../types/seller-detail.types';
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3021';
+const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
 export async function getSellerAction(sellerId: string): Promise<SellerDetail | null> {
   try {

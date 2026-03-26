@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Media } from '../domain/media.entity';
 
 @Injectable()
-export class MediaRepository extends Repository<Media> {
+export class MediaRepository {
   constructor(
     @InjectRepository(Media)
     private readonly repo: Repository<Media>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByEntity(entityType: string, entityId: string): Promise<Media[]> {
     return this.repo.find({
@@ -32,5 +30,21 @@ export class MediaRepository extends Repository<Media> {
       .where('media.size > :size', { size })
       .orderBy('media.size', 'DESC')
       .getMany();
+  }
+
+  create(media: Partial<Media>): Media {
+    return this.repo.create(media);
+  }
+
+  async save(media: Media): Promise<Media> {
+    return this.repo.save(media);
+  }
+
+  async softDelete(id: string): Promise<void> {
+    await this.repo.softDelete(id);
+  }
+
+  async findOne(options: any): Promise<Media | null> {
+    return this.repo.findOne(options);
   }
 }

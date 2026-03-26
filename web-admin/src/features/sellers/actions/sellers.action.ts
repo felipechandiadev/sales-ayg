@@ -2,7 +2,7 @@
 
 import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
 
-const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3021';
+const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
 export async function getSellersAction(
   limit?: number,

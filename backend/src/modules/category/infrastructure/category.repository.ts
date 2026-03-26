@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Category } from '../domain/category.entity';
 
 @Injectable()
-export class CategoryRepository extends Repository<Category> {
+export class CategoryRepository {
   constructor(
     @InjectRepository(Category)
     private readonly repo: Repository<Category>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByName(name: string): Promise<Category | null> {
     return this.repo.findOne({ where: { name } });
@@ -42,5 +40,17 @@ export class CategoryRepository extends Repository<Category> {
       where: { id },
       relations: ['parent', 'children', 'products'],
     });
+  }
+
+  create(category: Partial<Category>): Category {
+    return this.repo.create(category);
+  }
+
+  async save(category: Category): Promise<Category> {
+    return this.repo.save(category);
+  }
+
+  async findOne(options: any): Promise<Category | null> {
+    return this.repo.findOne(options);
   }
 }

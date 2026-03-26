@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Account } from '../domain/account.entity';
 
 @Injectable()
-export class AccountRepository extends Repository<Account> {
+export class AccountRepository {
   constructor(
     @InjectRepository(Account)
     private readonly repo: Repository<Account>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByCode(code: string): Promise<Account | null> {
     return this.repo.findOne({ where: { code } });
@@ -30,10 +28,22 @@ export class AccountRepository extends Repository<Account> {
     });
   }
 
+  create(account: Partial<Account>): Account {
+    return this.repo.create(account);
+  }
+
+  async save(account: Account): Promise<Account> {
+    return this.repo.save(account);
+  }
+
   async updateBalance(id: string, newBalance: number): Promise<Account> {
     await this.repo.update(id, { balance: newBalance });
-    const updated = await this.findOne({ where: { id } });
+    const updated = await this.repo.findOne({ where: { id } });
     if (!updated) throw new Error('Account not found');
     return updated;
+  }
+
+  async findOne(options: any): Promise<Account | null> {
+    return this.repo.findOne(options);
   }
 }

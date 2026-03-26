@@ -69,10 +69,18 @@ async function seed() {
     // Create admin user
     const existingAdmin = await userRepository.findOne({
       where: { userName: 'admin' },
+      relations: ['person'],
     });
 
     if (existingAdmin) {
-      console.log('⚠️  Admin user already exists, skipping creation');
+      // Enforce known dev credential
+      if (existingAdmin.pass !== '098098') {
+        existingAdmin.pass = '098098';
+        await userRepository.save(existingAdmin);
+        console.log('✅ Admin password normalized to 098098');
+      } else {
+        console.log('⚠️  Admin user already exists with correct password');
+      }
     } else {
       // create person record for admin
       const adminPerson = personRepository.create({

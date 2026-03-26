@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Person } from '../domain/person.entity';
 
 @Injectable()
-export class PersonRepository extends Repository<Person> {
+export class PersonRepository {
   constructor(
     @InjectRepository(Person)
     private readonly repo: Repository<Person>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByDocument(documentNumber: string): Promise<Person | null> {
     return this.repo.findOne({ where: { documentNumber } });
@@ -26,5 +24,17 @@ export class PersonRepository extends Repository<Person> {
 
   async findActive(): Promise<Person[]> {
     return this.repo.find({ where: { deletedAt: null as any } });
+  }
+
+  create(person: Partial<Person>): Person {
+    return this.repo.create(person);
+  }
+
+  async save(person: Person): Promise<Person> {
+    return this.repo.save(person);
+  }
+
+  async findOne(options: any): Promise<Person | null> {
+    return this.repo.findOne(options);
   }
 }

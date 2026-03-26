@@ -79,11 +79,19 @@ const menuItems: SideBarMenuItem[] = [
       },
     ],
   },
+  {
+    id: 'company',
+    label: 'Empresa',
+    url: '/admin/company',
+  },
 ];
 
 const getPageTitle = (pathname: string): string => {
   if (pathname === '/admin' || pathname === '/admin/') {
     return 'Dashboard';
+  }
+  if (pathname === '/admin/company' || pathname === '/admin/company/') {
+    return 'Gestión de Empresa';
   }
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';

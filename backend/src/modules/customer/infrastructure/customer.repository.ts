@@ -4,13 +4,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Customer } from '../domain/customer.entity';
 
 @Injectable()
-export class CustomerRepository extends Repository<Customer> {
+export class CustomerRepository {
   constructor(
     @InjectRepository(Customer)
     private readonly repo: Repository<Customer>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findAllBySeller(sellerId: string) {
     return this.repo.find({
@@ -24,5 +22,17 @@ export class CustomerRepository extends Repository<Customer> {
       where: { id: customerId },
       relations: ['person', 'assignedSeller'],
     });
+  }
+
+  create(customer: Partial<Customer>): Customer {
+    return this.repo.create(customer);
+  }
+
+  async save(customer: Customer): Promise<Customer> {
+    return this.repo.save(customer);
+  }
+
+  async findOne(options: any): Promise<Customer | null> {
+    return this.repo.findOne(options);
   }
 }

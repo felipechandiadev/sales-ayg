@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CustomerDataGrid from './CustomerDataGrid';
 import CreateCustomerDialog from './CreateCustomerDialog';
 import UpdateCustomerDialog from './UpdateCustomerDialog';
+import { CustomerDetailDialog } from './CustomerDetailDialog';
 import { Customer } from '../types/customer.types';
 import { deleteCustomer, updateCustomer } from '../actions/customers.action';
 
@@ -27,7 +28,9 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
 
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
+  const [openDetail, setOpenDetail] = useState(false);
   const [current, setCurrent] = useState<Customer | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<Customer | null>(null);
   const [search, setSearch] = useState(searchParams.get('search') || '');
 
   // keep search input in sync when URL is manually edited or replaced
@@ -50,6 +53,11 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
   const handleEdit = (row: Customer) => {
     setCurrent(row);
     setOpenEdit(true);
+  };
+
+  const handleViewDetail = (row: Customer) => {
+    setSelectedDetail(row);
+    setOpenDetail(true);
   };
 
   const handleDelete = async (row: Customer) => {
@@ -86,6 +94,7 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
         search={search}
         onSearchChange={(s) => handleSearchChange(s)}
         onCreate={() => setOpenCreate(true)}
+        onViewDetail={handleViewDetail}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />
@@ -103,6 +112,14 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
           onUpdated={(row) => setRows((prev) => prev.map((r) => (r.id === row.id ? row : r)))}
         />
       )}
+      <CustomerDetailDialog
+        customer={selectedDetail}
+        isOpen={openDetail}
+        onClose={() => {
+          setOpenDetail(false);
+          setSelectedDetail(null);
+        }}
+      />
     </>
   );
 }

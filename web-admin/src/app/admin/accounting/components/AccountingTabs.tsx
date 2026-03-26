@@ -8,6 +8,7 @@ const accountingTabs: TabItem[] = [
   { label: 'Libro mayor', url: '/admin/accounting/general-ledger' },
   { label: 'Transacciones bancarias', url: '/admin/accounting/bank-transactions' },
   { label: 'Caja vendedores', url: '/admin/accounting/salesperson-cash' },
+  { label: 'Plan de Cuentas', url: '/admin/accounting/chart-of-accounts' },
 ];
 
 export default function AccountingTabs() {

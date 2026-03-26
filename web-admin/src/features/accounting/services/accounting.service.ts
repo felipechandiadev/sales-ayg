@@ -4,6 +4,7 @@ import type {
   Transaction,
   AccountMovement,
 } from '../types/accounting.types';
+import type { Account } from '../types/account.types';
 
 export const accountingService = {
   async getAccountsReceivable(token?: string): Promise<LedgerEntry[]> {
@@ -25,5 +26,17 @@ export const accountingService = {
 
   async getSalespersonCash(token?: string): Promise<AccountMovement[]> {
     return apiClient.get('/transactions/salesperson-cash', token);
+  },
+
+  async getChartOfAccounts(): Promise<Account[]> {
+    return apiClient.get('/accounting/accounts');
+  },
+
+  async initializeChartOfAccounts(): Promise<Account[]> {
+    return apiClient.post('/accounting/init', {});
+  },
+
+  async getAccountBalance(accountId: string): Promise<{ accountId: string; balance: number }> {
+    return apiClient.get(`/accounting/accounts/${accountId}/balance`);
   },
 };

@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { JournalEntry } from '../domain/journal-entry.entity';
 
 @Injectable()
-export class JournalEntryRepository extends Repository<JournalEntry> {
+export class JournalEntryRepository {
   constructor(
     @InjectRepository(JournalEntry)
     private readonly repo: Repository<JournalEntry>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByReference(
     referenceType: string,
@@ -35,5 +33,17 @@ export class JournalEntryRepository extends Repository<JournalEntry> {
       where: { account: { id: accountId } },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  create(entry: Partial<JournalEntry>): JournalEntry {
+    return this.repo.create(entry);
+  }
+
+  async save(entry: JournalEntry): Promise<JournalEntry> {
+    return this.repo.save(entry);
+  }
+
+  async softDelete(id: string): Promise<void> {
+    await this.repo.softDelete(id);
   }
 }

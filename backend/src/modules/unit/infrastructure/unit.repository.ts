@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Unit } from '../domain/unit.entity';
 
 @Injectable()
-export class UnitRepository extends Repository<Unit> {
+export class UnitRepository {
   constructor(
     @InjectRepository(Unit)
     private readonly repo: Repository<Unit>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findBySymbol(symbol: string): Promise<Unit | null> {
     return this.repo.findOne({ where: { symbol } });
@@ -35,5 +33,17 @@ export class UnitRepository extends Repository<Unit> {
       where: { isBase: true as any, deletedAt: null as any },
       order: { name: 'ASC' },
     });
+  }
+
+  create(unit: Partial<Unit>): Unit {
+    return this.repo.create(unit);
+  }
+
+  async save(unit: Unit): Promise<Unit> {
+    return this.repo.save(unit);
+  }
+
+  async findOne(options: any): Promise<Unit | null> {
+    return this.repo.findOne(options);
   }
 }

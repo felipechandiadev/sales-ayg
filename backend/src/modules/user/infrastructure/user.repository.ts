@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { User } from '../domain/user.entity';
 
 @Injectable()
-export class UserRepository extends Repository<User> {
+export class UserRepository {
   constructor(
     @InjectRepository(User)
     private readonly repo: Repository<User>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByEmail(mail: string): Promise<User | null> {
     return this.repo.findOne({ where: { mail } });
@@ -30,5 +28,21 @@ export class UserRepository extends Repository<User> {
 
   async findActive(): Promise<User[]> {
     return this.repo.find({ where: { deletedAt: null as any } });
+  }
+
+  create(user: Partial<User>): User {
+    return this.repo.create(user);
+  }
+
+  async save(user: User): Promise<User> {
+    return this.repo.save(user);
+  }
+
+  async findOne(options: any): Promise<User | null> {
+    return this.repo.findOne(options);
+  }
+
+  async find(options: any): Promise<User[]> {
+    return this.repo.find(options);
   }
 }

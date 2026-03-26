@@ -4,12 +4,14 @@ import IconButton from '@/shared/components/ui/IconButton/IconButton';
 
 export interface CustomerDataGridProps extends Omit<DataGridProps, 'columns'> {
   onCreate?: () => void;
+  onViewDetail?: (row: any) => void;
   onEdit?: (row: any) => void;
   onDelete?: (row: any) => void;
 }
 
 export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
   onCreate,
+  onViewDetail,
   onEdit,
   onDelete,
   ...props
@@ -73,9 +75,16 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
       headerName: 'Acciones',
       sortable: false,
       filterable: false,
-      width: 100,
+      width: 130,
       actionComponent: ({ row }) => (
         <div className="flex gap-2">
+          <IconButton
+            icon="more_horiz"
+            variant="basicSecondary"
+            size="sm"
+            onClick={() => onViewDetail?.(row)}
+            ariaLabel="Ver detalle"
+          />
           <IconButton
             icon="edit"
             variant="basicSecondary"

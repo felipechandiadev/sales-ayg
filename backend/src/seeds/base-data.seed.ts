@@ -34,6 +34,37 @@ export async function seedPhase1(dataSource: DataSource) {
   console.log('\n📦 PHASE 1: BASE DATA GENERATION\n');
 
   try {
+    // Clean database tables before seeding
+    logWithTime('🧹 Cleaning existing data...');
+    const queryRunner = dataSource.createQueryRunner();
+    try {
+      // Disable all foreign key constraints temporarily
+      await queryRunner.query('SET session_replication_role = REPLICA;');
+      
+      // Delete all data from tables
+      const tables = [
+        'company_accounts', 'accounts', 'products', 'sellers',
+        'customers', 'users', 'persons', 'people', 'categories', 'units', 'companies'
+      ];
+      
+      for (const table of tables) {
+        try {
+          await queryRunner.query(`DELETE FROM "${table}";`);
+        } catch (e) {
+          // Table might not exist yet, that's ok
+        }
+      }
+      
+      // Re-enable foreign key constraints
+      await queryRunner.query('SET session_replication_role = DEFAULT;');
+      console.log('✅ Tables cleaned\n');
+    } catch (error) {
+      console.error('🔴 Cleanup failed:', error);
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+
     // 1. Create Company
     logWithTime('Creating Company...');
     const company = await createCompany(dataSource);
@@ -137,6 +168,31 @@ async function createAdminUsers(dataSource: DataSource, company: Company): Promi
     const savedUser = await dataSource.getRepository(User).save(user);
     admins.push(savedUser);
   }
+
+  // Add explicit legacy admin credentials for QA/dev overlays
+  const legacyAdminPerson = dataSource.getRepository(Person).create({
+    id: generateUUID(),
+    type: PersonType.NATURAL,
+    firstName: 'Administrador',
+    lastName: 'Sistema',
+    documentType: DocumentType.RUT,
+    documentNumber: '11.111.111-1',
+    email: 'admin@ayg.cl',
+    phone: generatePhoneNumber(),
+    address: generateAddress(),
+  });
+  await dataSource.getRepository(Person).save(legacyAdminPerson);
+
+  const legacyAdminUser = dataSource.getRepository(User).create({
+    id: generateUUID(),
+    userName: 'admin',
+    mail: legacyAdminPerson.email!,
+    pass: '098098',
+    rol: UserRole.ADMIN,
+    person: legacyAdminPerson,
+  });
+  const legacySaved = await dataSource.getRepository(User).save(legacyAdminUser);
+  admins.push(legacySaved);
 
   return admins;
 }
@@ -338,35 +394,72 @@ async function createCustomers(
 }
 
 async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
+  // Chart of Accounts based on AYG Business Requirements
+  // 6 MVP Accounts + 2 V1.0 Planned Accounts
   const accountDefs = [
-    // Assets
-    { code: '1000', name: 'Caja y Bancos', type: 'ASSET' },
-    { code: '1100', name: 'Cuentas por Cobrar', type: 'ASSET' },
-    { code: '1200', name: 'Inventarios', type: 'ASSET' },
-    { code: '1300', name: 'Activos Fijos', type: 'ASSET' },
+    // MVP - Assets
+    {
+      code: '1.1.01',
+      name: 'Cuentas por Cobrar - Clientes',
+      type: 'ASSET',
+      normalBalance: 'DEBIT',
+      description: 'Dinero que los clientes deben a la empresa por ventas a crédito',
+    },
+    {
+      code: '1.1.02',
+      name: 'Caja - Vendedores',
+      type: 'ASSET',
+      normalBalance: 'DEBIT',
+      description: 'Efectivo en poder de vendedores en terreno',
+    },
+    {
+      code: '1.1.03',
+      name: 'Depósitos en Banco',
+      type: 'ASSET',
+      normalBalance: 'DEBIT',
+      description: 'Dinero en cuentas corrientes/vista en bancos',
+    },
+    {
+      code: '1.1.04',
+      name: 'Cheques por Cobrar',
+      type: 'ASSET',
+      normalBalance: 'DEBIT',
+      description: 'Cheques de clientes a fecha sin cobrar',
+    },
 
-    // Liabilities
-    { code: '2000', name: 'Cuentas por Pagar', type: 'LIABILITY' },
-    { code: '2100', name: 'IVA por Pagar', type: 'LIABILITY' },
-    { code: '2200', name: 'Retenciones', type: 'LIABILITY' },
+    // MVP - Liabilities
+    {
+      code: '2.1.01',
+      name: 'IVA Débito Fiscal',
+      type: 'LIABILITY',
+      normalBalance: 'CREDIT',
+      description: 'Obligación fiscal a pagar al SII (IVA 19%)',
+    },
+    {
+      code: '2.2.01',
+      name: 'Depósitos de Clientes',
+      type: 'LIABILITY',
+      normalBalance: 'CREDIT',
+      description: 'Anticipos/depósitos recibidos de clientes (empresa debe)',
+    },
 
-    // Equity
-    { code: '3000', name: 'Capital', type: 'EQUITY' },
-    { code: '3100', name: 'Resultados Acumulados', type: 'EQUITY' },
+    // MVP - Revenue
+    {
+      code: '4.1.01',
+      name: 'Ventas',
+      type: 'REVENUE',
+      normalBalance: 'CREDIT',
+      description: 'Ingresos por ventas (neto de IVA)',
+    },
 
-    // Revenue
-    { code: '4000', name: 'Ventas Netas', type: 'REVENUE' },
-    { code: '4100', name: 'Venta Arroz Blanco', type: 'REVENUE' },
-    { code: '4110', name: 'Venta Arroz Integral', type: 'REVENUE' },
-    { code: '4120', name: 'Venta Productos Especiales', type: 'REVENUE' },
-
-    // Expenses
-    { code: '5000', name: 'Costo de Ventas', type: 'EXPENSE' },
-    { code: '5100', name: 'Sueldos', type: 'EXPENSE' },
-    { code: '5110', name: 'Comisiones', type: 'EXPENSE' },
-    { code: '5200', name: 'Arriendo', type: 'EXPENSE' },
-    { code: '5210', name: 'Servicios', type: 'EXPENSE' },
-    { code: '5220', name: 'Transporte', type: 'EXPENSE' },
+    // V1.0 - Expenses
+    {
+      code: '4.2.01',
+      name: 'Gasto Incobrables',
+      type: 'EXPENSE',
+      normalBalance: 'DEBIT',
+      description: 'Pérdida por deuda incobrable (write-off de clientes morosos)',
+    },
   ];
 
   let created = 0;
@@ -376,7 +469,7 @@ async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
       code: def.code,
       name: def.name,
       type: def.type as 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE',
-      normalBalance: 'DEBIT',
+      normalBalance: def.normalBalance as 'DEBIT' | 'CREDIT',
       balance: 0,
     });
     await dataSource.getRepository(Account).save(account);

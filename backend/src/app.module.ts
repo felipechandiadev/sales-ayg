@@ -4,6 +4,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { Person } from './modules/person/domain/person.entity';
 import { User } from './modules/user/domain/user.entity';
 import { Company } from './modules/company/domain/company.entity';
+import { CompanyAccount } from './modules/company/domain/company-account.entity';
 import { Unit } from './modules/unit/domain/unit.entity';
 import { Customer } from './modules/customer/domain/customer.entity';
 import { Product } from './modules/product/domain/product.entity';
@@ -47,6 +48,7 @@ import { SharedModule } from './shared/shared.module';
         Person,
         User,
         Company,
+        CompanyAccount,
         Unit,
         Customer,
         Product,

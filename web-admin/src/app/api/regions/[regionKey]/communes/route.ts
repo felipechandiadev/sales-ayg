@@ -7,7 +7,10 @@ export async function GET(
   const { regionKey } = await params;
 
   try {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+    const backendUrl =
+      process.env.BACKEND_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      'http://localhost:3020';
     const response = await fetch(`${backendUrl}/regions/${regionKey}/communes`, {
       method: 'GET',
     });

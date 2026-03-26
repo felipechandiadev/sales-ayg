@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Company } from '../domain/company.entity';
 
 @Injectable()
-export class CompanyRepository extends Repository<Company> {
+export class CompanyRepository {
   constructor(
     @InjectRepository(Company)
     private readonly repo: Repository<Company>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByRut(rut: string): Promise<Company | null> {
     return this.repo.findOne({ where: { rut } });
@@ -29,5 +27,17 @@ export class CompanyRepository extends Repository<Company> {
 
   async findByEmail(emailCorporativo: string): Promise<Company | null> {
     return this.repo.findOne({ where: { emailCorporativo } });
+  }
+
+  create(company: Partial<Company>): Company {
+    return this.repo.create(company);
+  }
+
+  async save(company: Company): Promise<Company> {
+    return this.repo.save(company);
+  }
+
+  async findOne(options: any): Promise<Company | null> {
+    return this.repo.findOne(options);
   }
 }

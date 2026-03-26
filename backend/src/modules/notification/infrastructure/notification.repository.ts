@@ -4,13 +4,11 @@ import { Repository } from 'typeorm';
 import { Notification } from '../domain/notification.entity';
 
 @Injectable()
-export class NotificationRepository extends Repository<Notification> {
+export class NotificationRepository {
   constructor(
     @InjectRepository(Notification)
     private readonly repo: Repository<Notification>,
-  ) {
-    super(repo.target, repo.manager, repo.queryRunner);
-  }
+  ) {}
 
   async findByUser(
     userId: string,
@@ -67,5 +65,21 @@ export class NotificationRepository extends Repository<Notification> {
     await this.repo.softDelete({
       user: { id: userId },
     });
+  }
+
+  async softDelete(id: string): Promise<void> {
+    await this.repo.softDelete(id);
+  }
+
+  create(notification: Partial<Notification>): Notification {
+    return this.repo.create(notification);
+  }
+
+  async save(notification: Notification): Promise<Notification> {
+    return this.repo.save(notification);
+  }
+
+  async findOne(options: any): Promise<Notification | null> {
+    return this.repo.findOne(options);
   }
 }

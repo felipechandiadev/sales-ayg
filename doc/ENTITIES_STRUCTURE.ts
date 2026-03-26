@@ -794,30 +794,30 @@ export const REQUESTED_ENTITIES_QUICK_REF = {
 
 export const ALL_ENTITIES = {
   // Business Entities
-  Company,
-  Person,
-  User,
-  Customer,
-  Seller,
+  Company: ENTITY_DEFINITIONS.Company,
+  Person: ENTITY_DEFINITIONS.Person,
+  User: ENTITY_DEFINITIONS.User,
+  Customer: ENTITY_DEFINITIONS.Customer,
+  Seller: ENTITY_DEFINITIONS.Seller,
 
   // Catalog Entities
-  Product,
-  Category,
-  Unit,
+  Product: ENTITY_DEFINITIONS.Product,
+  Category: ENTITY_DEFINITIONS.Category,
+  Unit: ENTITY_DEFINITIONS.Unit,
 
   // Accounting Entities
-  Account,
-  JournalEntry,
+  Account: ENTITY_DEFINITIONS.Account,
+  JournalEntry: ENTITY_DEFINITIONS.JournalEntry,
 
   // Transaction Entities
-  Transaction,
-  Ledger,
-  DebtCommitment,
+  Transaction: ENTITY_DEFINITIONS.Transaction,
+  Ledger: ENTITY_DEFINITIONS.Ledger,
+  DebtCommitment: ENTITY_DEFINITIONS.DebtCommitment,
 
   // Utility Entities
-  Media,
-  Notification,
-  Payment,
+  Media: ENTITY_DEFINITIONS.Media,
+  Notification: ENTITY_DEFINITIONS.Notification,
+  Payment: ENTITY_DEFINITIONS.Payment,
 } as const;
 
 export default {

@@ -73,9 +73,11 @@ const LoginForm: React.FC = () => {
           <p className="text-sm text-foreground font-medium leading-tight">
             SOC.COMERCIAL E INDUSTRIAL<br />APARICIO Y GARCIA LTDA.
           </p>
+          <p className="text-xs text-neutral-500 mt-2">
+            Desarrollo local: admin1/Admin@123, admin/098098 (o seller1/Seller@123)
+          </p>
         </div>
 
-        {/* Login Form */}
         <form onSubmit={handleSubmit} data-test-id="login-form" className="space-y-6">
           <div className="subtitle text-center p-1 pt-0 w-full mb-4 leading-snug">Ingresa tus credenciales</div>
 

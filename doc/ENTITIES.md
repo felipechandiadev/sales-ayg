@@ -34,7 +34,45 @@ Descripción detallada de todas las entidades del sistema organizadas por módul
 
 ---
 
-## 2. Person (Módulo: person)
+## 2. CompanyAccount (Módulo: company)
+
+**Tabla:** `company_accounts`
+
+**Descripción:** Representa una cuenta bancaria corporativa de la empresa para recibir pagos de clientes y transacciones comerciales.
+
+| Campo | Tipo | Nullable | Unique | Descripción |
+|-------|------|----------|--------|-------------|
+| id | UUID | No | Sí | Identificador único (PK) |
+| companyId | UUID | No | No | Referencia a la empresa (FK → companies.id) |
+| accountNumber | varchar(50) | No | No | Número de cuenta bancaria (ej: 12345678901234) |
+| bankName | varchar(100) | No | No | Nombre del banco (ej: Banco Chile, Santander, BCI) |
+| accountHolder | varchar(150) | No | No | Nombre del titular de la cuenta |
+| accountType | enum | No | No | Tipo: `Cuenta Corriente` \| `Cuenta de Ahorro` \| `Cuenta de Inversión` (default: `Cuenta Corriente`) |
+| currency | enum | No | No | Moneda: `CLP` \| `UF` \| `USD` \| `EUR` (default: `CLP`) |
+| isActive | boolean | No | No | Indica si la cuenta está activa para recibir pagos (default: true) |
+| notes | text | Sí | No | Notas adicionales o información especial |
+| createdAt | timestamp | No | No | Fecha de creación (auto) |
+| updatedAt | timestamp | No | No | Fecha de última actualización (auto) |
+| deletedAt | timestamp | Sí | No | Fecha de eliminación lógica (soft delete) |
+
+**Relaciones:**
+- `ManyToOne`: Belongs to `Company` (onDelete: CASCADE)
+
+**Índices:**
+- PK en `id`
+- FK en `companyId`
+- Combinado único: `(companyId, accountNumber)` para evitar duplicados
+
+**Notas:**
+- Usa soft delete via `DeleteDateColumn`
+- Una empresa puede tener múltiples cuentas bancarias
+- El número de cuenta es único por empresa (para evitar duplicados en la misma empresa)
+- isActive permite marcar cuentas como inactivas sin eliminarlas
+- Las cuentas eliminadas se soft delete (no se eliminan a nivel físico)
+
+---
+
+## 3. Person (Módulo: person)
 
 **Tabla:** `persons`
 
@@ -92,7 +130,7 @@ Descripción detallada de todas las entidades del sistema organizadas por módul
 
 ---
 
-## 3. User (Módulo: user)
+## 4. User (Módulo: user)
 
 **Tabla:** `users`
 
@@ -123,7 +161,7 @@ Descripción detallada de todas las entidades del sistema organizadas por módul
 
 ---
 
-## 4. Unit (Módulo: unit)
+## 5. Unit (Módulo: unit)
 
 **Tabla:** `units`
 
@@ -172,7 +210,7 @@ Person (1) ──── (N) User
   │
 ---
 
-## 5. Customer (Módulo: customer)
+## 6. Customer (Módulo: customer)
 
 **Tabla:** `customers`
 
@@ -239,7 +277,7 @@ Customer (N) ──── (1) User (assignedSeller)
 
 ---
 
-## 6. Product (Módulo: product)
+## 7. Product (Módulo: product)
 
 **Tabla:** `products`
 
@@ -345,7 +383,7 @@ Proporciona métodos para subir y eliminar archivos de Cloudflare R2:
 
 ---
 
-## 7. Transaction (Módulo: transaction)
+## 8. Transaction (Módulo: transaction)
 
 **Tabla:** `transactions`
 
@@ -389,7 +427,7 @@ Proporciona métodos para subir y eliminar archivos de Cloudflare R2:
 
 ---
 
-## 8. DebtCommitment (Módulo: transaction)
+## 9. DebtCommitment (Módulo: transaction)
 
 **Tabla:** `debt_commitments`
 
@@ -425,7 +463,7 @@ Proporciona métodos para subir y eliminar archivos de Cloudflare R2:
 
 ---
 
-## 9. Ledger (Módulo: transaction)
+## 10. Ledger (Módulo: transaction)
 
 **Tabla:** `ledger`
 
