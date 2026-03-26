@@ -21,13 +21,6 @@ const ACCOUNT_TYPES = [
   { id: 'Cuenta de Inversión', label: 'Cuenta de Inversión' },
 ];
 
-const CURRENCIES = [
-  { id: 'CLP', label: 'CLP (Pesos)' },
-  { id: 'UF', label: 'UF (Unidad de Fomento)' },
-  { id: 'USD', label: 'USD (Dólares)' },
-  { id: 'EUR', label: 'EUR (Euros)' },
-];
-
 export function CompanyAccountFormDialog({
   isOpen,
   onClose,
@@ -40,7 +33,6 @@ export function CompanyAccountFormDialog({
     bankName: account?.bankName || '',
     accountHolder: account?.accountHolder || '',
     accountType: account?.accountType || 'Cuenta Corriente',
-    currency: account?.currency || 'CLP',
     notes: account?.notes || '',
   });
 
@@ -52,7 +44,6 @@ export function CompanyAccountFormDialog({
       bankName: '',
       accountHolder: '',
       accountType: 'Cuenta Corriente',
-      currency: 'CLP',
       notes: '',
     });
   };
@@ -116,18 +107,6 @@ export function CompanyAccountFormDialog({
               })
             }
             options={ACCOUNT_TYPES}
-          />
-
-          <Select
-            label="Moneda"
-            value={formData.currency}
-            onChange={(value) =>
-              setFormData({
-                ...formData,
-                currency: value as 'UF' | 'CLP' | 'USD' | 'EUR',
-              })
-            }
-            options={CURRENCIES}
           />
 
           <TextField

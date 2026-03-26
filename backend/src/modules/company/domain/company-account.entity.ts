@@ -36,13 +36,6 @@ export class CompanyAccount {
     })
     accountType!: 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión';
 
-    @Column({
-        type: 'enum',
-        enum: ['CLP', 'UF', 'USD', 'EUR'],
-        default: 'CLP',
-    })
-    currency!: 'CLP' | 'UF' | 'USD' | 'EUR';
-
     @Column({ type: 'boolean', default: true })
     isActive!: boolean; // Cuenta activa para recibir pagos
 

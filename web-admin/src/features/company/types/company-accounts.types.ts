@@ -5,7 +5,6 @@ export interface CompanyBankAccount {
   bankName: string;
   accountHolder: string;
   accountType: 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión';
-  currency: 'UF' | 'CLP' | 'USD' | 'EUR';
   isActive: boolean;
   notes?: string;
   createdAt: Date;
@@ -18,7 +17,6 @@ export interface CreateCompanyBankAccountDTO {
   bankName: string;
   accountHolder: string;
   accountType: 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión';
-  currency: 'UF' | 'CLP' | 'USD' | 'EUR';
   notes?: string;
 }
 

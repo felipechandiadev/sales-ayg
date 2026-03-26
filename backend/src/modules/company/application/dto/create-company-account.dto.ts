@@ -15,11 +15,6 @@ export class CreateCompanyAccountDTO {
     })
     accountType!: 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión';
 
-    @IsEnum(['CLP', 'UF', 'USD', 'EUR'], {
-        message: 'currency debe ser uno de: CLP, UF, USD, EUR',
-    })
-    currency!: 'CLP' | 'UF' | 'USD' | 'EUR';
-
     @IsOptional()
     @IsString({ message: 'notes debe ser un string' })
     notes?: string;
