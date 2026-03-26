@@ -14,6 +14,14 @@ export async function getChartOfAccountsAction(): Promise<Account[]> {
     console.log('[getChartOfAccountsAction] Starting...');
     const session = await getServerSession(authOptions);
 
+    console.log('[getChartOfAccountsAction] Session:', {
+      hasSession: !!session,
+      hasUser: !!session?.user,
+      userName: (session?.user as any)?.name,
+      hasAccessToken: !!((session?.user as any)?.accessToken),
+      tokenlength: ((session?.user as any)?.accessToken || '').length,
+    });
+
     if (!session) {
       console.error('[getChartOfAccountsAction] No session found');
       throw new Error('Usuario no autenticado. Por favor, inicia sesión.');
@@ -33,7 +41,8 @@ export async function getChartOfAccountsAction(): Promise<Account[]> {
     const url = `${BACKEND_API_URL}/accounting/accounts`;
     console.log(`[getChartOfAccountsAction] Fetching from: ${url}`);
     console.log(`[getChartOfAccountsAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
-    console.log(`[getChartOfAccountsAction] Token present: yes`);
+    console.log(`[getChartOfAccountsAction] Token present: yes (length: ${token.length})`);
+    console.log(`[getChartOfAccountsAction] Token first 20 chars: ${token.substring(0, 20)}...`);
 
     const response = await fetch(url, {
       method: 'GET',
