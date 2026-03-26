@@ -120,7 +120,7 @@ export async function seedPhase1(dataSource: DataSource) {
       units,
       categories,
       accountsCount,
-      companyAccounts,
+      companyAccounts: companyAccounts as CompanyAccount[],
     };
 
   } catch (error) {
@@ -255,7 +255,14 @@ async function createCompanyAccounts(
   const bankAccountRepo = dataSource.getRepository(CompanyAccount);
   const bankAccounts: CompanyAccount[] = [];
 
-  const accountDefs = [
+  const accountDefs: Array<{
+    bankName: string;
+    accountNumber: string;
+    accountHolder: string;
+    accountType: 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión';
+    currency: 'CLP' | 'USD' | 'EUR' | 'UF';
+    notes: string;
+  }> = [
     {
       bankName: 'Banco Estado',
       accountNumber: '12345678901',
