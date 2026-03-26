@@ -61,6 +61,19 @@ export class SellerService {
       throw new NotFoundException(`Seller with ID ${id} not found`);
     }
 
+    // Get assigned customers
+    const customers = await this.dataSource.getRepository('Customer').find({
+      where: { assignedSeller: { id: seller.user.id } },
+      relations: ['person'],
+    });
+
+    const assignedCustomers = customers.map((c: any) => ({
+      id: c.id,
+      name: c.person?.businessName || `${c.person?.firstName || ''} ${c.person?.lastName || ''}`.trim() || 'N/A',
+      totalSales: 0, // This would need to come from transaction data
+      lastSaleDate: null,
+    }));
+
     // Return seller details
     return {
       id: seller.id,
@@ -84,8 +97,34 @@ export class SellerService {
         date: entry.date,
       })),
       bankAccounts: seller.user.person?.bankAccounts || [],
+      assignedCustomers, // ← Agregar clientes asignados
       createdAt: seller.createdAt,
       updatedAt: seller.updatedAt,
+    };
+  }
+
+  async updateBankAccounts(sellerId: string, bankAccounts: any[]): Promise<any> {
+    const seller = await this.sellerRepository.findOne({
+      where: { id: sellerId },
+      relations: ['user', 'user.person'],
+    });
+
+    if (!seller) {
+      throw new NotFoundException(`Seller with ID ${sellerId} not found`);
+    }
+
+    if (!seller.user.person) {
+      throw new NotFoundException(`Person not found for seller ${sellerId}`);
+    }
+
+    // Update the person's bank accounts
+    seller.user.person.bankAccounts = bankAccounts;
+    await this.dataSource.getRepository('Person').save(seller.user.person);
+
+    // Return updated seller with bank accounts
+    return {
+      id: seller.id,
+      bankAccounts: bankAccounts,
     };
   }
 }

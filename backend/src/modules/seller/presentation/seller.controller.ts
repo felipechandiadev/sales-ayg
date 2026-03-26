@@ -28,4 +28,12 @@ export class SellerController {
   ): Promise<Seller> {
     return this.sellerService.updateCommission(id, newCommission);
   }
+
+  @Patch(':id/bank-accounts')
+  async updateBankAccounts(
+    @Param('id') id: string,
+    @Body('bankAccounts') bankAccounts: any[]
+  ): Promise<any> {
+    return this.sellerService.updateBankAccounts(id, bankAccounts);
+  }
 }
