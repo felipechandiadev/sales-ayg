@@ -48,7 +48,18 @@ export class SellerService {
       query.skip(offset);
     }
 
-    return query.getMany();
+    const sellers = await query.getMany();
+
+    // Convert decimal commissionPercentage and history values to numbers
+    return sellers.map(seller => ({
+      ...seller,
+      commissionPercentage: Number(seller.commissionPercentage) || 0,
+      commissionHistory: (seller.commissionHistory || []).map(entry => ({
+        ...entry,
+        oldCommission: Number(entry.oldCommission) || 0,
+        newCommission: Number(entry.newCommission) || 0,
+      })),
+    }));
   }
 
   async findOne(id: string): Promise<any> {
@@ -90,10 +101,10 @@ export class SellerService {
         address: seller.user.person?.address,
       },
       userName: seller.user.userName,
-      commissionPercentage: seller.commissionPercentage,
+      commissionPercentage: Number(seller.commissionPercentage) || 0,
       commissionHistory: (seller.commissionHistory || []).map(entry => ({
-        oldCommission: entry.oldCommission,
-        newCommission: entry.newCommission,
+        oldCommission: Number(entry.oldCommission) || 0,
+        newCommission: Number(entry.newCommission) || 0,
         date: entry.date,
       })),
       bankAccounts: seller.user.person?.bankAccounts || [],

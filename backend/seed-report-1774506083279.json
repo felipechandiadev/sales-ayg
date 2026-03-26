@@ -1,0 +1,30 @@
+{
+  "executionId": "seed-1774506082984",
+  "startTime": "2026-03-26T06:21:22.984Z",
+  "endTime": "2026-03-26T06:21:23.279Z",
+  "totalDuration": 295,
+  "phases": [
+    {
+      "phaseName": "Phase 1: Base Data",
+      "timestamp": "2026-03-26T06:21:23.279Z",
+      "entitiesCreated": {
+        "Companies": 1,
+        "Admin Users": 1,
+        "Sellers with Users": 10,
+        "Customers": 50,
+        "Products": 20,
+        "Units": 5,
+        "Categories": 4,
+        "Chart of Accounts": 40
+      },
+      "totalRecords": 131,
+      "duration": 126,
+      "status": "success"
+    }
+  ],
+  "summaryStatistics": {
+    "totalEntitiesCreated": 131,
+    "phasesCompleted": 1,
+    "phasesFailed": 0
+  }
+}

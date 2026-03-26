@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import { Button } from '@/shared/components/ui/Button/Button';
 import type { Seller } from '../types/seller.types';
-import { getSellerDisplayName } from '../utils/seller.utils';
 
 interface UpdateSellerCommissionDialogProps {
   open: boolean;
@@ -24,8 +23,6 @@ export default function UpdateSellerCommissionDialog({
   const [commission, setCommission] = useState('0');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  const sellerName = useMemo(() => getSellerDisplayName(seller.user), [seller.user]);
 
   useEffect(() => {
     if (!open) {
@@ -76,13 +73,6 @@ export default function UpdateSellerCommissionDialog({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField
-          label="Vendedor"
-          value={sellerName}
-          onChange={() => {}}
-          readOnly
-        />
-
-        <TextField
           label="Comisión (%)"
           value={commission}
           onChange={(e) => setCommission(e.target.value)}
@@ -91,7 +81,34 @@ export default function UpdateSellerCommissionDialog({
           max={100}
           step="0.01"
           required
+          autoFocus
         />
+
+        {error && <Alert variant="error">{error}</Alert>}
+
+        <div className="flex items-center justify-between pt-2">
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={onClose}
+            disabled={isLoading}
+          >
+            Cancelar
+          </Button>
+
+          <Button
+            type="submit"
+            variant="primary"
+            loading={isLoading}
+            disabled={isLoading}
+          >
+            Guardar
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
 
         {error && <Alert variant="error">{error}</Alert>}
 
