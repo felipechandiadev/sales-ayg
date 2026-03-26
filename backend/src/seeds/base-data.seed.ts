@@ -139,7 +139,7 @@ async function createCompany(dataSource: DataSource): Promise<Company> {
   const repo = dataSource.getRepository(Company);
   const company = repo.create({
     id: generateUUID(),
-    razonSocial: 'SOCIEDAD COMERCIAL E INDUSTRIAL Aparicio y Garcia Ltda',
+    razonSocial: 'Aparicio y Garcia Ltda.',
     rut: '76.019.456-8',
     giro: 'Venta al por mayor de alimentos',
     direccionLegal: 'Panamericana Sur km 342, Parral, Chile',
@@ -260,7 +260,7 @@ async function createCompanyBankAccounts(): Promise<PersonBankAccount[]> {
       bankName: BankName.BANCO_ESTADO,
       accountType: AccountTypeName.CUENTA_CORRIENTE,
       accountNumber: '12345678901',
-      accountHolderName: 'SOCIEDAD COMERCIAL E INDUSTRIAL Aparicio y Garcia Ltda',
+      accountHolderName: 'Aparicio y Garcia Ltda.',
       isPrimary: true,
       notes: 'Cuenta principal para ventas',
       currentBalance: 0,
@@ -269,7 +269,7 @@ async function createCompanyBankAccounts(): Promise<PersonBankAccount[]> {
       bankName: BankName.BANCO_SANTANDER,
       accountType: AccountTypeName.CUENTA_CORRIENTE,
       accountNumber: '22345678902',
-      accountHolderName: 'SOCIEDAD COMERCIAL E INDUSTRIAL Aparicio y Garcia Ltda',
+      accountHolderName: 'Aparicio y Garcia Ltda.',
       isPrimary: false,
       notes: 'Cuenta secundaria para pagos',
       currentBalance: 0,
@@ -290,14 +290,14 @@ async function createCompanyAccountEntities(
     {
       bankName: 'Banco del Estado de Chile',
       accountNumber: '12345678901',
-      accountHolder: 'SOCIEDAD COMERCIAL E INDUSTRIAL Aparicio y Garcia Ltda',
+      accountHolder: 'Aparicio y Garcia Ltda.',
       accountType: 'Cuenta Corriente',
       notes: 'Cuenta principal para ventas',
     },
     {
       bankName: 'Banco Santander Chile',
       accountNumber: '22345678902',
-      accountHolder: 'SOCIEDAD COMERCIAL E INDUSTRIAL Aparicio y Garcia Ltda',
+      accountHolder: 'Aparicio y Garcia Ltda.',
       accountType: 'Cuenta Corriente',
       notes: 'Cuenta secundaria para pagos',
     },
