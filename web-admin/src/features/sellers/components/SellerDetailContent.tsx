@@ -21,7 +21,7 @@ interface Section {
   id: SectionId;
   label: string;
   icon: React.ReactNode;
-  component: React.ComponentType<{ seller: SellerDetail | null }>;
+  component: React.ComponentType<{ seller: SellerDetail | null; onUpdate?: () => void }>;
 }
 
 const sections: Section[] = [
@@ -120,9 +120,13 @@ export function SellerDetailContent({ seller, isLoading }: SellerDetailContentPr
             <div className="max-w-4xl">
               <SellerInfoSection seller={seller} onUpdate={handleUpdate} />
             </div>
+          ) : activeSection === 'commission' ? (
+            <div className="max-w-4xl">
+              <CommissionSection seller={seller} onUpdate={handleUpdate} />
+            </div>
           ) : ActiveComponent ? (
             <div className="max-w-4xl">
-              <ActiveComponent seller={seller} />
+              <ActiveComponent seller={seller} onUpdate={handleUpdate} />
             </div>
           ) : null}
         </div>

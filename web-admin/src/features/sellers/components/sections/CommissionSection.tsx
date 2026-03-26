@@ -1,10 +1,20 @@
+'use client';
+
+import { useState } from 'react';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import type { SellerDetail } from '../../types/seller-detail.types';
+import UpdateSellerCommissionDialog from '../UpdateSellerCommissionDialog';
+import { sellersService } from '../../services/sellers.service';
 
 interface CommissionSectionProps {
   seller: SellerDetail | null;
+  onUpdate?: () => void;
 }
 
-export function CommissionSection({ seller }: CommissionSectionProps) {
+export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+
   if (!seller) return null;
 
   const commissionPercentage = typeof seller.commissionPercentage === 'number' ? seller.commissionPercentage : 0;
@@ -14,11 +24,34 @@ export function CommissionSection({ seller }: CommissionSectionProps) {
     newCommission: typeof entry.newCommission === 'number' ? entry.newCommission : 0,
   }));
 
+  const handleUpdateCommission = async (sellerId: string, newCommission: number) => {
+    setIsPending(true);
+    try {
+      await sellersService.updateSellerCommission(sellerId, { newCommission });
+      setIsDialogOpen(false);
+      onUpdate?.();
+    } catch (error) {
+      console.error('Error updating commission:', error);
+      throw error;
+    } finally {
+      setIsPending(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Tarjeta: Comisión Actual */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <h3 className="text-sm font-semibold text-foreground mb-3">Comisión Actual</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-foreground">Comisión Actual</h3>
+          <IconButton
+            icon="edit"
+            variant="basic"
+            onClick={() => setIsDialogOpen(true)}
+            disabled={isPending}
+            title="Editar comisión"
+          />
+        </div>
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-neutral-600">Porcentaje</p>
@@ -72,6 +105,16 @@ export function CommissionSection({ seller }: CommissionSectionProps) {
         <div className="bg-white rounded-lg border border-gray-200 p-4 text-center">
           <p className="text-sm text-neutral-500">No hay historial de cambios de comisión</p>
         </div>
+      )}
+
+      {/* Edit Commission Dialog */}
+      {seller && (
+        <UpdateSellerCommissionDialog
+          open={isDialogOpen}
+          onClose={() => setIsDialogOpen(false)}
+          seller={seller}
+          onSubmit={handleUpdateCommission}
+        />
       )}
     </div>
   );
