@@ -3,6 +3,7 @@ import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { User, UserRole } from './modules/user/domain/user.entity';
+import { Seller } from './modules/seller/domain/seller.entity';
 import { Person } from './modules/person/domain/person.entity';
 import { Company } from './modules/company/domain/company.entity';
 import { Unit, UnitDimension } from './modules/unit/domain/unit.entity';
@@ -31,7 +32,7 @@ async function seed() {
     username: process.env.DATABASE_USER || 'postgres',
     password: process.env.DATABASE_PASSWORD || 'postgres',
     database: process.env.DATABASE_NAME || 'sales-ayg',
-    entities: [Person, User, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
+    entities: [Person, User, Seller, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
     synchronize: true,
   });
 
@@ -42,6 +43,7 @@ async function seed() {
 
     // Get repositories
     const userRepository = dataSource.getRepository(User);
+    const sellerRepository = dataSource.getRepository(Seller);
     const personRepository = dataSource.getRepository(Person);
     const unitRepository = dataSource.getRepository(Unit);
     const productRepository = dataSource.getRepository(Product);
@@ -58,6 +60,7 @@ async function seed() {
         TRUNCATE TABLE "categories" CASCADE;
         TRUNCATE TABLE "units" CASCADE;
         TRUNCATE TABLE "customers" CASCADE;
+        TRUNCATE TABLE "sellers" CASCADE;
         TRUNCATE TABLE "people" CASCADE;
         TRUNCATE TABLE "users" CASCADE;
       `);
@@ -111,42 +114,103 @@ async function seed() {
       console.log('   Linked person DNI: 11.111.111-1');
     }
 
-    // Create seller user
-    const existingSeller = await userRepository.findOne({
-      where: { userName: 'seller' },
+    // Create seller users
+    const existingSellers = await userRepository.find({
+      where: { rol: UserRole.SELLER },
     });
 
-    if (existingSeller) {
-      console.log('⚠️  Seller user already exists, skipping creation');
-    } else {
-      // create person record for seller
-      const sellerPerson = personRepository.create({
-        id: uuidv4(),
+    const sellersData = [
+      {
         firstName: 'Carlos',
         lastName: 'Muñoz González',
-        documentType: null,
         documentNumber: '18.456.789-3',
-      });
-      await personRepository.save(sellerPerson);
-
-      // Create seller user linked to person
-      const sellerUser = userRepository.create({
-        id: uuidv4(),
         userName: 'seller',
-        pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
-        mail: 'seller@ayg.cl',
-        rol: UserRole.SELLER,
-        person: sellerPerson,
+        email: 'seller@ayg.cl',
+      },
+      {
+        firstName: 'Patricia',
+        lastName: 'Silva Rodríguez',
+        documentNumber: '16.234.567-K',
+        userName: 'seller1',
+        email: 'patriciasilva@ayg.cl',
+      },
+      {
+        firstName: 'Diego',
+        lastName: 'Martínez López',
+        documentNumber: '19.876.543-2',
+        userName: 'seller2',
+        email: 'diego.martinez@ayg.cl',
+      },
+    ];
+
+    if (existingSellers.length === 0) {
+      for (const sellerData of sellersData) {
+        // create person record for seller
+        const sellerPerson = personRepository.create({
+          id: uuidv4(),
+          firstName: sellerData.firstName,
+          lastName: sellerData.lastName,
+          documentType: null,
+          documentNumber: sellerData.documentNumber,
+        });
+        await personRepository.save(sellerPerson);
+
+        // Create seller user linked to person
+        const sellerUser = userRepository.create({
+          id: uuidv4(),
+          userName: sellerData.userName,
+          pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
+          mail: sellerData.email,
+          rol: UserRole.SELLER,
+          person: sellerPerson,
+        });
+
+        await userRepository.save(sellerUser);
+      }
+      console.log(`✅ Created ${sellersData.length} seller users successfully`);
+      for (let i = 0; i < sellersData.length; i++) {
+        console.log(`   Seller ${i + 1}: ${sellersData[i].userName} (${sellersData[i].firstName} ${sellersData[i].lastName})`);
+      }
+    } else {
+      console.log(`⚠️  Seller users already exist (${existingSellers.length} sellers), skipping creation`);
+    }
+
+    // Create sellers with commission data
+    const allSellers = await sellerRepository.find();
+    if (allSellers.length === 0) {
+      // Get all users with SELLER role
+      const sellerUsers = await userRepository.find({
+        where: { rol: UserRole.SELLER },
+        relations: ['person'],
       });
 
-      await userRepository.save(sellerUser);
-      console.log('✅ Seller user created successfully');
-      console.log('   Username: seller');
-      console.log('   Password: 098098');
-      console.log('   Email: seller@ayg.cl');
-      console.log('   Role: SELLER');
-      console.log('   Person: Carlos Muñoz González');
-      console.log('   Linked person DNI: 18.456.789-3');
+      const commissionData = [
+        { commissionPercentage: 8.5 },  // Carlos Muñoz
+        { commissionPercentage: 10.0 }, // Patricia Silva
+        { commissionPercentage: 7.5 },  // Diego Martínez
+      ];
+
+      for (let i = 0; i < sellerUsers.length; i++) {
+        const commissionInfo = commissionData[i] || { commissionPercentage: 5.0 };
+        const seller = sellerRepository.create({
+          id: uuidv4(),
+          user: sellerUsers[i],
+          commissionPercentage: commissionInfo.commissionPercentage,
+          commissionHistory: [
+            {
+              date: new Date().toISOString(),
+              oldCommission: 0,
+              newCommission: commissionInfo.commissionPercentage,
+              change: commissionInfo.commissionPercentage,
+            },
+          ],
+        });
+        await sellerRepository.save(seller);
+        console.log(`   ✅ ${sellerUsers[i].person?.firstName} ${sellerUsers[i].person?.lastName} - Commission: ${commissionInfo.commissionPercentage}%`);
+      }
+      console.log(`✅ Created ${sellerUsers.length} seller commission profiles`);
+    } else {
+      console.log(`⚠️  Sellers commission profiles already exist (${allSellers.length} sellers), skipping creation`);
     }
 
     // Create base units if they don't exist
