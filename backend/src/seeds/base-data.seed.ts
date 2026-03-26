@@ -6,6 +6,7 @@
 
 import { DataSource } from 'typeorm';
 import { Company } from '../modules/company/domain/company.entity';
+import { CompanyAccount } from '../modules/company/domain/company-account.entity';
 import { Person, PersonType, DocumentType, PersonBankAccount, BankName, AccountTypeName } from '../modules/person/domain/person.entity';
 import { User, UserRole } from '../modules/user/domain/user.entity';
 import { Customer } from '../modules/customer/domain/customer.entity';
@@ -105,12 +106,17 @@ export async function seedPhase1(dataSource: DataSource) {
     const accountsCount = await createChartOfAccounts(dataSource);
     console.log(`✅ Chart of Accounts created: ${accountsCount} accounts\n`);
 
-    // 9. Update Company with Bank Accounts
-    logWithTime('Adding Bank Accounts to Company...');
+    // 9. Create Bank Accounts (both as JSON array in Company and as separate entities)
+    logWithTime('Creating Bank Accounts...');
     const bankAccountsData = await createCompanyBankAccounts();
+    
+    // Add as JSON array to Company
     company.bankAccounts = bankAccountsData;
     await dataSource.getRepository(Company).save(company);
-    console.log(`✅ Company bank accounts added: ${bankAccountsData.length}\n`);
+    
+    // Additionally create CompanyAccount entities for full CRUD support
+    const companyAccountEntities = await createCompanyAccountEntities(dataSource, company);
+    console.log(`✅ Bank accounts created: ${bankAccountsData.length} (JSON) + ${companyAccountEntities.length} (entities)\n`);
 
     return {
       company,
@@ -298,6 +304,75 @@ async function createCompanyBankAccounts(): Promise<PersonBankAccount[]> {
   ];
 
   return bankAccounts;
+}
+
+async function createCompanyAccountEntities(
+  dataSource: DataSource,
+  company: Company
+): Promise<CompanyAccount[]> {
+  const repo = dataSource.getRepository(CompanyAccount);
+  const entities: CompanyAccount[] = [];
+
+  const accountDefs = [
+    {
+      bankName: 'Banco del Estado de Chile',
+      accountNumber: '12345678901',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta Corriente',
+      currency: 'CLP',
+      notes: 'Cuenta principal para ventas',
+    },
+    {
+      bankName: 'Banco Santander Chile',
+      accountNumber: '22345678902',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta de Ahorro',
+      currency: 'CLP',
+      notes: 'Cuenta secundaria',
+    },
+    {
+      bankName: 'Banco Itaú Corpbanca',
+      accountNumber: '32345678903',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta Corriente',
+      currency: 'CLP',
+      notes: 'Pagos a proveedores',
+    },
+    {
+      bankName: 'Banco de Chile',
+      accountNumber: '42345678904',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta Corriente',
+      currency: 'USD',
+      notes: 'Cuenta en dólares',
+    },
+    {
+      bankName: 'Scotiabank Chile',
+      accountNumber: '52345678905',
+      accountHolder: 'Arrocería Central S.A.',
+      accountType: 'Cuenta de Ahorro',
+      currency: 'CLP',
+      notes: 'Fondo de contingencia',
+    },
+  ];
+
+  for (const def of accountDefs) {
+    const account = repo.create({
+      id: generateUUID(),
+      companyId: company.id,
+      bankName: def.bankName,
+      accountNumber: def.accountNumber,
+      accountHolder: def.accountHolder,
+      accountType: def.accountType as any,
+      currency: def.currency as any,
+      isActive: true,
+      notes: def.notes,
+    });
+    const saved = await repo.save(account);
+    entities.push(saved);
+  }
+
+  return entities;
 }
 
 async function createCategories(dataSource: DataSource): Promise<Category[]> {
