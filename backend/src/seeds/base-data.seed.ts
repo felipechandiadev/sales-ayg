@@ -6,8 +6,7 @@
 
 import { DataSource } from 'typeorm';
 import { Company } from '../modules/company/domain/company.entity';
-import { CompanyAccount } from '../modules/company/domain/company-account.entity';
-import { Person, PersonType, DocumentType } from '../modules/person/domain/person.entity';
+import { Person, PersonType, DocumentType, PersonBankAccount, BankName, AccountTypeName } from '../modules/person/domain/person.entity';
 import { User, UserRole } from '../modules/user/domain/user.entity';
 import { Customer } from '../modules/customer/domain/customer.entity';
 import { Seller } from '../modules/seller/domain/seller.entity';
@@ -44,7 +43,7 @@ export async function seedPhase1(dataSource: DataSource) {
       
       // Delete all data from tables
       const tables = [
-        'company_accounts', 'accounts', 'products', 'sellers',
+        'accounts', 'products', 'sellers',
         'customers', 'users', 'persons', 'people', 'categories', 'units', 'companies'
       ];
       
@@ -106,10 +105,12 @@ export async function seedPhase1(dataSource: DataSource) {
     const accountsCount = await createChartOfAccounts(dataSource);
     console.log(`✅ Chart of Accounts created: ${accountsCount} accounts\n`);
 
-    // 9. Create Company Bank Accounts
-    logWithTime('Creating Company Bank Accounts...');
-    const companyAccounts = await createCompanyAccounts(dataSource, company);
-    console.log(`✅ Company bank accounts created: ${companyAccounts.length}\n`);
+    // 9. Update Company with Bank Accounts
+    logWithTime('Adding Bank Accounts to Company...');
+    const bankAccountsData = await createCompanyBankAccounts();
+    company.bankAccounts = bankAccountsData;
+    await dataSource.getRepository(Company).save(company);
+    console.log(`✅ Company bank accounts added: ${bankAccountsData.length}\n`);
 
     return {
       company,
@@ -120,9 +121,8 @@ export async function seedPhase1(dataSource: DataSource) {
       units,
       categories,
       accountsCount,
-      companyAccounts: companyAccounts as CompanyAccount[],
+      bankAccounts: bankAccountsData,
     };
-
   } catch (error) {
     console.error('❌ Error during Phase 1 seeding:', error);
     throw error;
@@ -248,78 +248,54 @@ async function createUnits(dataSource: DataSource): Promise<Unit[]> {
   return units;
 }
 
-async function createCompanyAccounts(
-  dataSource: DataSource,
-  company: Company
-): Promise<CompanyAccount[]> {
-  const bankAccountRepo = dataSource.getRepository(CompanyAccount);
-  const bankAccounts: CompanyAccount[] = [];
-
-  const accountDefs: Array<{
-    bankName: string;
-    accountNumber: string;
-    accountHolder: string;
-    accountType: 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión';
-    currency: 'CLP' | 'USD' | 'EUR' | 'UF';
-    notes: string;
-  }> = [
+async function createCompanyBankAccounts(): Promise<PersonBankAccount[]> {
+  const bankAccounts: PersonBankAccount[] = [
     {
-      bankName: 'Banco Estado',
+      bankName: BankName.BANCO_ESTADO,
+      accountType: AccountTypeName.CUENTA_CORRIENTE,
       accountNumber: '12345678901',
-      accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta Corriente',
-      currency: 'CLP',
+      accountHolderName: 'Arrocería Central S.A.',
+      isPrimary: true,
       notes: 'Cuenta principal para ventas',
+      currentBalance: 0,
     },
     {
-      bankName: 'Banco Santander',
+      bankName: BankName.BANCO_SANTANDER,
+      accountType: AccountTypeName.CUENTA_AHORRO,
       accountNumber: '22345678902',
-      accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta de Ahorro',
-      currency: 'CLP',
+      accountHolderName: 'Arrocería Central S.A.',
+      isPrimary: false,
       notes: 'Cuenta secundaria',
+      currentBalance: 0,
     },
     {
-      bankName: 'Banco Itaú',
+      bankName: BankName.BANCO_ITAU,
+      accountType: AccountTypeName.CUENTA_CORRIENTE,
       accountNumber: '32345678903',
-      accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta Corriente',
-      currency: 'CLP',
+      accountHolderName: 'Arrocería Central S.A.',
+      isPrimary: false,
       notes: 'Pagos a proveedores',
+      currentBalance: 0,
     },
     {
-      bankName: 'BancoChile',
+      bankName: BankName.BANCO_CHILE,
+      accountType: AccountTypeName.CUENTA_CORRIENTE,
       accountNumber: '42345678904',
-      accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta Corriente',
-      currency: 'USD',
+      accountHolderName: 'Arrocería Central S.A.',
+      isPrimary: false,
       notes: 'Cuenta en dólares',
+      currentBalance: 0,
     },
     {
-      bankName: 'Scotiabank',
+      bankName: BankName.BANCO_SCOTIABANK,
+      accountType: AccountTypeName.CUENTA_AHORRO,
       accountNumber: '52345678905',
-      accountHolder: 'Arrocería Central S.A.',
-      accountType: 'Cuenta de Ahorro',
-      currency: 'CLP',
+      accountHolderName: 'Arrocería Central S.A.',
+      isPrimary: false,
       notes: 'Fondo de contingencia',
+      currentBalance: 0,
     },
   ];
-
-  for (const def of accountDefs) {
-    const accountData: Partial<CompanyAccount> = {
-      companyId: company.id,
-      bankName: def.bankName,
-      accountNumber: def.accountNumber,
-      accountHolder: def.accountHolder,
-      accountType: def.accountType as 'Cuenta Corriente' | 'Cuenta de Ahorro' | 'Cuenta de Inversión',
-      currency: def.currency as 'CLP' | 'USD' | 'EUR' | 'UF',
-      isActive: true,
-      notes: def.notes,
-    };
-    const account = bankAccountRepo.create(accountData as any);
-    const saved = await bankAccountRepo.save(account);
-    bankAccounts.push(saved);
-  }
 
   return bankAccounts;
 }
