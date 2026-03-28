@@ -81,13 +81,14 @@ export function SaleNotesTable({ notes, showBorder = false }: Props) {
 
   return (
     <>
-      <div className="h-[85vh]">
+      <div>
         <DataGrid
           columns={columns}
           rows={notes}
           enableSearch
           enablePagination
           showBorder={showBorder}
+          height={'80vh'}
         />
       </div>
 
