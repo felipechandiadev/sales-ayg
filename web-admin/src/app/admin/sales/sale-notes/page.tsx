@@ -67,7 +67,6 @@ export default async function SaleNotesPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold mb-4">Notas de Venta</h1>
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
           <p className="text-red-800">❌ Error: {error}</p>

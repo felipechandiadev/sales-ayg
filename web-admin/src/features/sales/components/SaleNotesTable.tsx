@@ -9,9 +9,10 @@ import type { SaleNote } from '../types/sales.types';
 
 interface Props {
   notes: SaleNote[];
+  showBorder?: boolean;
 }
 
-export function SaleNotesTable({ notes }: Props) {
+export function SaleNotesTable({ notes, showBorder = false }: Props) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
 
@@ -85,6 +86,7 @@ export function SaleNotesTable({ notes }: Props) {
         rows={notes}
         enableSearch
         enablePagination
+        showBorder={showBorder}
       />
 
       <PrintDialog open={open} onClose={handleClose} title="Nota de Venta" fileName={`nota-${selected?.documentNumber ?? ''}`}>
