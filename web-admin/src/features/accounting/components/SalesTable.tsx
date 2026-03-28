@@ -98,11 +98,13 @@ export function SalesTable({ sales }: Props) {
   ];
 
   return (
-    <DataGrid
-      columns={columns}
-      rows={sales}
-      enableSearch
-      enablePagination
-    />
+    <div className="h-[85vh]">
+      <DataGrid
+        columns={columns}
+        rows={sales}
+        enableSearch
+        enablePagination
+      />
+    </div>
   );
 }
