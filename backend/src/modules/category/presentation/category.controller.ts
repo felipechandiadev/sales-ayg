@@ -9,43 +9,38 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { CategoryService } from '../application/category.service';
+import { CreateCategoryService } from '../application/create-category.service';
+import { UpdateCategoryService } from '../application/update-category.service';
+import { DeleteCategoryService } from '../application/delete-category.service';
+import { ListCategoriesService } from '../application/list-categories.service';
+import { GetCategoryByIdService } from '../application/get-category-by-id.service';
 import { CreateCategoryDto } from '../application/dto/create-category.dto';
 import { UpdateCategoryDto } from '../application/dto/update-category.dto';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 
 @Controller('categories')
 export class CategoryController {
-  constructor(private readonly categoryService: CategoryService) {}
+  constructor(
+    private readonly createCategoryService: CreateCategoryService,
+    private readonly updateCategoryService: UpdateCategoryService,
+    private readonly deleteCategoryService: DeleteCategoryService,
+    private readonly listCategoriesService: ListCategoriesService,
+    private readonly getCategoryByIdService: GetCategoryByIdService,
+  ) {}
 
   @Post()
   @UseGuards(JwtAuthGuard)
   async create(@Body() createCategoryDto: CreateCategoryDto) {
     return {
-      data: await this.categoryService.create(createCategoryDto),
+      data: await this.createCategoryService.execute(createCategoryDto),
       timestamp: new Date().toISOString(),
     };
   }
 
   @Get()
-  async findAll(@Query('includeInactive') includeInactive: boolean = false) {
+  async findAll() {
     return {
-      data: await this.categoryService.findAll(includeInactive),
-      timestamp: new Date().toISOString(),
-    };
-  }
-
-  @Get('search')
-  async search(@Query('q') query: string) {
-    if (!query || query.trim().length === 0) {
-      return {
-        data: await this.categoryService.findAll(),
-        timestamp: new Date().toISOString(),
-      };
-    }
-
-    return {
-      data: await this.categoryService.search(query),
+      data: await this.listCategoriesService.execute(),
       timestamp: new Date().toISOString(),
     };
   }
@@ -53,7 +48,7 @@ export class CategoryController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return {
-      data: await this.categoryService.findById(id),
+      data: await this.getCategoryByIdService.execute(id),
       timestamp: new Date().toISOString(),
     };
   }
@@ -65,7 +60,7 @@ export class CategoryController {
     @Body() updateCategoryDto: UpdateCategoryDto,
   ) {
     return {
-      data: await this.categoryService.update(id, updateCategoryDto),
+      data: await this.updateCategoryService.execute(id, updateCategoryDto),
       timestamp: new Date().toISOString(),
     };
   }
@@ -73,7 +68,7 @@ export class CategoryController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
   async remove(@Param('id') id: string) {
-    await this.categoryService.remove(id);
+    await this.deleteCategoryService.execute(id);
     return {
       data: { id, message: 'Categoría eliminada exitosamente' },
       timestamp: new Date().toISOString(),

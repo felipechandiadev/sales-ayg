@@ -1,0 +1,36 @@
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { GetUserByIdService } from '@modules/user/application/get-user-by-id.service';
+import { UpdateUserService } from '@modules/user/application/update-user.service';
+import { ChangePasswordDto } from './dto/change-password.dto';
+
+/**
+ * ChangePasswordService
+ *
+ * Use case: Change authenticated user's password.
+ * Validates current password, checks new password confirmation.
+ *
+ * @implements execute
+ */
+@Injectable()
+export class ChangePasswordService {
+  constructor(
+    private readonly getUserByIdService: GetUserByIdService,
+    private readonly updateUserService: UpdateUserService,
+  ) {}
+
+  async execute(userId: string, data: ChangePasswordDto) {
+    if (data.newPassword !== data.confirmPassword) {
+      throw new BadRequestException('Las contraseñas no coinciden');
+    }
+
+    const user = await this.getUserByIdService.execute(userId);
+
+    if (user.pass !== data.currentPassword) {
+      throw new UnauthorizedException('La contraseña actual es incorrecta');
+    }
+
+    await this.updateUserService.execute(userId, { pass: data.newPassword });
+
+    return { message: 'Contraseña actualizada correctamente' };
+  }
+}

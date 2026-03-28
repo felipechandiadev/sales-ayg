@@ -11,7 +11,13 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
-import { NotificationService } from '../application/notification.service';
+import { ListNotificationsService } from '../application/list-notifications.service';
+import { GetUnreadCountService } from '../application/get-unread-count.service';
+import { ListUnreadNotificationsService } from '../application/list-unread-notifications.service';
+import { GetNotificationByIdService } from '../application/get-notification-by-id.service';
+import { MarkNotificationReadService } from '../application/mark-notification-read.service';
+import { MarkAllNotificationsReadService } from '../application/mark-all-notifications-read.service';
+import { DeleteNotificationService } from '../application/delete-notification.service';
 
 interface AuthenticatedRequest extends Request {
   user?: { id: string };
@@ -20,7 +26,15 @@ interface AuthenticatedRequest extends Request {
 @Controller('notifications')
 @UseGuards(JwtAuthGuard)
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {}
+  constructor(
+    private readonly listNotificationsService: ListNotificationsService,
+    private readonly getUnreadCountService: GetUnreadCountService,
+    private readonly listUnreadNotificationsService: ListUnreadNotificationsService,
+    private readonly getNotificationByIdService: GetNotificationByIdService,
+    private readonly markNotificationReadService: MarkNotificationReadService,
+    private readonly markAllNotificationsReadService: MarkAllNotificationsReadService,
+    private readonly deleteNotificationService: DeleteNotificationService,
+  ) {}
 
   @Get()
   async listNotifications(
@@ -28,41 +42,41 @@ export class NotificationController {
     @Query('page') page = 1,
     @Query('limit') limit = 10,
   ) {
-    return this.notificationService.listNotifications(req.user?.id || '', page, limit);
+    return this.listNotificationsService.execute(req.user?.id || '', page, limit);
   }
 
   @Get('unread-count')
   async unreadCount(@Req() req: AuthenticatedRequest) {
-    const count = await this.notificationService.unreadCount(req.user?.id || '');
+    const count = await this.getUnreadCountService.execute(req.user?.id || '');
     return { unreadCount: count };
   }
 
   @Get('unread')
   async getUnread(@Req() req: AuthenticatedRequest) {
-    return this.notificationService.getUnread(req.user?.id || '');
+    return this.listUnreadNotificationsService.execute(req.user?.id || '');
   }
 
   @Get(':id')
   async getById(@Param('id') id: string) {
-    return this.notificationService.getById(id);
+    return this.getNotificationByIdService.execute(id);
   }
 
   @Post(':id/read')
   @HttpCode(200)
   async markAsRead(@Param('id') id: string) {
-    return this.notificationService.markAsRead(id);
+    return this.markNotificationReadService.execute(id);
   }
 
   @Post('mark-all-read')
   @HttpCode(200)
   async markAllAsRead(@Req() req: AuthenticatedRequest) {
-    await this.notificationService.markAllAsRead(req.user?.id || '');
+    await this.markAllNotificationsReadService.execute(req.user?.id || '');
     return { message: 'All notifications marked as read' };
   }
 
   @Delete(':id')
   @HttpCode(204)
   async delete(@Param('id') id: string) {
-    await this.notificationService.delete(id);
+    await this.deleteNotificationService.execute(id);
   }
 }

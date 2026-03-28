@@ -4,11 +4,17 @@ import {
   Post,
   Body,
   Param,
+  Query,
   UseGuards,
   Logger,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
-import { AccountingService } from '../application/accounting.service';
+import { InitializePlanOfAccountsService } from '../application/initialize-plan-of-accounts.service';
+import { CreateJournalEntryService } from '../application/create-journal-entry.service';
+import { GetAllAccountsService } from '../application/get-all-accounts.service';
+import { GetAccountBalanceService } from '../application/get-account-balance.service';
+import { GetEntryByReferenceService } from '../application/get-entry-by-reference.service';
+import { GetLedgerEntriesService } from '../application/get-ledger-entries.service';
 import { CreateJournalEntryDto } from '../application/dto/create-journal-entry.dto';
 
 @Controller('accounting')
@@ -16,13 +22,20 @@ import { CreateJournalEntryDto } from '../application/dto/create-journal-entry.d
 export class AccountingController {
   private readonly logger = new Logger(AccountingController.name);
 
-  constructor(private readonly accountingService: AccountingService) {}
+  constructor(
+    private readonly initializePlanService: InitializePlanOfAccountsService,
+    private readonly createJournalEntryService: CreateJournalEntryService,
+    private readonly getAllAccountsService: GetAllAccountsService,
+    private readonly getAccountBalanceService: GetAccountBalanceService,
+    private readonly getEntryByReferenceService: GetEntryByReferenceService,
+    private readonly getLedgerEntriesService: GetLedgerEntriesService,
+  ) {}
 
   @Post('init')
   async initializePlan() {
     this.logger.log('POST /accounting/init called');
     try {
-      const result = await this.accountingService.initializePlanOfAccounts();
+      const result = await this.initializePlanService.execute();
       this.logger.log(`Successfully initialized plan with ${result.length} accounts`);
       return result;
     } catch (error) {
@@ -34,7 +47,7 @@ export class AccountingController {
   @Post('journal-entry')
   async createJournalEntry(@Body() dto: CreateJournalEntryDto) {
     this.logger.log('POST /accounting/journal-entry called');
-    return this.accountingService.createJournalEntry(dto);
+    return this.createJournalEntryService.execute(dto);
   }
 
   @Get('accounts')
@@ -42,7 +55,7 @@ export class AccountingController {
     this.logger.log('GET /accounting/accounts called');
     this.logger.debug('Request authenticated via JWT guard');
     try {
-      const accounts = await this.accountingService.getAllAccounts();
+      const accounts = await this.getAllAccountsService.execute();
       this.logger.log(`Found ${accounts.length} accounts`);
       this.logger.debug(`Returning accounts: ${JSON.stringify(accounts.map(a => ({ id: a.id, code: a.code, name: a.name })))}`);
       return accounts;
@@ -55,7 +68,7 @@ export class AccountingController {
   @Get('accounts/:accountId/balance')
   async getAccountBalance(@Param('accountId') accountId: string) {
     this.logger.log(`GET /accounting/accounts/${accountId}/balance called`);
-    const balance = await this.accountingService.getAccountBalance(accountId);
+    const balance = await this.getAccountBalanceService.execute(accountId);
     return { accountId, balance };
   }
 
@@ -65,6 +78,28 @@ export class AccountingController {
     @Param('referenceId') referenceId: string,
   ) {
     this.logger.log(`GET /accounting/journal-entries/${referenceType}/${referenceId} called`);
-    return this.accountingService.getEntryByReference(referenceType, referenceId);
+    return this.getEntryByReferenceService.execute(referenceType, referenceId);
+  }
+
+  @Get('ledger-entries')
+  async getLedgerEntries(
+    @Query('accountCode') accountCode?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    this.logger.log('GET /accounting/ledger-entries called');
+    this.logger.debug(`Filters: accountCode=${accountCode}, from=${from}, to=${to}`);
+    try {
+      const result = await this.getLedgerEntriesService.execute(
+        accountCode,
+        from ? new Date(from) : undefined,
+        to ? new Date(to) : undefined,
+      );
+      this.logger.log(`Found ${result.count} ledger entries`);
+      return result;
+    } catch (error) {
+      this.logger.error('Error fetching ledger entries:', error);
+      throw error;
+    }
   }
 }

@@ -1,0 +1,86 @@
+'use client';
+
+import React from 'react';
+import { Home, Users, History, User } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+type TabType = 'home' | 'clientes' | 'ventas' | 'perfil';
+
+interface BottomNavTabsProps {
+  activeTab?: TabType;
+}
+
+export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
+  const pathname = usePathname();
+
+  const getActiveTab = (): TabType => {
+    if (pathname === '/home' || pathname === '/') return 'home';
+    if (pathname.includes('clientes')) return 'clientes';
+    if (pathname.includes('ventas')) return 'ventas';
+    if (pathname.includes('perfil')) return 'perfil';
+    return activeTab || 'home';
+  };
+
+  const currentTab = getActiveTab();
+
+  const tabs = [
+    { id: 'home' as TabType, label: 'Inicio', href: '/home', icon: Home, color: 'from-blue-500 to-blue-600' },
+    { id: 'clientes' as TabType, label: 'Clientes', href: '/clientes', icon: Users, color: 'from-purple-500 to-purple-600' },
+    { id: 'ventas' as TabType, label: 'Historial', href: '/ventas', icon: History, color: 'from-amber-500 to-amber-600' },
+    { id: 'perfil' as TabType, label: 'Perfil', href: '/perfil', icon: User, color: 'from-pink-500 to-pink-600' },
+  ];
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50">
+      {/* Blur background */}
+      <div className="absolute inset-0 glass rounded-t-3xl border-t border-white/20"></div>
+      
+      {/* Tab container */}
+      <div className="relative flex justify-around items-end p-4 pb-6 gap-2">
+        {tabs.map(tab => {
+          const Icon = tab.icon;
+          const isActive = currentTab === tab.id;
+
+          return (
+            <Link
+              key={tab.id}
+              href={tab.href}
+              className={`flex flex-col items-center transition-all duration-300 relative group ${
+                isActive ? 'scale-110' : 'hover:scale-105'
+              }`}
+            >
+              {/* Active indicator background */}
+              {isActive && (
+                <div className={`absolute -inset-3 bg-gradient-to-b ${tab.color} rounded-2xl opacity-10 blur-lg animate-pulse`}></div>
+              )}
+              
+              {/* Icon circle */}
+              <div className={`relative flex items-center justify-center w-12 h-12 rounded-2xl transition-all duration-300 ${
+                isActive
+                  ? `bg-gradient-to-b ${tab.color} text-white shadow-lg shadow-blue-500/30`
+                  : 'bg-white/5 text-slate-400 hover:bg-white/10'
+              }`}>
+                <Icon className="w-6 h-6" />
+              </div>
+              
+              {/* Label */}
+              <span className={`text-[10px] font-bold uppercase mt-2 tracking-widest transition-all duration-300 ${
+                isActive
+                  ? 'text-slate-900 font-black'
+                  : 'text-slate-500 group-hover:text-slate-600'
+              }`}>
+                {tab.label}
+              </span>
+              
+              {/* Active dot */}
+              {isActive && (
+                <div className="w-1 h-1 bg-blue-600 rounded-full mt-1.5"></div>
+              )}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

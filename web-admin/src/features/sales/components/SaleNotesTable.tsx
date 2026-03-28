@@ -62,17 +62,17 @@ export function SaleNotesTable({ notes }: Props) {
     { field: 'createdAt', headerName: 'Fecha', type: 'dateTime' },
     { field: 'documentNumber', headerName: 'Documento', width: 150 },
     { field: 'customerName', headerName: 'Cliente', flex: 1 },
-    { field: 'itemsCount', headerName: 'Ítems', width: 90, renderCell: (p) => p.row?.itemsCount ?? p.value ?? 0 },
-    { field: 'netAmount', headerName: 'Neto', width: 140, type: 'number', renderCell: (p) => {
-      const v = p.row?.netAmount ?? p.value ?? 0;
+    { field: 'itemsCount', headerName: 'Ítems', width: 90, renderCell: ({ row, value }) => row?.itemsCount ?? value ?? 0 },
+    { field: 'netAmount', headerName: 'Neto', width: 140, type: 'number', renderCell: ({ row, value }) => {
+      const v = row?.netAmount ?? value ?? 0;
       try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
     } },
-    { field: 'taxAmount', headerName: 'IVA', width: 140, type: 'number', renderCell: (p) => {
-      const v = p.row?.taxAmount ?? p.value ?? 0;
+    { field: 'taxAmount', headerName: 'IVA', width: 140, type: 'number', renderCell: ({ row, value }) => {
+      const v = row?.taxAmount ?? value ?? 0;
       try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
     } },
-    { field: 'total', headerName: 'Total', type: 'number', renderCell: (p) => {
-      const v = p.row?.amount ?? p.value ?? 0;
+    { field: 'total', headerName: 'Total', type: 'number', renderCell: ({ row, value }) => {
+      const v = row?.amount ?? value ?? 0;
       try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
     } },
     { field: 'actions', headerName: 'Acciones', width: 140, actionComponent: (PrintAction as any) },

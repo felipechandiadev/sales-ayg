@@ -1,0 +1,57 @@
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { ListUsersService } from '@modules/user/application/list-users.service';
+import { LoginDto } from './dto/login.dto';
+import { LoginResponse, JwtPayload } from '../domain/auth.interface';
+
+/**
+ * LoginService
+ *
+ * Use case: Authenticate user credentials and return JWT token.
+ * Validates userName and password, generates access_token.
+ *
+ * @implements execute
+ */
+@Injectable()
+export class LoginService {
+  constructor(
+    private readonly listUsersService: ListUsersService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async execute(credentials: LoginDto): Promise<LoginResponse> {
+    console.log('[Auth] login - Attempting login for user:', credentials.userName);
+
+    const users = await this.listUsersService.execute();
+    const foundUser = users.find((u) => u && u.userName === credentials.userName);
+
+    if (!foundUser) {
+      console.error('[Auth] login - User not found:', credentials.userName);
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (foundUser.pass !== credentials.pass) {
+      console.error('[Auth] login - Invalid password for user:', foundUser.userName);
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const payload: JwtPayload = {
+      sub: foundUser.id,
+      userName: foundUser.userName,
+      email: foundUser.mail,
+      role: foundUser.rol,
+    };
+
+    const access_token = this.jwtService.sign(payload);
+
+    return {
+      access_token,
+      user: {
+        id: foundUser.id,
+        userName: foundUser.userName,
+        mail: foundUser.mail,
+        rol: foundUser.rol,
+      },
+    };
+  }
+}

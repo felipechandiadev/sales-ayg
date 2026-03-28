@@ -1,16 +1,30 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
-import { UnitService } from '../application/unit.service';
+import { CreateUnitService } from '../application/create-unit.service';
+import { ListUnitsService } from '../application/list-units.service';
+import { ListBaseUnitsService } from '../application/list-base-units.service';
+import { ListActiveUnitsService } from '../application/list-active-units.service';
+import { GetUnitByIdService } from '../application/get-unit-by-id.service';
+import { UpdateUnitService } from '../application/update-unit.service';
+import { DeleteUnitService } from '../application/delete-unit.service';
 import { CreateUnitDto } from '../application/dto/create-unit.dto';
 import { UpdateUnitDto } from '../application/dto/update-unit.dto';
 
 @Controller('units')
 export class UnitController {
-  constructor(private readonly svc: UnitService) {}
+  constructor(
+    private readonly createUnitService: CreateUnitService,
+    private readonly listUnitsService: ListUnitsService,
+    private readonly listBaseUnitsService: ListBaseUnitsService,
+    private readonly listActiveUnitsService: ListActiveUnitsService,
+    private readonly getUnitByIdService: GetUnitByIdService,
+    private readonly updateUnitService: UpdateUnitService,
+    private readonly deleteUnitService: DeleteUnitService,
+  ) {}
 
   @Post()
   async create(@Body() data: CreateUnitDto) {
     return {
-      data: await this.svc.create(data),
+      data: await this.createUnitService.execute(data),
       timestamp: new Date().toISOString(),
     };
   }
@@ -18,7 +32,7 @@ export class UnitController {
   @Get()
   async findAll() {
     return {
-      data: await this.svc.findAll(),
+      data: await this.listUnitsService.execute(),
       timestamp: new Date().toISOString(),
     };
   }
@@ -26,7 +40,7 @@ export class UnitController {
   @Get('base')
   async findBase() {
     return {
-      data: await this.svc.findBase(),
+      data: await this.listBaseUnitsService.execute(),
       timestamp: new Date().toISOString(),
     };
   }
@@ -34,7 +48,7 @@ export class UnitController {
   @Get('active')
   async findActive() {
     return {
-      data: await this.svc.findActive(),
+      data: await this.listActiveUnitsService.execute(),
       timestamp: new Date().toISOString(),
     };
   }
@@ -42,7 +56,7 @@ export class UnitController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return {
-      data: await this.svc.findOne(id),
+      data: await this.getUnitByIdService.execute(id),
       timestamp: new Date().toISOString(),
     };
   }
@@ -50,14 +64,14 @@ export class UnitController {
   @Patch(':id')
   async update(@Param('id') id: string, @Body() data: UpdateUnitDto) {
     return {
-      data: await this.svc.update(id, data),
+      data: await this.updateUnitService.execute(id, data),
       timestamp: new Date().toISOString(),
     };
   }
 
   @Delete(':id')
   async remove(@Param('id') id: string) {
-    await this.svc.remove(id);
+    await this.deleteUnitService.execute(id);
     return {
       data: { id, message: 'Unidad eliminada exitosamente' },
       timestamp: new Date().toISOString(),

@@ -13,7 +13,10 @@ import { Category } from './modules/category/domain/category.entity';
 import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
-import { TransactionType, TransactionStatus } from './shared/enums/transaction.enums';
+import { QuotationTransformation } from './modules/transaction/domain/quotation-transformation.entity';
+import { Account } from './modules/accounting/domain/account.entity';
+import { TransactionType, TransactionStatus, DebtStatus, PaymentMethod } from './shared/enums/transaction.enums';
+import { AccountCodes, VAT_RATE } from './shared/constants/account-codes';
 
 // Load environment variables
 dotenv.config();
@@ -33,7 +36,7 @@ async function seed() {
     username: process.env.DATABASE_USER || 'postgres',
     password: process.env.DATABASE_PASSWORD || 'postgres',
     database: process.env.DATABASE_NAME || 'sales-ayg',
-    entities: [Person, User, Seller, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger],
+    entities: [Person, User, Seller, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger, QuotationTransformation, Account],
     synchronize: true,
     dropSchema: true, // Drop schema before synchronizing to ensure integer types
   });
@@ -490,6 +493,33 @@ async function seed() {
 
       console.log(`✅ Created ${totalToCreate} seeded SALE_ORDER transactions (notas de venta borradores)`);
 
+      // ===== INITIALIZE CHART OF ACCOUNTS (Plan de Cuentas) =====
+      const accountRepository = dataSource.getRepository(Account);
+      const existingAccounts = await accountRepository.find();
+      
+      if (existingAccounts.length === 0) {
+        const chartOfAccounts = [
+          { code: '1.1.01', name: 'Cuentas por Cobrar', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
+          { code: '1.1.02', name: 'Caja Vendedores', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
+          { code: '1.1.03', name: 'Banco', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
+          { code: '1.1.04', name: 'Cheques por Cobrar', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
+          { code: '2.1.01', name: 'IVA Débito Fiscal', type: 'LIABILITY' as const, normalBalance: 'CREDIT' as const },
+          { code: '4.1.01', name: 'Ventas', type: 'REVENUE' as const, normalBalance: 'CREDIT' as const },
+        ];
+
+        for (const accData of chartOfAccounts) {
+          const account = accountRepository.create({
+            code: accData.code,
+            name: accData.name,
+            type: accData.type,
+            normalBalance: accData.normalBalance,
+            balance: 0,
+          });
+          await accountRepository.save(account);
+        }
+        console.log(`✅ Initialized chart of accounts with ${chartOfAccounts.length} accounts`);
+      }
+
       // ===== CREATE SALE (Ventas Confirmadas con DebtCommitments) =====
       const totalSalesCreate = 20;
       for (let i = 0; i < totalSalesCreate; i++) {
@@ -560,10 +590,10 @@ async function seed() {
           transactionId: savedSale.id,
           dueDate: term1DueDate,
           amount: halfAmount,
-          status: 'PENDING',
-          paymentMethod: i % 2 === 0 ? 'CHECK' : 'TRANSFER',
+          status: DebtStatus.PENDING,
+          paymentMethod: (i % 2 === 0 ? PaymentMethod.CHECK : PaymentMethod.TRANSFER) as PaymentMethod,
           referenceNumber: i % 2 === 0 ? `CHK-${String(i + 1000).padStart(6, '0')}` : undefined,
-        });
+        } as any);
         await debtCommitmentRepository.save(dc1);
 
         // Create DebtCommitment 2 (50%)
@@ -571,14 +601,308 @@ async function seed() {
           transactionId: savedSale.id,
           dueDate: term2DueDate,
           amount: remainingAmount,
-          status: 'PENDING',
-          paymentMethod: i % 2 === 0 ? 'TRANSFER' : 'CHECK',
+          status: DebtStatus.PENDING,
+          paymentMethod: (i % 2 === 0 ? PaymentMethod.TRANSFER : PaymentMethod.CHECK) as PaymentMethod,
           referenceNumber: i % 2 === 1 ? `CHK-${String(i + 2000).padStart(6, '0')}` : undefined,
-        });
+        } as any);
         await debtCommitmentRepository.save(dc2);
+
+        // ===== CREATE LEDGER ENTRIES (Double-Entry Accounting) =====
+        const ledgerRepository = dataSource.getRepository(Ledger);
+        const ledgerEntries = [];
+
+        // 1. CRÉDITO: Ventas (4.1.01) - Neto
+        ledgerEntries.push(
+          ledgerRepository.create({
+            accountCode: AccountCodes.SALES, // 4.1.01
+            debit: 0,
+            credit: netAmount,
+            transactionId: savedSale.id,
+            customerId: customer.id,
+            description: `Venta ${docNumber}`,
+          }),
+        );
+
+        // 2. CRÉDITO: IVA Débito Fiscal (2.1.01) - Tax
+        ledgerEntries.push(
+          ledgerRepository.create({
+            accountCode: AccountCodes.VAT_PAYABLE, // 2.1.01
+            debit: 0,
+            credit: taxAmount,
+            transactionId: savedSale.id,
+            description: `IVA Venta ${docNumber}`,
+          }),
+        );
+
+        // 3. DÉBITO: Cuentas por Cobrar (1.1.01) - Total
+        ledgerEntries.push(
+          ledgerRepository.create({
+            accountCode: AccountCodes.ACCOUNTS_RECEIVABLE, // 1.1.01
+            debit: totalAmount,
+            credit: 0,
+            transactionId: savedSale.id,
+            customerId: customer.id,
+            description: `Cta. Cte. ${docNumber}`,
+          }),
+        );
+
+        await ledgerRepository.save(ledgerEntries);
       }
 
       console.log(`✅ Created ${totalSalesCreate} seeded SALE transactions (ventas confirmadas con DebtCommitments)`);
+    }
+
+    // ===== CREATE RECEIVED PAYMENTS (CUSTOMER_PAYMENT transactions) =====
+    if (sellers.length > 0 && customers.length > 0) {
+      const paymentMethods = [PaymentMethod.CASH, PaymentMethod.CHECK, PaymentMethod.TRANSFER];
+      let totalPaymentsCreated = 0;
+
+      // Get first 15 sales (to create payments for some of them)
+      const salesToPayFor = await transactionRepository.find({
+        where: { type: TransactionType.SALE },
+        relations: ['customer'],
+        take: 15,
+      });
+
+      for (let i = 0; i < salesToPayFor.length; i++) {
+        const sale = salesToPayFor[i];
+        const customer = sale.customer;
+        const seller = sellers[i % sellers.length];
+
+        // Create 1-2 payment transactions per sale
+        const paymentCount = (i % 3) + 1; // 1 or 2 payments
+        let remainingDebt = sale.amount;
+
+        for (let p = 0; p < paymentCount && remainingDebt > 0; p++) {
+          const paymentMethod = paymentMethods[p % paymentMethods.length];
+          const paymentAmount = p === paymentCount - 1 
+            ? remainingDebt 
+            : Math.round(remainingDebt / 2);
+          
+          const paymentDate = new Date(sale.createdAt!);
+          paymentDate.setDate(paymentDate.getDate() + (15 + p * 20)); // Stagger payments
+
+          const paymentDocNumber = `PGO-${String(totalPaymentsCreated + 1).padStart(5, '0')}`;
+
+          // Create CUSTOMER_PAYMENT transaction
+          const paymentTx = transactionRepository.create({
+            documentNumber: paymentDocNumber,
+            type: TransactionType.CUSTOMER_PAYMENT,
+            status: TransactionStatus.PAID,
+            customer,
+            customerId: customer.id,
+            user: seller,
+            userId: seller.id,
+            amount: paymentAmount,
+            paymentMethod: paymentMethod as PaymentMethod,
+            metadata: {
+              bank: paymentMethod === PaymentMethod.TRANSFER ? 'Banco Estado' : undefined,
+              checkNumber: paymentMethod === PaymentMethod.CHECK ? `CHK-${String(totalPaymentsCreated + 5000).padStart(6, '0')}` : undefined,
+              relatedSaleDocument: sale.documentNumber,
+              notes: `Pago de ${paymentDocNumber} para ${sale.documentNumber}`,
+            },
+            relatedTransactionId: sale.id,
+            createdAt: paymentDate,
+          } as any);
+
+          const savedPayment = await transactionRepository.save(paymentTx);
+
+          // ===== CREATE LEDGER ENTRIES for PAYMENT =====
+          const paymentLedgerEntries = [];
+
+          // 1. DÉBITO: Banco (1.2.01) - Payment amount
+          paymentLedgerEntries.push(
+            ledgerRepository.create({
+              accountCode: AccountCodes.BANK, // 1.2.01
+              debit: paymentAmount,
+              credit: 0,
+              transactionId: savedPayment.id,
+              customerId: customer.id,
+              description: `Pago ${paymentDocNumber} - Depósito`,
+            }),
+          );
+
+          // 2. CRÉDITO: Cuentas por Cobrar (1.1.01) - Payment reduces AR
+          paymentLedgerEntries.push(
+            ledgerRepository.create({
+              accountCode: AccountCodes.ACCOUNTS_RECEIVABLE, // 1.1.01
+              debit: 0,
+              credit: paymentAmount,
+              transactionId: savedPayment.id,
+              customerId: customer.id,
+              description: `Pago ${paymentDocNumber} - Reduce CxC`,
+            }),
+          );
+
+          await ledgerRepository.save(paymentLedgerEntries);
+
+          // Update DebtCommitment status to PAID if full payment
+          if (paymentAmount >= remainingDebt) {
+            const debtCommitmentRepository = dataSource.getRepository(DebtCommitment);
+            await debtCommitmentRepository.update(
+              { transactionId: sale.id, status: DebtStatus.PENDING },
+              { status: DebtStatus.PAID }
+            );
+          }
+
+          remainingDebt -= paymentAmount;
+          totalPaymentsCreated++;
+        }
+      }
+
+      console.log(`✅ Created ${totalPaymentsCreated} seeded CUSTOMER_PAYMENT transactions (pagos recibidos)`);
+    }
+
+    // Create QUOTATION transactions (notas de venta sin factura)
+    {
+      const transactionRepo = dataSource.getRepository(Transaction);
+      const debtCommitmentRepo = dataSource.getRepository(DebtCommitment);
+      const ledgerRepo = dataSource.getRepository(Ledger);
+      const quotationTransformationRepo = dataSource.getRepository(QuotationTransformation);
+
+      const existingQuotations = await transactionRepo.find({
+        where: { type: 'QUOTATION' as any },
+      });
+
+      if (existingQuotations.length === 0) {
+        const quotations = [];
+        const quotationCustomers = customers.slice(10, 20); // Use customers 10-20 for quotations
+
+        // Create 10 quotations
+        for (let i = 0; i < 10; i++) {
+          const customer = quotationCustomers[i % quotationCustomers.length];
+          const baseAmount = Math.round(Math.random() * 15000 + 5000);
+          const netAmount = Math.round(baseAmount / (1 + VAT_RATE));
+          const taxAmount = baseAmount - netAmount;
+
+          const quotation = transactionRepo.create({
+            documentNumber: `NV-${String(i + 1).padStart(6, '0')}`,
+            type: TransactionType.QUOTATION,
+            status: TransactionStatus.PENDING,
+            customerId: customer.id,
+            userId: adminUser.id,
+            amount: baseAmount,
+            metadata: {
+              netAmount,
+              taxAmount,
+              items: [
+                {
+                  productId: products[0].id,
+                  productName: products[0].name,
+                  quantity: Math.floor(Math.random() * 3) + 1,
+                  unitPrice: Math.round(Math.random() * 5000 + 1000),
+                  total: Math.round(Math.random() * 8000 + 2000),
+                },
+              ],
+              notes: `Presupuesto del cliente ${customer.person.firstName}`,
+            },
+          });
+
+          quotations.push(quotation);
+        }
+
+        await transactionRepo.save(quotations);
+        console.log(`✅ Created ${quotations.length} QUOTATION transactions (notas de venta)`);
+
+        // Convert 3 quotations to SALE transactions
+        const quotationsToConvert = quotations.slice(0, 3);
+
+        for (let i = 0; i < quotationsToConvert.length; i++) {
+          const quotation = quotationsToConvert[i];
+          const documentNumber = `VTA-${String(i + 1).padStart(6, '0')}`;
+          const invoiceFolio = `FAC-2026-${String(i + 1).padStart(4, '0')}`;
+
+          // Create sale transaction
+          const sale = transactionRepo.create({
+            documentNumber,
+            type: TransactionType.SALE,
+            status: TransactionStatus.CONFIRMED,
+            customerId: quotation.customerId,
+            userId: quotation.userId,
+            amount: quotation.amount,
+            invoiceDocument: `https://multimedia-service/docs/factura-${i + 1}.pdf`,
+            invoiceFolio,
+            transformedBy: adminUser.id,
+            transformedAt: new Date(),
+            originalQuotationId: quotation.id,
+            metadata: quotation.metadata,
+          });
+
+          const savedSale = await transactionRepo.save(sale);
+
+          // Create debt commitment
+          const commitment = debtCommitmentRepo.create({
+            transactionId: savedSale.id,
+            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // +30 días
+            amount: quotation.amount,
+            status: 'PENDING' as any,
+            paymentMethod: PaymentMethod.TRANSFER,
+          });
+
+          await debtCommitmentRepo.save(commitment);
+
+          // Create ledger entries
+          const netAmount = (quotation.metadata as any)?.netAmount || quotation.amount / (1 + VAT_RATE);
+          const taxAmount = (quotation.metadata as any)?.taxAmount || quotation.amount - netAmount;
+
+          const ledgerEntries = [
+            // Credit: Sales
+            ledgerRepo.create({
+              accountCode: AccountCodes.SALES,
+              debit: 0,
+              credit: netAmount,
+              transactionId: savedSale.id,
+              customerId: quotation.customerId,
+              description: `Venta ${documentNumber} (convertida de ${quotation.documentNumber})`,
+            }),
+            // Credit: VAT Payable
+            ledgerRepo.create({
+              accountCode: AccountCodes.VAT_PAYABLE,
+              debit: 0,
+              credit: taxAmount,
+              transactionId: savedSale.id,
+              description: `IVA Venta ${documentNumber}`,
+            }),
+            // Debit: Accounts Receivable
+            ledgerRepo.create({
+              accountCode: AccountCodes.ACCOUNTS_RECEIVABLE,
+              debit: quotation.amount,
+              credit: 0,
+              transactionId: savedSale.id,
+              customerId: quotation.customerId,
+              description: `Cta. Cte. ${documentNumber} (Factura ${invoiceFolio})`,
+            }),
+          ];
+
+          await ledgerRepo.save(ledgerEntries);
+
+          // Update customer balance
+          const customerRepository = dataSource.getRepository(Customer);
+          const updatedCustomer = await customerRepository.findOne({ where: { id: quotation.customerId } });
+          if (updatedCustomer) {
+            updatedCustomer.currentBalance = (updatedCustomer.currentBalance ?? 0) + quotation.amount;
+            await customerRepository.save(updatedCustomer);
+          }
+
+          // Mark quotation as archived
+          quotation.status = TransactionStatus.ARCHIVED;
+          await transactionRepo.save(quotation);
+
+          // Create audit log
+          await quotationTransformationRepo.save({
+            quotationId: quotation.id,
+            newSaleId: savedSale.id,
+            userId: adminUser.id,
+            invoiceFolio,
+            documentUrl: `https://multimedia-service/docs/factura-${i + 1}.pdf`,
+            transformedAt: new Date(),
+          });
+        }
+
+        console.log(`✅ Converted ${quotationsToConvert.length} quotations to SALE transactions`);
+      } else {
+        console.log(`⚠️  QUOTATION transactions already exist (${existingQuotations.length} quotations), skipping creation`);
+      }
     }
 
     console.log('🎉 Seed completed successfully!');

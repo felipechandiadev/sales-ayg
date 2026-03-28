@@ -1,26 +1,40 @@
-'use client';
-
 import { Card } from '@/shared/components/ui/Card';
-import { useChartOfAccounts } from '@/features/accounting/hooks/useChartOfAccounts';
 import { ChartOfAccountsTable } from '@/features/accounting/components/ChartOfAccountsTable';
-import { useEffect } from 'react';
+import { getChartOfAccountsAction } from '@/features/accounting/actions/chart-of-accounts.action';
+import type { Account } from '@/features/accounting/types/account.types';
 
-export default function ChartOfAccountsPage() {
-  const { data: accounts = [], isLoading, error } = useChartOfAccounts();
+export const metadata = {
+  title: 'Plan de Cuentas',
+  description: 'Estructura contable del sistema con saldos actuales',
+};
 
-  // Debug logs
-  useEffect(() => {
-    console.log('[ChartOfAccountsPage] Page mounted');
-    console.log('[ChartOfAccountsPage] isLoading:', isLoading);
-    console.log('[ChartOfAccountsPage] accounts:', accounts);
-    console.log('[ChartOfAccountsPage] error:', error);
-  }, [isLoading, accounts, error]);
+export const revalidate = 0; // Dynamic route (no static generation)
+
+export default async function ChartOfAccountsPage() {
+  // Server-side data fetching
+  let accounts: Account[] = [];
+  let error: string | null = null;
+
+  try {
+    accounts = await getChartOfAccountsAction();
+  } catch (err) {
+    error = err instanceof Error ? err.message : 'Ocurrió un error desconocido';
+  }
 
   if (error) {
-    console.error('[ChartOfAccountsPage] Error state:', {
-      errorMessage: error instanceof Error ? error.message : 'Unknown error',
-      errorType: error?.constructor?.name,
-    });
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Plan de Cuentas</h1>
+          <p className="text-muted mt-1">Estructura contable del sistema con saldos actuales</p>
+        </div>
+
+        <Card className="border-error bg-error/5 p-6">
+          <h3 className="font-semibold text-error mb-2">Error al cargar las cuentas</h3>
+          <p className="text-error/80 text-sm">{error}</p>
+        </Card>
+      </div>
+    );
   }
 
   return (
@@ -31,23 +45,8 @@ export default function ChartOfAccountsPage() {
         <p className="text-muted mt-1">Estructura contable del sistema con saldos actuales</p>
       </div>
 
-      {/* Loading State */}
-      {isLoading && (
-        <Card className="p-8 text-center">
-          <p className="text-muted">Cargando plan de cuentas...</p>
-        </Card>
-      )}
-
-      {/* Error State */}
-      {error && !isLoading && (
-        <Card className="border-error bg-error/5 p-6">
-          <h3 className="font-semibold text-error mb-2">Error al cargar las cuentas</h3>
-          <p className="text-error/80 text-sm">{error instanceof Error ? error.message : 'Ocurrió un error desconocido'}</p>
-        </Card>
-      )}
-
       {/* Empty State */}
-      {!isLoading && !error && accounts.length === 0 && (
+      {accounts.length === 0 && (
         <Card className="p-8 text-center">
           <h3 className="text-lg font-semibold text-foreground mb-2">No hay cuentas disponibles</h3>
           <p className="text-muted">Verifica que el seed de datos se haya ejecutado correctamente.</p>
@@ -55,11 +54,11 @@ export default function ChartOfAccountsPage() {
       )}
 
       {/* Content */}
-      {!isLoading && !error && accounts.length > 0 && (
+      {accounts.length > 0 && (
         <>
           <ChartOfAccountsTable 
             accounts={accounts} 
-            isLoading={isLoading}
+            isLoading={false}
           />
 
           {/* Summary Stats */}

@@ -13,7 +13,7 @@ export default function SaleNotePrint({ note }: Props) {
   const amount = (note as any).amount ?? note.total ?? 0;
   const items = note.metadata?.items ?? (note as any).metadata?.items ?? [];
 
-  const netAmount = note.metadata?.netAmount ?? (items.length > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(amount / (1 + VAT_RATE)));
+  const netAmount = note.metadata?.netAmount ?? (items.length > 0 ? items.reduce((s: number, it: any) => s + (it.total ?? 0), 0) : Math.round(amount / (1 + VAT_RATE)));
   const taxAmount = note.metadata?.taxAmount ?? (amount - netAmount);
 
   const customerPerson = (note as any).customer?.person;
@@ -65,7 +65,7 @@ export default function SaleNotePrint({ note }: Props) {
                 </tr>
             </thead>
             <tbody>
-              {items.map((it, idx) => (
+              {items.map((it: any, idx: number) => (
                 <tr key={idx} className="border-t">
                   <td className="py-2">{it.productName}</td>
                   <td className="py-2">{(it.unit && it.unit.symbol) ?? (it.unitName ?? '')}</td>

@@ -1,220 +1,144 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
-import { AccountRepository } from '../infrastructure/account.repository';
-import { JournalEntryRepository } from '../infrastructure/journal-entry.repository';
+import { Injectable } from '@nestjs/common';
+import { AccountingWriteService } from './accounting-write.service';
+import { AccountingReadService } from './accounting-read.service';
 import { CreateJournalEntryDto } from './dto/create-journal-entry.dto';
 import { Account } from '../domain/account.entity';
 import { JournalEntry } from '../domain/journal-entry.entity';
 
+/**
+ * AccountingService - Main aggregator for all accounting operations
+ *
+ * This service acts as the primary facade for all accounting-related operations,
+ * delegating to specialized read and write services. It maintains backward
+ * compatibility while enabling focused use-case implementations.
+ *
+ * Delegators:
+ * - AccountingWriteService: Handles all write operations (create, reverse)
+ * - AccountingReadService: Handles all read/query operations
+ *
+ * Write Operations (Journal Entry Management):
+ * - initializePlanOfAccounts: Create default chart of accounts
+ * - createJournalEntry: Create individual journal entry
+ * - createSaleEntries: Create entries for sale transaction (3 entries)
+ * - createPaymentEntries: Create entries for payment (2 entries)
+ * - reverseEntries: Reverse/void entries for a transaction
+ *
+ * Read Operations (Accounting Queries):
+ * - getAccountBalance: Get current balance of an account
+ * - getAllAccounts: Get all active accounts in chart
+ * - getEntryByReference: Get entries by transaction reference
+ * - getLedgerEntries: Get ledger movements with filtersand running balance
+ */
 @Injectable()
 export class AccountingService {
   constructor(
-    private readonly accountRepository: AccountRepository,
-    private readonly journalEntryRepository: JournalEntryRepository,
+    private readonly writeService: AccountingWriteService,
+    private readonly readService: AccountingReadService,
   ) {}
 
+  // ============================================================================
+  // WRITE OPERATIONS - Journal Entry Management
+  // ============================================================================
+
+  /**
+   * Initialize the chart of accounts with standard accounting structure
+   * Creates ASSET, LIABILITY, EQUITY, REVENUE, and EXPENSE accounts
+   * @returns Promise<Account[]> with created accounts
+   */
   async initializePlanOfAccounts(): Promise<Account[]> {
-    const accounts = [
-      // Activos
-      {
-        code: '1.1.01',
-        name: 'Cuentas por Cobrar',
-        type: 'ASSET',
-        normalBalance: 'DEBIT',
-      },
-      { code: '1.1.02', name: 'Efectivo', type: 'ASSET', normalBalance: 'DEBIT' },
-      // Pasivos
-      {
-        code: '2.1.01',
-        name: 'Cuentas por Pagar',
-        type: 'LIABILITY',
-        normalBalance: 'CREDIT',
-      },
-      // Capital
-      {
-        code: '3.1.01',
-        name: 'Capital',
-        type: 'EQUITY',
-        normalBalance: 'CREDIT',
-      },
-      // Ingresos
-      {
-        code: '4.1.01',
-        name: 'Ventas',
-        type: 'REVENUE',
-        normalBalance: 'CREDIT',
-      },
-      {
-        code: '4.2.01',
-        name: 'IVA Débito',
-        type: 'REVENUE',
-        normalBalance: 'CREDIT',
-      },
-      // Gastos
-      {
-        code: '5.1.01',
-        name: 'Costo de Ventas',
-        type: 'EXPENSE',
-        normalBalance: 'DEBIT',
-      },
-    ];
-
-    const created: Account[] = [];
-    for (const accountData of accounts) {
-      const existing = await this.accountRepository.findByCode(accountData.code);
-      if (!existing) {
-        const account = this.accountRepository.create({
-          code: accountData.code,
-          name: accountData.name,
-          type: accountData.type as 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE',
-          normalBalance: accountData.normalBalance as 'DEBIT' | 'CREDIT',
-        });
-        created.push(await this.accountRepository.save(account));
-      }
-    }
-    return created;
+    return this.writeService.initializePlanOfAccounts();
   }
 
+  /**
+   * Create a single journal entry with double-entry bookkeeping validation
+   * Validates that debits equal credits, updates account balance
+   * @param dto CreateJournalEntryDto with account, debit/credit amounts, description
+   * @returns Promise<JournalEntry> with created entry
+   */
   async createJournalEntry(dto: CreateJournalEntryDto): Promise<JournalEntry> {
-    if (dto.debit !== dto.credit) {
-      throw new BadRequestException('Débitos y Créditos deben ser iguales');
-    }
-
-    const account = await this.accountRepository.findOne({
-      where: { id: dto.accountId },
-    });
-    if (!account) throw new NotFoundException('Account not found');
-
-    const entry = this.journalEntryRepository.create({
-      ...dto,
-      account,
-    });
-    const saved = await this.journalEntryRepository.save(entry);
-
-    const newBalance = account.balance + (dto.debit - dto.credit);
-    await this.accountRepository.updateBalance(account.id, newBalance);
-
-    return saved;
+    return this.writeService.createJournalEntry(dto);
   }
 
+  /**
+   * Create accounting entries for a sale transaction
+   * Generates three entries: AR debit, Revenue credit, IVA credit
+   * @param saleId ID of the sale transaction
+   * @param customerId ID of the customer
+   * @param amount Sale amount (without IVA)
+   * @param ivaAmount IVA amount (19%)
+   * @returns Promise<JournalEntry[]> with three created entries
+   */
   async createSaleEntries(
     saleId: string,
     customerId: string,
     amount: number,
     ivaAmount: number,
   ): Promise<JournalEntry[]> {
-    const arAccount = await this.accountRepository.findByCode('1.1.01');
-    const revenueAccount = await this.accountRepository.findByCode('4.1.01');
-    const ivaAccount = await this.accountRepository.findByCode('4.2.01');
-
-    if (!arAccount || !revenueAccount || !ivaAccount) {
-      throw new BadRequestException('Plan de cuentas incompleto');
-    }
-
-    const entries = [];
-
-    const entry1 = this.journalEntryRepository.create({
-      account: arAccount,
-      debit: amount + ivaAmount,
-      credit: 0,
-      description: `Venta a cliente ${customerId}`,
-      referenceType: 'SALE',
-      referenceId: saleId,
-      documentNumber: `VTA-${Date.now()}`,
-    });
-    entries.push(await this.journalEntryRepository.save(entry1));
-
-    const entry2 = this.journalEntryRepository.create({
-      account: revenueAccount,
-      debit: 0,
-      credit: amount,
-      description: 'Ingresos venta',
-      referenceType: 'SALE',
-      referenceId: saleId,
-      documentNumber: `VTA-${Date.now()}`,
-    });
-    entries.push(await this.journalEntryRepository.save(entry2));
-
-    const entry3 = this.journalEntryRepository.create({
-      account: ivaAccount,
-      debit: 0,
-      credit: ivaAmount,
-      description: 'IVA 19%',
-      referenceType: 'SALE',
-      referenceId: saleId,
-      documentNumber: `VTA-${Date.now()}`,
-    });
-    entries.push(await this.journalEntryRepository.save(entry3));
-
-    return entries;
+    return this.writeService.createSaleEntries(saleId, customerId, amount, ivaAmount);
   }
 
-  async createPaymentEntries(
-    paymentId: string,
-    customerId: string,
-    amount: number,
-  ): Promise<JournalEntry[]> {
-    const arAccount = await this.accountRepository.findByCode('1.1.01');
-    const cashAccount = await this.accountRepository.findByCode('1.1.02');
-
-    if (!arAccount || !cashAccount) {
-      throw new BadRequestException('Plan de cuentas incompleto');
-    }
-
-    const entries = [];
-
-    const entry1 = this.journalEntryRepository.create({
-      account: cashAccount,
-      debit: amount,
-      credit: 0,
-      description: `Cobro de cliente ${customerId}`,
-      referenceType: 'PAYMENT',
-      referenceId: paymentId,
-      documentNumber: `PAY-${Date.now()}`,
-    });
-    entries.push(await this.journalEntryRepository.save(entry1));
-
-    const entry2 = this.journalEntryRepository.create({
-      account: arAccount,
-      debit: 0,
-      credit: amount,
-      description: 'Reducción AR por cobro',
-      referenceType: 'PAYMENT',
-      referenceId: paymentId,
-      documentNumber: `PAY-${Date.now()}`,
-    });
-    entries.push(await this.journalEntryRepository.save(entry2));
-
-    return entries;
+  /**
+   * Create accounting entries for a customer payment
+   * Generates two entries: Cash debit, AR credit
+   * @param paymentId ID of the payment transaction
+   * @param customerId ID of the customer making payment
+   * @param amount Payment amount
+   * @returns Promise<JournalEntry[]> with two created entries
+   */
+  async createPaymentEntries(paymentId: string, customerId: string, amount: number): Promise<JournalEntry[]> {
+    return this.writeService.createPaymentEntries(paymentId, customerId, amount);
   }
 
+  /**
+   * Reverse/void accounting entries for a transaction
+   * Soft-deletes entries and reverses account balance changes
+   * @param referenceId ID of the transaction to reverse
+   * @returns Promise<void>
+   */
   async reverseEntries(referenceId: string): Promise<void> {
-    const entries = await this.journalEntryRepository.findByReference(
-      'SALE',
-      referenceId,
-    );
-    for (const entry of entries) {
-      await this.journalEntryRepository.softDelete(entry.id);
-      const account = entry.account;
-      const newBalance = account.balance - (entry.debit - entry.credit);
-      await this.accountRepository.updateBalance(account.id, newBalance);
-    }
+    return this.writeService.reverseEntries(referenceId);
   }
 
+  // ============================================================================
+  // READ OPERATIONS - Accounting Queries & Reports
+  // ============================================================================
+
+  /**
+   * Get the current balance of a specific account
+   * @param accountId ID of the account
+   * @returns Promise<number> with current balance
+   */
   async getAccountBalance(accountId: string): Promise<number> {
-    const account = await this.accountRepository.findOne({
-      where: { id: accountId },
-    });
-    return account?.balance || 0;
+    return this.readService.getAccountBalance(accountId);
   }
 
+  /**
+   * Get all active accounts in the chart of accounts
+   * @returns Promise<Account[]> with all active accounts
+   */
   async getAllAccounts(): Promise<Account[]> {
-    return this.accountRepository.findActive();
+    return this.readService.getAllAccounts();
   }
 
-  async getEntryByReference(
-    referenceType: string,
-    referenceId: string,
-  ): Promise<JournalEntry[]> {
-    return this.journalEntryRepository.findByReference(referenceType, referenceId);
+  /**
+   * Get journal entries associated with a specific transaction reference
+   * @param referenceType Type of reference (SALE, PAYMENT, etc.)
+   * @param referenceId ID of the transaction
+   * @returns Promise<JournalEntry[]> with matching entries
+   */
+  async getEntryByReference(referenceType: string, referenceId: string): Promise<JournalEntry[]> {
+    return this.readService.getEntryByReference(referenceType, referenceId);
+  }
+
+  /**
+   * Get ledger entries with optional filtering by account and date range
+   * Calculates running balance and totals for reporting
+   * @param accountCode Optional account code to filter by
+   * @param fromDate Optional start date for filtering
+   * @param toDate Optional end date for filtering
+   * @returns Promise with entries array, totals, and count
+   */
+  async getLedgerEntries(accountCode?: string, fromDate?: Date, toDate?: Date): Promise<any> {
+    return this.readService.getLedgerEntries(accountCode, fromDate, toDate);
   }
 }

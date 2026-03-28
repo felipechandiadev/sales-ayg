@@ -8,6 +8,7 @@ import UpdateProductDialog from './UpdateProductDialog';
 import { Product } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
+import { useProductImages } from '../hooks/useProductImages';
 
 interface ProductCardProps {
   product: Product;
@@ -20,6 +21,8 @@ interface ProductCardProps {
 export default function ProductCard({ product, categories = [], units = [], dataTestId, onUpdated }: ProductCardProps) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
+  const [imageRefreshKey, setImageRefreshKey] = useState(0);
+  const { primaryImageUrl } = useProductImages(product.id, imageRefreshKey);
 
   return (
     <>
@@ -29,9 +32,9 @@ export default function ProductCard({ product, categories = [], units = [], data
       >
         {/* Product Image full width */}
         <div className="w-full aspect-video bg-primary/10 flex items-center justify-center overflow-hidden">
-          {product.imageUrl ? (
+          {primaryImageUrl ? (
             <img
-              src={product.imageUrl}
+              src={primaryImageUrl}
               alt={product.name}
               className="w-full h-full object-cover"
             />
@@ -118,6 +121,7 @@ export default function ProductCard({ product, categories = [], units = [], data
         product={product}
         categories={categories}
         units={units}
+        onImageUpdated={() => setImageRefreshKey((prev) => prev + 1)}
         onUpdated={(updated) => {
           setOpenUpdateDialog(false);
           onUpdated?.(updated);

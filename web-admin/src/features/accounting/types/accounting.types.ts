@@ -7,6 +7,33 @@ export interface LedgerEntry {
   debit: number;
   credit: number;
   date: string;
+  runningBalance?: number;
+  createdAt?: string;
+  transactionId?: string;
+  customerId?: string;
+}
+
+export interface LedgerTotals {
+  totalDebit: number;
+  totalCredit: number;
+}
+
+export interface LedgerResponse {
+  entries: LedgerEntry[];
+  totals: LedgerTotals;
+  count: number;
+}
+
+export interface AccountReceivable {
+  customerId: string;
+  customerName: string;
+  totalPending: number;
+  nextDue: string;
+}
+
+export interface AccountsReceivableResponse {
+  data: AccountReceivable[];
+  timestamp: string;
 }
 
 export interface Transaction {
@@ -23,4 +50,37 @@ export interface AccountMovement {
   amount: number;
   date: string;
   status?: string;
+}
+
+export interface Sale {
+  id: string;
+  documentNumber: string;
+  amount: number;
+  netAmount: number;
+  taxAmount: number;
+  itemsCount: number;
+  customerName: string;
+  createdAt: string;
+  metadata?: Record<string, any>;
+  status: string;
+}
+
+export interface SalesResponse {
+  data: Sale[];
+  timestamp: string;
+}
+
+export interface Payment {
+  id: string;
+  documentNumber: string;
+  amount: number;
+  paymentMethod: string;
+  customerName: string;
+  createdAt: string;
+  status: string;
+}
+
+export interface ReceivedPaymentsResponse {
+  data: Payment[];
+  timestamp: string;
 }

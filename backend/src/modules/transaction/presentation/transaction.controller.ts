@@ -110,7 +110,7 @@ export class TransactionController {
                 netAmount,
                 taxAmount,
                 itemsCount,
-                customerName: customerName || t['customerName'] || (t as any).customer?.person?.firstName || null,
+                customerName: customerName || (t as any).customer?.person?.firstName || null,
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 // keep status for backward compatibility, frontends can ignore
@@ -144,7 +144,7 @@ export class TransactionController {
                 netAmount,
                 taxAmount,
                 itemsCount,
-                customerName: customerName || t['customerName'] || (t as any).customer?.person?.firstName || null,
+                customerName: customerName || (t as any).customer?.person?.firstName || null,
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 status: t.status,
@@ -162,6 +162,33 @@ export class TransactionController {
     async getCreditNotes() {
         const data = await this.transactionService.findByType(TransactionType.CREDIT_NOTE);
         return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/received-payments
+     * Lista pagos recibidos de clientes
+     */
+    @Get('received-payments')
+    async getReceivedPayments() {
+        const data = await this.transactionService.findByType(TransactionType.CUSTOMER_PAYMENT);
+
+        const mapped = data.map((t) => {
+            const customerPerson = (t as any).customer?.person;
+            const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
+            const paymentMethod = t.paymentMethod || t.metadata?.bank || 'N/A';
+
+            return {
+                id: t.id,
+                documentNumber: t.documentNumber,
+                amount: t.amount,
+                paymentMethod,
+                customerName: customerName || null,
+                createdAt: t.createdAt,
+                status: t.status,
+            };
+        });
+
+        return { data: mapped, timestamp: new Date().toISOString() };
     }
 
     /**
@@ -193,6 +220,53 @@ export class TransactionController {
     async getSalespersonCash() {
         const data = await this.transactionService.getSalespersonCash();
         return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/quotations
+     * Lista todas las notas de venta (QUOTATION) sin factura
+     */
+    @Get('quotations')
+    async getQuotations() {
+        const data = await this.transactionService.findByType(TransactionType.QUOTATION);
+        
+        const mapped = data.map((t) => {
+            const items = t.metadata?.items ?? [];
+            const itemsCount = items.length;
+            const customerPerson = (t as any).customer?.person;
+            const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
+
+            return {
+                id: t.id,
+                documentNumber: t.documentNumber,
+                customerName: customerName || 'Unknown',
+                amount: t.amount,
+                itemsCount,
+                createdAt: new Date(t.createdAt).toISOString().split('T')[0],
+                status: t.status,
+            };
+        });
+
+        return { data: mapped, total: mapped.length, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * POST /transactions/quotations/:quotationId/convert-to-sale
+     * Convierte una nota de venta (QUOTATION) en venta confirmada (SALE)
+     * Requiere: invoiceFolio, documentUrl, userId
+     */
+    @Post('quotations/:quotationId/convert-to-sale')
+    async convertQuotationToSale(
+        @Param('quotationId', ParseUUIDPipe) quotationId: string,
+        @Body() body: { invoiceFolio: string; documentUrl: string; userId: string },
+    ) {
+        const result = await this.transactionService.convertQuotationToSale(
+            quotationId,
+            body.invoiceFolio,
+            body.documentUrl,
+            body.userId,
+        );
+        return { ...result, timestamp: new Date().toISOString() };
     }
 
     /**

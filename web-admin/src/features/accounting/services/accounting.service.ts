@@ -25,7 +25,8 @@ export const accountingService = {
   },
 
   async getSalespersonCash(token?: string): Promise<AccountMovement[]> {
-    return apiClient.get('/transactions/salesperson-cash', token);
+    const response = await apiClient.get<{ data: AccountMovement[]; timestamp: string }>('/transactions/salesperson-cash', token);
+    return response?.data || [];
   },
 
   async getChartOfAccounts(): Promise<Account[]> {

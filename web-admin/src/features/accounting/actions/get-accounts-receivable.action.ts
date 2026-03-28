@@ -1,0 +1,84 @@
+'use server';
+
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/auth/auth-options';
+import type { AccountsReceivableResponse } from '../types/accounting.types';
+
+const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
+
+export async function getAccountsReceivableAction(): Promise<AccountsReceivableResponse> {
+  try {
+    console.log('[getAccountsReceivableAction] Starting...');
+    const session = await getServerSession(authOptions);
+
+    console.log('[getAccountsReceivableAction] Session:', {
+      hasSession: !!session,
+      hasUser: !!session?.user,
+      userName: (session?.user as any)?.name,
+      hasAccessToken: !!((session?.user as any)?.accessToken),
+      tokenlength: ((session?.user as any)?.accessToken || '').length,
+    });
+
+    if (!session) {
+      console.error('[getAccountsReceivableAction] No session found');
+      throw new Error('Usuario no autenticado. Por favor, inicia sesión.');
+    }
+
+    if (!session.user) {
+      console.error('[getAccountsReceivableAction] No user in session');
+      throw new Error('Usuario no encontrado en la sesión.');
+    }
+
+    const token = (session.user as any).accessToken;
+    if (!token) {
+      console.error('[getAccountsReceivableAction] No access token in session', { user: session.user });
+      throw new Error('Token de acceso no disponible. Por favor, inicia sesión de nuevo.');
+    }
+
+    const url = `${BACKEND_API_URL}/transactions/pending-payments-summary`;
+    console.log(`[getAccountsReceivableAction] Fetching from: ${url}`);
+    console.log(`[getAccountsReceivableAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      next: { revalidate: 5 * 60 }, // Cache for 5 minutes
+    });
+
+    if (response.status === 401) {
+      console.error('[getAccountsReceivableAction] Unauthorized (401)');
+      throw new Error('Tu sesión ha expirado. Por favor, inicia sesión de nuevo.');
+    }
+
+    if (response.status === 404) {
+      console.error('[getAccountsReceivableAction] Endpoint not found (404)');
+      throw new Error('El servicio está temporalmente no disponible.');
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[getAccountsReceivableAction] Response error:', {
+        status: response.status,
+        statusText: response.statusText,
+        body: errorText,
+      });
+      throw new Error(
+        `Error del servidor: ${response.status} ${response.statusText}`,
+      );
+    }
+
+    const data = await response.json();
+    console.log('[getAccountsReceivableAction] Success:', {
+      itemCount: data.data?.length || 0,
+      timestamp: data.timestamp,
+    });
+
+    return data;
+  } catch (error) {
+    console.error('[getAccountsReceivableAction] Error:', error);
+    throw error;
+  }
+}

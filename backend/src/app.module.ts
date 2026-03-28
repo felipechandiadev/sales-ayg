@@ -12,6 +12,7 @@ import { Category } from './modules/category/domain/category.entity';
 import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
+import { QuotationTransformation } from './modules/transaction/domain/quotation-transformation.entity';
 import { Seller } from './modules/seller/domain/seller.entity';
 import { Payment } from './modules/payments/domain/payment.entity';
 import { Account } from './modules/accounting/domain/account.entity';
@@ -56,6 +57,7 @@ import { SharedModule } from './shared/shared.module';
         Transaction,
         DebtCommitment,
         Ledger,
+        QuotationTransformation,
         Seller,
         Payment,
         Account,

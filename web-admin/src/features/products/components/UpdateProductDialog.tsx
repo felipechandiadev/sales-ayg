@@ -10,6 +10,7 @@ import MultimediaUpdater from '@/shared/components/ui/FileUploader/MultimediaUpd
 import { Product, UpdateProductDTO } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
+import { useProductImages } from '../hooks/useProductImages';
 
 interface UpdateProductDialogProps {
   open: boolean;
@@ -18,9 +19,10 @@ interface UpdateProductDialogProps {
   categories?: Category[];
   units?: Unit[];
   onUpdated?: (prod: Product) => void;
+  onImageUpdated?: () => void;
 }
 
-export default function UpdateProductDialog({ open, onClose, product, categories = [], units = [], onUpdated }: UpdateProductDialogProps) {
+export default function UpdateProductDialog({ open, onClose, product, categories = [], units = [], onUpdated, onImageUpdated }: UpdateProductDialogProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -29,6 +31,7 @@ export default function UpdateProductDialog({ open, onClose, product, categories
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { primaryImageUrl, refetch } = useProductImages(product.id);
 
   useEffect(() => {
     if (!open) {
@@ -100,6 +103,13 @@ export default function UpdateProductDialog({ open, onClose, product, categories
       if (!result.success) {
         setError(result.error || 'Error al actualizar producto');
         return;
+      }
+
+      // Refetch images if image was changed
+      if (imageFile) {
+        console.log('Image was updated, refetching...');
+        await refetch();
+        onImageUpdated?.();
       }
 
       // notify parent list of updated product
@@ -175,8 +185,8 @@ export default function UpdateProductDialog({ open, onClose, product, categories
               Imagen del Producto
             </label>
             <MultimediaUpdater
-              currentUrl={product.imageUrl || ''}
-              currentType={product.imageUrl ? 'image' : undefined}
+              currentUrl={primaryImageUrl || ''}
+              currentType={primaryImageUrl ? 'image' : undefined}
               onFileChange={(file) => setImageFile(file || null)}
               buttonText="Cambiar imagen"
               variant="banner"

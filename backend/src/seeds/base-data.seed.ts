@@ -105,22 +105,22 @@ export async function seedPhase1(dataSource: DataSource) {
     const customers = await createCustomers(dataSource, company, sellers);
     console.log(`✅ Customers created: ${customers.length}\n`);
 
-    // 8. Create Sales Notes (30 total: 20 current month, 10 previous month)
-    logWithTime('Creating Sales Notes...');
-    const salesNotes = await createSalesNotes(dataSource, customers, sellers, products);
-    console.log(`✅ Sales notes created: ${salesNotes.length} (20 current month, 10 previous month)\n`);
-
-    // 8.5 Create Confirmed Sales with DebtCommitments (20 total: 10 current month, 10 previous month)
-    logWithTime('Creating Confirmed Sales with DebtCommitments...');
-    const confirmedSales = await createConfirmedSales(dataSource, customers, sellers, products);
-    console.log(`✅ Confirmed sales created: ${confirmedSales.length} (10 current month, 10 previous month)\n`);
-
-    // 9. Create Chart of Accounts
+    // 8. Create Chart of Accounts (MUST be BEFORE Confirmed Sales to have accounts ready)
     logWithTime('Creating Chart of Accounts...');
     const accountsCount = await createChartOfAccounts(dataSource);
     console.log(`✅ Chart of Accounts created: ${accountsCount} accounts\n`);
 
-    // 10. Create Bank Accounts (both as JSON array in Company and as separate entities)
+    // 8.5 Create Sales Notes (30 total: 20 current month, 10 previous month)
+    logWithTime('Creating Sales Notes...');
+    const salesNotes = await createSalesNotes(dataSource, customers, sellers, products);
+    console.log(`✅ Sales notes created: ${salesNotes.length} (20 current month, 10 previous month)\n`);
+
+    // 8.75 Create Confirmed Sales with DebtCommitments (20 total: 10 current month, 10 previous month)
+    logWithTime('Creating Confirmed Sales with DebtCommitments & Ledger Entries...');
+    const confirmedSales = await createConfirmedSales(dataSource, customers, sellers, products);
+    console.log(`✅ Confirmed sales created: ${confirmedSales.length} (10 current month, 10 previous month)\n`);
+
+    // 9. Create Bank Accounts (both as JSON array in Company and as separate entities)
     logWithTime('Creating Bank Accounts...');
     const bankAccountsData = await createCompanyBankAccounts();
     
@@ -131,6 +131,11 @@ export async function seedPhase1(dataSource: DataSource) {
     // Additionally create CompanyAccount entities for full CRUD support
     const companyAccountEntities = await createCompanyAccountEntities(dataSource, company);
     console.log(`✅ Bank accounts created: ${bankAccountsData.length} (JSON) + ${companyAccountEntities.length} (entities)\n`);
+
+    // 10. Synchronize Account Balances from Ledger Entries
+    logWithTime('Synchronizing account balances from Ledger...');
+    await syncAccountBalancesFromLedger(dataSource);
+    console.log(`✅ Account balances synchronized\n`);
 
     return {
       company,
@@ -752,4 +757,34 @@ async function createConfirmedSales(
   }
 
   return created;
+}
+
+/**
+ * Synchronize account balances from Ledger entries
+ * Calculates the balance for each account based on its Ledger entries
+ */
+async function syncAccountBalancesFromLedger(dataSource: DataSource): Promise<void> {
+  const queryRunner = dataSource.createQueryRunner();
+  
+  try {
+    // Get ledger summary grouped by account code
+    const ledgerSummary = await queryRunner.query(`
+      SELECT "accountCode", 
+             COALESCE(SUM(debit), 0) as total_debits,
+             COALESCE(SUM(credit), 0) as total_credits,
+             COALESCE(SUM(debit - credit), 0) as balance
+      FROM ledger
+      GROUP BY "accountCode"
+    `);
+
+    // Update each account's balance
+    for (const row of ledgerSummary) {
+      await queryRunner.query(
+        `UPDATE accounts SET balance = $1 WHERE code = $2`,
+        [row.balance, row.accountCode]
+      );
+    }
+  } finally {
+    await queryRunner.release();
+  }
 }

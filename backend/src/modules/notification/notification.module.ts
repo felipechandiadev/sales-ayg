@@ -3,6 +3,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { Notification } from './domain/notification.entity';
 import { NotificationService } from './application/notification.service';
+import { NotificationReadService } from './application/notification-read.service';
+import { NotificationWriteService } from './application/notification-write.service';
+import { CreateNotificationService } from './application/create-notification.service';
+import { NotifyTransactionConfirmedService } from './application/notify-transaction-confirmed.service';
+import { NotifyPaymentApprovedService } from './application/notify-payment-approved.service';
+import { NotifyCustomerBlockedService } from './application/notify-customer-blocked.service';
+import { NotifyOrderShippedService } from './application/notify-order-shipped.service';
+import { MarkNotificationReadService } from './application/mark-notification-read.service';
+import { MarkAllNotificationsReadService } from './application/mark-all-notifications-read.service';
+import { DeleteNotificationService } from './application/delete-notification.service';
+import { ListNotificationsService } from './application/list-notifications.service';
+import { GetNotificationByIdService } from './application/get-notification-by-id.service';
+import { GetUnreadCountService } from './application/get-unread-count.service';
+import { ListUnreadNotificationsService } from './application/list-unread-notifications.service';
 import { NotificationRepository } from './infrastructure/notification.repository';
 import { NotificationController } from './presentation/notification.controller';
 import { NotificationGateway } from './presentation/notification.gateway';
@@ -19,12 +33,47 @@ import { UserModule } from '../user/user.module';
     }),
   ],
   providers: [
+    // Aggregators/Facades
+    NotificationReadService,
+    NotificationWriteService,
     NotificationService,
+    // Write use case services
+    CreateNotificationService,
+    NotifyTransactionConfirmedService,
+    NotifyPaymentApprovedService,
+    NotifyCustomerBlockedService,
+    NotifyOrderShippedService,
+    MarkNotificationReadService,
+    MarkAllNotificationsReadService,
+    DeleteNotificationService,
+    // Read use case services
+    ListNotificationsService,
+    GetNotificationByIdService,
+    GetUnreadCountService,
+    ListUnreadNotificationsService,
+    // Infrastructure & listeners
     NotificationRepository,
     NotificationGateway,
     TransactionConfirmedListener,
   ],
   controllers: [NotificationController],
-  exports: [NotificationService, NotificationRepository],
+  exports: [
+    NotificationReadService,
+    NotificationWriteService,
+    NotificationService,
+    CreateNotificationService,
+    NotifyTransactionConfirmedService,
+    NotifyPaymentApprovedService,
+    NotifyCustomerBlockedService,
+    NotifyOrderShippedService,
+    MarkNotificationReadService,
+    MarkAllNotificationsReadService,
+    DeleteNotificationService,
+    ListNotificationsService,
+    GetNotificationByIdService,
+    GetUnreadCountService,
+    ListUnreadNotificationsService,
+    NotificationRepository,
+  ],
 })
 export class NotificationModule {}

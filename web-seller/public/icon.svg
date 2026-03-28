@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" fill="url(#grad)"/>
+  
+  <!-- Rounded corners background -->
+  <rect x="0" y="0" width="512" height="512" rx="105" ry="105" fill="url(#grad)"/>
+  
+  <!-- Main icon - Shopping/Sales -->
+  <g transform="translate(256, 256)">
+    <!-- Cart outline -->
+    <circle cx="0" cy="0" r="180" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="8"/>
+    
+    <!-- Shopping cart icon -->
+    <g transform="translate(-80, -60)">
+      <!-- Cart body -->
+      <path d="M 30 80 L 50 180 Q 50 200 70 200 L 230 200 Q 250 200 250 180 L 270 80 Z" 
+            fill="none" stroke="white" stroke-width="12" stroke-linejoin="round"/>
+      
+      <!-- Wheels -->
+      <circle cx="100" cy="210" r="15" fill="none" stroke="white" stroke-width="10"/>
+      <circle cx="200" cy="210" r="15" fill="none" stroke="white" stroke-width="10"/>
+      
+      <!-- Handle -->
+      <path d="M 90 60 Q 150 10 210 60" fill="none" stroke="white" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    
+    <!-- Text "AYG" below -->
+    <text x="0" y="100" font-size="80" font-weight="900" fill="white" text-anchor="middle" font-family="serif">AYG</text>
+  </g>
+</svg>

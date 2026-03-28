@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
 import { revalidatePath } from 'next/cache';
 import type { Product, CreateProductDTO, UpdateProductDTO } from '../types/product.types';
+import { productsMediaService, type ProductMedia } from '../services/products-media.service';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -229,6 +230,24 @@ export async function deleteProductAction(
     return { success: true };
   } catch (error) {
     console.error('Error in deleteProductAction:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    };
+  }
+}
+
+/**
+ * Get product images through service layer
+ */
+export async function getProductImagesAction(
+  productId: string,
+): Promise<{ success: boolean; data?: ProductMedia[]; error?: string }> {
+  try {
+    const images = await productsMediaService.getProductImages(productId);
+    return { success: true, data: images };
+  } catch (error) {
+    console.error('Error in getProductImagesAction:', error);
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Error desconocido',

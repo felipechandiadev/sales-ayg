@@ -6,7 +6,8 @@ export interface Product {
   unitId: string;
   // backend may include relation object; store either id or object
   category?: string | { id: string; name: string };
-  imageUrl?: string;
+  // Images are now fetched from Media entity (entityType='product', entityId=productId)
+  imageUrl?: string; // deprecated - kept for backwards compatibility
   createdAt?: string;
   updatedAt?: string;
 }

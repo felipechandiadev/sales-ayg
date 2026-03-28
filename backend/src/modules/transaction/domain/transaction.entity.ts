@@ -109,4 +109,36 @@ export class Transaction {
 
     @Column({ type: 'boolean', default: false })
     isVoided!: boolean; // Para anulaciones
+
+    /**
+     * Documento de factura (PDF/imagen) - URL desde servicio multimedia
+     * Solo present en transacciones type=SALE que fueron convertidas desde QUOTATION
+     */
+    @Column({ type: 'text', nullable: true })
+    invoiceDocument?: string;
+
+    /**
+     * Folio de factura - único identificador de documento fiscal
+     * Solo present en transacciones type=SALE que fueron convertidas desde QUOTATION
+     */
+    @Column({ type: 'varchar', length: 50, nullable: true })
+    invoiceFolio?: string;
+
+    /**
+     * Usuario que transformó la quotation a sale
+     */
+    @Column({ type: 'uuid', nullable: true })
+    transformedBy?: string;
+
+    /**
+     * Fecha/hora en que se transformó la quotation a sale
+     */
+    @Column({ type: 'timestamp', nullable: true })
+    transformedAt?: Date;
+
+    /**
+     * Referencia a la quotation original si esta transacción fue creada desde una
+     */
+    @Column({ type: 'uuid', nullable: true })
+    originalQuotationId?: string;
 }

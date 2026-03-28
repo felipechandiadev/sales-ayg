@@ -1,17 +1,21 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { RegionsService } from '../application/regions.service';
+import { GetRegionsService } from '../application/get-regions.service';
+import { GetCommunesByRegionService } from '../application/get-communes-by-region.service';
 
 @Controller('regions')
 export class RegionsController {
-  constructor(private readonly svc: RegionsService) {}
+  constructor(
+    private readonly getRegionsService: GetRegionsService,
+    private readonly getCommunesByRegionService: GetCommunesByRegionService,
+  ) {}
 
   @Get()
   listRegions() {
-    return this.svc.getRegions();
+    return this.getRegionsService.execute();
   }
 
   @Get(':regionKey/communes')
   getCommunes(@Param('regionKey') regionKey: string) {
-    return this.svc.getCommunesByRegionKey(regionKey);
+    return this.getCommunesByRegionService.execute(regionKey);
   }
 }

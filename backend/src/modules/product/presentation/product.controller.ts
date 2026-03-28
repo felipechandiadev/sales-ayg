@@ -9,19 +9,30 @@ import {
     UseInterceptors,
     UploadedFile,
     UseGuards,
+    BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ProductService } from '../application/product.service';
+import { CreateProductService } from '../application/create-product.service';
+import { ListProductsService } from '../application/list-products.service';
+import { GetProductByIdService } from '../application/get-product-by-id.service';
+import { FindProductByBarcodeService } from '../application/find-product-by-barcode.service';
+import { UpdateProductService } from '../application/update-product.service';
+import { RemoveProductService } from '../application/remove-product.service';
 import { CreateProductDto } from '../application/dto/create-product.dto';
 import { UpdateProductDto } from '../application/dto/update-product.dto';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
-import { StorageService } from '../../../shared/infrastructure/storage/storage.service';
+import { MediaService } from '../../media/application/media.service';
 
 @Controller('products')
 export class ProductController {
     constructor(
-        private readonly productService: ProductService,
-        private readonly storageService: StorageService,
+        private readonly createProductService: CreateProductService,
+        private readonly listProductsService: ListProductsService,
+        private readonly getProductByIdService: GetProductByIdService,
+        private readonly findProductByBarcodeService: FindProductByBarcodeService,
+        private readonly updateProductService: UpdateProductService,
+        private readonly removeProductService: RemoveProductService,
+        private readonly mediaService: MediaService,
     ) {}
 
     @Post()
@@ -32,7 +43,7 @@ export class ProductController {
         @UploadedFile() file?: any,
     ) {
         return {
-            data: await this.productService.create(createProductDto, file),
+            data: await this.createProductService.execute(createProductDto, file),
             timestamp: new Date().toISOString(),
         };
     }
@@ -40,7 +51,7 @@ export class ProductController {
     @Get()
     async findAll() {
         return {
-            data: await this.productService.findAll(),
+            data: await this.listProductsService.execute(),
             timestamp: new Date().toISOString(),
         };
     }
@@ -48,7 +59,7 @@ export class ProductController {
     @Get(':id')
     async findOne(@Param('id') id: string) {
         return {
-            data: await this.productService.findOne(id),
+            data: await this.getProductByIdService.execute(id),
             timestamp: new Date().toISOString(),
         };
     }
@@ -59,7 +70,7 @@ export class ProductController {
      */
     @Get('barcode/:code')
     async findByBarcode(@Param('code') code: string) {
-        const data = await this.productService.findByBarcode(code);
+        const data = await this.findProductByBarcodeService.execute(code);
         return { data, timestamp: new Date().toISOString() };
     }
 
@@ -72,7 +83,7 @@ export class ProductController {
         @UploadedFile() file?: any,
     ) {
         return {
-            data: await this.productService.update(id, updateProductDto, file),
+            data: await this.updateProductService.execute(id, updateProductDto, file),
             timestamp: new Date().toISOString(),
         };
     }
@@ -80,7 +91,7 @@ export class ProductController {
     @Delete(':id')
     @UseGuards(JwtAuthGuard)
     async remove(@Param('id') id: string) {
-        await this.productService.remove(id);
+        await this.removeProductService.execute(id);
         return {
             data: { id, message: 'Producto eliminado exitosamente' },
             timestamp: new Date().toISOString(),
@@ -91,24 +102,29 @@ export class ProductController {
     @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
     async uploadImage(@UploadedFile() file: any) {
+        if (!file) {
+            throw new BadRequestException('No image file provided');
+        }
+
         try {
-            const { url, key } = await this.storageService.uploadFile(
-                file,
-                'products',
-            );
+            const media = await this.mediaService.uploadFile(file, {
+                entityType: 'product-temp',
+                entityId: 'temp',
+                description: 'Temporary product image upload',
+            });
+
             return {
                 data: {
-                    url,
-                    key,
-                    message: 'Imagen subida exitosamente a Cloudflare R2',
+                    url: this.mediaService.getMediaUrl(media),
+                    mediaId: media.id,
+                    message: 'Imagen subida exitosamente',
                 },
                 timestamp: new Date().toISOString(),
             };
         } catch (error) {
-            return {
-                error: (error as Error).message,
-                timestamp: new Date().toISOString(),
-            };
+            throw new BadRequestException(
+                'Error al subir imagen: ' + (error as Error).message,
+            );
         }
     }
 }

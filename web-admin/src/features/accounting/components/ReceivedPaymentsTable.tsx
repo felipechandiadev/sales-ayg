@@ -1,26 +1,89 @@
 'use client';
 
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import type { Transaction } from '../types/accounting.types';
+import type { Payment } from '../types/accounting.types';
 
 interface Props {
-  payments: Transaction[];
-  loading?: boolean;
+  payments: Payment[];
 }
 
-export function ReceivedPaymentsTable({ payments, loading }: Props) {
+export function ReceivedPaymentsTable({ payments }: Props) {
   const columns: DataGridColumn[] = [
-    { field: 'createdAt', headerName: 'Fecha', type: 'dateTime' },
-    { field: 'documentNumber', headerName: 'Documento', width: 150 },
-    { field: 'type', headerName: 'Tipo', width: 120 },
-    { field: 'amount', headerName: 'Monto', type: 'number' },
+    {
+      field: 'documentNumber',
+      headerName: 'N° Recibo',
+      flex: 0.15,
+      minWidth: 130,
+    },
+    {
+      field: 'customerName',
+      headerName: 'Cliente',
+      flex: 0.25,
+      minWidth: 180,
+    },
+    {
+      field: 'amount',
+      headerName: 'Monto',
+      type: 'number',
+      flex: 0.15,
+      minWidth: 130,
+      renderCell: ({ value }) => {
+        if (typeof value === 'number') {
+          return `$${value.toLocaleString('es-CL')}`;
+        }
+        return value;
+      },
+    },
+    {
+      field: 'paymentMethod',
+      headerName: 'Método de Pago',
+      flex: 0.2,
+      minWidth: 140,
+      renderCell: ({ value }) => {
+        const methodMap: Record<string, string> = {
+          cash: 'Efectivo',
+          check: 'Cheque',
+          transfer: 'Transferencia',
+          card: 'Tarjeta',
+          'N/A': 'N/A',
+        };
+        return methodMap[value as string] || value;
+      },
+    },
+    {
+      field: 'createdAt',
+      headerName: 'Fecha',
+      type: 'date',
+      flex: 0.15,
+      minWidth: 120,
+      renderCell: ({ value }) => {
+        if (typeof value === 'string') {
+          return new Date(value).toLocaleDateString('es-CL');
+        }
+        return value;
+      },
+    },
+    {
+      field: 'status',
+      headerName: 'Estado',
+      flex: 0.1,
+      minWidth: 100,
+      renderCell: ({ value }) => {
+        const statusMap: Record<string, string> = {
+          pending: 'Pendiente',
+          paid: 'Pagado',
+          voided: 'Anulado',
+          open: 'Abierto',
+        };
+        return statusMap[value as string] || value;
+      },
+    },
   ];
 
   return (
     <DataGrid
       columns={columns}
       rows={payments}
-      loading={loading}
       enableSearch
       enablePagination
     />

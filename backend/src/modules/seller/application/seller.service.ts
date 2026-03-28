@@ -1,141 +1,94 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { SellerRepository } from '../infrastructure/seller.repository';
+import { Injectable } from '@nestjs/common';
+import { SellerReadService } from './seller-read.service';
+import { SellerWriteService } from './seller-write.service';
 import { Seller } from '../domain/seller.entity';
 import { User } from '../../user/domain/user.entity';
-import { DataSource } from 'typeorm';
 
+/**
+ * SellerService - Main aggregator for all seller operations
+ *
+ * This service acts as the primary facade for all seller-related operations,
+ * delegating to specialized read and write services. It maintains backward
+ * compatibility while enabling focused use-case implementations.
+ *
+ * Delegators:
+ * - SellerWriteService: Handles all write operations (create, update)
+ * - SellerReadService: Handles all read/query operations
+ *
+ * Write Operations (Seller Management):
+ * - createSeller: Create seller from user
+ * - updateCommission: Update seller commission with history
+ * - updateBankAccounts: Update bank account information
+ *
+ * Read Operations (Seller Queries):
+ * - findAll: Get all sellers with pagination
+ * - findOne: Get detailed seller information with customers
+ */
 @Injectable()
 export class SellerService {
   constructor(
-    private readonly sellerRepository: SellerRepository,
-    private readonly dataSource: DataSource,
+    private readonly readService: SellerReadService,
+    private readonly writeService: SellerWriteService,
   ) {}
 
+  // ============================================================================
+  // WRITE OPERATIONS - Seller Management
+  // ============================================================================
+
+  /**
+   * Create a new seller from a user
+   * Initializes with 0% commission and empty commission history
+   * @param user User entity to create seller from
+   * @returns Promise<Seller> with created seller
+   */
   async createSeller(user: User): Promise<Seller> {
-    const seller = this.sellerRepository.create({
-      user,
-      commissionPercentage: 0,
-      commissionHistory: [],
-    });
-    return this.sellerRepository.save(seller);
+    return this.writeService.createSeller(user);
   }
 
+  /**
+   * Update seller commission percentage
+   * Records commission change in history for audit trail
+   * @param sellerId ID of the seller
+   * @param newCommission New commission percentage
+   * @returns Promise<Seller> with updated commission
+   */
   async updateCommission(sellerId: string, newCommission: number): Promise<Seller> {
-    const seller = await this.sellerRepository.findOneBy({ id: sellerId });
-    if (!seller) {
-      throw new Error('Seller not found');
-    }
-    seller.commissionHistory = seller.commissionHistory || [];
-    seller.commissionHistory.push({
-      date: new Date().toISOString(),
-      oldCommission: seller.commissionPercentage,
-      newCommission,
-    });
-    seller.commissionPercentage = newCommission;
-    return this.sellerRepository.save(seller);
+    return this.writeService.updateCommission(sellerId, newCommission);
   }
 
-  async findAll(limit?: number, offset?: number): Promise<Seller[]> {
-    const query = this.sellerRepository.createQueryBuilder('seller')
-      .leftJoinAndSelect('seller.user', 'user')
-      .leftJoinAndSelect('user.person', 'person');
-
-    if (limit) {
-      query.take(limit);
-    }
-
-    if (offset) {
-      query.skip(offset);
-    }
-
-    const sellers = await query.getMany();
-
-    // Convert decimal commissionPercentage and history values to numbers
-    return sellers.map(seller => ({
-      ...seller,
-      commissionPercentage: Number(seller.commissionPercentage) || 0,
-      commissionHistory: (seller.commissionHistory || []).map(entry => ({
-        ...entry,
-        oldCommission: Number(entry.oldCommission) || 0,
-        newCommission: Number(entry.newCommission) || 0,
-      })),
-    }));
-  }
-
-  async findOne(id: string): Promise<any> {
-    const seller = await this.sellerRepository.findOne({
-      where: { id },
-      relations: ['user', 'user.person'],
-    });
-
-    if (!seller) {
-      throw new NotFoundException(`Seller with ID ${id} not found`);
-    }
-
-    // Get assigned customers
-    const customers = await this.dataSource.getRepository('Customer').find({
-      where: { assignedSeller: { id: seller.user.id } },
-      relations: ['person'],
-    });
-
-    const assignedCustomers = customers.map((c: any) => ({
-      id: c.id,
-      name: c.person?.businessName || `${c.person?.firstName || ''} ${c.person?.lastName || ''}`.trim() || 'N/A',
-      totalSales: 0, // This would need to come from transaction data
-      lastSaleDate: null,
-    }));
-
-    // Return seller details
-    return {
-      id: seller.id,
-      person: {
-        firstName: seller.user.person?.firstName || '',
-        lastName: seller.user.person?.lastName || '',
-        businessName: seller.user.person?.businessName || '',
-        documentType: seller.user.person?.documentType,
-        documentNumber: seller.user.person?.documentNumber,
-        email: seller.user.person?.email || seller.user.mail,
-        phoneNumber: seller.user.person?.phone,
-        region: seller.user.person?.region,
-        commune: seller.user.person?.commune,
-        address: seller.user.person?.address,
-      },
-      userName: seller.user.userName,
-      commissionPercentage: Number(seller.commissionPercentage) || 0,
-      commissionHistory: (seller.commissionHistory || []).map(entry => ({
-        oldCommission: Number(entry.oldCommission) || 0,
-        newCommission: Number(entry.newCommission) || 0,
-        date: entry.date,
-      })),
-      bankAccounts: seller.user.person?.bankAccounts || [],
-      assignedCustomers, // ← Agregar clientes asignados
-      createdAt: seller.createdAt,
-      updatedAt: seller.updatedAt,
-    };
-  }
-
+  /**
+   * Update seller bank account information
+   * Updates through the user's person record
+   * @param sellerId ID of the seller
+   * @param bankAccounts Array of bank account objects
+   * @returns Promise with seller ID and updated bank accounts
+   */
   async updateBankAccounts(sellerId: string, bankAccounts: any[]): Promise<any> {
-    const seller = await this.sellerRepository.findOne({
-      where: { id: sellerId },
-      relations: ['user', 'user.person'],
-    });
+    return this.writeService.updateBankAccounts(sellerId, bankAccounts);
+  }
 
-    if (!seller) {
-      throw new NotFoundException(`Seller with ID ${sellerId} not found`);
-    }
+  // ============================================================================
+  // READ OPERATIONS - Seller Queries
+  // ============================================================================
 
-    if (!seller.user.person) {
-      throw new NotFoundException(`Person not found for seller ${sellerId}`);
-    }
+  /**
+   * Get all sellers with optional pagination
+   * Returns sellers with normalized commission values
+   * @param limit Optional limit for pagination
+   * @param offset Optional offset for pagination
+   * @returns Promise<Seller[]> with all sellers
+   */
+  async findAll(limit?: number, offset?: number): Promise<Seller[]> {
+    return this.readService.findAll(limit, offset);
+  }
 
-    // Update the person's bank accounts
-    seller.user.person.bankAccounts = bankAccounts;
-    await this.dataSource.getRepository('Person').save(seller.user.person);
-
-    // Return updated seller with bank accounts
-    return {
-      id: seller.id,
-      bankAccounts: bankAccounts,
-    };
+  /**
+   * Get detailed seller information by ID
+   * Includes personal data, commission history, assigned customers, bank accounts
+   * @param id Seller ID
+   * @returns Promise with comprehensive seller details
+   */
+  async findOne(id: string): Promise<any> {
+    return this.readService.findOne(id);
   }
 }

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DateTimeUtil } from '@shared/utils/date-time.util';
 
 @Injectable()
 export class AccountingListener {
@@ -13,11 +14,11 @@ export class AccountingListener {
     referenceId: string;
     documentNumber: string;
   }) {
-    // Emit audit event for accounting records
+    // Emit audit event for accounting records with Santiago timezone
     this.eventEmitter.emitAsync('accounting.entry_created', {
       accountId: payload.accountId,
       referenceId: payload.referenceId,
-      timestamp: new Date(),
+      timestamp: DateTimeUtil.now().toISO(),
     });
   }
 

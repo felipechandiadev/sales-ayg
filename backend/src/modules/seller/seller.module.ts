@@ -1,14 +1,45 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Seller } from './domain/seller.entity';
-import { SellerService } from './application/seller.service';
 import { SellerRepository } from './infrastructure/seller.repository';
+import { CreateSellerService } from './application/create-seller.service';
+import { UpdateCommissionService } from './application/update-commission.service';
+import { UpdateBankAccountsService } from './application/update-bank-accounts.service';
+import { ListSellersService } from './application/list-sellers.service';
+import { GetSellerByIdService } from './application/get-seller-by-id.service';
 import { SellerController } from './presentation/seller.controller';
 
+/**
+ * SellerModule
+ *
+ * Feature module for seller management.
+ * Implements Feature-Based DDD with individual services per use case.
+ *
+ * Services:
+ * - CreateSellerService
+ * - UpdateCommissionService
+ * - UpdateBankAccountsService
+ * - ListSellersService
+ * - GetSellerByIdService
+ */
 @Module({
   imports: [TypeOrmModule.forFeature([Seller])],
   controllers: [SellerController],
-  providers: [SellerService, SellerRepository],
-  exports: [SellerService, SellerRepository],
+  providers: [
+    SellerRepository,
+    CreateSellerService,
+    UpdateCommissionService,
+    UpdateBankAccountsService,
+    ListSellersService,
+    GetSellerByIdService,
+  ],
+  exports: [
+    SellerRepository,
+    CreateSellerService,
+    UpdateCommissionService,
+    UpdateBankAccountsService,
+    ListSellersService,
+    GetSellerByIdService,
+  ],
 })
 export class SellerModule {}

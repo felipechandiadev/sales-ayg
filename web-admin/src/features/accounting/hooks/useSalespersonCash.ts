@@ -16,7 +16,9 @@ export function useSalespersonCash() {
   });
 
   return {
-    movements: query.data || [],
-    ...query,
+    movements: Array.isArray(query.data) ? query.data : [],
+    isLoading: query.isLoading,
+    error: query.error,
+    refetch: query.refetch,
   };
 }

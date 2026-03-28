@@ -1,34 +1,44 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
-import { UserService } from '../application/user.service';
+import { CreateUserService } from '../application/create-user.service';
+import { UpdateUserService } from '../application/update-user.service';
+import { ListUsersService } from '../application/list-users.service';
+import { GetUserByIdService } from '../application/get-user-by-id.service';
+import { DeleteUserService } from '../application/delete-user.service';
 import { CreateUserDto } from '../application/dto/create-user.dto';
 import { UpdateUserDto } from '../application/dto/update-user.dto';
 
 @Controller('users')
 export class UserController {
-  constructor(private readonly svc: UserService) {}
+  constructor(
+    private readonly createUserService: CreateUserService,
+    private readonly updateUserService: UpdateUserService,
+    private readonly listUsersService: ListUsersService,
+    private readonly getUserByIdService: GetUserByIdService,
+    private readonly deleteUserService: DeleteUserService,
+  ) {}
 
   @Post()
   create(@Body() data: CreateUserDto) {
-    return this.svc.create(data);
+    return this.createUserService.execute(data);
   }
 
   @Get()
   findAll() {
-    return this.svc.findAll();
+    return this.listUsersService.execute();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.svc.findOne(id);
+    return this.getUserByIdService.execute(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() data: UpdateUserDto) {
-    return this.svc.update(id, data);
+    return this.updateUserService.execute(id, data);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.svc.remove(id);
+    return this.deleteUserService.execute(id);
   }
 }

@@ -1,5 +1,6 @@
 import { Body, Controller, Post, UseGuards, Request } from '@nestjs/common';
-import { AuthService } from '../application/auth.service';
+import { LoginService } from '../application/login.service';
+import { ChangePasswordService } from '../application/change-password.service';
 import { LoginDto } from '../application/dto/login.dto';
 import { ChangePasswordDto } from '../application/dto/change-password.dto';
 import { LoginResponse } from '../domain/auth.interface';
@@ -7,11 +8,14 @@ import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly loginService: LoginService,
+    private readonly changePasswordService: ChangePasswordService,
+  ) {}
 
   @Post('login')
   async login(@Body() credentials: LoginDto): Promise<LoginResponse> {
-    return this.authService.login(credentials);
+    return this.loginService.execute(credentials);
   }
 
   @Post('change-password')
@@ -20,6 +24,6 @@ export class AuthController {
     @Request() req: any,
     @Body() data: ChangePasswordDto,
   ) {
-    return this.authService.changePassword(req.user.sub, data);
+    return this.changePasswordService.execute(req.user.sub, data);
   }
 }

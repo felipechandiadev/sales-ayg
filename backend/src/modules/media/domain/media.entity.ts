@@ -5,8 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
+  Index,
 } from 'typeorm';
 
+@Index(['entityType', 'entityId'])
+@Index(['entityType'])
+@Index(['storageType'])
+@Index(['createdAt'])
 @Entity('media')
 export class Media {
   @PrimaryGeneratedColumn('uuid')

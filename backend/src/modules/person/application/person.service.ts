@@ -1,39 +1,33 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Person } from '../domain/person.entity';
-import { CreatePersonDto } from './dto/create-person.dto';
-import { UpdatePersonDto } from './dto/update-person.dto';
+import { Injectable } from '@nestjs/common';
+import { PersonReadService } from './person-read.service';
+import { PersonWriteService } from './person-write.service';
 
 @Injectable()
 export class PersonService {
   constructor(
-    @InjectRepository(Person)
-    private readonly repo: Repository<Person>,
+    private readonly read: PersonReadService,
+    private readonly write: PersonWriteService,
   ) {}
 
-  async create(data: CreatePersonDto | Partial<Person>): Promise<Person> {
-    const ent = this.repo.create(data as any);
-    return this.repo.save(ent) as unknown as Promise<Person>;
+  // Write
+  create(data: any) {
+    return this.write.create(data);
   }
 
-  findAll(): Promise<Person[]> {
-    return this.repo.find();
-  }
-
-  async findOne(id: string): Promise<Person> {
-    const r = await this.repo.findOne({ where: { id } as any });
-    if (!r) throw new NotFoundException('Person not found');
-    return r;
-  }
-
-  async update(id: string, data: UpdatePersonDto | Partial<Person>): Promise<Person> {
-    const existing = await this.findOne(id);
-    Object.assign(existing, data);
-    return this.repo.save(existing);
+  update(id: string, data: any) {
+    return this.write.update(id, data);
   }
 
   remove(id: string) {
-    return this.repo.delete(id);
+    return this.write.remove(id);
+  }
+
+  // Read
+  findAll() {
+    return this.read.findAll();
+  }
+
+  findOne(id: string) {
+    return this.read.findOne(id);
   }
 }

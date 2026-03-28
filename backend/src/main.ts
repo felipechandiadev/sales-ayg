@@ -6,9 +6,13 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { join } from 'path';
 import * as dotenv from 'dotenv';
+import { DateTimeUtil } from '@shared/utils/date-time.util';
 
 // Load environment variables from .env file
 dotenv.config();
+
+// Initialize DateTimeUtil with Santiago, Chile timezone
+DateTimeUtil.initialize();
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);

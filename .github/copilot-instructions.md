@@ -3,7 +3,6 @@
 This repository is a **MONOREPO** with multiple independent projects:
 
 - **/backend** - NestJS REST API (Node.js/TypeScript)
-- **/mobile-seller** - React Native app with Expo (Mobile client for sellers)
 - **/web-admin** - Admin web interface (optional)
 
 Each project has independent architecture rules. **Copilot must apply rules only to the appropriate project.**
@@ -97,122 +96,14 @@ Infrastructure → Domain
 
 ### Additional Rules for NestJS
 
+- MANDATORY — Application layer: Use-case services
+  - The `application/` layer MUST implement each business use case as a separate service (one service = one use case). Do NOT consolidate multiple use cases into a single "mega-service" file per module. Organize services by responsibility (for example: `products-read.service.ts`, `products-write.service.ts`, or `createProduct.service.ts`). This is required to preserve Single Responsibility, enable focused unit testing, and keep dependency injection explicit.
+
 - DTOs must use class-validator for validation
 - Controllers must NOT contain business logic
 - Repositories must be defined as interfaces in domain
 - Never create global folders: `/services`, `/controllers`, `/entities`, `/dto`
 - Use path aliases: `@modules/*`, `@shared/*`
-
----
-
-## Mobile Seller (`/mobile-seller`)
-
-### Scope
-
-These rules apply **ONLY** to React Native/Expo mobile app code:
-
-- ✅ **Applies to:** `/mobile-seller/src/modules/` (business logic)
-- ❌ **Does NOT apply to:** `/mobile-seller/assets`, `/mobile-seller/app`, `/mobile-seller/config`, `/mobile-seller/scripts`, `/mobile-seller/tests`, `/mobile-seller/dist`
-
-### Architecture: Feature-Based Clean Architecture
-
-1. **Organization:** By business domain (Feature), NOT by technical type
-2. **Business modules location:** `/mobile-seller/src/modules/`
-
-### Mandatory Module Structure
-
-Each feature module must have:
-
-```
-modules/<feature>/
-  domain/
-    *.model.ts          (Business models, rules, validation)
-    *.interface.ts      (Repository interfaces)
-  application/
-    *.usecase.ts        (Use cases, business logic)
-  infrastructure/
-    *.repository.ts     (API calls, AsyncStorage, SQLite, etc.)
-  presentation/
-    screens/
-      *.screen.tsx      (Screen components)
-    hooks/
-      *.hook.ts         (Feature-specific hooks)
-    components/
-      *.tsx             (Feature-specific components)
-    navigation.tsx      (Feature-specific navigation)
-```
-
-### Layer Responsibilities
-
-**Domain Layer:**
-- Business models and entities
-- Business rules and validations
-- Repository interfaces (NOT implementations)
-- **Cannot depend on:** React Native, Expo, Hooks, Axios, AsyncStorage, Navigation, external APIs, infrastructure
-
-**Application Layer:**
-- Use cases orchestrating business logic
-- Calls infrastructure through repository interfaces
-- **Can depend on:** Domain
-- **Cannot depend on:** React Native, UI, Navigation, Infrastructure
-
-**Infrastructure Layer:**
-- API calls using fetch/axios
-- AsyncStorage local storage
-- SQLite database
-- Firebase/external services
-- Implements domain repository interfaces
-- **Can depend on:** Domain
-
-**Presentation Layer (React Native):**
-- Screens (full-screen components)
-- Feature-specific hooks (using application use cases)
-- Feature-specific UI components
-- Navigation configuration
-- **Can depend on:** Application
-- **Cannot contain:** Business logic
-
-### Dependency Flow
-
-```
-Screens → Hooks → Application Use Cases → Domain
-Infrastructure → Domain
-```
-
-**NEVER:**
-- Domain → Infrastructure
-- Domain → Presentation/Screens
-- Screens → directly call APIs or AsyncStorage
-- Business logic in Screens or Hooks
-
-### Rules for React Native Code
-
-1. **Screens must NOT:**
-   - Call APIs directly
-   - Access AsyncStorage directly
-   - Contain business logic
-   - Import services from global folders
-
-2. **Screens MUST:**
-   - Call application use cases through hooks
-   - Call feature-specific hooks only
-
-3. **Never create global folders:**
-   - `/screens`
-   - `/components`
-   - `/services`
-   - `/hooks`
-   - `/api`
-
-4. **Use feature-first organization:**
-   - Each feature is independent
-   - Components belong to features
-   - Navigation is feature-scoped
-
-5. **Domain models should be:**
-   - Plain TypeScript classes/interfaces
-   - Immutable where possible
-   - Free of React/Expo dependencies
 
 ---
 
@@ -223,7 +114,7 @@ Infrastructure → Domain
 These rules apply **ONLY** to Next.js frontend code:
 
 - ✅ **Applies to:** `/web-admin/src/` (all application code)
-- ❌ **Does NOT apply to:** `/backend`, `/mobile-seller`, or any other directory
+- ❌ **Does NOT apply to:** `/backend` or any other directory
 
 ### CRITICAL RULE
 
@@ -231,7 +122,7 @@ These rules apply **ONLY** to Next.js frontend code:
 - Creating files outside `/web-admin`
 - Modifying code outside `/web-admin`
 - Moving files outside `/web-admin`
-- Affecting other applications (`/backend`, `/mobile-seller`)
+- Affecting other applications (`/backend`)
 
 **All frontend web logic MUST live within `/web-admin`**
 
@@ -282,6 +173,11 @@ The `/app` folder **MUST contain ONLY:**
 - `error.tsx` - Manejo de errores
 - `route.ts` - API routes
 - Componentes específicos SOLO de esa página
+
+**Uso de `route.ts` (Next API routes):**
+- ✅ Solo para casos de plataforma (ej: auth callbacks, webhooks, integraciones técnicas específicas)
+- ❌ NO para duplicar endpoints de negocio que ya existen en `/backend`
+- ✅ Para negocio del sistema, la comunicación debe ser: `Hook -> Server Action -> Service -> apiClient -> Backend`
 
 **El `/app` NO contiene:**
 - ❌ Lógica de negocio
@@ -688,6 +584,11 @@ Examples:
 
 **Services MUST consume this from `/lib/api/client`**
 
+**Regla obligatoria de comunicación con backend:**
+- Los componentes y hooks NO deben llamar `fetch` directo al backend.
+- El acceso al backend debe pasar siempre por Server Actions de la feature.
+- Las Server Actions deben consumir Services, y los Services deben usar `apiClient`.
+
 ---
 
 ### Correct Dependency Flow
@@ -709,6 +610,9 @@ Page → Hook → Action → Service → apiClient
 ```
 Page → Service (directly)
 Page → API fetch (directly)
+Hook → Backend fetch (directly)
+Hook → apiClient (directly)
+Next route.ts duplicating backend business endpoints
 ```
 
 ---
@@ -1182,7 +1086,6 @@ export async function createOrderAction(data: CreateOrderDTO) {
 Use path aliases for clean, maintainable imports:
 
 - Backend: `@modules/*`, `@shared/*`
-- Mobile: `@modules/*`, `@utils/*`
 - Web Admin: `@/features/*`, `@/shared/*`, `@/lib/*`, `@/app/*`
 
 ### Documentation
@@ -1234,17 +1137,265 @@ Use path aliases for clean, maintainable imports:
 
 ---
 
+## Backend-Specific: Date/Time Handling with Luxon (Santiago, Chile Timezone)
+
+### CRITICAL: All Dates Must Use Luxon Utility
+
+**Location:** `/backend/src/shared/utils/date-time.util.ts`
+
+The backend uses **Luxon** library for consistent date/time handling across all services. All dates are managed in **Santiago, Chile timezone (America/Santiago)** to ensure correct local time handling.
+
+### Why Luxon?
+
+- ✅ Timezone-aware date handling (mandatory for in Chile operations)
+- ✅ Immutable DateTime objects (prevents bugs)
+- ✅ Clean, chainable API (more readable than native Date)
+- ✅ Proper handling of DST (Daylight Saving Time)
+- ✅ Type-safe with TypeScript support
+
+### Core Utilities
+
+#### 1. `DateTimeUtil` - Main Date/Time Class
+
+**Use for all date operations in services.**
+
+```typescript
+import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+// Get current time in Santiago
+const now = DateTimeUtil.now(); // DateTime in America/Santiago
+
+// Get ISO string for database (always UTC)
+const isoString = DateTimeUtil.nowISO(); // "2026-03-27T23:30:45.123Z"
+
+// Format for display
+const formatted = DateTimeUtil.format(new Date(), 'dd/MM/yyyy HH:mm');
+// Returns: "27/03/2026 23:30"
+
+// Create from ISO
+const dt = DateTimeUtil.fromISO('2026-03-27T12:00:00Z');
+
+// Add duration
+const tomorrow = DateTimeUtil.plus(DateTimeUtil.now(), { days: 1 });
+const nextMonth = DateTimeUtil.plus(DateTimeUtil.now(), { months: 1 });
+
+// Subtract duration
+const yesterday = DateTimeUtil.minus(DateTimeUtil.now(), { days: 1 });
+
+// Get start/end of day
+const startOfDay = DateTimeUtil.startOfDay(); // 00:00:00
+const endOfDay = DateTimeUtil.endOfDay(); // 23:59:59
+
+// Compare dates
+DateTimeUtil.isBefore(date1, date2);
+DateTimeUtil.isAfter(date1, date2);
+DateTimeUtil.isEqual(date1, date2);
+DateTimeUtil.daysBetween(date1, date2);
+
+// Get components
+DateTimeUtil.getDayName(dateObj); // "Friday"
+DateTimeUtil.getMonthName(dateObj); // "March"
+DateTimeUtil.getAge(birthDate); // 28
+```
+
+#### 2. `TimestampUtil` - Quick Timestamp Operations
+
+**Use for creating timestamps in services.**
+
+```typescript
+import { TimestampUtil } from '@shared/utils/date-time.util';
+
+// Get current timestamp (ISO string, UTC)
+const timestamp = TimestampUtil.now(); // "2026-03-27T23:30:45.123Z"
+
+// For response DTOs
+const responseTimestamp = TimestampUtil.nowForResponse();
+
+// For logging/audit trails
+const logTimestamp = TimestampUtil.nowForLogs();
+
+// Format timestamp for display
+const displayDate = TimestampUtil.toDisplay(timestamp);
+// Returns: "27/03/2026 23:30"
+
+// Long format
+const longDate = TimestampUtil.toDisplayLong(timestamp);
+// Returns: "Friday, 27 March 2026 23:30:45"
+```
+
+### Usage Patterns in Services
+
+#### Pattern 1: Creating Timestamps in Database Records
+
+```typescript
+// ✅ CORRECT - Use TimestampUtil for timestamps
+import { TimestampUtil } from '@shared/utils/date-time.util';
+
+async execute(data: CreateDto) {
+  const entity = this.repo.create({
+    ...data,
+    createdAt: TimestampUtil.now(), // ISO string in UTC
+    metadata: {
+      uploadedAt: TimestampUtil.now(),
+    }
+  });
+  return this.repo.save(entity);
+}
+
+// ❌ WRONG - Do NOT use new Date()
+async execute(data: CreateDto) {
+  const entity = this.repo.create({
+    createdAt: new Date().toISOString(), // ❌ NO
+    metadata: { uploadedAt: new Date() }, // ❌ NO
+  });
+}
+```
+
+#### Pattern 2: Date Calculations (Due Dates, Expiry, etc.)
+
+```typescript
+// ✅ CORRECT - Use DateTimeUtil for calculations
+import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+async execute(term: PaymentTermDto) {
+  const dueDate = DateTimeUtil.plus(
+    DateTimeUtil.now(),
+    { days: term.delayDays || 30 }
+  ).toJSDate(); // Convert to Date for database
+  
+  return this.debtRepo.create({
+    dueDate, // Date object for database
+    amount: term.amount,
+  });
+}
+
+// ❌ WRONG - Do NOT use millisecond calculations
+async execute(term: PaymentTermDto) {
+  const dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // ❌ NO
+}
+```
+
+#### Pattern 3: Date Filtering in Queries
+
+```typescript
+//  ✅ CORRECT - Use DateTimeUtil for comparisons
+import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+async execute(fromDate?: Date, toDate?: Date) {
+  return entries.filter((entry) => {
+    if (fromDate && DateTimeUtil.isBefore(entry.createdAt, fromDate)) return false;
+    if (toDate && DateTimeUtil.isAfter(entry.createdAt, toDate)) return false;
+    return true;
+  });
+}
+
+// ❌ WRONG - Do NOT use new Date() comparisons
+async execute(fromDate?: Date, toDate?: Date) {
+  return entries.filter((entry) => {
+    const entryDate = new Date(entry.createdAt);
+    if (fromDate && entryDate < new Date(fromDate)) return false; // ❌ NO
+  });
+}
+```
+
+#### Pattern 4: Formatting Dates for Display
+
+```typescript
+// ✅ CORRECT - Use DateTimeUtil.format()
+import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+async execute() {
+  return transactions.map(t => ({
+    id: t.id,
+    date: DateTimeUtil.format(t.createdAt, 'dd/MM/yyyy HH:mm'),
+    amount: t.amount,
+  }));
+}
+
+// ❌ WRONG - Do NOT use toISOString().split()
+async execute() {
+  return transactions.map(t => ({
+    date: new Date(t.createdAt).toISOString().split('T')[0], // ❌ NO
+  }));
+}
+```
+
+#### Pattern 5: Start/End of Day for Daily Reports
+
+```typescript
+// ✅ CORRECT - Use startOfDay() / endOfDay()
+import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+async execute(date: Date) {
+  const startOfDay = DateTimeUtil.startOfDay(date);
+  const endOfDay = DateTimeUtil.endOfDay(date);
+  
+  const dailyTransactions = await this.transactionRepo.find({
+    where: {
+      createdAt: Between(
+        startOfDay.toISO(),
+        endOfDay.toISO()
+      )
+    }
+  });
+}
+
+// ❌ WRONG - Do NOT manually calculate midnight
+async execute(date: Date) {
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0); // ❌ NO
+}
+```
+
+### Important Notes
+
+1. **Database Storage:** All timestamps are stored as UTC in PostgreSQL
+   - DB stores: `2026-03-27T23:30:45.123Z`
+   - Displayed in Santiago: `27/03/2026 20:30` (UTC-3)
+
+2. **TypeORM Compatibility:**
+   - Always call `.toJSDate()` or `.toISO()` when passing to TypeORM
+   - TypeORM handles UTC conversion automatically
+
+3. **API Responses:**
+   - Return ISO strings (UTC) from APIs: `"2026-03-27T23:30:45.123Z"`
+   - Frontend converts to local timezone using its own library
+   - Never return already-formatted local dates in APIs
+
+4. **Initialization:**
+   - DateTimeUtil is auto-initialized in `src/main.ts`
+   - No need to manually call `DateTimeUtil.initialize()` in services
+
+5. **Timezone Details:**
+   - Santiago uses: **America/Santiago**
+   - Currently at: **UTC-3** (March during standard time)
+   - Has DST but handled automatically by Luxon
+
+### Examples in Existing Services
+
+These services have been updated to use Luxon properly:
+- `update-commission.service.ts` - Timestamps in commission history
+- `media-write.service.ts` - Upload timestamps
+- `get-salesperson-cash.service.ts` - Date formatting
+- `convert-quotation-to-sale.service.ts` - Due date calculations
+- `accounting.listener.ts` - Audit trail timestamps
+
+Use these as reference implementations when adding new date operations.
+
+---
+
 ## Summary
 
-| Aspect | Backend | Mobile Seller | Web Admin |
-|--------|---------|---------------|-----------|
-| **Language** | TypeScript (NestJS) | TypeScript (React Native) | TypeScript (Next.js) |
-| **Architecture** | Feature-Based DDD | Feature-Based Clean Arch | Feature-First + Clean Arch |
-| **Module Location** | `/backend/src/modules/` | `/mobile-seller/src/modules/` | `/web-admin/src/features/` |
-| **Layers** | Domain, Application, Infrastructure, Presentation | Domain, Application, Infrastructure, Presentation | Actions, Hooks, Services, Store, Components |
-| **Business Logic** | Services in Application | Use Cases in Application | Hooks in Features |
-| **HTTP/Storage** | Repositories in Infrastructure | Repositories in Infrastructure | Services in Features |
-| **UI** | Controllers in Presentation | Screens in Presentation | Pages in App Router |
-| **Dependency Flow** | Presentation → Application → Domain | Screens → Application → Domain | Page → Hook → Action → Service |
-| **Routing** | Controllers with decorators | React Navigation | Next.js App Router |
-| **State Management** | N/A | Feature-scoped hooks | Zustand/Context (feature or shared) |
+| Aspect | Backend | Web Admin |
+|--------|---------|-----------|
+| **Language** | TypeScript (NestJS) | TypeScript (Next.js) |
+| **Architecture** | Feature-Based DDD | Feature-First + Clean Arch |
+| **Module Location** | `/backend/src/modules/` | `/web-admin/src/features/` |
+| **Layers** | Domain, Application, Infrastructure, Presentation | Actions, Hooks, Services, Store, Components |
+| **Business Logic** | Services in Application | Hooks in Features |
+| **HTTP/Storage** | Repositories in Infrastructure | Services in Features |
+| **UI** | Controllers in Presentation | Pages in App Router |
+| **Dependency Flow** | Presentation → Application → Domain | Page → Hook → Action → Service |
+| **Routing** | Controllers with decorators | Next.js App Router |
+| **State Management** | N/A | Zustand/Context (feature or shared) |
+| **Date/Time Handling** | Luxon (America/Santiago) | User's local timezone |
