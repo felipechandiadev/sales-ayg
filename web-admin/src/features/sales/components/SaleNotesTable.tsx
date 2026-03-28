@@ -81,13 +81,15 @@ export function SaleNotesTable({ notes, showBorder = false }: Props) {
 
   return (
     <>
-      <DataGrid
-        columns={columns}
-        rows={notes}
-        enableSearch
-        enablePagination
-        showBorder={showBorder}
-      />
+      <div className="h-[80vh]">
+        <DataGrid
+          columns={columns}
+          rows={notes}
+          enableSearch
+          enablePagination
+          showBorder={showBorder}
+        />
+      </div>
 
       <PrintDialog open={open} onClose={handleClose} title="Nota de Venta" fileName={`nota-${selected?.documentNumber ?? ''}`}>
         <SaleNotePrint note={selected} />
