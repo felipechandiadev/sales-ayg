@@ -21,7 +21,7 @@ export function SalesTable({ sales }: Props) {
       rows={sales}
       enableSearch
       enablePagination
-      height={'80vh'}
+      height={'90vh'}
     />
   );
 }

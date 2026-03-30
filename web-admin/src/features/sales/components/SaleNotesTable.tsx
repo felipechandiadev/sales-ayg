@@ -3,20 +3,24 @@
 import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import { Button } from '@/shared/components/ui/Button/Button';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
+import { ConvertToSaleDialog } from './ConvertToSaleDialog';
 import SaleNotePrint from './SaleNotePrint';
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {
   notes: SaleNote[];
   showBorder?: boolean;
+  onConvertSuccess?: () => void;
 }
 
-export function SaleNotesTable({ notes, showBorder = false }: Props) {
-  const [open, setOpen] = useState(false);
+export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: Props) {
+  const [printOpen, setPrintOpen] = useState(false);
+  const [convertOpen, setConvertOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
 
-  const handleOpen = (note: SaleNote) => {
+  const handleOpenPrint = (note: SaleNote) => {
     // Fetch full transaction details (including metadata.items) from server proxy
     (async () => {
       try {
@@ -30,7 +34,7 @@ export function SaleNotesTable({ notes, showBorder = false }: Props) {
           const t = await res.text();
           console.error('Failed to fetch transaction detail', t);
           setSelected(note);
-          setOpen(true);
+          setPrintOpen(true);
           return;
         }
 
@@ -41,21 +45,49 @@ export function SaleNotesTable({ notes, showBorder = false }: Props) {
         console.error('Error fetching transaction detail', e);
         setSelected(note);
       } finally {
-        setOpen(true);
+        setPrintOpen(true);
       }
     })();
   };
 
-  const handleClose = () => {
-    setOpen(false);
+  const handleOpenConvert = (note: SaleNote) => {
+    setSelected(note);
+    setConvertOpen(true);
+  };
+
+  const handleClosePrint = () => {
+    setPrintOpen(false);
     setSelected(null);
+  };
+
+  const handleCloseConvert = () => {
+    setConvertOpen(false);
+    setSelected(null);
+  };
+
+  const handleConvertSuccess = () => {
+    setConvertOpen(false);
+    setSelected(null);
+    onConvertSuccess?.();
   };
 
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => (
     <div className="flex gap-2 items-center">
-      <Button size="sm" variant="secondary" onClick={() => handleOpen(row)}>
-        Imprimir
-      </Button>
+      <IconButton
+        icon="print"
+        variant="outlined"
+        size="sm"
+        onClick={() => handleOpenPrint(row)}
+        ariaLabel="Imprimir"
+      />
+      <IconButton
+        icon="check_circle"
+        variant="outlined"
+        size="sm"
+        onClick={() => handleOpenConvert(row)}
+        ariaLabel="Confirmar venta"
+        className="text-green-600 hover:text-green-700"
+      />
     </div>
   );
 
@@ -76,7 +108,7 @@ export function SaleNotesTable({ notes, showBorder = false }: Props) {
       const v = row?.amount ?? value ?? 0;
       try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
     } },
-    { field: 'actions', headerName: 'Acciones', width: 140, actionComponent: (PrintAction as any) },
+    { field: 'actions', headerName: 'Acciones', width: 180, actionComponent: (PrintAction as any) },
   ];
 
   return (
@@ -92,9 +124,16 @@ export function SaleNotesTable({ notes, showBorder = false }: Props) {
         />
       </div>
 
-      <PrintDialog open={open} onClose={handleClose} title="Nota de Venta" fileName={`nota-${selected?.documentNumber ?? ''}`}>
+      <PrintDialog open={printOpen} onClose={handleClosePrint} title="Nota de Venta" fileName={`nota-${selected?.documentNumber ?? ''}`}>
         <SaleNotePrint note={selected} />
       </PrintDialog>
+
+      <ConvertToSaleDialog
+        open={convertOpen}
+        onClose={handleCloseConvert}
+        saleNote={selected}
+        onSuccess={handleConvertSuccess}
+      />
     </>
   );
 }
