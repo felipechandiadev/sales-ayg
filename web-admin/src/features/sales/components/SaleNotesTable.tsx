@@ -75,14 +75,14 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     <div className="flex gap-2 items-center">
       <IconButton
         icon="print"
-        variant="outlined"
+        variant="basicSecondary"
         size="sm"
         onClick={() => handleOpenPrint(row)}
         ariaLabel="Imprimir"
       />
       <IconButton
         icon="check_circle"
-        variant="outlined"
+        variant="basicSecondary"
         size="sm"
         onClick={() => handleOpenConvert(row)}
         ariaLabel="Confirmar venta"
