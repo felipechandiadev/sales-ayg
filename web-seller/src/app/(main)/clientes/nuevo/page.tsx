@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Header } from '@/shared/components/Header';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, User, Phone, MapPin, DollarSign } from 'lucide-react';
 import { CLIENTES_MOCK } from '@/lib/mocks/clientes.mock';
@@ -50,8 +49,6 @@ export default function NuevoClientePage() {
 
   return (
     <>
-      <Header title="Nuevo Cliente" showBack={true} onBack={() => router.back()} />
-
       <main className="p-6 pb-32">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Nombre */}

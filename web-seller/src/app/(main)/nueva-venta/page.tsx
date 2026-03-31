@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Header } from '@/shared/components/Header';
 import { useRouter } from 'next/navigation';
 import { Step1SelectCliente } from '@/features/nueva-venta/components/Step1SelectCliente';
 import { Step2SelectProducts } from '@/features/nueva-venta/components/Step2SelectProducts';
@@ -74,12 +73,6 @@ export default function NuevaVentaPage() {
 
   return (
     <>
-      <Header
-        title="Nueva Venta"
-        showBack={true}
-        onBack={() => (step > 1 ? handlePrevStep() : router.back())}
-      />
-
       <main className="p-6 pb-32">
         {/* Progress bar */}
         <div className="flex gap-2 mb-8">

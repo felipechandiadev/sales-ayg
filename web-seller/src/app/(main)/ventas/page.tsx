@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Header } from '@/shared/components/Header';
 import { CLIENTES_MOCK } from '@/lib/mocks/clientes.mock';
 import { TrendingUp, DollarSign, Eye } from 'lucide-react';
 
@@ -38,8 +37,6 @@ export default function VentasPage() {
 
   return (
     <>
-      <Header title="Historial de Ventas" showBack={false} />
-
       <main className="p-6 space-y-8 pb-32">
         {/* Stats Section */}
         <section className="space-y-4">

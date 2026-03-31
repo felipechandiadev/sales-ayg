@@ -1,22 +1,27 @@
-import 'reflect-metadata';
-import * as dotenv from 'dotenv';
-import { DataSource } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
-import { User, UserRole } from './modules/user/domain/user.entity';
-import { Seller } from './modules/seller/domain/seller.entity';
-import { Person } from './modules/person/domain/person.entity';
-import { Company } from './modules/company/domain/company.entity';
-import { Unit, UnitDimension } from './modules/unit/domain/unit.entity';
-import { Customer } from './modules/customer/domain/customer.entity';
-import { Product } from './modules/product/domain/product.entity';
-import { Category } from './modules/category/domain/category.entity';
-import { Transaction } from './modules/transaction/domain/transaction.entity';
-import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
-import { Ledger } from './modules/transaction/domain/ledger.entity';
-import { QuotationTransformation } from './modules/transaction/domain/quotation-transformation.entity';
-import { Account } from './modules/accounting/domain/account.entity';
-import { TransactionType, TransactionStatus, DebtStatus, PaymentMethod } from './shared/enums/transaction.enums';
-import { AccountCodes, VAT_RATE } from './shared/constants/account-codes';
+import "reflect-metadata";
+import * as dotenv from "dotenv";
+import { DataSource } from "typeorm";
+import { v4 as uuidv4 } from "uuid";
+import { User, UserRole } from "./modules/user/domain/user.entity";
+import { Seller, CommissionType } from "./modules/seller/domain/seller.entity";
+import { Person } from "./modules/person/domain/person.entity";
+import { Company } from "./modules/company/domain/company.entity";
+import { Unit, UnitDimension } from "./modules/unit/domain/unit.entity";
+import { Customer } from "./modules/customer/domain/customer.entity";
+import { Product } from "./modules/product/domain/product.entity";
+import { Category } from "./modules/category/domain/category.entity";
+import { Transaction } from "./modules/transaction/domain/transaction.entity";
+import { DebtCommitment } from "./modules/transaction/domain/debt-commitment.entity";
+import { Ledger } from "./modules/transaction/domain/ledger.entity";
+import { QuotationTransformation } from "./modules/transaction/domain/quotation-transformation.entity";
+import { Account } from "./modules/accounting/domain/account.entity";
+import {
+  TransactionType,
+  TransactionStatus,
+  DebtStatus,
+  PaymentMethod,
+} from "./shared/enums/transaction.enums";
+import { AccountCodes, VAT_RATE } from "./shared/constants/account-codes";
 
 // Load environment variables
 dotenv.config();
@@ -26,17 +31,31 @@ dotenv.config();
  * Creates initial data for the application
  */
 async function seed() {
-  console.log('🌱 Starting database seed...');
+  console.log("🌱 Starting database seed...");
 
   // Create database connection
   const dataSource = new DataSource({
-    type: 'postgres',
-    host: process.env.DATABASE_HOST || 'localhost',
-    port: parseInt(process.env.DATABASE_PORT || '5432'),
-    username: process.env.DATABASE_USER || 'postgres',
-    password: process.env.DATABASE_PASSWORD || 'postgres',
-    database: process.env.DATABASE_NAME || 'sales-ayg',
-    entities: [Person, User, Seller, Company, Unit, Customer, Product, Category, Transaction, DebtCommitment, Ledger, QuotationTransformation, Account],
+    type: "postgres",
+    host: process.env.DATABASE_HOST || "localhost",
+    port: parseInt(process.env.DATABASE_PORT || "5432"),
+    username: process.env.DATABASE_USER || "postgres",
+    password: process.env.DATABASE_PASSWORD || "postgres",
+    database: process.env.DATABASE_NAME || "sales-ayg",
+    entities: [
+      Person,
+      User,
+      Seller,
+      Company,
+      Unit,
+      Customer,
+      Product,
+      Category,
+      Transaction,
+      DebtCommitment,
+      Ledger,
+      QuotationTransformation,
+      Account,
+    ],
     synchronize: true,
     dropSchema: true, // Drop schema before synchronizing to ensure integer types
   });
@@ -44,7 +63,7 @@ async function seed() {
   try {
     // Initialize connection
     await dataSource.initialize();
-    console.log('✅ Database connection established');
+    console.log("✅ Database connection established");
 
     // Get repositories
     const userRepository = dataSource.getRepository(User);
@@ -57,7 +76,7 @@ async function seed() {
     // Add any other repositories you want to clear
 
     // clean database tables before seeding
-    console.log('🧹  Clearing existing data...');
+    console.log("🧹  Clearing existing data...");
     try {
       // Use TRUNCATE CASCADE to handle foreign key constraints
       await dataSource.query(`
@@ -69,54 +88,54 @@ async function seed() {
         TRUNCATE TABLE "people" CASCADE;
         TRUNCATE TABLE "users" CASCADE;
       `);
-      console.log('🧹  Tables emptied');
+      console.log("🧹  Tables emptied");
     } catch (error) {
-      console.log('ℹ️  Some tables may be empty already, continuing...');
+      console.log("ℹ️  Some tables may be empty already, continuing...");
     }
 
     // Create admin user
-    const existingAdmin = await userRepository.findOne({
-      where: { userName: 'admin' },
-      relations: ['person'],
+    let adminUser = await userRepository.findOne({
+      where: { userName: "admin" },
+      relations: ["person"],
     });
 
-    if (existingAdmin) {
+    if (adminUser) {
       // Enforce known dev credential
-      if (existingAdmin.pass !== '098098') {
-        existingAdmin.pass = '098098';
-        await userRepository.save(existingAdmin);
-        console.log('✅ Admin password normalized to 098098');
+      if (adminUser.pass !== "098098") {
+        adminUser.pass = "098098";
+        await userRepository.save(adminUser);
+        console.log("✅ Admin password normalized to 098098");
       } else {
-        console.log('⚠️  Admin user already exists with correct password');
+        console.log("⚠️  Admin user already exists with correct password");
       }
     } else {
       // create person record for admin
       const adminPerson = personRepository.create({
         id: uuidv4(),
-        firstName: 'Administrador',
-        lastName: 'de Sistema',
+        firstName: "Administrador",
+        lastName: "de Sistema",
         documentType: null,
-        documentNumber: '11.111.111-1',
+        documentNumber: "11.111.111-1",
       });
       await personRepository.save(adminPerson);
 
       // Create admin user linked to person
-      const adminUser = userRepository.create({
+      adminUser = userRepository.create({
         id: uuidv4(),
-        userName: 'admin',
-        pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
-        mail: 'admin@ayg.cl',
+        userName: "admin",
+        pass: "098098", // Plain text password (no hashing as per current auth.service.ts)
+        mail: "admin@ayg.cl",
         rol: UserRole.ADMIN,
         person: adminPerson,
       });
 
       await userRepository.save(adminUser);
-      console.log('✅ Admin user created successfully');
-      console.log('   Username: admin');
-      console.log('   Password: 098098');
-      console.log('   Email: admin@ayg.cl');
-      console.log('   Role: ADMIN');
-      console.log('   Linked person DNI: 11.111.111-1');
+      console.log("✅ Admin user created successfully");
+      console.log("   Username: admin");
+      console.log("   Password: 098098");
+      console.log("   Email: admin@ayg.cl");
+      console.log("   Role: ADMIN");
+      console.log("   Linked person DNI: 11.111.111-1");
     }
 
     // Create seller users
@@ -126,25 +145,25 @@ async function seed() {
 
     const sellersData = [
       {
-        firstName: 'Carlos',
-        lastName: 'Muñoz González',
-        documentNumber: '18.456.789-3',
-        userName: 'seller',
-        email: 'seller@ayg.cl',
+        firstName: "Carlos",
+        lastName: "Muñoz González",
+        documentNumber: "18.456.789-3",
+        userName: "seller",
+        email: "seller@ayg.cl",
       },
       {
-        firstName: 'Patricia',
-        lastName: 'Silva Rodríguez',
-        documentNumber: '16.234.567-K',
-        userName: 'seller1',
-        email: 'patriciasilva@ayg.cl',
+        firstName: "Patricia",
+        lastName: "Silva Rodríguez",
+        documentNumber: "16.234.567-K",
+        userName: "seller1",
+        email: "patriciasilva@ayg.cl",
       },
       {
-        firstName: 'Diego',
-        lastName: 'Martínez López',
-        documentNumber: '19.876.543-2',
-        userName: 'seller2',
-        email: 'diego.martinez@ayg.cl',
+        firstName: "Diego",
+        lastName: "Martínez López",
+        documentNumber: "19.876.543-2",
+        userName: "seller2",
+        email: "diego.martinez@ayg.cl",
       },
     ];
 
@@ -164,7 +183,7 @@ async function seed() {
         const sellerUser = userRepository.create({
           id: uuidv4(),
           userName: sellerData.userName,
-          pass: '098098', // Plain text password (no hashing as per current auth.service.ts)
+          pass: "098098", // Plain text password (no hashing as per current auth.service.ts)
           mail: sellerData.email,
           rol: UserRole.SELLER,
           person: sellerPerson,
@@ -174,10 +193,14 @@ async function seed() {
       }
       console.log(`✅ Created ${sellersData.length} seller users successfully`);
       for (let i = 0; i < sellersData.length; i++) {
-        console.log(`   Seller ${i + 1}: ${sellersData[i].userName} (${sellersData[i].firstName} ${sellersData[i].lastName})`);
+        console.log(
+          `   Seller ${i + 1}: ${sellersData[i].userName} (${sellersData[i].firstName} ${sellersData[i].lastName})`,
+        );
       }
     } else {
-      console.log(`⚠️  Seller users already exist (${existingSellers.length} sellers), skipping creation`);
+      console.log(
+        `⚠️  Seller users already exist (${existingSellers.length} sellers), skipping creation`,
+      );
     }
 
     // Create sellers with commission data
@@ -186,20 +209,26 @@ async function seed() {
       // Get all users with SELLER role
       const sellerUsers = await userRepository.find({
         where: { rol: UserRole.SELLER },
-        relations: ['person'],
+        relations: ["person"],
       });
 
       const commissionData = [
-        { commissionPercentage: 8.5 },  // Carlos Muñoz
-        { commissionPercentage: 10.0 }, // Patricia Silva
-        { commissionPercentage: 7.5 },  // Diego Martínez
+        { commissionPercentage: 8.5, commissionType: "SALES" }, // Carlos Muñoz
+        { commissionPercentage: 10.0, commissionType: "COLLECTION" }, // Patricia Silva
+        { commissionPercentage: 7.5, commissionType: "SALES" }, // Diego Martínez
       ];
 
       for (let i = 0; i < sellerUsers.length; i++) {
-        const commissionInfo = commissionData[i] || { commissionPercentage: 5.0 };
+        const commissionInfo = commissionData[i] || {
+          commissionPercentage: 5.0,
+        };
         const seller = sellerRepository.create({
           id: uuidv4(),
           user: sellerUsers[i],
+          commissionType:
+            CommissionType[
+              commissionInfo.commissionType as keyof typeof CommissionType
+            ] || CommissionType.SALES,
           commissionPercentage: commissionInfo.commissionPercentage,
           commissionHistory: [
             {
@@ -211,11 +240,17 @@ async function seed() {
           ],
         });
         await sellerRepository.save(seller);
-        console.log(`   ✅ ${sellerUsers[i].person?.firstName} ${sellerUsers[i].person?.lastName} - Commission: ${commissionInfo.commissionPercentage}%`);
+        console.log(
+          `   ✅ ${sellerUsers[i].person?.firstName} ${sellerUsers[i].person?.lastName} - Commission: ${commissionInfo.commissionPercentage}%`,
+        );
       }
-      console.log(`✅ Created ${sellerUsers.length} seller commission profiles`);
+      console.log(
+        `✅ Created ${sellerUsers.length} seller commission profiles`,
+      );
     } else {
-      console.log(`⚠️  Sellers commission profiles already exist (${allSellers.length} sellers), skipping creation`);
+      console.log(
+        `⚠️  Sellers commission profiles already exist (${allSellers.length} sellers), skipping creation`,
+      );
     }
 
     // Create base units if they don't exist
@@ -225,8 +260,8 @@ async function seed() {
         // Mass units
         {
           id: uuidv4(),
-          name: 'Kilogramo',
-          symbol: 'kg',
+          name: "Kilogramo",
+          symbol: "kg",
           dimension: UnitDimension.MASS,
           conversionFactor: 1,
           allowDecimals: true,
@@ -235,8 +270,8 @@ async function seed() {
         },
         {
           id: uuidv4(),
-          name: 'Gramo',
-          symbol: 'g',
+          name: "Gramo",
+          symbol: "g",
           dimension: UnitDimension.MASS,
           conversionFactor: 0.001,
           allowDecimals: true,
@@ -245,8 +280,8 @@ async function seed() {
         },
         {
           id: uuidv4(),
-          name: 'Tonelada',
-          symbol: 't',
+          name: "Tonelada",
+          symbol: "t",
           dimension: UnitDimension.MASS,
           conversionFactor: 1000,
           allowDecimals: false,
@@ -256,8 +291,8 @@ async function seed() {
         // Volume units
         {
           id: uuidv4(),
-          name: 'Litro',
-          symbol: 'l',
+          name: "Litro",
+          symbol: "l",
           dimension: UnitDimension.VOLUME,
           conversionFactor: 1,
           allowDecimals: true,
@@ -266,8 +301,8 @@ async function seed() {
         },
         {
           id: uuidv4(),
-          name: 'Mililitro',
-          symbol: 'ml',
+          name: "Mililitro",
+          symbol: "ml",
           dimension: UnitDimension.VOLUME,
           conversionFactor: 0.001,
           allowDecimals: true,
@@ -277,8 +312,8 @@ async function seed() {
         // Count units
         {
           id: uuidv4(),
-          name: 'Unidad',
-          symbol: 'un',
+          name: "Unidad",
+          symbol: "un",
           dimension: UnitDimension.COUNT,
           conversionFactor: 1,
           allowDecimals: false,
@@ -287,8 +322,8 @@ async function seed() {
         },
         {
           id: uuidv4(),
-          name: 'Docena',
-          symbol: 'doc',
+          name: "Docena",
+          symbol: "doc",
           dimension: UnitDimension.COUNT,
           conversionFactor: 12,
           allowDecimals: false,
@@ -297,8 +332,8 @@ async function seed() {
         },
         {
           id: uuidv4(),
-          name: 'Saco',
-          symbol: 'saco',
+          name: "Saco",
+          symbol: "saco",
           dimension: UnitDimension.COUNT,
           conversionFactor: 1,
           allowDecimals: false,
@@ -313,23 +348,25 @@ async function seed() {
       }
       console.log(`✅ Created ${units.length} base units`);
     } else {
-      console.log(`⚠️  Units already exist (${existingUnits.length} units), skipping creation`);
+      console.log(
+        `⚠️  Units already exist (${existingUnits.length} units), skipping creation`,
+      );
     }
 
     // create two industry-related categories if missing
     const existingCats = await categoryRepository.find();
     if (existingCats.length === 0) {
       const riceCat = categoryRepository.create({
-        name: 'Arroces',
+        name: "Arroces",
         isActive: true,
       });
       const polishedCat = categoryRepository.create({
-        name: 'Arroz Pulido',
+        name: "Arroz Pulido",
         isActive: true,
       });
       await categoryRepository.save(riceCat);
       await categoryRepository.save(polishedCat);
-      console.log('✅ Created 2 seed categories for rice business');
+      console.log("✅ Created 2 seed categories for rice business");
     }
 
     // -----------------------------------------------------------------
@@ -338,33 +375,33 @@ async function seed() {
     if (existingCustomers.length === 0) {
       const customersData = [
         {
-          firstName: 'Roberto',
-          lastName: 'González',
-          documentNumber: '12.345.678-9',
+          firstName: "Roberto",
+          lastName: "González",
+          documentNumber: "12.345.678-9",
           creditLimit: 500000,
           currentBalance: 0,
           paymentTermsDays: 30,
         },
         {
-          firstName: 'María',
-          lastName: 'Pérez',
-          documentNumber: '98.765.432-1',
+          firstName: "María",
+          lastName: "Pérez",
+          documentNumber: "98.765.432-1",
           creditLimit: 250000,
           currentBalance: 0,
           paymentTermsDays: 15,
         },
         {
-          firstName: 'Jorge',
-          lastName: 'Flores',
-          documentNumber: '11.222.333-4',
+          firstName: "Jorge",
+          lastName: "Flores",
+          documentNumber: "11.222.333-4",
           creditLimit: 750000,
           currentBalance: 0,
           paymentTermsDays: 45,
         },
         {
-          firstName: 'Ana',
-          lastName: 'López',
-          documentNumber: '22.333.444-5',
+          firstName: "Ana",
+          lastName: "López",
+          documentNumber: "22.333.444-5",
           creditLimit: 100000,
           currentBalance: 0,
           paymentTermsDays: 30,
@@ -391,7 +428,7 @@ async function seed() {
         });
         await customerRepository.save(customer);
       }
-      console.log('✅ Seeded 4 customers with corresponding persons');
+      console.log("✅ Seeded 4 customers with corresponding persons");
     }
 
     // -----------------------------------------------------------------
@@ -401,10 +438,10 @@ async function seed() {
       const baseUnits = await unitRepository.find();
       const defaultUnit = baseUnits[0];
       const sampleProducts = [
-        { name: 'Arroz Grado 1 - Selección', price: 1200 },
-        { name: 'Arroz Grado 2 - Industrial', price: 900 },
-        { name: 'Harina Trigo 25kg', price: 25000 },
-        { name: 'Aceite Comestible 5l', price: 7800 },
+        { name: "Arroz Grado 1 - Selección", price: 1200 },
+        { name: "Arroz Grado 2 - Industrial", price: 900 },
+        { name: "Harina Trigo 25kg", price: 25000 },
+        { name: "Aceite Comestible 5l", price: 7800 },
       ];
 
       for (const p of sampleProducts) {
@@ -425,12 +462,21 @@ async function seed() {
     // Create 20 sale transactions (notas de venta SALE_ORDER): 10 previous month, 10 current month
     const transactionRepository = dataSource.getRepository(Transaction);
     const debtCommitmentRepository = dataSource.getRepository(DebtCommitment);
-    const products = await productRepository.find({ relations: ['unit'] });
-    const customers = await customerRepository.find({ relations: ['person'] });
-    const sellerUsers = await userRepository.find({ where: { rol: UserRole.SELLER }, relations: ['person'] });
+    const products = await productRepository.find({ relations: ["unit"] });
+    const customers = await customerRepository.find({ relations: ["person"] });
+    const sellerUsers = await userRepository.find({
+      where: { rol: UserRole.SELLER },
+      relations: ["person"],
+    });
 
-    if (products.length === 0 || customers.length === 0 || sellerUsers.length === 0) {
-      console.log('⚠️  Skipping transactions seed: missing products/customers/sellers');
+    if (
+      products.length === 0 ||
+      customers.length === 0 ||
+      sellerUsers.length === 0
+    ) {
+      console.log(
+        "⚠️  Skipping transactions seed: missing products/customers/sellers",
+      );
     } else {
       const totalToCreate = 20;
       const now = new Date();
@@ -451,7 +497,7 @@ async function seed() {
         for (let j = 0; j < itemsCount; j++) {
           const prod = products[(i + j) % products.length];
           const quantity = ((i + j) % 5) + 1; // 1..5
-          const unitPrice = prod.price ?? Math.floor(1000 + ((i + j) * 100));
+          const unitPrice = prod.price ?? Math.floor(1000 + (i + j) * 100);
           const total = quantity * unitPrice; // Already integer
           netAmount += total;
           items.push({
@@ -460,14 +506,20 @@ async function seed() {
             quantity,
             unitPrice,
             total,
-            unit: prod.unit ? { id: prod.unit.id, name: prod.unit.name, symbol: prod.unit.symbol } : undefined,
+            unit: prod.unit
+              ? {
+                  id: prod.unit.id,
+                  name: prod.unit.name,
+                  symbol: prod.unit.symbol,
+                }
+              : undefined,
           });
         }
 
         const taxAmount = Math.round(netAmount * 0.19); // Integer tax
         const totalAmount = netAmount + taxAmount; // Integer total
 
-        const docNumber = `NV-${String(i + 1).padStart(5, '0')}`;
+        const docNumber = `NV-${String(i + 1).padStart(5, "0")}`;
 
         const tx = transactionRepository.create({
           documentNumber: docNumber,
@@ -491,20 +543,52 @@ async function seed() {
         await transactionRepository.save(tx);
       }
 
-      console.log(`✅ Created ${totalToCreate} seeded SALE_ORDER transactions (notas de venta borradores)`);
+      console.log(
+        `✅ Created ${totalToCreate} seeded SALE_ORDER transactions (notas de venta borradores)`,
+      );
 
       // ===== INITIALIZE CHART OF ACCOUNTS (Plan de Cuentas) =====
       const accountRepository = dataSource.getRepository(Account);
       const existingAccounts = await accountRepository.find();
-      
+
       if (existingAccounts.length === 0) {
         const chartOfAccounts = [
-          { code: '1.1.01', name: 'Cuentas por Cobrar', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
-          { code: '1.1.02', name: 'Caja Vendedores', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
-          { code: '1.1.03', name: 'Banco', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
-          { code: '1.1.04', name: 'Cheques por Cobrar', type: 'ASSET' as const, normalBalance: 'DEBIT' as const },
-          { code: '2.1.01', name: 'IVA Débito Fiscal', type: 'LIABILITY' as const, normalBalance: 'CREDIT' as const },
-          { code: '4.1.01', name: 'Ventas', type: 'REVENUE' as const, normalBalance: 'CREDIT' as const },
+          {
+            code: "1.1.01",
+            name: "Cuentas por Cobrar",
+            type: "ASSET" as const,
+            normalBalance: "DEBIT" as const,
+          },
+          {
+            code: "1.1.02",
+            name: "Caja Vendedores",
+            type: "ASSET" as const,
+            normalBalance: "DEBIT" as const,
+          },
+          {
+            code: "1.1.03",
+            name: "Banco",
+            type: "ASSET" as const,
+            normalBalance: "DEBIT" as const,
+          },
+          {
+            code: "1.1.04",
+            name: "Cheques por Cobrar",
+            type: "ASSET" as const,
+            normalBalance: "DEBIT" as const,
+          },
+          {
+            code: "2.1.01",
+            name: "IVA Débito Fiscal",
+            type: "LIABILITY" as const,
+            normalBalance: "CREDIT" as const,
+          },
+          {
+            code: "4.1.01",
+            name: "Ventas",
+            type: "REVENUE" as const,
+            normalBalance: "CREDIT" as const,
+          },
         ];
 
         for (const accData of chartOfAccounts) {
@@ -517,7 +601,9 @@ async function seed() {
           });
           await accountRepository.save(account);
         }
-        console.log(`✅ Initialized chart of accounts with ${chartOfAccounts.length} accounts`);
+        console.log(
+          `✅ Initialized chart of accounts with ${chartOfAccounts.length} accounts`,
+        );
       }
 
       // ===== CREATE SALE (Ventas Confirmadas con DebtCommitments) =====
@@ -529,13 +615,13 @@ async function seed() {
         const customer = customers[(i + 1) % customers.length]; // offset to differentiate from SALE_ORDER
 
         // generate 2-3 items per sale
-        const itemsCount = ((i % 2) + 2); // 2 or 3 items
+        const itemsCount = (i % 2) + 2; // 2 or 3 items
         const items: Array<any> = [];
         let netAmount = 0;
         for (let j = 0; j < itemsCount; j++) {
           const prod = products[(i * 2 + j) % products.length];
           const quantity = ((i + j) % 3) + 2; // 2..4 units per item
-          const unitPrice = prod.price ?? Math.floor(1000 + ((i + j) * 150));
+          const unitPrice = prod.price ?? Math.floor(1000 + (i + j) * 150);
           const total = quantity * unitPrice; // Already integer
           netAmount += total;
           items.push({
@@ -544,14 +630,20 @@ async function seed() {
             quantity,
             unitPrice,
             total,
-            unit: prod.unit ? { id: prod.unit.id, name: prod.unit.name, symbol: prod.unit.symbol } : undefined,
+            unit: prod.unit
+              ? {
+                  id: prod.unit.id,
+                  name: prod.unit.name,
+                  symbol: prod.unit.symbol,
+                }
+              : undefined,
           });
         }
 
         const taxAmount = Math.round(netAmount * 0.19); // Integer tax (IVA 19%)
         const totalAmount = netAmount + taxAmount; // Integer total
 
-        const docNumber = `VTA-${String(i + 1).padStart(5, '0')}`;
+        const docNumber = `VTA-${String(i + 1).padStart(5, "0")}`;
 
         // Create SALE transaction
         const saleTx = transactionRepository.create({
@@ -573,7 +665,9 @@ async function seed() {
           createdAt,
         } as any);
 
-        const savedSale = await transactionRepository.save(saleTx);
+        const savedSale = (await transactionRepository.save(
+          saleTx as any,
+        )) as Transaction;
 
         // Create payment terms (2 términos: 50% a 30 días, 50% a 60 días)
         const term1DueDate = new Date(createdAt);
@@ -591,8 +685,13 @@ async function seed() {
           dueDate: term1DueDate,
           amount: halfAmount,
           status: DebtStatus.PENDING,
-          paymentMethod: (i % 2 === 0 ? PaymentMethod.CHECK : PaymentMethod.TRANSFER) as PaymentMethod,
-          referenceNumber: i % 2 === 0 ? `CHK-${String(i + 1000).padStart(6, '0')}` : undefined,
+          paymentMethod: (i % 2 === 0
+            ? PaymentMethod.CHECK
+            : PaymentMethod.TRANSFER) as PaymentMethod,
+          referenceNumber:
+            i % 2 === 0
+              ? `CHK-${String(i + 1000).padStart(6, "0")}`
+              : undefined,
         } as any);
         await debtCommitmentRepository.save(dc1);
 
@@ -602,8 +701,13 @@ async function seed() {
           dueDate: term2DueDate,
           amount: remainingAmount,
           status: DebtStatus.PENDING,
-          paymentMethod: (i % 2 === 0 ? PaymentMethod.TRANSFER : PaymentMethod.CHECK) as PaymentMethod,
-          referenceNumber: i % 2 === 1 ? `CHK-${String(i + 2000).padStart(6, '0')}` : undefined,
+          paymentMethod: (i % 2 === 0
+            ? PaymentMethod.TRANSFER
+            : PaymentMethod.CHECK) as PaymentMethod,
+          referenceNumber:
+            i % 2 === 1
+              ? `CHK-${String(i + 2000).padStart(6, "0")}`
+              : undefined,
         } as any);
         await debtCommitmentRepository.save(dc2);
 
@@ -649,18 +753,27 @@ async function seed() {
         await ledgerRepository.save(ledgerEntries);
       }
 
-      console.log(`✅ Created ${totalSalesCreate} seeded SALE transactions (ventas confirmadas con DebtCommitments)`);
+      console.log(
+        `✅ Created ${totalSalesCreate} seeded SALE transactions (ventas confirmadas con DebtCommitments)`,
+      );
     }
+
+    const sellers = await sellerRepository.find({ relations: ["user"] });
+    const ledgerRepository = dataSource.getRepository(Ledger);
 
     // ===== CREATE RECEIVED PAYMENTS (CUSTOMER_PAYMENT transactions) =====
     if (sellers.length > 0 && customers.length > 0) {
-      const paymentMethods = [PaymentMethod.CASH, PaymentMethod.CHECK, PaymentMethod.TRANSFER];
+      const paymentMethods = [
+        PaymentMethod.CASH,
+        PaymentMethod.CHECK,
+        PaymentMethod.TRANSFER,
+      ];
       let totalPaymentsCreated = 0;
 
       // Get first 15 sales (to create payments for some of them)
       const salesToPayFor = await transactionRepository.find({
         where: { type: TransactionType.SALE },
-        relations: ['customer'],
+        relations: ["customer"],
         take: 15,
       });
 
@@ -675,14 +788,15 @@ async function seed() {
 
         for (let p = 0; p < paymentCount && remainingDebt > 0; p++) {
           const paymentMethod = paymentMethods[p % paymentMethods.length];
-          const paymentAmount = p === paymentCount - 1 
-            ? remainingDebt 
-            : Math.round(remainingDebt / 2);
-          
+          const paymentAmount =
+            p === paymentCount - 1
+              ? remainingDebt
+              : Math.round(remainingDebt / 2);
+
           const paymentDate = new Date(sale.createdAt!);
           paymentDate.setDate(paymentDate.getDate() + (15 + p * 20)); // Stagger payments
 
-          const paymentDocNumber = `PGO-${String(totalPaymentsCreated + 1).padStart(5, '0')}`;
+          const paymentDocNumber = `PGO-${String(totalPaymentsCreated + 1).padStart(5, "0")}`;
 
           // Create CUSTOMER_PAYMENT transaction
           const paymentTx = transactionRepository.create({
@@ -696,8 +810,14 @@ async function seed() {
             amount: paymentAmount,
             paymentMethod: paymentMethod as PaymentMethod,
             metadata: {
-              bank: paymentMethod === PaymentMethod.TRANSFER ? 'Banco Estado' : undefined,
-              checkNumber: paymentMethod === PaymentMethod.CHECK ? `CHK-${String(totalPaymentsCreated + 5000).padStart(6, '0')}` : undefined,
+              bank:
+                paymentMethod === PaymentMethod.TRANSFER
+                  ? "Banco Estado"
+                  : undefined,
+              checkNumber:
+                paymentMethod === PaymentMethod.CHECK
+                  ? `CHK-${String(totalPaymentsCreated + 5000).padStart(6, "0")}`
+                  : undefined,
               relatedSaleDocument: sale.documentNumber,
               notes: `Pago de ${paymentDocNumber} para ${sale.documentNumber}`,
             },
@@ -705,7 +825,9 @@ async function seed() {
             createdAt: paymentDate,
           } as any);
 
-          const savedPayment = await transactionRepository.save(paymentTx);
+          const savedPayment = (await transactionRepository.save(
+            paymentTx as any,
+          )) as Transaction;
 
           // ===== CREATE LEDGER ENTRIES for PAYMENT =====
           const paymentLedgerEntries = [];
@@ -738,10 +860,11 @@ async function seed() {
 
           // Update DebtCommitment status to PAID if full payment
           if (paymentAmount >= remainingDebt) {
-            const debtCommitmentRepository = dataSource.getRepository(DebtCommitment);
+            const debtCommitmentRepository =
+              dataSource.getRepository(DebtCommitment);
             await debtCommitmentRepository.update(
               { transactionId: sale.id, status: DebtStatus.PENDING },
-              { status: DebtStatus.PAID }
+              { status: DebtStatus.PAID },
             );
           }
 
@@ -750,7 +873,9 @@ async function seed() {
         }
       }
 
-      console.log(`✅ Created ${totalPaymentsCreated} seeded CUSTOMER_PAYMENT transactions (pagos recibidos)`);
+      console.log(
+        `✅ Created ${totalPaymentsCreated} seeded CUSTOMER_PAYMENT transactions (pagos recibidos)`,
+      );
     }
 
     // Create QUOTATION transactions (notas de venta sin factura)
@@ -758,10 +883,12 @@ async function seed() {
       const transactionRepo = dataSource.getRepository(Transaction);
       const debtCommitmentRepo = dataSource.getRepository(DebtCommitment);
       const ledgerRepo = dataSource.getRepository(Ledger);
-      const quotationTransformationRepo = dataSource.getRepository(QuotationTransformation);
+      const quotationTransformationRepo = dataSource.getRepository(
+        QuotationTransformation,
+      );
 
       const existingQuotations = await transactionRepo.find({
-        where: { type: 'QUOTATION' as any },
+        where: { type: "QUOTATION" as any },
       });
 
       if (existingQuotations.length === 0) {
@@ -776,7 +903,7 @@ async function seed() {
           const taxAmount = baseAmount - netAmount;
 
           const quotation = transactionRepo.create({
-            documentNumber: `NV-${String(i + 1).padStart(6, '0')}`,
+            documentNumber: `NV-${String(i + 1).padStart(6, "0")}`,
             type: TransactionType.QUOTATION,
             status: TransactionStatus.PENDING,
             customerId: customer.id,
@@ -802,15 +929,17 @@ async function seed() {
         }
 
         await transactionRepo.save(quotations);
-        console.log(`✅ Created ${quotations.length} QUOTATION transactions (notas de venta)`);
+        console.log(
+          `✅ Created ${quotations.length} QUOTATION transactions (notas de venta)`,
+        );
 
         // Convert 3 quotations to SALE transactions
         const quotationsToConvert = quotations.slice(0, 3);
 
         for (let i = 0; i < quotationsToConvert.length; i++) {
           const quotation = quotationsToConvert[i];
-          const documentNumber = `VTA-${String(i + 1).padStart(6, '0')}`;
-          const invoiceFolio = `FAC-2026-${String(i + 1).padStart(4, '0')}`;
+          const documentNumber = `VTA-${String(i + 1).padStart(6, "0")}`;
+          const invoiceFolio = `FAC-2026-${String(i + 1).padStart(4, "0")}`;
 
           // Create sale transaction
           const sale = transactionRepo.create({
@@ -835,15 +964,19 @@ async function seed() {
             transactionId: savedSale.id,
             dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // +30 días
             amount: quotation.amount,
-            status: 'PENDING' as any,
+            status: "PENDING" as any,
             paymentMethod: PaymentMethod.TRANSFER,
           });
 
           await debtCommitmentRepo.save(commitment);
 
           // Create ledger entries
-          const netAmount = (quotation.metadata as any)?.netAmount || quotation.amount / (1 + VAT_RATE);
-          const taxAmount = (quotation.metadata as any)?.taxAmount || quotation.amount - netAmount;
+          const netAmount =
+            (quotation.metadata as any)?.netAmount ||
+            quotation.amount / (1 + VAT_RATE);
+          const taxAmount =
+            (quotation.metadata as any)?.taxAmount ||
+            quotation.amount - netAmount;
 
           const ledgerEntries = [
             // Credit: Sales
@@ -878,9 +1011,12 @@ async function seed() {
 
           // Update customer balance
           const customerRepository = dataSource.getRepository(Customer);
-          const updatedCustomer = await customerRepository.findOne({ where: { id: quotation.customerId } });
+          const updatedCustomer = await customerRepository.findOne({
+            where: { id: quotation.customerId },
+          });
           if (updatedCustomer) {
-            updatedCustomer.currentBalance = (updatedCustomer.currentBalance ?? 0) + quotation.amount;
+            updatedCustomer.currentBalance =
+              (updatedCustomer.currentBalance ?? 0) + quotation.amount;
             await customerRepository.save(updatedCustomer);
           }
 
@@ -899,21 +1035,25 @@ async function seed() {
           });
         }
 
-        console.log(`✅ Converted ${quotationsToConvert.length} quotations to SALE transactions`);
+        console.log(
+          `✅ Converted ${quotationsToConvert.length} quotations to SALE transactions`,
+        );
       } else {
-        console.log(`⚠️  QUOTATION transactions already exist (${existingQuotations.length} quotations), skipping creation`);
+        console.log(
+          `⚠️  QUOTATION transactions already exist (${existingQuotations.length} quotations), skipping creation`,
+        );
       }
     }
 
-    console.log('🎉 Seed completed successfully!');
+    console.log("🎉 Seed completed successfully!");
   } catch (error) {
-    console.error('❌ Error during seed:', error);
+    console.error("❌ Error during seed:", error);
     throw error;
   } finally {
     // Close database connection
     if (dataSource.isInitialized) {
       await dataSource.destroy();
-      console.log('✅ Database connection closed');
+      console.log("✅ Database connection closed");
     }
   }
 }
@@ -921,10 +1061,10 @@ async function seed() {
 // Run seed
 seed()
   .then(() => {
-    console.log('✨ Seed script finished');
+    console.log("✨ Seed script finished");
     process.exit(0);
   })
   .catch((error) => {
-    console.error('💥 Seed script failed:', error);
+    console.error("💥 Seed script failed:", error);
     process.exit(1);
   });

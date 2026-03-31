@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Header } from '@/shared/components/Header';
 import { SuccessModal } from '@/shared/components/SuccessModal';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, DollarSign, User } from 'lucide-react';
@@ -37,8 +36,6 @@ export default function CobranzaPage() {
 
   return (
     <>
-      <Header title="Cobranza" showBack={false} />
-
       <main className="p-6 pb-32">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Info */}

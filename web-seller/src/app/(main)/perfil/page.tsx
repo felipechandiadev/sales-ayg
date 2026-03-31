@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Header } from '@/shared/components/Header';
 import { useSession, signOut } from 'next-auth/react';
 import { User, Mail, Phone, LogOut, Settings } from 'lucide-react';
 
@@ -14,8 +13,6 @@ export default function PerfilPage() {
 
   return (
     <>
-      <Header title="Mi Perfil" showBack={false} />
-
       <main className="p-6 space-y-8 pb-32">
         {/* Avatar Section */}
         <section className="text-center space-y-4">

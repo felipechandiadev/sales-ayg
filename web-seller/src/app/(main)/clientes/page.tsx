@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Header } from '@/shared/components/Header';
 import { ClientesList } from '@/features/clientes/components/ClientesList';
 import { Plus, Users, TrendingUp } from 'lucide-react';
 import { CLIENTES_MOCK } from '@/lib/mocks/clientes.mock';
@@ -18,8 +17,6 @@ export default function ClientesPage() {
 
   return (
     <>
-      <Header title="Clientes" showBack={false} />
-
       <main className="p-6 space-y-8 pb-32">
         {/* Header Section */}
         <section className="space-y-4">

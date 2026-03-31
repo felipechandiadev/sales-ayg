@@ -95,19 +95,21 @@ self.addEventListener('fetch', (event) => {
         .match(request)
         .then((response) => {
           if (response) {
-            // Actualizar caché en background
+            // Actualizar caché en background sin consumirme el body principal
             fetch(request).then((freshResponse) => {
+              const cacheResponse = freshResponse.clone();
               caches.open(ASSETS_CACHE).then((cache) => {
-                cache.put(request, freshResponse);
+                cache.put(request, cacheResponse);
               });
             });
             return response;
           }
-          return fetch(request).then((response) => {
+          return fetch(request).then((networkResponse) => {
+            const cacheResponse = networkResponse.clone();
             caches.open(ASSETS_CACHE).then((cache) => {
-              cache.put(request, response.clone());
+              cache.put(request, cacheResponse);
             });
-            return response;
+            return networkResponse;
           });
         })
         .catch(() => new Response('Asset not available offline'))

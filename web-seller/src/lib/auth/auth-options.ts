@@ -26,21 +26,57 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: 'Credentials',
       credentials: {
-        email: { label: 'Email', type: 'email' },
+        userName: { label: 'Usuario (tipo seller)', type: 'text' },
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        // Mock: Accept any email with password 'demo'
-        if (credentials?.email && credentials?.password === 'demo') {
-          return {
-            id: '1',
-            email: credentials.email,
-            name: 'Andrés Yáñez G.',
-            image: null,
-            accessToken: 'mock-token-' + Date.now(),
-          };
+        console.log('[NextAuth] authorize credentials:', credentials);
+        if (!credentials?.userName || !credentials?.password) {
+          console.warn('[NextAuth] Missing username or password');
+          return null;
         }
-        return null;
+
+        const backendUrl = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+
+        try {
+          const response = await fetch(`${backendUrl}/auth/login`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              userName: credentials.userName,
+              pass: credentials.password,
+            }),
+          });
+
+          console.log('[NextAuth] backend login status:', response.status);
+
+          if (!response.ok) {
+            const text = await response.text();
+            console.warn('[NextAuth] backend login failed response:', response.status, text);
+            return null;
+          }
+
+          const data = await response.json();
+          console.log('[NextAuth] backend login response:', data);
+
+          if (!data.user || String(data.user.rol).toLowerCase() !== 'seller') {
+            console.warn('[NextAuth] user is not seller or no user in response', { rol: data.user?.rol });
+            return null;
+          }
+
+          return {
+            id: data.user.id,
+            name: data.user.userName || data.user.name || data.user.email,
+            email: data.user.mail || data.user.email,
+            role: data.user.rol,
+            accessToken: data.access_token || data.token,
+          };
+        } catch (error) {
+          console.error('Login failed:', error);
+          return null;
+        }
       },
     }),
   ],
@@ -65,4 +101,5 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt',
     maxAge: 24 * 60 * 60,
   },
+  secret: process.env.NEXTAUTH_SECRET || 'fallback-secret-please-change',
 };

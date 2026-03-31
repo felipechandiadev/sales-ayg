@@ -1,19 +1,35 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { User } from '../../user/domain/user.entity';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from "typeorm";
+import { User } from "../../user/domain/user.entity";
 
-@Entity('sellers')
+export enum CommissionType {
+  SALES = "SALES",
+  COLLECTION = "COLLECTION",
+}
+
+@Entity("sellers")
 export class Seller {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id!: string;
 
-  @OneToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: false, onDelete: "CASCADE" })
   @JoinColumn()
   user!: User;
 
-  @Column('decimal', { precision: 5, scale: 2, default: 0 })
+  @Column("enum", { enum: CommissionType, default: CommissionType.SALES })
+  commissionType!: CommissionType;
+
+  @Column("decimal", { precision: 5, scale: 2, default: 0 })
   commissionPercentage!: number;
 
-  @Column('json', { nullable: true })
+  @Column("json", { nullable: true })
   commissionHistory?: Record<string, any>[];
 
   @CreateDateColumn()

@@ -1,13 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import { GetCustomerStatementService } from './get-customer-statement.service';
-import { ListAllTransactionsService } from './list-all-transactions.service';
-import { FindTransactionsByTypeService } from './find-transactions-by-type.service';
-import { GetTransactionByIdService } from './get-transaction-by-id.service';
-import { GetPendingDebtsService } from './get-pending-debts.service';
-import { GetPendingPaymentsSummaryService } from './get-pending-payments-summary.service';
-import { GetSalesSummaryService } from './get-sales-summary.service';
-import { GetSalespersonCashService } from './get-salesperson-cash.service';
-import { TransactionType } from '@shared/enums/transaction.enums';
+import { Injectable } from "@nestjs/common";
+import { GetCustomerStatementService } from "./get-customer-statement.service";
+import { ListAllTransactionsService } from "./list-all-transactions.service";
+import { FindTransactionsByTypeService } from "./find-transactions-by-type.service";
+import { GetTransactionByIdService } from "./get-transaction-by-id.service";
+import { GetPendingDebtsService } from "./get-pending-debts.service";
+import { GetPendingPaymentsSummaryService } from "./get-pending-payments-summary.service";
+import { GetSalesSummaryService } from "./get-sales-summary.service";
+import { GetSalespersonCashService } from "./get-salesperson-cash.service";
+import { TransactionType } from "@shared/enums/transaction.enums";
 
 /**
  * TransactionReadService - Delegator for all read operations on transactions
@@ -56,6 +56,9 @@ export class TransactionReadService {
   }
 
   async getPendingDebts(customerId?: string) {
+    if (!customerId) {
+      throw new Error("Customer ID is required to get pending debts");
+    }
     return this.getPendingDebtsService.execute(customerId);
   }
 

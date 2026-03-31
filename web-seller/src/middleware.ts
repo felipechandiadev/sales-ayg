@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
-const publicPaths = ['/login', '/api/auth'];
+const publicPaths = ['/login', '/api/auth', '/logo.svg', '/favicon.ico', '/manifest.json'];
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;

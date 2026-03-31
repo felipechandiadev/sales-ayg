@@ -126,6 +126,40 @@ These rules apply **ONLY** to Next.js frontend code:
 
 **All frontend web logic MUST live within `/web-admin`**
 
+---
+
+## Web Seller Next.js (`/web-seller`)
+
+### Scope
+
+These rules apply **ONLY** to the `web-seller` app:
+
+- ✅ **Applies to:** `/web-seller/src/` (frontend logic)
+- ❌ **Does NOT apply to:** `/backend` or `/web-admin` logic
+
+### Backend connection rules for web-seller
+
+- Todo el acceso a datos de negocio debe hacerse a través de **backend**.
+- No crear endpoints de negocio ni rutas de API en `web-seller` (`/app/api/*` está prohibido para lógica de negocio).
+- La comunicación debe usar:
+  - `server actions` (principal) o
+  - `hooks` + `services` (client state) dentro de `src/features/*`.
+- Los hooks pueden usar `fetch(`${process.env.NEXT_PUBLIC_API_URL}/...`)` o `BACKEND_API_URL`.
+- Autenticación debe resolverse en backend:
+  - `/api/auth/[...nextauth]` (NextAuth) usa el backend para validar credenciales y obtener token (no mocks permanentes).
+  - `NEXTAUTH_URL`, `NEXTAUTH_SECRET` y `BACKEND_API_URL` deben estar configuradas en `.env`.
+- No almacenar credenciales en el frontend. El flujo debe ser:
+  - `LoginForm` -> signIn('credentials') -> backend auth -> token JWT/session.
+  - `server action` y `hook` en `web-seller` consumen el token desde el backend (o NextAuth session) para llamadas a APIs.
+
+### Environment variables for web-seller
+
+- `.env.example` y `.env.local` deben incluir:
+  - `NEXT_PUBLIC_API_URL` (URL pública del backend)
+  - `BACKEND_API_URL` (URL backend para servicios internos)
+  - `NEXTAUTH_URL` (URL app seller `/login`)
+  - `NEXTAUTH_SECRET` (secreto para NextAuth)
+
 ### Architecture: Feature-First + Clean Architecture + App Router
 
 The application follows **Feature-First Organization** with **Clean Architecture** adapted to Next.js App Router.
