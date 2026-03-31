@@ -78,7 +78,7 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
                 {/* Active indicator background */}
                 {isActive && (
                   <div
-                    className={`absolute -inset-3 bg-gradient-to-b ${tab.color} rounded-2xl opacity-10 blur-lg animate-pulse`}
+                    className={`absolute -inset-3 bg-gradient-to-b ${tab.color} rounded-2xl opacity-10 blur-lg`}
                   ></div>
                 )}
 

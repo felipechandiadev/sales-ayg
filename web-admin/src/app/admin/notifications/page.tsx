@@ -27,16 +27,20 @@ export default function NotificationsPage() {
   useEffect(() => {
     const loadNotifications = async () => {
       try {
-        if (!session?.user) return;
+        const token = (session?.user as any)?.accessToken;
+        if (!session?.user || !token) return;
 
         // Fetch notificaciones del backend
-        const response = await notificationsService.getNotifications({
-          page: 1,
-          limit: 50,
-        });
+        const response = await notificationsService.getNotifications(
+          {
+            page: 1,
+            limit: 50,
+          },
+          token
+        );
 
-        if (response?.data) {
-          setNotifications(response.data);
+        if (response?.notifications) {
+          setNotifications(response.notifications);
         }
       } catch (err) {
         console.error('Error loading notifications:', err);
@@ -49,7 +53,12 @@ export default function NotificationsPage() {
   // Manejar eliminación de notificación
   const handleDelete = async (id: string) => {
     try {
-      await notificationsService.deleteNotification(id);
+      const token = (session?.user as any)?.accessToken;
+      if (!token) {
+        throw new Error('No access token available for delete notification');
+      }
+
+      await notificationsService.deleteNotification(id, token);
       setNotifications(notifications.filter((n) => n.id !== id));
     } catch (err) {
       console.error('Error deleting notification:', err);

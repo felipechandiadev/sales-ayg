@@ -1,17 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PRODUCTOS_MOCK } from '@/lib/mocks/productos.mock';
-import { CLIENTES_MOCK } from '@/lib/mocks/clientes.mock';
+import { useSession } from 'next-auth/react';
+import { useClientes } from '@/features/clientes/hooks/useClientes';
+import { useProductos } from '@/features/productos/hooks/useProductos';
+import { useCreateNotaVenta } from '@/features/nueva-venta/hooks/useCreateNotaVenta';
 import { VentaWizardState } from '@/app/(main)/nueva-venta/page';
-import { MessageCircle, ChevronRight } from 'lucide-react';
+import { ChevronLeft, AlertCircle, Loader2 } from 'lucide-react';
 
 interface Step3Props {
   venta: VentaWizardState;
   onNotasChange: (notas: string) => void;
-  onSubmit: () => void;
+  onSubmit: (notaVentaId: string) => void;
   onPrev: () => void;
 }
+
+const VAT_RATE = 0.19; // IVA 19%
 
 export function Step3Review({
   venta,
@@ -19,115 +23,187 @@ export function Step3Review({
   onSubmit,
   onPrev,
 }: Step3Props) {
-  const [submitting, setSubmitting] = useState(false);
+  const { data: session } = useSession();
+  const { data: clientes } = useClientes();
+  const { data: productos } = useProductos();
+  const { mutate: createNotaVenta, isPending, error } = useCreateNotaVenta();
+  const [localNotas, setLocalNotas] = useState(venta.notas || '');
 
-  const cliente = CLIENTES_MOCK.find(c => c.id === venta.clienteId);
-  const total = venta.productos.reduce(
-    (sum, p) => sum + p.cantidad * p.precioUnitario,
-    0
-  );
+  const cliente = clientes.find(c => c.id === venta.clienteId);
 
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    await onSubmit();
+  // Calcular totales
+  const netAmount = venta.productos.reduce((sum, item) => {
+    return sum + item.cantidad * item.precioUnitario;
+  }, 0);
+
+  const taxAmount = Math.round(netAmount * VAT_RATE);
+  const totalAmount = netAmount + taxAmount;
+
+  // Mapear productos con nombres
+  const productosConNombre = venta.productos.map(item => {
+    const producto = productos.find(p => p.id === item.productoId);
+    return {
+      ...item,
+      productName: producto?.name || 'Producto desconocido',
+      unit: producto?.unit?.name || 'unidad',
+    };
+  });
+
+  const handleConfirm = async () => {
+    if (!session?.user?.id) {
+      console.error('No hay usuario autenticado');
+      return;
+    }
+
+    if (productosConNombre.length === 0) {
+      console.error('No hay productos en la nota de venta');
+      return;
+    }
+
+    onNotasChange(localNotas);
+
+    createNotaVenta(
+      {
+        customerId: venta.clienteId!,
+        productos: productosConNombre.map(item => ({
+          productoId: item.productoId,
+          productName: item.productName,
+          cantidad: item.cantidad,
+          precioUnitario: item.precioUnitario,
+        })),
+        notas: localNotas || undefined,
+      },
+      {
+        onSuccess: result => {
+          console.log('[Step3Review] Nota de venta creada:', result.documentNumber);
+          onSubmit(result.id);
+        },
+        onError: err => {
+          console.error('[Step3Review] Error:', err);
+        },
+      }
+    );
   };
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div>
-        <h2 className="text-2xl font-black text-slate-900 mb-2">Revisa tu Venta</h2>
+        <h2 className="text-2xl font-black text-slate-900 mb-1">
+          Confirma Nota de Venta
+        </h2>
         <p className="text-slate-600 font-bold text-sm">
-          Confirma los detalles antes de enviar
+          Revisa los detalles antes de enviar
         </p>
       </div>
 
-      {/* Cliente */}
-      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6">
-        <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">
-          Cliente
-        </p>
-        <h3 className="text-2xl font-black text-slate-900 mb-2">
-          {cliente?.nombre}
-        </h3>
-        <p className="text-sm text-slate-600 font-bold">
-          Deuda: ${cliente?.deuda.toLocaleString('es-AR')} • Crédito: ${((cliente?.credito || 0) / 1000).toFixed(1)}k
-        </p>
+      {/* Cliente Section */}
+      <div className="bg-blue-50 border-2 border-blue-300 rounded-3xl p-5">
+        <p className="text-xs font-bold text-slate-600 mb-2 uppercase">Cliente</p>
+        <h3 className="text-lg font-black text-slate-900">{cliente?.nombre}</h3>
+        <p className="text-sm text-slate-600 mt-1">{cliente?.email}</p>
+        <p className="text-sm text-slate-600">{cliente?.telefono}</p>
       </div>
 
-      {/* Products */}
+      {/* Productos Section */}
       <div className="space-y-3">
-        <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-          Productos ({venta.productos.length})
-        </p>
-        {venta.productos.map(ventaItem => {
-          const producto = PRODUCTOS_MOCK.find(p => p.id === ventaItem.productoId);
+        <p className="text-xs font-bold text-slate-600 uppercase">Productos</p>
+        {productosConNombre.map(item => {
+          const subtotal = item.cantidad * item.precioUnitario;
           return (
             <div
-              key={ventaItem.productoId}
-              className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between"
+              key={item.productoId}
+              className="bg-white border border-slate-200 rounded-2xl p-4"
             >
-              <div className="flex-1">
-                <p className="font-black text-slate-900 mb-1">
-                  {producto?.nombre}
-                </p>
-                <p className="text-xs text-slate-600 font-bold">
-                  {ventaItem.cantidad} × ${ventaItem.precioUnitario.toLocaleString('es-AR')}
+              <div className="flex justify-between items-start mb-2">
+                <h4 className="font-black text-slate-900">{item.productName}</h4>
+                <p className="text-sm font-bold text-slate-600">
+                  ${subtotal.toLocaleString('es-CL')}
                 </p>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-slate-600 font-bold">Sub Total</p>
-                <p className="text-lg font-black text-blue-600">
-                  ${(ventaItem.cantidad * ventaItem.precioUnitario).toLocaleString('es-AR')}
-                </p>
+              <div className="flex items-center gap-6 text-sm text-slate-600">
+                <span>{item.cantidad} x {item.unit}</span>
+                <span className="font-bold">
+                  ${item.precioUnitario.toLocaleString('es-CL')} c/u
+                </span>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Notas */}
-      <div>
-        <label className="text-xs font-bold text-slate-600 uppercase tracking-widest block mb-2 px-1">
-          Notas (opcional)
+      {/* Notas Section */}
+      <div className="space-y-2">
+        <label className="text-xs font-bold text-slate-600 uppercase">
+          Notas (Opcional)
         </label>
-        <div className="relative">
-          <MessageCircle className="absolute left-4 top-4 w-5 h-5 text-slate-300 pointer-events-none" />
-          <textarea
-            value={venta.notas || ''}
-            onChange={e => onNotasChange(e.target.value)}
-            placeholder="Condiciones especiales, referencias..."
-            className="w-full bg-slate-50 border border-slate-200 p-4 pl-12 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm resize-none"
-            rows={3}
-          />
+        <textarea
+          value={localNotas}
+          onChange={e => setLocalNotas(e.target.value)}
+          placeholder="Agrega notas sobre esta nota de venta..."
+          className="w-full rounded-2xl border border-slate-200 p-4 text-sm font-bold text-slate-900 placeholder-slate-400 resize-none h-24 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Totals Section */}
+      <div className="bg-slate-50 rounded-3xl p-5 space-y-3">
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-bold text-slate-600">Subtotal</span>
+          <span className="text-lg font-black text-slate-900">
+            ${netAmount.toLocaleString('es-CL')}
+          </span>
+        </div>
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-bold text-slate-600">IVA (19%)</span>
+          <span className="text-lg font-black text-slate-900">
+            ${taxAmount.toLocaleString('es-CL')}
+          </span>
+        </div>
+        <div className="h-px bg-slate-200" />
+        <div className="flex justify-between items-center">
+          <span className="text-sm font-bold text-slate-900">TOTAL</span>
+          <span className="text-2xl font-black text-blue-600">
+            ${totalAmount.toLocaleString('es-CL')}
+          </span>
         </div>
       </div>
 
-      {/* Total */}
-      <div className="bg-blue-50 border-2 border-blue-300 rounded-3xl p-6">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">
-            Total de Venta
-          </p>
-          <p className="text-4xl font-black text-blue-600">
-            ${total.toLocaleString('es-AR')}
-          </p>
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-50 rounded-2xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold text-red-900">Error al crear nota</p>
+            <p className="text-xs text-red-700 mt-1">
+              {error instanceof Error ? error.message : 'Error desconocido'}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Buttons */}
-      <div className="flex gap-3 fixed bottom-24 left-6 right-6 max-w-md">
+      {/* Action Buttons */}
+      <div className="flex gap-3 pt-4">
         <button
           onClick={onPrev}
-          className="flex-1 bg-white border-2 border-slate-200 text-slate-900 p-4 rounded-[1.5rem] font-black uppercase tracking-widest"
+          disabled={isPending}
+          className="flex-1 bg-white border-2 border-slate-200 text-slate-900 font-black rounded-3xl py-4 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          Atrás
+          <ChevronLeft className="w-5 h-5" />
+          Volver
         </button>
         <button
-          onClick={handleSubmit}
-          disabled={submitting}
-          className="flex-1 bg-blue-600 text-white p-4 rounded-[1.5rem] font-black uppercase tracking-widest shadow-lg disabled:opacity-50 active:scale-95 transition-all flex items-center justify-center gap-2"
+          onClick={handleConfirm}
+          disabled={isPending || venta.productos.length === 0}
+          className="flex-1 bg-blue-600 text-white font-black rounded-3xl py-4 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          {submitting ? 'Enviando...' : 'Confirmar Venta'} <ChevronRight className="w-4 h-4" />
+          {isPending ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              Creando...
+            </>
+          ) : (
+            'Confirma nota de venta'
+          )}
         </button>
       </div>
     </div>

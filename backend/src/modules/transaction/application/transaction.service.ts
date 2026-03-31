@@ -186,10 +186,11 @@ export class TransactionService {
     /**
      * Get sales summary aggregated by date
      * @param byDate Date from which to include sales
+     * @param userId Optional salesperson filter
      * @returns Promise with array of {date, total} objects
      */
-    async getSalesSummary(byDate: Date) {
-        return this.read.getSalesSummary(byDate);
+    async getSalesSummary(byDate: Date, userId?: string) {
+        return this.read.getSalesSummary(byDate, userId);
     }
 
     /**

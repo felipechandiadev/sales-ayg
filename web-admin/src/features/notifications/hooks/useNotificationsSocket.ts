@@ -9,6 +9,7 @@ import type {
   WebSocketUnreadCountPayload,
   NotificationsState,
 } from '../types/notification.types';
+import { NotificationType } from '../types/notification.types';
 
 const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
 const SOCKET_NAMESPACE = '/notifications';
@@ -29,11 +30,90 @@ export function useNotificationsSocket() {
     error: null,
   });
 
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioAllowedRef = useRef(false);
+
+  const ensureAudioContext = async (): Promise<AudioContext | null> => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) {
+        return null;
+      }
+
+      if (!audioContextRef.current) {
+        audioContextRef.current = new AudioContext();
+      }
+
+      if (audioContextRef.current.state === 'suspended') {
+        await audioContextRef.current.resume();
+      }
+
+      audioAllowedRef.current = true;
+      return audioContextRef.current;
+    } catch (error) {
+      console.warn('[Notifications WebSocket] Audio context not allowed yet', error);
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    const resumeAudioOnGesture = async () => {
+      await ensureAudioContext();
+    };
+
+    window.addEventListener('click', resumeAudioOnGesture, { once: true, passive: true });
+    window.addEventListener('keydown', resumeAudioOnGesture, { once: true, passive: true });
+
+    return () => {
+      window.removeEventListener('click', resumeAudioOnGesture);
+      window.removeEventListener('keydown', resumeAudioOnGesture);
+    };
+  }, []);
+
+  const playNotificationSound = async () => {
+    if (!audioAllowedRef.current) {
+      await ensureAudioContext();
+    }
+
+    if (!audioAllowedRef.current || !audioContextRef.current) {
+      return;
+    }
+
+    try {
+      const audioCtx = audioContextRef.current;
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.13, audioCtx.currentTime + 0.02);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.22);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.22);
+
+      oscillator.onended = () => {
+        gainNode.disconnect();
+        oscillator.disconnect();
+      };
+    } catch (error) {
+      console.warn('[Notifications WebSocket] Sound playback failed', error);
+    }
+  };
+
   /**
    * Conectar al WebSocket
    */
   const connect = useCallback(() => {
-    if (!session?.user) return;
+    const accessToken = (session?.user as any)?.accessToken;
+    if (!session?.user || !accessToken) {
+      console.warn('[Notifications WebSocket] Session does not have accessToken yet', session?.user);
+      return;
+    }
 
     // Evitar múltiples conexiones
     if (socketRef.current?.connected) {
@@ -43,8 +123,9 @@ export function useNotificationsSocket() {
     try {
       socketRef.current = io(SOCKET_URL + SOCKET_NAMESPACE, {
         auth: {
-          token: (session as any)?.accessToken || '',
+          token: accessToken,
         },
+        transports: ['websocket'],
         reconnection: true,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
@@ -68,6 +149,11 @@ export function useNotificationsSocket() {
        */
       socketRef.current.on('notification:new', (payload: WebSocketNotificationPayload) => {
         console.log('[Notifications WebSocket] New notification:', payload.notification);
+
+        if (payload.notification.type === NotificationType.SALE_ORDER_CREATED) {
+          playNotificationSound();
+        }
+
         setState((prev) => ({
           ...prev,
           notifications: [payload.notification, ...prev.notifications],
@@ -109,6 +195,32 @@ export function useNotificationsSocket() {
       /**
        * Evento: Error en WebSocket
        */
+      socketRef.current.on('connect_error', (error: any) => {
+        console.error('[Notifications WebSocket] connect_error:', error);
+        setState((prev) => ({
+          ...prev,
+          error: error?.message || 'Error de conexión con WebSocket',
+          isConnected: false,
+        }));
+      });
+
+      socketRef.current.on('reconnect_attempt', (attempt: number) => {
+        console.log('[Notifications WebSocket] Reconnect attempt', attempt);
+      });
+
+      socketRef.current.on('reconnect_failed', () => {
+        console.error('[Notifications WebSocket] Reconnect failed');
+        setState((prev) => ({
+          ...prev,
+          error: 'No se pudo reconectar al servidor de notificaciones',
+          isConnected: false,
+        }));
+      });
+
+      socketRef.current.on('reconnect_error', (error: any) => {
+        console.error('[Notifications WebSocket] Reconnect error:', error);
+      });
+
       socketRef.current.on('error', (error: any) => {
         console.error('[Notifications WebSocket] Error:', error);
         setState((prev) => ({
@@ -121,8 +233,8 @@ export function useNotificationsSocket() {
       /**
        * Evento: Desconexión
        */
-      socketRef.current.on('disconnect', () => {
-        console.log('[Notifications WebSocket] Disconnected');
+      socketRef.current.on('disconnect', (reason: string) => {
+        console.log('[Notifications WebSocket] Disconnected', reason);
         setState((prev) => ({
           ...prev,
           isConnected: false,
@@ -173,9 +285,12 @@ export function useNotificationsSocket() {
    * Actualizar notificaciones locales (desde React Query o fetch manual)
    */
   const setNotifications = useCallback((notifications: Notification[]) => {
+    const unreadCount = notifications.filter((notification) => !notification.isRead).length;
+
     setState((prev) => ({
       ...prev,
       notifications,
+      unreadCount,
     }));
   }, []);
 

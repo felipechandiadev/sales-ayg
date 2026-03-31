@@ -6,6 +6,7 @@ import { Ledger } from './domain/ledger.entity';
 import { QuotationTransformation } from './domain/quotation-transformation.entity';
 import { Customer } from '../customer/domain/customer.entity';
 import { Product } from '../product/domain/product.entity';
+import { User } from '../user/domain/user.entity';
 import { TransactionService } from './application/transaction.service';
 import { TransactionReadService } from './application/transaction-read.service';
 import { TransactionWriteService } from './application/transaction-write.service';
@@ -28,6 +29,7 @@ import { DebtCommitmentRepository } from './infrastructure/debt-commitment.repos
 import { LedgerRepository } from './infrastructure/ledger.repository';
 import { QuotationTransformationRepository } from './infrastructure/quotation-transformation.repository';
 import { TransactionController } from './presentation/transaction.controller';
+import { UserModule } from '../user/user.module';
 
 @Module({
     imports: [
@@ -38,7 +40,9 @@ import { TransactionController } from './presentation/transaction.controller';
             QuotationTransformation,
             Customer,
             Product,
+            User,
         ]),
+        UserModule,
     ],
     controllers: [TransactionController],
     providers: [

@@ -32,9 +32,11 @@ export class GetSalespersonCashService {
       const personName = t.user?.person ? `${t.user.person.firstName} ${t.user.person.lastName || ''}` : t.user?.userName || 'Unknown';
       return {
         id: t.id,
+        userId: t.userId,
         vendor: personName.trim(),
         amount: t.amount,
         date: DateTimeUtil.format(t.createdAt, 'dd/MM/yyyy'),
+        createdAt: t.createdAt.toISOString(),
         status: t.status,
       };
     });

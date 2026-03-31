@@ -20,7 +20,7 @@ import { MarkAllNotificationsReadService } from '../application/mark-all-notific
 import { DeleteNotificationService } from '../application/delete-notification.service';
 
 interface AuthenticatedRequest extends Request {
-  user?: { id: string };
+  user?: { userId: string };
 }
 
 @Controller('notifications')
@@ -42,18 +42,18 @@ export class NotificationController {
     @Query('page') page = 1,
     @Query('limit') limit = 10,
   ) {
-    return this.listNotificationsService.execute(req.user?.id || '', page, limit);
+    return this.listNotificationsService.execute(req.user?.userId || '', page, limit);
   }
 
   @Get('unread-count')
   async unreadCount(@Req() req: AuthenticatedRequest) {
-    const count = await this.getUnreadCountService.execute(req.user?.id || '');
+    const count = await this.getUnreadCountService.execute(req.user?.userId || '');
     return { unreadCount: count };
   }
 
   @Get('unread')
   async getUnread(@Req() req: AuthenticatedRequest) {
-    return this.listUnreadNotificationsService.execute(req.user?.id || '');
+    return this.listUnreadNotificationsService.execute(req.user?.userId || '');
   }
 
   @Get(':id')
@@ -70,7 +70,7 @@ export class NotificationController {
   @Post('mark-all-read')
   @HttpCode(200)
   async markAllAsRead(@Req() req: AuthenticatedRequest) {
-    await this.markAllNotificationsReadService.execute(req.user?.id || '');
+    await this.markAllNotificationsReadService.execute(req.user?.userId || '');
     return { message: 'All notifications marked as read' };
   }
 

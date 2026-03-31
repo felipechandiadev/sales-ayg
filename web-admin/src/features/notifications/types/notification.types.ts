@@ -62,11 +62,11 @@ export interface Notification {
  * Respuesta de lista de notificaciones
  */
 export interface NotificationsResponse {
-  data: Notification[];
+  notifications: Notification[];
   total: number;
   page: number;
   limit: number;
-  hasMore: boolean;
+  pages: number;
 }
 
 /**

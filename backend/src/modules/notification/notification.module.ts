@@ -10,6 +10,7 @@ import { NotifyTransactionConfirmedService } from './application/notify-transact
 import { NotifyPaymentApprovedService } from './application/notify-payment-approved.service';
 import { NotifyCustomerBlockedService } from './application/notify-customer-blocked.service';
 import { NotifyOrderShippedService } from './application/notify-order-shipped.service';
+import { NotifySaleOrderCreatedService } from './application/notify-sale-order-created.service';
 import { MarkNotificationReadService } from './application/mark-notification-read.service';
 import { MarkAllNotificationsReadService } from './application/mark-all-notifications-read.service';
 import { DeleteNotificationService } from './application/delete-notification.service';
@@ -21,6 +22,7 @@ import { NotificationRepository } from './infrastructure/notification.repository
 import { NotificationController } from './presentation/notification.controller';
 import { NotificationGateway } from './presentation/notification.gateway';
 import { TransactionConfirmedListener } from './application/listeners/transaction-confirmed.listener';
+import { SaleOrderCreatedListener } from './application/listeners/sale-order-created.listener';
 import { UserModule } from '../user/user.module';
 
 @Module({
@@ -28,7 +30,7 @@ import { UserModule } from '../user/user.module';
     TypeOrmModule.forFeature([Notification]),
     UserModule,
     JwtModule.register({
-      secret: process.env.JWT_SECRET || 'your-secret-key',
+      secret: process.env.JWT_SECRET || 'ayg-sales-jwt-secret-key-2026-super-secret',
       signOptions: { expiresIn: '24h' },
     }),
   ],
@@ -43,6 +45,7 @@ import { UserModule } from '../user/user.module';
     NotifyPaymentApprovedService,
     NotifyCustomerBlockedService,
     NotifyOrderShippedService,
+    NotifySaleOrderCreatedService,
     MarkNotificationReadService,
     MarkAllNotificationsReadService,
     DeleteNotificationService,
@@ -55,6 +58,7 @@ import { UserModule } from '../user/user.module';
     NotificationRepository,
     NotificationGateway,
     TransactionConfirmedListener,
+    SaleOrderCreatedListener,
   ],
   controllers: [NotificationController],
   exports: [
@@ -66,6 +70,7 @@ import { UserModule } from '../user/user.module';
     NotifyPaymentApprovedService,
     NotifyCustomerBlockedService,
     NotifyOrderShippedService,
+    NotifySaleOrderCreatedService,
     MarkNotificationReadService,
     MarkAllNotificationsReadService,
     DeleteNotificationService,

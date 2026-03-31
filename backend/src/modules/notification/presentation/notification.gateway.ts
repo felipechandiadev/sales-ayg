@@ -35,7 +35,7 @@ export class NotificationGateway
     private readonly notificationService: NotificationService,
   ) {}
 
-  handleConnection(@ConnectedSocket() client: Socket) {
+  async handleConnection(@ConnectedSocket() client: Socket) {
     try {
       const token = client.handshake.auth.token;
       
@@ -45,8 +45,14 @@ export class NotificationGateway
         return;
       }
 
-      const decoded = this.jwtService.verify(token);
-      const userId = decoded.id;
+      const decoded = this.jwtService.verify(token) as any;
+      const userId = decoded.id || decoded.sub;
+
+      if (!userId) {
+        this.logger.warn(`[WebSocket] Connection auth failed: missing user id in token for ${client.id}`);
+        client.disconnect();
+        return;
+      }
 
       if (!this.userSockets.has(userId)) {
         this.userSockets.set(userId, []);
@@ -58,6 +64,8 @@ export class NotificationGateway
 
       client.join(`user:${userId}`);
       this.logger.log(`[WebSocket] User ${userId} connected via ${client.id}`);
+
+      await this.broadcastNotificationCount(userId);
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
       this.logger.error(`[WebSocket] Connection auth failed: ${errorMsg}`);
@@ -87,8 +95,14 @@ export class NotificationGateway
         type: notification.type,
         title: notification.title,
         message: notification.message,
+        action: notification.action,
         priority: notification.priority,
+        isRead: notification.isRead ?? false,
+        readAt: notification.readAt ?? null,
+        channels: notification.channels ?? { web: true, mobile: false, email: false },
         createdAt: notification.createdAt,
+        updatedAt: notification.updatedAt,
+        metadata: notification.metadata ?? {},
       },
     });
   }
@@ -106,8 +120,8 @@ export class NotificationGateway
   ) {
     try {
       const token = client.handshake.auth.token;
-      const decoded = this.jwtService.verify(token);
-      const userId = decoded.id;
+      const decoded = this.jwtService.verify(token) as any;
+      const userId = decoded.id || decoded.sub;
 
       const result = await this.notificationService.listNotifications(
         userId,
@@ -128,8 +142,8 @@ export class NotificationGateway
   ) {
     try {
       const token = client.handshake.auth.token;
-      const decoded = this.jwtService.verify(token);
-      const userId = decoded.id;
+      const decoded = this.jwtService.verify(token) as any;
+      const userId = decoded.id || decoded.sub;
 
       await this.notificationService.markAsRead(data.notificationId);
       await this.broadcastNotificationCount(userId);
@@ -146,8 +160,8 @@ export class NotificationGateway
   async onMarkAllAsRead(@ConnectedSocket() client: Socket) {
     try {
       const token = client.handshake.auth.token;
-      const decoded = this.jwtService.verify(token);
-      const userId = decoded.id;
+      const decoded = this.jwtService.verify(token) as any;
+      const userId = decoded.id || decoded.sub;
 
       await this.notificationService.markAllAsRead(userId);
       await this.broadcastNotificationCount(userId);

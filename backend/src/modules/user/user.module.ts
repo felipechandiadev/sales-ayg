@@ -8,6 +8,7 @@ import { ListUsersService } from './application/list-users.service';
 import { GetUserByIdService } from './application/get-user-by-id.service';
 import { DeleteUserService } from './application/delete-user.service';
 import { UserController } from './presentation/user.controller';
+import { UserRepository } from './infrastructure/user.repository';
 import { SellerModule } from '../seller/seller.module';
 
 /**
@@ -27,6 +28,7 @@ import { SellerModule } from '../seller/seller.module';
   imports: [TypeOrmModule.forFeature([User, Person]), SellerModule],
   controllers: [UserController],
   providers: [
+    UserRepository,
     CreateUserService,
     UpdateUserService,
     ListUsersService,
@@ -34,6 +36,7 @@ import { SellerModule } from '../seller/seller.module';
     DeleteUserService,
   ],
   exports: [
+    UserRepository,
     CreateUserService,
     UpdateUserService,
     ListUsersService,

@@ -1,0 +1,59 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { getProductosAction, getProductoImageAction } from '../actions/productos.actions';
+import { Producto } from '../types/producto.types';
+
+export function useProductos() {
+  const result = useQuery<Producto[], Error>({
+    queryKey: ['productos'],
+    queryFn: async () => {
+      console.log('[useProductos.queryFn] Calling server action to fetch productos');
+      try {
+        const productos = await getProductosAction();
+        console.log('[useProductos.queryFn] Successfully fetched productos:', productos.length);
+        return productos;
+      } catch (error: any) {
+        console.error('[useProductos.queryFn] Error:', error.message);
+        throw error;
+      }
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    retry: 1,
+    retryDelay: 1000,
+  });
+
+  if (result.isError) {
+    console.error('[useProductos] Query failed:', result.error?.message);
+  }
+
+  return {
+    ...result,
+    data: result.data ?? [],
+  };
+}
+
+export function useProductoImage(productoId: string) {
+  const result = useQuery<string | null, Error>({
+    queryKey: ['productoImage', productoId],
+    queryFn: async () => {
+      console.log('[useProductoImage.queryFn] Fetching image for product:', productoId);
+      try {
+        const imageUrl = await getProductoImageAction(productoId);
+        console.log('[useProductoImage.queryFn] Image URL:', imageUrl);
+        return imageUrl;
+      } catch (error: any) {
+        console.warn('[useProductoImage.queryFn] Error:', error.message);
+        return null;
+      }
+    },
+    staleTime: 1000 * 60 * 30, // 30 minutes
+    retry: 0, // Don't retry if image fails
+    enabled: !!productoId,
+  });
+
+  return {
+    ...result,
+    data: result.data ?? null,
+  };
+}

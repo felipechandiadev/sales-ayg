@@ -27,14 +27,16 @@ export function NotificationBell({
     <div className="relative">
       {/* Bell Button */}
       <button
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        onClick={() => {
+          if (!isConnected) return;
+          setIsDropdownOpen(!isDropdownOpen);
+        }}
         className={`
           relative p-2 rounded-full transition-all
-          ${isDropdownOpen ? 'bg-primary/10 text-primary' : 'hover:bg-neutral/50 text-foreground'}
-          ${!isConnected && 'opacity-50 cursor-not-allowed'}
+          ${isDropdownOpen ? 'bg-primary/10 text-primary' : 'bg-background hover:bg-neutral/50 text-foreground'}
+          ${!isConnected ? 'opacity-80 bg-neutral/100 text-muted-foreground border border-border' : 'border border-transparent'}
         `}
         title={isConnected ? 'Notificaciones' : 'Desconectado'}
-        disabled={!isConnected}
       >
         {/* Bell Icon */}
         <svg

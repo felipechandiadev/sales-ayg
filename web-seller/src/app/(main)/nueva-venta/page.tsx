@@ -40,9 +40,11 @@ export default function NuevaVentaPage() {
     }
   };
 
-  const handleSubmitVenta = async () => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
+  const handleSubmitVenta = async (notaVentaId: string) => {
+    // Note has been successfully created by Step3Review
+    console.log('[NuevaVentaPage] Nota de venta creada:', notaVentaId);
+    // Simulate a small delay before showing success
+    await new Promise(resolve => setTimeout(resolve, 500));
     setShowSuccess(true);
   };
 

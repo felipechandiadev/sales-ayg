@@ -204,11 +204,12 @@ export class TransactionController {
     /**
      * GET /transactions/sales-summary
      * Ventas por día desde la fecha indicada (query param `from`).
+     * Optional query param `userId` to filter by vendedor
      */
     @Get('sales-summary')
-    async salesSummary(@Query('from') from: string) {
+    async salesSummary(@Query('from') from: string, @Query('userId') userId?: string) {
         const date = from ? new Date(from) : new Date();
-        const data = await this.transactionService.getSalesSummary(date);
+        const data = await this.transactionService.getSalesSummary(date, userId);
         return { data, timestamp: new Date().toISOString() };
     }
 

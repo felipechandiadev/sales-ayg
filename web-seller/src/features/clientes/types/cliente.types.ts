@@ -9,4 +9,9 @@ export interface Cliente {
     email: string;
     direccion: string;
   };
+  paymentTermsDays?: number;
+  assignedSellerId?: string | null;
+  documentNumber?: string;
+  region?: string;
+  commune?: string;
 }

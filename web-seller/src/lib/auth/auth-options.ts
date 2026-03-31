@@ -4,9 +4,11 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 declare module 'next-auth' {
   interface User {
     accessToken?: string;
+    id?: string;
   }
   interface Session {
     user: {
+      id?: string;
       email?: string | null;
       name?: string | null;
       image?: string | null;
@@ -59,15 +61,20 @@ export const authOptions: NextAuthOptions = {
           }
 
           const data = await response.json();
-          console.log('[NextAuth] backend login response:', data);
+          console.log('[NextAuth] backend login response (full user object):', JSON.stringify(data.user, null, 2));
+          console.log('[NextAuth] data.user keys:', Object.keys(data.user || {}));
 
           if (!data.user || String(data.user.rol).toLowerCase() !== 'seller') {
             console.warn('[NextAuth] user is not seller or no user in response', { rol: data.user?.rol });
             return null;
           }
 
+          // Use the correct UUID field - check all possible fields
+          const userId = data.user.uuid || data.user.userId || data.user.sellerId || data.user.id;
+          console.log('[NextAuth] Using userId for session:', userId);
+
           return {
-            id: data.user.id,
+            id: userId, // This should be the UUID
             name: data.user.userName || data.user.name || data.user.email,
             email: data.user.mail || data.user.email,
             role: data.user.rol,
@@ -88,11 +95,15 @@ export const authOptions: NextAuthOptions = {
       if (user && 'accessToken' in user) {
         token.accessToken = user.accessToken;
       }
+      if (user && 'id' in user) {
+        token.id = user.id;
+      }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.accessToken = token.accessToken;
+        session.user.id = token.id as string | undefined;
       }
       return session;
     },

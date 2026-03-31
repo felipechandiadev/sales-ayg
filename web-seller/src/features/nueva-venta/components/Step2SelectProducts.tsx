@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
-import { PRODUCTOS_MOCK } from '@/lib/mocks/productos.mock';
-import { CLIENTES_MOCK } from '@/lib/mocks/clientes.mock';
-import { ChevronRight, Minus, Plus, CheckCircle } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { useProductos } from '@/features/productos/hooks/useProductos';
+import { useProductImages } from '@/features/productos/hooks/useProductImages';
+import { useClientes } from '@/features/clientes/hooks/useClientes';
+import { ChevronRight, Minus, Plus, CheckCircle, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import { VentaWizardState } from '@/app/(main)/nueva-venta/page';
+import Image from 'next/image';
 
 interface Step2Props {
   venta: VentaWizardState;
@@ -25,8 +27,13 @@ export function Step2SelectProducts({
   onNext,
   onPrev,
 }: Step2Props) {
-  const cliente = CLIENTES_MOCK.find(c => c.id === venta.clienteId);
+  const { data: productos, isLoading: productosLoading, error: productosError } = useProductos();
+  const productIds = useMemo(() => productos.map(p => p.id), [productos]);
+  const { images: productImages } = useProductImages(productIds);
+  const { data: clientes } = useClientes();
   const [localProducts, setLocalProducts] = useState(venta.productos);
+
+  const cliente = clientes.find(c => c.id === venta.clienteId);
 
   const handleAddProduct = (productoId: string, precio: number) => {
     const exists = localProducts.find(p => p.productoId === productoId);
@@ -71,92 +78,150 @@ export function Step2SelectProducts({
         </p>
       </div>
 
-      <div className="space-y-3 max-h-96 overflow-y-auto">
-        {PRODUCTOS_MOCK.map(producto => {
-          const selected = localProducts.find(
-            p => p.productoId === producto.id
-          );
+      {productosLoading && (
+        <div className="p-6 bg-slate-50 rounded-3xl text-center">
+          <p className="text-slate-600 font-bold">Cargando productos...</p>
+        </div>
+      )}
 
-          if (selected) {
+      {productosError && (
+        <div className="p-4 bg-red-50 rounded-3xl flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold text-red-900">Error al cargar productos</p>
+            <p className="text-xs text-red-700">{productosError.message}</p>
+          </div>
+        </div>
+      )}
+
+      {!productosLoading && !productosError && productos.length === 0 && (
+        <div className="p-6 bg-slate-50 rounded-3xl text-center">
+          <p className="text-slate-600 font-bold">No hay productos disponibles</p>
+        </div>
+      )}
+
+      {!productosLoading && !productosError && productos.length > 0 && (
+        <div className="space-y-3 max-h-96 overflow-y-auto">
+          {productos.map(producto => {
+            const selected = localProducts.find(p => p.productoId === producto.id);
+            const imageUrl = productImages[producto.id] || producto.imageUrl;
+
+            if (selected) {
+              return (
+                <div
+                  key={producto.id}
+                  className="bg-blue-50 border-2 border-blue-300 rounded-3xl p-5"
+                >
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    {/* Product Image */}
+                    <div className="w-20 h-20 bg-slate-200 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden">
+                      {imageUrl ? (
+                        <Image
+                          src={imageUrl}
+                          alt={producto.name}
+                          width={80}
+                          height={80}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <ImageIcon className="w-8 h-8 text-slate-400" />
+                      )}
+                    </div>
+
+                    {/* Product Info */}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-black text-slate-900 mb-1 truncate">
+                        {producto.name}
+                      </h3>
+                      <p className="text-xs text-slate-600 font-bold">
+                        ${producto.price.toLocaleString('es-CL')} / {producto.unit.name}
+                      </p>
+                    </div>
+
+                    <CheckCircle className="w-6 h-6 text-blue-600 shrink-0" />
+                  </div>
+
+                  {/* Quantity Controls */}
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() =>
+                        handleUpdateQuantity(producto.id, selected.cantidad - 1)
+                      }
+                      className="p-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
+                    >
+                      <Minus className="w-4 h-4 text-slate-600" />
+                    </button>
+                    <div className="flex-1">
+                      <input
+                        type="number"
+                        value={selected.cantidad}
+                        onChange={e =>
+                          handleUpdateQuantity(
+                            producto.id,
+                            Math.max(0, parseInt(e.target.value) || 0)
+                          )
+                        }
+                        className="w-full text-center font-black text-lg border border-slate-200 rounded-lg p-2"
+                      />
+                    </div>
+                    <button
+                      onClick={() =>
+                        handleUpdateQuantity(producto.id, selected.cantidad + 1)
+                      }
+                      className="p-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
+                    >
+                      <Plus className="w-4 h-4 text-slate-600" />
+                    </button>
+                    <div className="text-right">
+                      <p className="text-xs text-slate-600 font-bold">Sub Total</p>
+                      <p className="font-black text-lg text-blue-600">
+                        ${(selected.cantidad * producto.price).toLocaleString('es-CL')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
             return (
-              <div
+              <button
                 key={producto.id}
-                className="bg-blue-50 border-2 border-blue-300 rounded-3xl p-5"
+                onClick={() => handleAddProduct(producto.id, producto.price)}
+                className="w-full bg-white border border-slate-200 rounded-3xl p-5 hover:border-slate-300 text-left transition-all"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="font-black text-slate-900 mb-1">
-                      {producto.nombre}
+                <div className="flex items-start justify-between gap-4">
+                  {/* Product Image */}
+                  <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden">
+                    {imageUrl ? (
+                      <Image
+                        src={imageUrl}
+                        alt={producto.name}
+                        width={80}
+                        height={80}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <ImageIcon className="w-8 h-8 text-slate-300" />
+                    )}
+                  </div>
+
+                  {/* Product Info */}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-black text-slate-900 mb-1 truncate">
+                      {producto.name}
                     </h3>
                     <p className="text-xs text-slate-600 font-bold">
-                      ${producto.precio.toLocaleString('es-AR')} / {producto.unidad}
+                      ${producto.price.toLocaleString('es-CL')} / {producto.unit.name}
                     </p>
                   </div>
-                  <CheckCircle className="w-6 h-6 text-blue-600" />
-                </div>
 
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() =>
-                      handleUpdateQuantity(producto.id, selected.cantidad - 1)
-                    }
-                    className="p-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
-                  >
-                    <Minus className="w-4 h-4 text-slate-600" />
-                  </button>
-                  <div className="flex-1">
-                    <input
-                      type="number"
-                      value={selected.cantidad}
-                      onChange={e =>
-                        handleUpdateQuantity(
-                          producto.id,
-                          Math.max(0, parseInt(e.target.value) || 0)
-                        )
-                      }
-                      className="w-full text-center font-black text-lg border border-slate-200 rounded-lg p-2"
-                    />
-                  </div>
-                  <button
-                    onClick={() =>
-                      handleUpdateQuantity(producto.id, selected.cantidad + 1)
-                    }
-                    className="p-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
-                  >
-                    <Plus className="w-4 h-4 text-slate-600" />
-                  </button>
-                  <div className="text-right">
-                    <p className="text-xs text-slate-600 font-bold">Sub Total</p>
-                    <p className="font-black text-lg text-blue-600">
-                      ${(selected.cantidad * producto.precio).toLocaleString('es-AR')}
-                    </p>
-                  </div>
+                  <Plus className="w-5 h-5 text-slate-400 shrink-0" />
                 </div>
-              </div>
+              </button>
             );
-          }
-
-          return (
-            <button
-              key={producto.id}
-              onClick={() => handleAddProduct(producto.id, producto.precio)}
-              className="w-full bg-white border border-slate-200 rounded-3xl p-5 hover:border-slate-300 text-left transition-all"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="font-black text-slate-900 mb-1">
-                    {producto.nombre}
-                  </h3>
-                  <p className="text-xs text-slate-600 font-bold">
-                    ${producto.precio.toLocaleString('es-AR')} / {producto.unidad}
-                  </p>
-                </div>
-                <Plus className="w-5 h-5 text-slate-400" />
-              </div>
-            </button>
-          );
-        })}
-      </div>
+          })}
+        </div>
+      )}
 
       {/* Summary */}
       <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sticky bottom-32">
@@ -165,7 +230,7 @@ export function Step2SelectProducts({
             Total de venta
           </p>
           <p className="text-4xl font-black text-blue-600">
-            ${total.toLocaleString('es-AR')}
+            ${total.toLocaleString('es-CL')}
           </p>
         </div>
         <p className="text-xs text-slate-600 font-bold mb-4">
