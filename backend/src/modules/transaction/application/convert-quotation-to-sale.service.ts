@@ -52,16 +52,22 @@ export class ConvertQuotationToSaleService {
     userId: string,
   ): Promise<{ success: boolean; saleId: string; message: string }> {
     return (await this.dataSource.transaction(async (manager) => {
-      // Usar FOR UPDATE para bloquear la fila y prevenir race conditions
+      // Bloquear la fila primero (sin joins que usa LEFT JOIN con nullable columns)
+      const quotationLocked = await manager.getRepository(Transaction)
+        .createQueryBuilder('t')
+        .where('t.id = :id', { id: quotationId })
+        .setLock('pessimistic_write')
+        .getOne();
+        
+      if (!quotationLocked) throw new NotFoundException('Nota de venta no encontrada');
+      
+      // Cargar con relaciones (sin lock para evitar error con LEFT JOIN nullable)
       const quotation = await manager.getRepository(Transaction)
         .createQueryBuilder('t')
         .leftJoinAndSelect('t.customer', 'customer')
         .leftJoinAndSelect('t.debtCommitments', 'debtCommitments')
         .where('t.id = :id', { id: quotationId })
-        .setLock('pessimistic_write')
         .getOne();
-        
-      if (!quotation) throw new NotFoundException('Nota de venta no encontrada');
       
       if (quotation.type !== TransactionType.QUOTATION && quotation.type !== TransactionType.SALE_ORDER) {
         throw new BadRequestException('Solo se pueden convertir notas de venta (QUOTATION o SALE_ORDER)');
