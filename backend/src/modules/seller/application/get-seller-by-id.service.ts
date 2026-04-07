@@ -68,6 +68,7 @@ export class GetSellerByIdService {
       assignedCustomers,
       monthlyVentas: 0, // TODO: Calcular desde transacciones del mes
       monthlyCollected: 0, // TODO: Calcular desde pagos del mes
+      monthlySalesCount: 0, // TODO: Calcular número de transacciones del mes
       createdAt: seller.createdAt,
       updatedAt: seller.updatedAt,
     };

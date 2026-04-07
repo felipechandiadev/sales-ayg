@@ -28,6 +28,7 @@ export interface Seller {
   commissionHistory?: CommissionHistoryItem[];
   monthlyVentas?: number;
   monthlyCollected?: number;
+  monthlySalesCount?: number;
   createdAt: string;
   updatedAt: string;
 }

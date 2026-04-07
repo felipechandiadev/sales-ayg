@@ -37,6 +37,7 @@ const SellerCard: React.FC<SellerCardProps> = ({
   const commissionType = seller.commissionType || 'SALES';
   const monthlyVentas = seller.monthlyVentas || 0;
   const monthlyCollected = seller.monthlyCollected || 0;
+  const monthlySalesCount = seller.monthlySalesCount || 0;
 
   // Calcular comisión en pesos según el tipo
   const baseAmount = commissionType === 'SALES' ? monthlyVentas : monthlyCollected;
@@ -72,6 +73,14 @@ const SellerCard: React.FC<SellerCardProps> = ({
 
       {/* Indicadores clave */}
       <div className="space-y-2 mb-4">
+        {/* Total de notas de venta */}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-neutral-700">Notas de venta:</span>
+          <span className="font-semibold text-foreground">
+            {monthlySalesCount}
+          </span>
+        </div>
+
         {/* Ventas del mes */}
         <div className="flex items-center justify-between text-sm">
           <span className="text-neutral-700">Ventas mes:</span>
