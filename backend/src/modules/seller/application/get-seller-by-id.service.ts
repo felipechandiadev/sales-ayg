@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
-import { DataSource } from 'typeorm';
+import { DataSource, getRepository } from 'typeorm';
+import { Transaction } from '../../transaction/domain/transaction.entity';
+import { TransactionType } from '@shared/enums/transaction.enums';
+import { DateTimeUtil } from '@shared/utils/date-time.util';
 
 /**
  * GetSellerByIdService
@@ -66,11 +69,57 @@ export class GetSellerByIdService {
       })),
       bankAccounts: seller.user.person?.bankAccounts || [],
       assignedCustomers,
-      monthlyVentas: 0, // TODO: Calcular desde transacciones del mes
-      monthlyCollected: 0, // TODO: Calcular desde pagos del mes
-      monthlySalesCount: 0, // TODO: Calcular número de transacciones del mes
+      ...await this.getMonthlyMetrics(seller.user.id),
       createdAt: seller.createdAt,
       updatedAt: seller.updatedAt,
     };
+  }
+
+  /**
+   * Calcular métricas mensuales del vendedor
+   */
+  private async getMonthlyMetrics(userId: string): Promise<{
+    monthlyVentas: number;
+    monthlyCollected: number;
+    monthlySalesCount: number;
+  }> {
+    try {
+      const transactionRepo = getRepository(Transaction);
+      
+      // Obtener inicio y fin del mes actual
+      const now = DateTimeUtil.now();
+      const startOfMonth = DateTimeUtil.startOfDay(DateTimeUtil.minus(now, { days: now.day - 1 }));
+      const endOfMonth = DateTimeUtil.endOfDay(now);
+
+      // Obtener todas las transacciones del vendedor en el mes
+      const transactions = await transactionRepo
+        .createQueryBuilder('t')
+        .where('t.userId = :userId', { userId })
+        .andWhere('t.createdAt >= :startDate', { startDate: startOfMonth.toJSDate() })
+        .andWhere('t.createdAt <= :endDate', { endDate: endOfMonth.toJSDate() })
+        .andWhere('t.isVoided = false')
+        .getMany();
+
+      // Calcular métricas
+      const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
+      const paymentTransactions = transactions.filter(t => t.type === TransactionType.PAYMENT);
+
+      const monthlyVentas = saleTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+      const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+      const monthlySalesCount = saleTransactions.length;
+
+      return {
+        monthlyVentas,
+        monthlyCollected,
+        monthlySalesCount,
+      };
+    } catch (error) {
+      console.error(`Error calculating monthly metrics for user ${userId}:`, error);
+      return {
+        monthlyVentas: 0,
+        monthlyCollected: 0,
+        monthlySalesCount: 0,
+      };
+    }
   }
 }
