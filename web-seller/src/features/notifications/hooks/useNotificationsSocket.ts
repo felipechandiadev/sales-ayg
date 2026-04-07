@@ -62,7 +62,7 @@ export function useNotificationsSocket() {
 
     // Conectar a WebSocket
     console.log('[Notifications Hook] Conectando a WebSocket...');
-    socketRef.current = io(SOCKET_URL, {
+    socketRef.current = io(`${SOCKET_URL}${SOCKET_NAMESPACE}`, {
       path: '/socket.io',
       transports: ['websocket', 'polling'],
       reconnection: true,
@@ -72,7 +72,6 @@ export function useNotificationsSocket() {
       auth: {
         token,
       },
-      namespace: SOCKET_NAMESPACE,
     });
 
     socketRef.current.on('connect', () => {
