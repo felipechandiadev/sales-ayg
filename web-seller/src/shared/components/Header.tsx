@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Bell, ArrowLeft, User } from "lucide-react";
+import { useNotificationsSocket } from "@/features/notifications/hooks/useNotificationsSocket";
 
 interface HeaderProps {
   title?: string;
@@ -13,14 +14,6 @@ interface HeaderProps {
   showNotifications?: boolean;
   isOnline?: boolean;
   userName?: string;
-}
-
-interface Notification {
-  id: number;
-  title: string;
-  desc: string;
-  time: string;
-  read: boolean;
 }
 
 export function Header({
@@ -34,28 +27,11 @@ export function Header({
 }: HeaderProps) {
   const router = useRouter();
   const { data: session } = useSession();
+  const { unreadCount } = useNotificationsSocket();
   const effectiveUserName =
     userName || session?.user?.name || session?.user?.email || "Vendedor";
 
   const [isOnlineState, setIsOnlineState] = useState<boolean>(isOnline);
-  const [notifications, setNotifications] = useState<Notification[]>([
-    {
-      id: 1,
-      title: "Venta Activada",
-      desc: "Admin activó FA #2024-08",
-      time: "10m",
-      read: false,
-    },
-    {
-      id: 2,
-      title: "Venta Activada",
-      desc: "Admin activó FA #2024-09",
-      time: "1h",
-      read: false,
-    },
-  ]);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.addEventListener) return;
@@ -72,16 +48,6 @@ export function Header({
       window.removeEventListener("offline", updateOnlineStatus);
     };
   }, []);
-
-  const markAsRead = (id: number) => {
-    setNotifications(
-      notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    );
-  };
-
-  const markAllAsRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, read: true })));
-  };
 
   return (
     <header className="glass fixed inset-x-0 z-50 backdrop-blur-md border-b border-white/10 shadow-lg">
