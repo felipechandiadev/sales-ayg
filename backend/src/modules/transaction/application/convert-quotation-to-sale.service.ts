@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
+import { DocumentNumberSequence } from '../domain/document-number-sequence.entity';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { Ledger } from '../domain/ledger.entity';
 import { QuotationTransformation } from '../domain/quotation-transformation.entity';
@@ -19,6 +20,8 @@ export class ConvertQuotationToSaleService {
   constructor(
     @InjectRepository(Transaction)
     private readonly transactionRepo: Repository<Transaction>,
+    @InjectRepository(DocumentNumberSequence)
+    private readonly sequenceRepo: Repository<DocumentNumberSequence>,
     @InjectRepository(DebtCommitment)
     private readonly debtRepo: Repository<DebtCommitment>,
     @InjectRepository(Ledger)
@@ -31,18 +34,32 @@ export class ConvertQuotationToSaleService {
   ) {}
 
   private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t')
-      .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .orderBy('t.createdAt', 'DESC')
+    // Usar tabla de secuencias con lock para evitar race conditions
+    // Esto garantiza unicidad del documentNumber aunque haya transacciones concurrentes
+    
+    // 1. SELECT ... FOR UPDATE para bloquear la fila de secuencia
+    let sequence = await manager.getRepository(DocumentNumberSequence)
+      .createQueryBuilder('s')
+      .where('s.prefix = :prefix', { prefix })
+      .setLock('pessimistic_write')
       .getOne();
 
-    let sequence = 1;
-    if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
+    // 2. Si no existe, crear el registro de secuencia
+    if (!sequence) {
+      sequence = new DocumentNumberSequence();
+      sequence.prefix = prefix;
+      sequence.next_value = 1;
+      await manager.getRepository(DocumentNumberSequence).save(sequence);
     }
 
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
+    // 3. Generar el número con el valor actual y luego incrementar
+    const documentNumber = `${prefix}-${String(sequence.next_value).padStart(6, '0')}`;
+    
+    // 4. Incrementar el contador en la tabla
+    sequence.next_value = sequence.next_value + 1;
+    await manager.getRepository(DocumentNumberSequence).save(sequence);
+
+    return documentNumber;
   }
 
   async execute(

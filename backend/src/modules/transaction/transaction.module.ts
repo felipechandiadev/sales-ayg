@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Transaction } from './domain/transaction.entity';
+import { DocumentNumberSequence } from './domain/document-number-sequence.entity';
 import { DebtCommitment } from './domain/debt-commitment.entity';
 import { Ledger } from './domain/ledger.entity';
 import { QuotationTransformation } from './domain/quotation-transformation.entity';
@@ -35,6 +36,7 @@ import { UserModule } from '../user/user.module';
     imports: [
         TypeOrmModule.forFeature([
             Transaction,
+            DocumentNumberSequence,
             DebtCommitment,
             Ledger,
             QuotationTransformation,
