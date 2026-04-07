@@ -4,7 +4,11 @@ export interface SaleNote {
   id: string;
   documentNumber: string;
   customerName: string;
+  sellerName?: string;
   amount?: number;
+  netAmount?: number;
+  taxAmount?: number;
+  itemsCount?: number;
   total?: number;
   status: string;
   createdAt: string;
@@ -31,6 +35,15 @@ export interface SaleNote {
       email?: string;
     };
   };
+  seller?: {
+    id?: string;
+    userName?: string;
+    person?: {
+      firstName?: string;
+      lastName?: string;
+      businessName?: string;
+    };
+  };
 }
 
 export interface Sale {
@@ -38,6 +51,7 @@ export interface Sale {
   documentNumber: string;
   amount: number;
   customerName: string;
+  sellerName?: string;
   createdAt: string;
 }
 

@@ -38,9 +38,17 @@ export const salesService = {
         id: tx.id,
         documentNumber: tx.documentNumber,
         customerName: getCustomerName(tx),
+        sellerName: tx.sellerName || '-', // Add seller name from backend
+        amount: Number(tx.amount),
+        netAmount: Number(tx.netAmount ?? 0),
+        taxAmount: Number(tx.taxAmount ?? 0),
+        itemsCount: tx.itemsCount ?? 0,
         total: Number(tx.amount),
         status: tx.status,
         createdAt: tx.createdAt,
+        metadata: tx.metadata,
+        customer: tx.customer,
+        seller: tx.seller, // Add seller object
       }));
     } catch (error) {
       console.error('Error fetching sale notes:', error);
@@ -56,6 +64,7 @@ export const salesService = {
         documentNumber: tx.documentNumber,
         amount: Number(tx.amount),
         customerName: getCustomerName(tx),
+        sellerName: tx.sellerName || '-', // Add seller name from backend
         createdAt: tx.createdAt,
       }));
     } catch (error) {

@@ -6,7 +6,8 @@ export class VoidTransactionDto {
     transactionId!: string; // ID de la transacción a anular
 
     @IsUUID()
-    userId!: string; // Usuario que realiza la anulación
+    @IsOptional()
+    userId?: string; // Set by controller from JWT, not from client
 
     @IsString()
     @IsOptional()

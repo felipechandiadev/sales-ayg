@@ -22,7 +22,8 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
         Authorization: `Bearer ${(session.user as any).accessToken}`,
         'Content-Type': 'application/json',
       },
-      next: { revalidate: 300 },
+      next: { revalidate: 10 }, // Reduce cache time to 10 seconds
+      cache: 'no-store', // No server-side caching
     });
 
     console.log('[getSalesNotes] Response status:', response.status);
@@ -55,11 +56,17 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
 
     // Transform backend response to SaleNote
     const notes = (data.data || []).map((tx: any) => {
-      console.log('[getSalesNotes] Processing transaction:', { id: tx.id, customerName: tx.customerName, itemsCount: tx.itemsCount });
+      console.log('[getSalesNotes] Processing transaction:', { 
+        id: tx.id, 
+        customerName: tx.customerName,
+        sellerName: tx.sellerName,
+        itemsCount: tx.itemsCount 
+      });
       return {
         id: tx.id,
         documentNumber: tx.documentNumber,
         customerName: getCustomerName(tx),
+        sellerName: tx.sellerName || '-', // Add seller name from backend
         total: Number(tx.amount),
         amount: Number(tx.amount),
         status: tx.status,
@@ -69,6 +76,7 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
         taxAmount: tx.taxAmount || 0,
         metadata: tx.metadata,
         customer: tx.customer,
+        seller: tx.seller, // Add seller object
       };
     });
 

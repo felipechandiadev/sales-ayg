@@ -6,7 +6,8 @@ export class CreateSaleOrderDto {
     customerId!: string;
 
     @IsUUID()
-    userId!: string;
+    @IsOptional()
+    userId?: string; // Set by controller from JWT, not from client
 
     @IsNumber()
     @Min(0.01)

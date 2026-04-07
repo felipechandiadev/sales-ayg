@@ -7,6 +7,7 @@ import {
     UseGuards,
     ParseUUIDPipe,
     Query,
+    Req,
 } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
@@ -26,9 +27,26 @@ export class TransactionController {
     /**
      * POST /transactions/sale-order
      * Crea una nota de venta (borrador)
+     * userId es extraído automáticamente del JWT
      */
     @Post('sale-order')
-    async createSaleOrder(@Body() dto: CreateSaleOrderDto) {
+    async createSaleOrder(@Body() dto: CreateSaleOrderDto, @Req() req: any) {
+        // Extract userId from JWT token (set by JwtAuthGuard)
+        const userId = req.user?.userId;
+        console.log('[TransactionController] POST sale-order - User from JWT:', { userId, userName: req.user?.userName });
+        
+        if (!userId) {
+            console.error('[TransactionController] POST sale-order - No userId in JWT');
+            throw new Error('No user ID found in authorization token');
+        }
+        
+        dto.userId = userId;
+        console.log('[TransactionController] POST sale-order - Creating with:', { 
+            customerId: dto.customerId,
+            userId: dto.userId,
+            amount: dto.amount
+        });
+        
         return {
             data: await this.transactionService.createSaleOrder(dto),
             timestamp: new Date().toISOString(),
@@ -38,9 +56,13 @@ export class TransactionController {
     /**
      * POST /transactions/sale
      * Crea una venta confirmada (afecta contabilidad)
+     * userId es extraído automáticamente del JWT
      */
     @Post('sale')
-    async createSale(@Body() dto: CreateSaleDto) {
+    async createSale(@Body() dto: CreateSaleDto, @Req() req: any) {
+        // Extract userId from JWT token (set by JwtAuthGuard)
+        dto.userId = req.user.userId;
+        
         return {
             data: await this.transactionService.createSale(dto),
             timestamp: new Date().toISOString(),
@@ -50,9 +72,13 @@ export class TransactionController {
     /**
      * POST /transactions/payment
      * Registra un pago de cliente
+     * userId es extraído automáticamente del JWT
      */
     @Post('payment')
-    async createPayment(@Body() dto: CreatePaymentDto) {
+    async createPayment(@Body() dto: CreatePaymentDto, @Req() req: any) {
+        // Extract userId from JWT token (set by JwtAuthGuard)
+        dto.userId = req.user.userId;
+        
         return {
             data: await this.transactionService.createPayment(dto),
             timestamp: new Date().toISOString(),
@@ -62,9 +88,13 @@ export class TransactionController {
     /**
      * POST /transactions/void
      * Anula una transacción
+     * userId es extraído automáticamente del JWT
      */
     @Post('void')
-    async voidTransaction(@Body() dto: VoidTransactionDto) {
+    async voidTransaction(@Body() dto: VoidTransactionDto, @Req() req: any) {
+        // Extract userId from JWT token (set by JwtAuthGuard)
+        dto.userId = req.user.userId;
+        
         return {
             data: await this.transactionService.voidTransaction(dto),
             timestamp: new Date().toISOString(),
@@ -94,6 +124,14 @@ export class TransactionController {
     @Get('sale-orders')
     async getSaleOrders() {
         const data = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+        console.log('[TransactionController] GET sale-orders - Raw data from service:', {
+            count: data.length,
+            hasRelations: data.map(t => ({
+                id: t.id,
+                hasUser: !!(t as any).user,
+                userId: (t as any).userId,
+            }))
+        });
 
         const mapped = data.map((t) => {
             const items = t.metadata?.items ?? [];
@@ -102,8 +140,12 @@ export class TransactionController {
             const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
             const customerPerson = (t as any).customer?.person;
             const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
+            
+            // Get seller (user) name
+            const sellerPerson = (t as any).user?.person;
+            const sellerName = sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim() || (t as any).user?.userName || null;
 
-            return {
+            const mapped = {
                 id: t.id,
                 documentNumber: t.documentNumber,
                 amount: t.amount,
@@ -111,11 +153,35 @@ export class TransactionController {
                 taxAmount,
                 itemsCount,
                 customerName: customerName || (t as any).customer?.person?.firstName || null,
+                sellerName,
+                seller: {
+                    id: (t as any).user?.id,
+                    userName: (t as any).user?.userName,
+                    person: (t as any).user?.person,
+                },
                 customer: t.customer,
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 status: t.status,
             };
+            
+            if (!sellerName || sellerName === '-') {
+                console.warn('[TransactionController] GET sale-orders - No seller name mapped:', {
+                    transactionId: t.id,
+                    documentNumber: t.documentNumber,
+                    sellerName,
+                    userId: (t as any).userId,
+                    user: (t as any).user,
+                    userPerson: (t as any).user?.person,
+                });
+            }
+
+            return mapped;
+        });
+
+        console.log('[TransactionController] GET sale-orders - Mapped response:', {
+            count: mapped.length,
+            sample: mapped.slice(0, 2),
         });
 
         return { data: mapped, timestamp: new Date().toISOString() };
@@ -137,6 +203,10 @@ export class TransactionController {
             const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
             const customerPerson = (t as any).customer?.person;
             const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
+            
+            // Get seller (user) name
+            const sellerPerson = (t as any).user?.person;
+            const sellerName = sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim() || (t as any).user?.userName || null;
 
             return {
                 id: t.id,
@@ -146,6 +216,12 @@ export class TransactionController {
                 taxAmount,
                 itemsCount,
                 customerName: customerName || (t as any).customer?.person?.firstName || null,
+                sellerName,
+                seller: {
+                    id: (t as any).user?.id,
+                    userName: (t as any).user?.userName,
+                    person: (t as any).user?.person,
+                },
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 status: t.status,

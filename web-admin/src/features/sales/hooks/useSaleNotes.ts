@@ -21,7 +21,7 @@ export function useSaleNotes() {
     initialData: [],
     // Only enable query after hydration is complete AND token is available
     enabled: isHydrated && !!token,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 10, // 10 seconds - refetch frequently for new data
     retry: 1,
   });
 

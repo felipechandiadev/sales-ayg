@@ -47,8 +47,8 @@ export class TransactionReadService {
     return this.listAllTransactionsService.execute();
   }
 
-  async findByType(type: TransactionType) {
-    return this.findTransactionsByTypeService.execute(type);
+  async findByType(type: TransactionType, userId?: string) {
+    return this.findTransactionsByTypeService.execute(type, userId);
   }
 
   async findOne(id: string) {

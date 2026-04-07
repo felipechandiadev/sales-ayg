@@ -125,6 +125,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
     }},
     { field: 'customerName', headerName: 'Cliente', flex: 1 },
+    { field: 'sellerName', headerName: 'Vendedor', flex: 1, renderCell: ({ value }) => value || '-' },
     { field: 'itemsCount', headerName: 'Ítems', width: 80, renderCell: ({ row, value }) => row?.itemsCount ?? value ?? 0 },
     { field: 'netAmount', headerName: 'Neto', width: 130, renderCell: ({ row, value }) => {
       const v = row?.netAmount ?? value ?? 0;

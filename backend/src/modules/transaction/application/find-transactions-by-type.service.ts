@@ -17,17 +17,38 @@ export class FindTransactionsByTypeService {
   ) {}
 
   async execute(type: TransactionType, userId?: string) {
-    const where: any = { type };
-    
+    const query = this.transactionRepo
+      .createQueryBuilder('t')
+      .leftJoinAndSelect('t.customer', 'customer')
+      .leftJoinAndSelect('customer.person', 'customerPerson')
+      .leftJoinAndSelect('t.user', 'user')
+      .leftJoinAndSelect('user.person', 'userPerson')
+      .where('t.type = :type', { type })
+      .orderBy('t.createdAt', 'DESC');
+
     // Add userId filter if provided
     if (userId) {
-      where.userId = userId;
+      query.andWhere('t.userId = :userId', { userId });
     }
 
-    return await this.transactionRepo.find({
-      where,
-      relations: ['customer', 'user'],
-      order: { createdAt: 'DESC' },
+    const result = await query.getMany();
+    
+    console.log('[FindTransactionsByTypeService] Found transactions:', {
+      type,
+      userId,
+      count: result.length,
+      transactions: result.map(t => ({
+        id: t.id,
+        documentNumber: t.documentNumber,
+        userId: (t as any).userId,
+        hasUser: !!(t as any).user,
+        hasUserPerson: !!(t as any).user?.person,
+        userName: (t as any).user?.userName,
+        userFirstName: (t as any).user?.person?.firstName,
+        userLastName: (t as any).user?.person?.lastName,
+      }))
     });
+
+    return result;
   }
 }
