@@ -64,11 +64,14 @@ const SellerCard: React.FC<SellerCardProps> = ({
       </div>
 
       {/* Tipo de comisión */}
-      <div className="mb-3 flex items-center gap-2">
-        <span className="text-xs font-medium text-neutral-700 uppercase">Comisión:</span>
-        <Badge variant={COMMISSION_TYPE_VARIANTS[commissionType] || 'primary'}>
-          {COMMISSION_TYPE_LABELS[commissionType]}
-        </Badge>
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-neutral-700 uppercase">Comisión:</span>
+          <Badge variant={COMMISSION_TYPE_VARIANTS[commissionType] || 'primary'}>
+            {COMMISSION_TYPE_LABELS[commissionType]}
+          </Badge>
+        </div>
+        <span className="text-lg font-bold text-primary">{commissionPercentage.toFixed(2)}%</span>
       </div>
 
       {/* Indicadores clave */}
@@ -97,9 +100,9 @@ const SellerCard: React.FC<SellerCardProps> = ({
           </span>
         </div>
 
-        {/* Comisión calculada en pesos */}
+        {/* Total comisión del mes */}
         <div className="flex items-center justify-between text-sm bg-primary/10 rounded p-2 border border-primary/20">
-          <span className="text-neutral-700 font-medium">Comisión ({commissionPercentage}%):</span>
+          <span className="text-neutral-700 font-medium">Total comisión mes:</span>
           <span className="font-bold text-primary">
             ${commissionAmount.toLocaleString('es-CL')}
           </span>
