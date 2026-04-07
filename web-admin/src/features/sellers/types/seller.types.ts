@@ -26,6 +26,8 @@ export interface Seller {
   commissionType: 'SALES' | 'COLLECTION';
   commissionPercentage: number;
   commissionHistory?: CommissionHistoryItem[];
+  monthlyVentas?: number;
+  monthlyCollected?: number;
   createdAt: string;
   updatedAt: string;
 }

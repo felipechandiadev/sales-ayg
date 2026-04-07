@@ -32,6 +32,8 @@ export class ListSellersService {
         oldCommission: Number(entry.oldCommission) || 0,
         newCommission: Number(entry.newCommission) || 0,
       })),
+      monthlyVentas: 0, // TODO: Calcular desde transacciones del mes
+      monthlyCollected: 0, // TODO: Calcular desde pagos del mes
     }));
   }
 }

@@ -66,6 +66,8 @@ export class GetSellerByIdService {
       })),
       bankAccounts: seller.user.person?.bankAccounts || [],
       assignedCustomers,
+      monthlyVentas: 0, // TODO: Calcular desde transacciones del mes
+      monthlyCollected: 0, // TODO: Calcular desde pagos del mes
       createdAt: seller.createdAt,
       updatedAt: seller.updatedAt,
     };

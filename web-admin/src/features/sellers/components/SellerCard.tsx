@@ -11,6 +11,16 @@ interface SellerCardProps {
   dataTestId?: string;
 }
 
+const COMMISSION_TYPE_LABELS: Record<string, string> = {
+  SALES: 'Por Ventas',
+  COLLECTION: 'Por Cobranza',
+};
+
+const COMMISSION_TYPE_VARIANTS: Record<string, 'primary' | 'secondary' | 'success' | 'warning'> = {
+  SALES: 'primary',
+  COLLECTION: 'secondary',
+};
+
 const SellerCard: React.FC<SellerCardProps> = ({
   seller,
   onViewDetail,
@@ -23,7 +33,14 @@ const SellerCard: React.FC<SellerCardProps> = ({
     'Sin nombre';
 
   const email = seller.user?.mail || 'Sin email';
-  const commission = seller.commissionPercentage || 0;
+  const commissionPercentage = seller.commissionPercentage || 0;
+  const commissionType = seller.commissionType || 'SALES';
+  const monthlyVentas = seller.monthlyVentas || 0;
+  const monthlyCollected = seller.monthlyCollected || 0;
+
+  // Calcular comisión en pesos según el tipo
+  const baseAmount = commissionType === 'SALES' ? monthlyVentas : monthlyCollected;
+  const commissionAmount = Math.round(baseAmount * (commissionPercentage / 100));
 
   return (
     <article
@@ -45,11 +62,38 @@ const SellerCard: React.FC<SellerCardProps> = ({
         <p className="text-sm text-neutral-600 truncate">{email}</p>
       </div>
 
-      {/* Información de comisión */}
-      <div className="bg-primary/5 rounded-md p-3 mb-4 border border-primary/10">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-neutral-700">Comisión:</span>
-          <span className="text-lg font-bold text-primary">{commission}%</span>
+      {/* Tipo de comisión */}
+      <div className="mb-3 flex items-center gap-2">
+        <span className="text-xs font-medium text-neutral-700 uppercase">Comisión:</span>
+        <Badge variant={COMMISSION_TYPE_VARIANTS[commissionType] || 'primary'}>
+          {COMMISSION_TYPE_LABELS[commissionType]}
+        </Badge>
+      </div>
+
+      {/* Indicadores clave */}
+      <div className="space-y-2 mb-4">
+        {/* Ventas del mes */}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-neutral-700">Ventas mes:</span>
+          <span className="font-semibold text-foreground">
+            ${monthlyVentas.toLocaleString('es-CL')}
+          </span>
+        </div>
+
+        {/* Recaudado del mes */}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-neutral-700">Recaudado mes:</span>
+          <span className="font-semibold text-foreground">
+            ${monthlyCollected.toLocaleString('es-CL')}
+          </span>
+        </div>
+
+        {/* Comisión calculada en pesos */}
+        <div className="flex items-center justify-between text-sm bg-primary/10 rounded p-2 border border-primary/20">
+          <span className="text-neutral-700 font-medium">Comisión ({commissionPercentage}%):</span>
+          <span className="font-bold text-primary">
+            ${commissionAmount.toLocaleString('es-CL')}
+          </span>
         </div>
       </div>
 
