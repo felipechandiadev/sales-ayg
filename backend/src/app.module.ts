@@ -11,6 +11,7 @@ import { Customer } from './modules/customer/domain/customer.entity';
 import { Product } from './modules/product/domain/product.entity';
 import { Category } from './modules/category/domain/category.entity';
 import { Transaction } from './modules/transaction/domain/transaction.entity';
+import { DocumentNumberSequence } from './modules/transaction/domain/document-number-sequence.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
 import { QuotationTransformation } from './modules/transaction/domain/quotation-transformation.entity';
@@ -57,6 +58,7 @@ import { SharedModule } from './shared/shared.module';
         Product,
         Category,
         Transaction,
+        DocumentNumberSequence,
         DebtCommitment,
         Ledger,
         QuotationTransformation,
