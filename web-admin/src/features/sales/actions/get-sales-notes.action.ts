@@ -34,29 +34,46 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
     }
 
     const data = await response.json();
+
+    console.log('[getSalesNotes] Response received:', data);
     
     // Helper to extract customer name
     const getCustomerName = (tx: any): string => {
-      if (tx.customer?.person?.firstName) {
-        const first = tx.customer.person.firstName || '';
-        const last = tx.customer.person.lastName || '';
-        return `${first} ${last}`.trim();
+      if (tx.customerName) {
+        return tx.customerName;
       }
       if (tx.customer?.person?.businessName) {
         return tx.customer.person.businessName;
+      }
+      if (tx.customer?.person?.firstName || tx.customer?.person?.lastName) {
+        const first = tx.customer.person.firstName || '';
+        const last = tx.customer.person.lastName || '';
+        return `${first} ${last}`.trim();
       }
       return 'N/A';
     };
 
     // Transform backend response to SaleNote
-    return (data.data || []).map((tx: any) => ({
-      id: tx.id,
-      documentNumber: tx.documentNumber,
-      customerName: getCustomerName(tx),
-      total: Number(tx.amount),
-      status: tx.status,
-      createdAt: tx.createdAt,
-    }));
+    const notes = (data.data || []).map((tx: any) => {
+      console.log('[getSalesNotes] Processing transaction:', { id: tx.id, customerName: tx.customerName, itemsCount: tx.itemsCount });
+      return {
+        id: tx.id,
+        documentNumber: tx.documentNumber,
+        customerName: getCustomerName(tx),
+        total: Number(tx.amount),
+        amount: Number(tx.amount),
+        status: tx.status,
+        createdAt: tx.createdAt,
+        itemsCount: tx.itemsCount || 0,
+        netAmount: tx.netAmount || 0,
+        taxAmount: tx.taxAmount || 0,
+        metadata: tx.metadata,
+        customer: tx.customer,
+      };
+    });
+
+    console.log('[getSalesNotes] Final notes:', notes);
+    return notes;
   } catch (error) {
     console.error('[getSalesNotes] Error:', error);
     throw error;

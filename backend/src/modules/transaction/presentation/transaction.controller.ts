@@ -111,9 +111,9 @@ export class TransactionController {
                 taxAmount,
                 itemsCount,
                 customerName: customerName || (t as any).customer?.person?.firstName || null,
+                customer: t.customer,
                 createdAt: t.createdAt,
                 metadata: t.metadata,
-                // keep status for backward compatibility, frontends can ignore
                 status: t.status,
             };
         });
