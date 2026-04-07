@@ -86,6 +86,8 @@ export class ConvertQuotationToSaleService {
         .where('t.id = :id', { id: quotationId })
         .getOne();
       
+      if (!quotation) throw new NotFoundException('Nota de venta no encontrada (segunda consulta)');
+      
       if (quotation.type !== TransactionType.QUOTATION && quotation.type !== TransactionType.SALE_ORDER) {
         throw new BadRequestException('Solo se pueden convertir notas de venta (QUOTATION o SALE_ORDER)');
       }
