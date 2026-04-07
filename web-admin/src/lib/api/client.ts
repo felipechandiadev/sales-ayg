@@ -33,31 +33,19 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const fullUrl = `${this.baseUrl}${endpoint}`;
-    console.log('[apiClient] request - URL:', fullUrl);
-    console.log('[apiClient] request - method:', fetchOptions.method);
-    console.log('[apiClient] request - headers:', headers);
-    console.log('[apiClient] request - body:', fetchOptions.body);
-
-    const response = await fetch(fullUrl, {
+    const response = await fetch(`${this.baseUrl}${endpoint}`, {
       ...fetchOptions,
       headers,
     });
-
-    console.log('[apiClient] response - status:', response.status);
-    console.log('[apiClient] response - ok:', response.ok);
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({
         message: 'Unknown error',
       }));
-      console.error('[apiClient] response - error:', error);
       throw new Error(error.message || `HTTP ${response.status}`);
     }
 
-    const data = await response.json();
-    console.log('[apiClient] response - data:', data);
-    return data;
+    return response.json();
   }
 
   async get<T>(endpoint: string, token?: string): Promise<T> {
@@ -73,10 +61,6 @@ class ApiClient {
   }
 
   async patch<T>(endpoint: string, data: any, token?: string): Promise<T> {
-    console.log('[apiClient.patch] Iniciando...');
-    console.log('[apiClient.patch] endpoint:', endpoint);
-    console.log('[apiClient.patch] data:', data);
-    console.log('[apiClient.patch] data toString:', JSON.stringify(data));
     return this.request<T>(endpoint, {
       method: 'PATCH',
       body: JSON.stringify(data),

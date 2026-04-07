@@ -10,31 +10,19 @@ export function useSellerDetail(sellerId: string | null) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['sellerDetail', sellerId],
     queryFn: async () => {
-      if (!sellerId) {
-        console.log('[useSellerDetail] queryFn - sellerId es null, retornando null');
-        return null;
-      }
+      if (!sellerId) return null;
       
-      console.log('[useSellerDetail] queryFn - Fetching seller:', sellerId);
-      // Call Server Action which communicates with backend at http://localhost:3021
-      const result = await getSellerAction(sellerId);
-      console.log('[useSellerDetail] queryFn - Data received:', result);
-      return result;
+      // Call Server Action which communicates with backend at http://localhost:3020
+      return getSellerAction(sellerId);
     },
     enabled: !!sellerId,
     staleTime: 0, // Cambiar a 0 para invalidar inmediatamente después de cambios
   });
 
   const invalidateSellerDetail = async () => {
-    console.log('[useSellerDetail] invalidateSellerDetail - Iniciando...');
-    console.log('[useSellerDetail] sellerId para invalidar:', sellerId);
-    console.log('[useSellerDetail] queryKey:', ['sellerDetail', sellerId]);
-    
     await queryClient.invalidateQueries({
       queryKey: ['sellerDetail', sellerId],
     });
-    
-    console.log('[useSellerDetail] Cache invalidado, React Query auto-refetcheará...');
   };
 
   return {

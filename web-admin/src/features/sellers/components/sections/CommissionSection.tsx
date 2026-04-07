@@ -28,10 +28,6 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
 
   if (!seller) return null;
 
-  console.log('[CommissionSection] RENDERING - seller recibido:', seller);
-  console.log('[CommissionSection] RENDERING - commissionType:', seller.commissionType);
-  console.log('[CommissionSection] RENDERING - commissionPercentage:', seller.commissionPercentage);
-
   const commissionPercentage = typeof seller.commissionPercentage === 'number' ? seller.commissionPercentage : 0;
   const commissionType = seller.commissionType || 'SALES';
   const history = (seller.commissionHistory || []).map(entry => ({
@@ -42,26 +38,15 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
 
   const handleUpdateCommission = async (sellerId: string, data: { commissionType?: string; commissionPercentage?: number }) => {
     setIsPending(true);
-    console.log('[CommissionSection] handleUpdateCommission - Iniciando...');
-    console.log('[CommissionSection] sellerId:', sellerId);
-    console.log('[CommissionSection] data:', data);
-    
     try {
-      console.log('[CommissionSection] Llamando sellersService.updateSellerCommission...');
-      const response = await sellersService.updateSellerCommission(sellerId, {
+      await sellersService.updateSellerCommission(sellerId, {
         commissionType: data.commissionType as any,
         commissionPercentage: data.commissionPercentage,
       });
-      console.log('[CommissionSection] Response de updateSellerCommission:', response);
-      
       setIsDialogOpen(false);
-      console.log('[CommissionSection] Dialog cerrado');
-      
-      console.log('[CommissionSection] Llamando onUpdate...');
       await onUpdate?.();
-      console.log('[CommissionSection] onUpdate completado');
     } catch (error) {
-      console.error('[CommissionSection] Error updating commission:', error);
+      console.error('Error updating commission:', error);
       throw error;
     } finally {
       setIsPending(false);

@@ -62,15 +62,8 @@ export function SellerDetailContent({ seller, isLoading, onRefresh }: SellerDeta
   const [activeSection, setActiveSection] = useState<SectionId>('info');
 
   const handleUpdate = async () => {
-    console.log('[SellerDetailContent] handleUpdate - Iniciando...');
-    console.log('[SellerDetailContent] onRefresh disponible?', !!onRefresh);
-    
     if (onRefresh) {
-      console.log('[SellerDetailContent] Llamando onRefresh()...');
       await onRefresh();
-      console.log('[SellerDetailContent] onRefresh completado');
-    } else {
-      console.warn('[SellerDetailContent] WARNING: onRefresh no está disponible')
     }
   };
 

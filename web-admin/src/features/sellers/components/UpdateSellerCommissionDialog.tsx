@@ -46,51 +46,33 @@ export default function UpdateSellerCommissionDialog({
     e.preventDefault();
     setError(null);
 
-    console.log('[UpdateSellerCommissionDialog] handleSubmit - Iniciando...');
-    console.log('[UpdateSellerCommissionDialog] seller.id:', seller.id);
-    console.log('[UpdateSellerCommissionDialog] commissionType (antes):', commissionType);
-    console.log('[UpdateSellerCommissionDialog] commission (antes):', commission);
-
     const normalized = commission.replace(',', '.').trim();
     const parsed = Number(normalized);
 
-    console.log('[UpdateSellerCommissionDialog] normalized:', normalized);
-    console.log('[UpdateSellerCommissionDialog] parsed:', parsed);
-
     if (Number.isNaN(parsed)) {
-      console.error('[UpdateSellerCommissionDialog] Error: comisión no es un número válido');
       setError('La comisión debe ser un número válido.');
       return;
     }
 
     if (parsed < 0 || parsed > 100) {
-      console.error('[UpdateSellerCommissionDialog] Error: comisión fuera de rango');
       setError('La comisión debe estar entre 0 y 100.');
       return;
     }
 
     if (!commissionType) {
-      console.error('[UpdateSellerCommissionDialog] Error: tipo de comisión no seleccionado');
       setError('Debes seleccionar un tipo de comisión.');
       return;
     }
 
     setIsLoading(true);
 
-    const submitData = {
-      commissionType: String(commissionType),
-      commissionPercentage: Number(parsed.toFixed(2)),
-    };
-    
-    console.log('[UpdateSellerCommissionDialog] Enviando datos:', submitData);
-
     try {
-      console.log('[UpdateSellerCommissionDialog] Llamando onSubmit...');
-      await onSubmit(seller.id, submitData);
-      console.log('[UpdateSellerCommissionDialog] onSubmit completado exitosamente');
+      await onSubmit(seller.id, {
+        commissionType: String(commissionType),
+        commissionPercentage: Number(parsed.toFixed(2)),
+      });
       onClose();
     } catch (submitError) {
-      console.error('[UpdateSellerCommissionDialog] Error en onSubmit:', submitError);
       setError(submitError instanceof Error ? submitError.message : 'No se pudo actualizar la comisión.');
     } finally {
       setIsLoading(false);

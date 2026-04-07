@@ -17,19 +17,7 @@ export const sellersService = {
     id: string,
     data: UpdateSellerCommissionDTO,
   ): Promise<Seller> {
-    console.log('[sellersService] updateSellerCommission - Iniciando...')
-    console.log('[sellersService] id:', id);
-    console.log('[sellersService] data:', data);
-    console.log('[sellersService] endpoint:', `/sellers/${id}/commission-complete`);
-    
-    try {
-      const response = await apiClient.patch(`/sellers/${id}/commission-complete`, data);
-      console.log('[sellersService] Response exitoso:', response);
-      return response;
-    } catch (error) {
-      console.error('[sellersService] Error en PATCH:', error);
-      throw error;
-    }
+    return apiClient.patch(`/sellers/${id}/commission-complete`, data);
   },
 
   async updateSellerPersonalInfo(
