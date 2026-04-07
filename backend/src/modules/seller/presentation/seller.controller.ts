@@ -1,4 +1,5 @@
 import { Controller, Get, Post, Body, Param, Patch, Query } from '@nestjs/common';
+import { getRepository } from 'typeorm';
 import { CreateSellerService } from '../application/create-seller.service';
 import { ListSellersService } from '../application/list-sellers.service';
 import { GetSellerByIdService } from '../application/get-seller-by-id.service';
@@ -8,6 +9,9 @@ import { UpdateCommissionCompleteService } from '../application/update-commissio
 import { UpdateBankAccountsService } from '../application/update-bank-accounts.service';
 import { UpdateCommissionDTO } from '../application/dto/update-commission.dto';
 import { Seller } from '../domain/seller.entity';
+import { Transaction } from '../../transaction/domain/transaction.entity';
+import { DateTimeUtil } from '@shared/utils/date-time.util';
+import { TransactionType } from '@shared/enums/transaction.enums';
 
 @Controller('sellers')
 export class SellerController {
@@ -70,5 +74,92 @@ export class SellerController {
     @Body('bankAccounts') bankAccounts: any[]
   ): Promise<any> {
     return this.updateBankAccountsService.execute(id, bankAccounts);
+  }
+
+  /**
+   * DEBUGGING ENDPOINT - Retorna información de debugging sobre transacciones del vendedor
+   * GET /sellers/:sellerId/debug-metrics
+   */
+  @Get(':sellerId/debug-metrics')
+  async debugMetrics(@Param('sellerId') sellerId: string): Promise<any> {
+    try {
+      // Obtener vendedor
+      const seller = await this.getSellerByIdService.execute(sellerId);
+      const userId = seller.id; // El seller.id es el user.id del vendedor
+      
+      console.log(`[SellerController DEBUG] Getting transactions for seller user: ${userId}`);
+
+      const transactionRepo = getRepository(Transaction);
+      
+      // Obtener TODAS las transacciones del vendedor (sin filtro de mes)
+      const allTransactions = await transactionRepo
+        .createQueryBuilder('t')
+        .where('t.userId = :userId', { userId })
+        .orderBy('t.createdAt', 'DESC')
+        .getMany();
+
+      console.log(`[SellerController DEBUG] Total transactions found: ${allTransactions.length}`);
+
+      // Obtener transacciones del mes actual
+      const now = DateTimeUtil.now();
+      const startOfMonth = now.startOf('month');
+      const endOfMonth = now.endOf('month');
+
+      const monthTransactions = await transactionRepo
+        .createQueryBuilder('t')
+        .where('t.userId = :userId', { userId })
+        .andWhere('t.createdAt >= :startDate', { startDate: startOfMonth.toJSDate() })
+        .andWhere('t.createdAt <= :endDate', { endDate: endOfMonth.toJSDate() })
+        .andWhere('t.isVoided = false')
+        .getMany();
+
+      console.log(`[SellerController DEBUG] Month transactions: ${monthTransactions.length}`);
+
+      // Calcular métricas
+      const salesCount = monthTransactions.filter(t => t.type === TransactionType.SALE).length;
+      const paymentsCount = monthTransactions.filter(t => t.type === TransactionType.PAYMENT).length;
+      const monthlyVentas = monthTransactions
+        .filter(t => t.type === TransactionType.SALE)
+        .reduce((sum, t) => sum + (t.amount || 0), 0);
+      const monthlyCollected = monthTransactions
+        .filter(t => t.type === TransactionType.PAYMENT)
+        .reduce((sum, t) => sum + (t.amount || 0), 0);
+
+      return {
+        seller: {
+          id: seller.id,
+          userName: seller.userName,
+          commissionPercentage: seller.commissionPercentage,
+        },
+        debug: {
+          monthRange: {
+            start: startOfMonth.toISO(),
+            end: endOfMonth.toISO(),
+          },
+          totalTransactions: allTransactions.length,
+          recentTransactions: allTransactions.slice(0, 5).map(t => ({
+            id: t.id,
+            type: t.type,
+            amount: t.amount,
+            createdAt: t.createdAt,
+            isVoided: t.isVoided,
+          })),
+          monthMetrics: {
+            totalInMonth: monthTransactions.length,
+            salesCount,
+            paymentsCount,
+            monthlyVentas,
+            monthlyCollected,
+            voidedCount: monthTransactions.filter(t => t.isVoided).length,
+          },
+        },
+      };
+    } catch (error) {
+      console.error('[SellerController DEBUG] Error:', error);
+      return {
+        error: error.message,
+        stack: error.stack,
+      };
+    }
   }
 }
