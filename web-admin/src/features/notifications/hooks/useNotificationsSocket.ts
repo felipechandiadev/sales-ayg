@@ -10,6 +10,7 @@ import type {
   NotificationsState,
 } from '../types/notification.types';
 import { NotificationType } from '../types/notification.types';
+import { notificationsService } from '../services/notifications.service';
 
 const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
 const SOCKET_NAMESPACE = '/notifications';
@@ -130,6 +131,25 @@ export function useNotificationsSocket() {
     if (socketRef.current?.connected) {
       return;
     }
+
+    // Cargar notificaciones iniciales del API
+    (async () => {
+      try {
+        console.log('[Notifications WebSocket] Loading initial unread notifications...');
+        const unreadNotifications = await notificationsService.getUnread(accessToken);
+        const unreadCount = unreadNotifications.filter((n) => !n.isRead).length;
+        
+        setState((prev) => ({
+          ...prev,
+          notifications: unreadNotifications,
+          unreadCount,
+        }));
+        
+        console.log('[Notifications WebSocket] Loaded', unreadNotifications.length, 'unread notifications');
+      } catch (error) {
+        console.error('[Notifications WebSocket] Error loading initial notifications:', error);
+      }
+    })();
 
     try {
       socketRef.current = io(SOCKET_URL + SOCKET_NAMESPACE, {
@@ -277,20 +297,57 @@ export function useNotificationsSocket() {
   /**
    * Emitir evento para marcar como leída (al backend)
    */
-  const markAsRead = useCallback((notificationId: string) => {
+  const markAsRead = useCallback(async (notificationId: string) => {
+    const accessToken = (session?.user as any)?.accessToken;
+    
+    // Intentar primero por WebSocket
     if (socketRef.current?.connected) {
       socketRef.current.emit('notification:mark-read', { notificationId });
+    } else if (accessToken) {
+      // Fallback: usar API directamente si el WebSocket no está conectado
+      try {
+        await notificationsService.markAsRead(notificationId, accessToken);
+        // Actualizar estado local
+        setState((prev) => {
+          const updated = prev.notifications.map((n) =>
+            n.id === notificationId ? { ...n, isRead: true, readAt: new Date().toISOString() } : n
+          );
+          return {
+            ...prev,
+            notifications: updated,
+            unreadCount: Math.max(0, prev.unreadCount - 1),
+          };
+        });
+      } catch (error) {
+        console.error('[Notifications WebSocket] Error marking as read:', error);
+      }
     }
-  }, []);
+  }, [session]);
 
   /**
    * Emitir evento para marcar todas como leídas
    */
-  const markAllAsRead = useCallback(() => {
+  const markAllAsRead = useCallback(async () => {
+    const accessToken = (session?.user as any)?.accessToken;
+    
+    // Intentar primero por WebSocket
     if (socketRef.current?.connected) {
       socketRef.current.emit('notifications:mark-all-read');
+    } else if (accessToken) {
+      // Fallback: usar API directamente si el WebSocket no está conectado
+      try {
+        await notificationsService.markAllAsRead(accessToken);
+        // Actualizar estado local
+        setState((prev) => ({
+          ...prev,
+          notifications: prev.notifications.map((n) => ({ ...n, isRead: true })),
+          unreadCount: 0,
+        }));
+      } catch (error) {
+        console.error('[Notifications WebSocket] Error marking all as read:', error);
+      }
     }
-  }, []);
+  }, [session]);
 
   /**
    * Actualizar notificaciones locales (desde React Query o fetch manual)

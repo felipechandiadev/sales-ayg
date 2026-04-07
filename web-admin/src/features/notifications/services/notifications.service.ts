@@ -32,6 +32,22 @@ export const notificationsService = {
   },
 
   /**
+   * Obtener notificaciones no leídas
+   */
+  async getUnread(token?: string): Promise<Notification[]> {
+    try {
+      const response = await apiClient.get<Notification[] | { data: Notification[] }>(
+        `${NOTIFICATIONS_ENDPOINT}/unread`,
+        token
+      );
+      return Array.isArray(response) ? response : (response.data || []);
+    } catch (error) {
+      console.error('[Notifications Service] Error fetching unread:', error);
+      return [];
+    }
+  },
+
+  /**
    * Obtener notificaciones no leídas (count)
    */
   async getUnreadCount(token?: string): Promise<{ unreadCount: number }> {
