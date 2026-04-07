@@ -45,6 +45,7 @@ export interface AssignedCustomer {
 }
 
 export interface SellerDetail extends Seller {
+  commissionType: 'SALES' | 'COLLECTION';
   person?: PersonData;
   bankAccounts?: BankAccount[];
   assignedCustomers?: AssignedCustomer[];
@@ -52,7 +53,9 @@ export interface SellerDetail extends Seller {
 
 export interface CommissionHistoryEntry {
   date: string;
+  oldCommissionType?: 'SALES' | 'COLLECTION';
+  newCommissionType?: 'SALES' | 'COLLECTION';
   oldCommission: number;
   newCommission: number;
-  change: number;
+  change?: number;
 }

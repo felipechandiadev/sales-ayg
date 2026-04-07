@@ -13,6 +13,7 @@ import { AssignedCustomersSection } from './sections/AssignedCustomersSection';
 interface SellerDetailContentProps {
   seller: SellerDetail | null;
   isLoading: boolean;
+  onRefresh?: () => Promise<void>;
 }
 
 type SectionId = 'info' | 'commission' | 'bank' | 'location' | 'customers';
@@ -57,12 +58,20 @@ const sections: Section[] = [
   },
 ];
 
-export function SellerDetailContent({ seller, isLoading }: SellerDetailContentProps) {
+export function SellerDetailContent({ seller, isLoading, onRefresh }: SellerDetailContentProps) {
   const [activeSection, setActiveSection] = useState<SectionId>('info');
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const handleUpdate = () => {
-    setRefreshTrigger((prev) => prev + 1);
+  const handleUpdate = async () => {
+    console.log('[SellerDetailContent] handleUpdate - Iniciando...');
+    console.log('[SellerDetailContent] onRefresh disponible?', !!onRefresh);
+    
+    if (onRefresh) {
+      console.log('[SellerDetailContent] Llamando onRefresh()...');
+      await onRefresh();
+      console.log('[SellerDetailContent] onRefresh completado');
+    } else {
+      console.warn('[SellerDetailContent] WARNING: onRefresh no está disponible')
+    }
   };
 
   if (isLoading) {

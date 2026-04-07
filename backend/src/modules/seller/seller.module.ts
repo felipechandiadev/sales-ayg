@@ -4,6 +4,8 @@ import { Seller } from './domain/seller.entity';
 import { SellerRepository } from './infrastructure/seller.repository';
 import { CreateSellerService } from './application/create-seller.service';
 import { UpdateCommissionService } from './application/update-commission.service';
+import { UpdateCommissionTypeService } from './application/update-commission-type.service';
+import { UpdateCommissionCompleteService } from './application/update-commission-complete.service';
 import { UpdateBankAccountsService } from './application/update-bank-accounts.service';
 import { ListSellersService } from './application/list-sellers.service';
 import { GetSellerByIdService } from './application/get-seller-by-id.service';
@@ -17,7 +19,9 @@ import { SellerController } from './presentation/seller.controller';
  *
  * Services:
  * - CreateSellerService
- * - UpdateCommissionService
+ * - UpdateCommissionService (percentage only)
+ * - UpdateCommissionTypeService (type only)
+ * - UpdateCommissionCompleteService (atomic type + percentage)
  * - UpdateBankAccountsService
  * - ListSellersService
  * - GetSellerByIdService
@@ -29,6 +33,8 @@ import { SellerController } from './presentation/seller.controller';
     SellerRepository,
     CreateSellerService,
     UpdateCommissionService,
+    UpdateCommissionTypeService,
+    UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,
     GetSellerByIdService,
@@ -37,6 +43,8 @@ import { SellerController } from './presentation/seller.controller';
     SellerRepository,
     CreateSellerService,
     UpdateCommissionService,
+    UpdateCommissionTypeService,
+    UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,
     GetSellerByIdService,

@@ -14,6 +14,14 @@ export enum CommissionType {
   COLLECTION = "COLLECTION",
 }
 
+export interface CommissionHistoryEntry {
+  date: string;
+  oldCommissionType?: CommissionType;
+  newCommissionType?: CommissionType;
+  oldCommission: number;
+  newCommission: number;
+}
+
 @Entity("sellers")
 export class Seller {
   @PrimaryGeneratedColumn("uuid")
@@ -30,7 +38,7 @@ export class Seller {
   commissionPercentage!: number;
 
   @Column("json", { nullable: true })
-  commissionHistory?: Record<string, any>[];
+  commissionHistory?: CommissionHistoryEntry[];
 
   @CreateDateColumn()
   createdAt!: Date;

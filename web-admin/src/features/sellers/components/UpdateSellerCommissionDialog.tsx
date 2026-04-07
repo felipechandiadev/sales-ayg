@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
+import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import type { Seller } from '../types/seller.types';
 
@@ -11,8 +12,13 @@ interface UpdateSellerCommissionDialogProps {
   open: boolean;
   onClose: () => void;
   seller: Seller;
-  onSubmit: (sellerId: string, newCommission: number) => Promise<void>;
+  onSubmit: (sellerId: string, data: { commissionType?: string; commissionPercentage?: number }) => Promise<void>;
 }
+
+const COMMISSION_TYPE_OPTIONS = [
+  { id: 'SALES', label: 'Ventas' },
+  { id: 'COLLECTION', label: 'Cobranza' },
+];
 
 export default function UpdateSellerCommissionDialog({
   open,
@@ -20,6 +26,7 @@ export default function UpdateSellerCommissionDialog({
   seller,
   onSubmit,
 }: UpdateSellerCommissionDialogProps) {
+  const [commissionType, setCommissionType] = useState<string | number | null>(seller.commissionType || 'SALES');
   const [commission, setCommission] = useState('0');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -29,34 +36,61 @@ export default function UpdateSellerCommissionDialog({
       return;
     }
 
+    setCommissionType(seller.commissionType || 'SALES');
     setCommission(String(seller.commissionPercentage ?? 0));
     setError(null);
     setIsLoading(false);
-  }, [open, seller.commissionPercentage]);
+  }, [open, seller.commissionPercentage, seller.commissionType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
+    console.log('[UpdateSellerCommissionDialog] handleSubmit - Iniciando...');
+    console.log('[UpdateSellerCommissionDialog] seller.id:', seller.id);
+    console.log('[UpdateSellerCommissionDialog] commissionType (antes):', commissionType);
+    console.log('[UpdateSellerCommissionDialog] commission (antes):', commission);
+
     const normalized = commission.replace(',', '.').trim();
     const parsed = Number(normalized);
 
+    console.log('[UpdateSellerCommissionDialog] normalized:', normalized);
+    console.log('[UpdateSellerCommissionDialog] parsed:', parsed);
+
     if (Number.isNaN(parsed)) {
+      console.error('[UpdateSellerCommissionDialog] Error: comisión no es un número válido');
       setError('La comisión debe ser un número válido.');
       return;
     }
 
     if (parsed < 0 || parsed > 100) {
+      console.error('[UpdateSellerCommissionDialog] Error: comisión fuera de rango');
       setError('La comisión debe estar entre 0 y 100.');
+      return;
+    }
+
+    if (!commissionType) {
+      console.error('[UpdateSellerCommissionDialog] Error: tipo de comisión no seleccionado');
+      setError('Debes seleccionar un tipo de comisión.');
       return;
     }
 
     setIsLoading(true);
 
+    const submitData = {
+      commissionType: String(commissionType),
+      commissionPercentage: Number(parsed.toFixed(2)),
+    };
+    
+    console.log('[UpdateSellerCommissionDialog] Enviando datos:', submitData);
+
     try {
-      await onSubmit(seller.id, Number(parsed.toFixed(2)));
+      console.log('[UpdateSellerCommissionDialog] Llamando onSubmit...');
+      await onSubmit(seller.id, submitData);
+      console.log('[UpdateSellerCommissionDialog] onSubmit completado exitosamente');
       onClose();
     } catch (submitError) {
+      console.error('[UpdateSellerCommissionDialog] Error en onSubmit:', submitError);
       setError(submitError instanceof Error ? submitError.message : 'No se pudo actualizar la comisión.');
     } finally {
       setIsLoading(false);
@@ -72,6 +106,14 @@ export default function UpdateSellerCommissionDialog({
       hideActions
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        <Select
+          label="Tipo de comisión"
+          value={commissionType}
+          onChange={(id) => setCommissionType(id)}
+          options={COMMISSION_TYPE_OPTIONS}
+          required
+        />
+
         <TextField
           label="Comisión (%)"
           value={commission}

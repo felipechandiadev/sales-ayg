@@ -55,10 +55,13 @@ export class GetSellerByIdService {
         address: seller.user.person?.address,
       },
       userName: seller.user.userName,
+      commissionType: seller.commissionType || 'SALES',
       commissionPercentage: Number(seller.commissionPercentage) || 0,
       commissionHistory: (seller.commissionHistory || []).map(entry => ({
         oldCommission: Number(entry.oldCommission) || 0,
         newCommission: Number(entry.newCommission) || 0,
+        oldCommissionType: entry.oldCommissionType,
+        newCommissionType: entry.newCommissionType,
         date: entry.date,
       })),
       bankAccounts: seller.user.person?.bankAccounts || [],

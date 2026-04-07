@@ -1,0 +1,86 @@
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { SellerRepository } from '../infrastructure/seller.repository';
+import { Seller, CommissionType, CommissionHistoryEntry } from '../domain/seller.entity';
+import { TimestampUtil } from '@shared/utils/date-time.util';
+
+/**
+ * UpdateCommissionCompleteService
+ *
+ * Use case: Update seller commission (type and/or percentage) atomically.
+ * Recommended for updates that change both commissionType and commissionPercentage.
+ * Maintains audit history for tracking changes over time.
+ * Timestamps are stored in Santiago, Chile timezone.
+ *
+ * @param sellerId - Seller UUID
+ * @param commissionType - Optional new commission type (SALES | COLLECTION)
+ * @param commissionPercentage - Optional new commission percentage
+ * @returns Updated Seller entity with history entry
+ *
+ * @implements execute
+ */
+@Injectable()
+export class UpdateCommissionCompleteService {
+  constructor(private readonly sellerRepository: SellerRepository) {}
+
+  async execute(
+    sellerId: string,
+    commissionType?: CommissionType,
+    commissionPercentage?: number,
+  ): Promise<Seller> {
+    // Validate input
+    if (!commissionType && commissionPercentage === undefined) {
+      throw new BadRequestException(
+        'At least one of commissionType or commissionPercentage must be provided',
+      );
+    }
+
+    if (commissionType && !Object.values(CommissionType).includes(commissionType)) {
+      throw new BadRequestException(`Invalid commission type: ${commissionType}`);
+    }
+
+    if (commissionPercentage !== undefined) {
+      if (commissionPercentage < 0 || commissionPercentage > 100) {
+        throw new BadRequestException('Commission percentage must be between 0 and 100');
+      }
+    }
+
+    const seller = await this.sellerRepository.findOneBy({ id: sellerId });
+    if (!seller) {
+      throw new NotFoundException('Seller not found');
+    }
+
+    // Check if any change is needed
+    const typeChanged = commissionType && seller.commissionType !== commissionType;
+    const percentageChanged =
+      commissionPercentage !== undefined &&
+      seller.commissionPercentage !== commissionPercentage;
+
+    if (!typeChanged && !percentageChanged) {
+      return seller;
+    }
+
+    // Initialize history if not present
+    seller.commissionHistory = seller.commissionHistory || [];
+
+    // Record changes in single history entry
+    const entry: CommissionHistoryEntry = {
+      date: TimestampUtil.now(),
+      oldCommissionType: typeChanged ? seller.commissionType : undefined,
+      newCommissionType: typeChanged ? commissionType : undefined,
+      oldCommission: seller.commissionPercentage,
+      newCommission: commissionPercentage ?? seller.commissionPercentage,
+    };
+
+    seller.commissionHistory.push(entry);
+
+    // Apply changes
+    if (typeChanged) {
+      seller.commissionType = commissionType!;
+    }
+    if (percentageChanged) {
+      seller.commissionPercentage = commissionPercentage!;
+    }
+
+    return this.sellerRepository.save(seller);
+  }
+}

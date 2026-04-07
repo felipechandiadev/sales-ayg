@@ -147,11 +147,13 @@ export class TransactionService {
 
     /**
      * Find transactions filtered by type (SALE, PAYMENT, CREDIT_NOTE, etc.)
+     * Optionally filter by userId (vendedor)
      * @param type TransactionType enum value
+     * @param userId Optional user ID to filter by seller
      * @returns Promise<Transaction[]> of matching transactions
      */
-    async findByType(type: TransactionType): Promise<Transaction[]> {
-        return this.read.findByType(type);
+    async findByType(type: TransactionType, userId?: string): Promise<Transaction[]> {
+        return this.read.findByType(type, userId);
     }
 
     /**

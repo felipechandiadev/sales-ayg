@@ -14,6 +14,8 @@ export interface SellerUser {
 
 export interface CommissionHistoryItem {
   date: string;
+  oldCommissionType?: 'SALES' | 'COLLECTION';
+  newCommissionType?: 'SALES' | 'COLLECTION';
   oldCommission: number;
   newCommission: number;
 }
@@ -21,6 +23,7 @@ export interface CommissionHistoryItem {
 export interface Seller {
   id: string;
   user: SellerUser;
+  commissionType: 'SALES' | 'COLLECTION';
   commissionPercentage: number;
   commissionHistory?: CommissionHistoryItem[];
   createdAt: string;
@@ -28,5 +31,6 @@ export interface Seller {
 }
 
 export interface UpdateSellerCommissionDTO {
-  newCommission: number;
+  commissionType?: 'SALES' | 'COLLECTION';
+  commissionPercentage?: number;
 }

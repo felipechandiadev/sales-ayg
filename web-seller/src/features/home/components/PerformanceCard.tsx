@@ -8,6 +8,7 @@ interface PerformanceCardProps {
   label: string;
   value: string;
   color: 'blue' | 'emerald' | 'amber';
+  onClick?: () => void;
 }
 
 const colorMap = {
@@ -27,9 +28,13 @@ export function PerformanceCard({
   label,
   value,
   color,
+  onClick,
 }: PerformanceCardProps) {
   return (
-    <div className={`p-6 rounded-3xl border backdrop-blur-sm bg-gradient-to-br ${colorMap[color]} transition-all hover:shadow-lg hover:scale-105 duration-300 elevation-2 group`}>
+    <div 
+      onClick={onClick}
+      className={`p-6 rounded-3xl border backdrop-blur-sm bg-gradient-to-br ${colorMap[color]} transition-all hover:shadow-lg hover:scale-105 duration-300 elevation-2 group ${onClick ? 'cursor-pointer' : ''}`}
+    >
       <div className="flex items-center gap-4">
         <div className={`p-4 rounded-2xl ${iconBgMap[color]} transition-transform duration-300 group-hover:scale-110`}>
           <Icon className="w-7 h-7" />

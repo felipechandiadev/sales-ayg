@@ -3,7 +3,10 @@ import { CreateSellerService } from '../application/create-seller.service';
 import { ListSellersService } from '../application/list-sellers.service';
 import { GetSellerByIdService } from '../application/get-seller-by-id.service';
 import { UpdateCommissionService } from '../application/update-commission.service';
+import { UpdateCommissionTypeService } from '../application/update-commission-type.service';
+import { UpdateCommissionCompleteService } from '../application/update-commission-complete.service';
 import { UpdateBankAccountsService } from '../application/update-bank-accounts.service';
+import { UpdateCommissionDTO } from '../application/dto/update-commission.dto';
 import { Seller } from '../domain/seller.entity';
 
 @Controller('sellers')
@@ -13,6 +16,8 @@ export class SellerController {
     private readonly listSellersService: ListSellersService,
     private readonly getSellerByIdService: GetSellerByIdService,
     private readonly updateCommissionService: UpdateCommissionService,
+    private readonly updateCommissionTypeService: UpdateCommissionTypeService,
+    private readonly updateCommissionCompleteService: UpdateCommissionCompleteService,
     private readonly updateBankAccountsService: UpdateBankAccountsService,
   ) {}
 
@@ -37,6 +42,26 @@ export class SellerController {
     @Body('newCommission') newCommission: number
   ): Promise<Seller> {
     return this.updateCommissionService.execute(id, newCommission);
+  }
+
+  @Patch(':id/commission-type')
+  async updateCommissionType(
+    @Param('id') id: string,
+    @Body('commissionType') commissionType: string
+  ): Promise<Seller> {
+    return this.updateCommissionTypeService.execute(id, commissionType as any);
+  }
+
+  @Patch(':id/commission-complete')
+  async updateCommissionComplete(
+    @Param('id') id: string,
+    @Body() data: UpdateCommissionDTO
+  ): Promise<Seller> {
+    return this.updateCommissionCompleteService.execute(
+      id,
+      data.commissionType,
+      data.commissionPercentage,
+    );
   }
 
   @Patch(':id/bank-accounts')

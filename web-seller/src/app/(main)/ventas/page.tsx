@@ -49,13 +49,13 @@ export default function VentasPage() {
             {/* Total Vendido */}
             <div className="glass rounded-2xl p-5 border border-blue-200/30 backdrop-blur-sm">
               <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Total Vendido</p>
-              <p className="text-2xl font-black text-blue-600">${(totalVentas / 1000).toFixed(0)}k</p>
+              <p className="text-2xl font-black text-blue-600">${totalVentas.toLocaleString('es-AR')}</p>
             </div>
 
             {/* Promedio */}
             <div className="glass rounded-2xl p-5 border border-emerald-200/30 backdrop-blur-sm">
               <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-2">Promedio</p>
-              <p className="text-2xl font-black text-emerald-600">${(promedioVenta / 1000).toFixed(0)}k</p>
+              <p className="text-2xl font-black text-emerald-600">${Math.round(promedioVenta).toLocaleString('es-AR')}</p>
             </div>
           </div>
         </section>
@@ -104,7 +104,7 @@ export default function VentasPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-baseline gap-2">
                       <span className="text-2xl font-black text-blue-600">
-                        ${(venta.monto / 1000).toFixed(0)}k
+                        ${venta.monto.toLocaleString('es-AR')}
                       </span>
                     </div>
                     <button className="p-2 hover:bg-white/50 rounded-lg transition-all active:scale-95">

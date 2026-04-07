@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useHomePerformance } from "@/features/home/hooks/useHomePerformance";
 import { PerformanceCard } from "@/features/home/components/PerformanceCard";
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 export default function HomePage() {
+  const router = useRouter();
   const { data: session } = useSession();
   const { data: performance, isLoading } = useHomePerformance();
   const displayName = session?.user?.name || "Vendedor";
@@ -22,6 +24,10 @@ export default function HomePage() {
   const ventasMes = performance?.ventasMes ?? 0;
   const recaudadoMes = performance?.recaudadoMes ?? 0;
   const comisionTotal = performance?.comisionTotal ?? 0;
+
+  const handleViewSales = () => {
+    router.push("/ventas");
+  };
 
   return (
     <>
@@ -33,6 +39,7 @@ export default function HomePage() {
             label="Ventas este mes"
             value={isLoading ? 'Cargando...' : `$${ventasMes.toLocaleString('es-AR')}`}
             color="blue"
+            onClick={handleViewSales}
           />
           <PerformanceCard
             icon={Wallet}

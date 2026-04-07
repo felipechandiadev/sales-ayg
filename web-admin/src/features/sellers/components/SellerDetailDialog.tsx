@@ -13,7 +13,7 @@ interface SellerDetailDialogProps {
 }
 
 export function SellerDetailDialog({ seller, isOpen, onClose }: SellerDetailDialogProps) {
-  const { seller: sellerDetail, isLoading } = useSellerDetail(isOpen && seller ? seller.id : null);
+  const { seller: sellerDetail, isLoading, refetch, invalidate } = useSellerDetail(isOpen && seller ? seller.id : null);
 
   return (
     <Dialog
@@ -24,7 +24,11 @@ export function SellerDetailDialog({ seller, isOpen, onClose }: SellerDetailDial
       maxWidth="1000px"
       maxHeight="85vh"
     >
-      <SellerDetailContent seller={sellerDetail || null} isLoading={isLoading} />
+      <SellerDetailContent 
+        seller={sellerDetail || null} 
+        isLoading={isLoading}
+        onRefresh={invalidate}
+      />
     </Dialog>
   );
 }

@@ -124,10 +124,11 @@ export class TransactionController {
     /**
      * GET /transactions/sales
      * Lista ventas confirmadas
+     * Optional query param: userId (filtrar por vendedor)
      */
     @Get('sales')
-    async getSales() {
-        const data = await this.transactionService.findByType(TransactionType.SALE);
+    async getSales(@Query('userId') userId?: string) {
+        const data = await this.transactionService.findByType(TransactionType.SALE, userId);
 
         const mapped = data.map((t) => {
             const items = t.metadata?.items ?? [];
