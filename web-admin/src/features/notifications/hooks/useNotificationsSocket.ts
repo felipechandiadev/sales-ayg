@@ -81,24 +81,35 @@ export function useNotificationsSocket() {
 
     try {
       const audioCtx = audioContextRef.current;
-      const oscillator = audioCtx.createOscillator();
       const gainNode = audioCtx.createGain();
-
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
-      gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.13, audioCtx.currentTime + 0.02);
-      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.22);
-
-      oscillator.connect(gainNode);
       gainNode.connect(audioCtx.destination);
 
-      oscillator.start();
-      oscillator.stop(audioCtx.currentTime + 0.22);
+      // Primer oscilador: nota principal (más intensa)
+      const oscillator1 = audioCtx.createOscillator();
+      oscillator1.type = 'square'; // Onda cuadrada para sonido más duro
+      oscillator1.frequency.setValueAtTime(880, audioCtx.currentTime);
+      oscillator1.connect(gainNode);
 
-      oscillator.onended = () => {
+      // Segundo oscilador: frecuencia baja para más cuerpo
+      const oscillator2 = audioCtx.createOscillator();
+      oscillator2.type = 'sine';
+      oscillator2.frequency.setValueAtTime(220, audioCtx.currentTime);
+      oscillator2.connect(gainNode);
+
+      // Control de ganancia: más intenso
+      gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.02); // 0.13 → 0.25
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.22);
+
+      oscillator1.start();
+      oscillator2.start();
+      oscillator1.stop(audioCtx.currentTime + 0.22);
+      oscillator2.stop(audioCtx.currentTime + 0.22);
+
+      oscillator1.onended = () => {
         gainNode.disconnect();
-        oscillator.disconnect();
+        oscillator1.disconnect();
+        oscillator2.disconnect();
       };
     } catch (error) {
       console.warn('[Notifications WebSocket] Sound playback failed', error);

@@ -224,33 +224,33 @@ export function Step2SelectProducts({
       )}
 
       {/* Summary */}
-      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sticky bottom-32">
-        <div className="flex items-center justify-between mb-6">
-          <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">
+      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-3 sticky bottom-32">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
             Total de venta
           </p>
-          <p className="text-4xl font-black text-blue-600">
+          <p className="text-2xl font-black text-blue-600">
             ${total.toLocaleString('es-CL')}
           </p>
         </div>
-        <p className="text-xs text-slate-600 font-bold mb-4">
+        <p className="text-xs text-slate-600 font-bold mb-3">
           {localProducts.length} producto{localProducts.length !== 1 ? 's' : ''} seleccionado
           {localProducts.length !== 1 ? 's' : ''}
         </p>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <button
             onClick={onPrev}
-            className="flex-1 bg-white border-2 border-slate-200 text-slate-900 p-4 rounded-[1.5rem] font-black uppercase tracking-widest"
+            className="flex-1 bg-white border-2 border-slate-200 text-slate-900 p-2 rounded-[1.5rem] font-bold text-xs uppercase tracking-widest"
           >
             Atrás
           </button>
           <button
             onClick={handleNext}
             disabled={localProducts.length === 0}
-            className="flex-1 bg-blue-600 text-white p-4 rounded-[1.5rem] font-black uppercase tracking-widest shadow-lg disabled:opacity-50 active:scale-95 transition-all flex items-center justify-center gap-2"
+            className="flex-1 bg-blue-600 text-white p-2 rounded-[1.5rem] font-bold text-xs uppercase tracking-widest shadow-lg disabled:opacity-50 active:scale-95 transition-all flex items-center justify-center gap-2"
           >
-            Revisar <ChevronRight className="w-4 h-4" />
+            Revisar <ChevronRight className="w-3 h-3" />
           </button>
         </div>
       </div>

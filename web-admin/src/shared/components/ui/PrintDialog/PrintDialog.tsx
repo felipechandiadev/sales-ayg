@@ -51,9 +51,6 @@ export const PrintDialog: React.FC<PrintDialogProps> = ({
         {/* Botones de acción */}
           <div className={styles.actions}>
             {extraActions && <div className={styles.extraActions}>{extraActions}</div>}
-          <Button variant="secondary" onClick={onClose}>
-            Cerrar
-          </Button>
           {showPrintButton && (
             <Button
               variant="primary"

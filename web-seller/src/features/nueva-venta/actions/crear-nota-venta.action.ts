@@ -81,7 +81,13 @@ export async function createNotaVentaAction(
         userId: session.user.id,
         amount: totalAmount,
         metadata: {
-          items: productos,
+          items: productos.map(p => ({
+            productId: p.productoId,
+            productName: p.productName,
+            quantity: p.cantidad,
+            unitPrice: p.precioUnitario,
+            total: p.cantidad * p.precioUnitario,
+          })),
           netAmount,
           taxAmount,
           notes: notas || undefined,

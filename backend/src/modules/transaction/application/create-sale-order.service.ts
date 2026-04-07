@@ -26,15 +26,26 @@ export class CreateSaleOrderService {
   ) {}
 
   private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t')
+    // Get last transaction with pessimistic write lock, filtering only valid sequential format
+    // Valid format: NV-000001
+    // Invalid (old format): NV-20260407-054501-63975
+    
+    const lastTransaction = await manager.getRepository(Transaction)
+      .createQueryBuilder('t')
       .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .orderBy('t.createdAt', 'DESC')
+      .andWhere('t.documentNumber ~ :pattern', { pattern: `^${prefix}-[0-9]{6}$` }) // Only NV-XXXXXX format
+      .orderBy(`split_part(t.documentNumber, '-', 2)::integer`, 'DESC')
+      .setLock('pessimistic_write')
       .getOne();
 
     let sequence = 1;
     if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
+      // Extract number from format "NV-000001"
+      const parts = lastTransaction.documentNumber.split('-');
+      const lastNumber = parseInt(parts[parts.length - 1], 10);
+      if (!isNaN(lastNumber)) {
+        sequence = lastNumber + 1;
+      }
     }
 
     return `${prefix}-${String(sequence).padStart(6, '0')}`;
@@ -62,51 +73,87 @@ export class CreateSaleOrderService {
   }
 
   async execute(dto: CreateSaleOrderDto): Promise<Transaction> {
-    return await this.dataSource.transaction(async (manager) => {
-      const customer = await manager.getRepository(Customer).findOne({ where: { id: dto.customerId }, relations: ['person'] });
-      if (!customer) throw new NotFoundException('Cliente no encontrado');
+    const maxRetries = 5;
+    let lastError: Error | null = null;
 
-      const documentNumber = await this.generateDocumentNumber('NV', manager);
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        return await this.dataSource.transaction(async (manager) => {
+          const customer = await manager.getRepository(Customer).findOne({ where: { id: dto.customerId }, relations: ['person'] });
+          if (!customer) throw new NotFoundException('Cliente no encontrado');
 
-      const transaction = manager.getRepository(Transaction).create({
-        documentNumber,
-        type: TransactionType.SALE_ORDER,
-        status: TransactionStatus.OPEN,
-        customerId: dto.customerId,
-        userId: dto.userId,
-        amount: dto.amount,
-        paymentMethod: dto.paymentMethod,
-        metadata: dto.metadata,
-      });
+          const documentNumber = await this.generateDocumentNumber('NV', manager);
 
-      const savedTransaction = await manager.getRepository(Transaction).save(transaction);
+          const transaction = manager.getRepository(Transaction).create({
+            documentNumber,
+            type: TransactionType.SALE_ORDER,
+            status: TransactionStatus.OPEN,
+            customerId: dto.customerId,
+            userId: dto.userId,
+            amount: dto.amount,
+            paymentMethod: dto.paymentMethod,
+            metadata: dto.metadata,
+          });
 
-      // Get seller information for notification
-      const seller = await this.userRepo.findOne({
-        where: { id: dto.userId },
-        relations: ['person'],
-      });
+          const savedTransaction = await manager.getRepository(Transaction).save(transaction);
 
-      const customerName = this.getCustomerName(customer);
-      const sellerName = this.getSellerName(seller);
+          // Get seller information for notification
+          const seller = await this.userRepo.findOne({
+            where: { id: dto.userId },
+            relations: ['person'],
+          });
 
-      // Emit event to notify admins
-      this.eventEmitter.emit('sale-order.created', {
-        transactionId: savedTransaction.id,
-        customerId: dto.customerId,
-        customerName,
-        amount: dto.amount,
-        sellerName,
-      });
+          const customerName = this.getCustomerName(customer);
+          const sellerName = this.getSellerName(seller);
 
-      console.log('[CreateSaleOrderService] Emitted sale-order.created event:', {
-        transactionId: savedTransaction.id,
-        customerId: dto.customerId,
-        customerName,
-        sellerName,
-      });
+          // Emit event to notify admins
+          this.eventEmitter.emit('sale-order.created', {
+            transactionId: savedTransaction.id,
+            customerId: dto.customerId,
+            customerName,
+            amount: dto.amount,
+            sellerName,
+          });
 
-      return savedTransaction;
-    });
+          console.log('[CreateSaleOrderService] Emitted sale-order.created event:', {
+            transactionId: savedTransaction.id,
+            documentNumber,
+            customerId: dto.customerId,
+            customerName,
+            sellerName,
+          });
+
+          return savedTransaction;
+        });
+      } catch (error) {
+        lastError = error as Error;
+
+        // If it's a unique constraint error on documentNumber, retry with backoff
+        if (
+          error instanceof Error &&
+          (error.message.includes('duplicate key') || error.message.includes('unique constraint'))
+        ) {
+          if (attempt < maxRetries) {
+            const backoffMs = Math.pow(2, attempt) * 100; // 200ms, 400ms, 800ms, 1600ms, 3200ms
+            console.warn(
+              `[CreateSaleOrderService] Duplicate key on attempt ${attempt}/${maxRetries}. Retrying in ${backoffMs}ms...`,
+              { documentNumber: (error as any).detail }
+            );
+            await new Promise(resolve => setTimeout(resolve, backoffMs));
+            continue;
+          } else {
+            console.error(
+              `[CreateSaleOrderService] Failed after ${maxRetries} attempts due to duplicate key`,
+              error.message
+            );
+          }
+        }
+
+        // If not a duplicate key error, throw immediately
+        throw error;
+      }
+    }
+
+    throw lastError || new Error('Error al crear nota de venta después de múltiples intentos');
   }
 }

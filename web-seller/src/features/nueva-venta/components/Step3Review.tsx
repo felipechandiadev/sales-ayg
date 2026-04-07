@@ -202,7 +202,7 @@ export function Step3Review({
               Creando...
             </>
           ) : (
-            'Confirma nota de venta'
+            'Confirmar'
           )}
         </button>
       </div>
