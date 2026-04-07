@@ -131,7 +131,10 @@ const getPageTitle = (pathname: string): string => {
       return 'Gestión de Unidades';
     }
     return 'Gestión de Catálogo';
-  }  if (pathname.startsWith('/admin/accounting')) {
+  }  if (pathname.startsWith('/admin/transactions/sale-orders')) {
+    return 'Transacciones de venta';
+  }
+  if (pathname.startsWith('/admin/accounting')) {
     return 'Contabilidad';
   }
   if (pathname.startsWith('/admin/sales')) {

@@ -25,7 +25,7 @@ function getHeaderConfig(pathname: string): HeaderConfig {
   }
 
   if (pathname.startsWith('/nueva-venta')) {
-    return { variant: 'section', title: 'Nueva Venta', showBack: true };
+    return { variant: 'section', title: 'Nota de Venta', showBack: true };
   }
 
   if (pathname.startsWith('/cobranza')) {

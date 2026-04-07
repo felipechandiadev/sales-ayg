@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { getProductosImagesAction } from '../actions/productos.actions';
 
 type ImageMap = Record<string, string>;
@@ -10,6 +10,9 @@ export function useProductImages(productIds: string[]) {
   const [isLoading, setIsLoading] = useState(false);
   const prevIdsRef = useRef<string>('');
 
+  // Crear un string estable de los IDs para usar en dependency array
+  const idsString = useMemo(() => JSON.stringify(productIds), [productIds]);
+
   useEffect(() => {
     if (!productIds || productIds.length === 0) {
       setImages({});
@@ -17,15 +20,12 @@ export function useProductImages(productIds: string[]) {
       return;
     }
 
-    // Create a stable string representation of the IDs to detect real changes
-    const currentIdsString = JSON.stringify(productIds);
-    
     // Only load if the IDs have actually changed
-    if (currentIdsString === prevIdsRef.current) {
+    if (idsString === prevIdsRef.current) {
       return;
     }
 
-    prevIdsRef.current = currentIdsString;
+    prevIdsRef.current = idsString;
 
     const loadImages = async () => {
       setIsLoading(true);
@@ -42,7 +42,7 @@ export function useProductImages(productIds: string[]) {
     };
 
     loadImages();
-  }, [productIds]);
+  }, [idsString, productIds]);
 
   return { images, isLoading };
 }

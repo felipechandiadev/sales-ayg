@@ -180,7 +180,7 @@ export function ConvertToSaleDialog({
             onClick={handleConvert}
             disabled={loading || !folioNumber.trim() || !invoiceFile}
           >
-            {loading ? 'Procesando...' : 'Confirmar Venta'}
+            {loading ? 'Procesando...' : 'Procesar Venta'}
           </Button>
         </div>
       </div>

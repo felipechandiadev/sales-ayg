@@ -52,10 +52,29 @@ export class ConvertQuotationToSaleService {
     userId: string,
   ): Promise<{ success: boolean; saleId: string; message: string }> {
     return (await this.dataSource.transaction(async (manager) => {
-      const quotation = await manager.getRepository(Transaction).findOne({ where: { id: quotationId }, relations: ['customer', 'debtCommitments'] });
+      // Usar FOR UPDATE para bloquear la fila y prevenir race conditions
+      const quotation = await manager.getRepository(Transaction)
+        .createQueryBuilder('t')
+        .leftJoinAndSelect('t.customer', 'customer')
+        .leftJoinAndSelect('t.debtCommitments', 'debtCommitments')
+        .where('t.id = :id', { id: quotationId })
+        .setLock('pessimistic_write')
+        .getOne();
+        
       if (!quotation) throw new NotFoundException('Nota de venta no encontrada');
-      if (quotation.type !== TransactionType.QUOTATION && quotation.type !== TransactionType.SALE_ORDER) throw new BadRequestException('Solo se pueden convertir notas de venta (QUOTATION o SALE_ORDER)');
-      if (quotation.status !== TransactionStatus.PENDING && quotation.status !== TransactionStatus.OPEN) throw new BadRequestException('Esta nota de venta ya ha sido transformada o no está disponible');
+      
+      if (quotation.type !== TransactionType.QUOTATION && quotation.type !== TransactionType.SALE_ORDER) {
+        throw new BadRequestException('Solo se pueden convertir notas de venta (QUOTATION o SALE_ORDER)');
+      }
+      
+      // Verificar que no haya sido convertida antes
+      if (quotation.status === TransactionStatus.ARCHIVED) {
+        throw new BadRequestException('Esta nota de venta ya ha sido convertida a venta');
+      }
+      
+      if (quotation.status !== TransactionStatus.PENDING && quotation.status !== TransactionStatus.OPEN) {
+        throw new BadRequestException('Esta nota de venta no está disponible para convertir (estado: ' + quotation.status + ')');
+      }
 
       const customer = quotation.customer;
       if (!customer) throw new NotFoundException('Cliente de la nota no encontrado');

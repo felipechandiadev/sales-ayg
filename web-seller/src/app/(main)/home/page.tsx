@@ -55,7 +55,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-3">
             <ProcessButton
               icon={ClipboardList}
-              label="Nueva Venta"
+              label="Nota de Venta"
               href="/nueva-venta"
               color="blue"
             />

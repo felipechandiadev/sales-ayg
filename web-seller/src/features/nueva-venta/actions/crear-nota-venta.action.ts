@@ -22,7 +22,7 @@ interface NotaVentaResponse {
   amount: number;
   customerId: string;
   metadata: {
-    items: typeof productos;
+    items: CreateNotaVentaPayload['productos'];
     netAmount: number;
     taxAmount: number;
     notes?: string;

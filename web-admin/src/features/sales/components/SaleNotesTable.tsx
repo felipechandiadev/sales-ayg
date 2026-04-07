@@ -5,6 +5,7 @@ import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGr
 import { Button } from '@/shared/components/ui/Button/Button';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
+import Badge from '@/shared/components/ui/Badge/Badge';
 import { ConvertToSaleDialog } from './ConvertToSaleDialog';
 import SaleNotePrint from './SaleNotePrint';
 import type { SaleNote } from '../types/sales.types';
@@ -14,6 +15,21 @@ interface Props {
   showBorder?: boolean;
   onConvertSuccess?: () => void;
 }
+
+// Mapeo de estados con traducción y colores
+const statusMap: Record<string, { label: string; variant: any }> = {
+  OPEN: { label: 'Pendiente', variant: 'warning' },
+  CONFIRMED: { label: 'Procesada', variant: 'success' },
+  PENDING: { label: 'Pendiente', variant: 'warning' },
+  PAID: { label: 'Pagada', variant: 'success' },
+  VOIDED: { label: 'Anulada', variant: 'error' },
+  ARCHIVED: { label: 'Archivada', variant: 'secondary' },
+};
+
+const getStatusBadge = (status: string) => {
+  const config = statusMap[status] || { label: status, variant: 'secondary' };
+  return config;
+};
 
 export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: Props) {
   const [printOpen, setPrintOpen] = useState(false);
@@ -104,6 +120,10 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
     }},
     { field: 'documentNumber', headerName: 'Folio', width: 120 },
+    { field: 'status', headerName: 'Estado', width: 140, renderCell: ({ value }) => {
+      const statusConfig = getStatusBadge(value);
+      return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
+    }},
     { field: 'customerName', headerName: 'Cliente', flex: 1 },
     { field: 'itemsCount', headerName: 'Ítems', width: 80, renderCell: ({ row, value }) => row?.itemsCount ?? value ?? 0 },
     { field: 'netAmount', headerName: 'Neto', width: 130, renderCell: ({ row, value }) => {

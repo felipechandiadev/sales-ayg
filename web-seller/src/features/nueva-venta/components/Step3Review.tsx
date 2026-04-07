@@ -101,8 +101,8 @@ export function Step3Review({
       <div className="bg-blue-50 border-2 border-blue-300 rounded-3xl p-5">
         <p className="text-xs font-bold text-slate-600 mb-2 uppercase">Cliente</p>
         <h3 className="text-lg font-black text-slate-900">{cliente?.nombre}</h3>
-        <p className="text-sm text-slate-600 mt-1">{cliente?.email}</p>
-        <p className="text-sm text-slate-600">{cliente?.telefono}</p>
+        <p className="text-sm text-slate-600 mt-1">{cliente?.contacto?.email}</p>
+        <p className="text-sm text-slate-600">{cliente?.contacto?.telefono}</p>
       </div>
 
       {/* Productos Section */}

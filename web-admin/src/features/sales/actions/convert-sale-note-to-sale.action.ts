@@ -30,10 +30,7 @@ export async function convertSaleNoteToSaleAction(formData: FormData) {
     uploadFormData.append('file', invoiceFile);
     uploadFormData.append('entityType', 'sale');
     uploadFormData.append('entityId', saleNoteId);
-    uploadFormData.append('metadata', JSON.stringify({ 
-      folioNumber,
-      documentType: 'invoice'
-    }));
+    uploadFormData.append('description', `Factura: ${folioNumber} - ${invoiceFile.name}`);
 
     const uploadRes = await fetch(`${backendUrl}/media/upload`, {
       method: 'POST',
@@ -51,7 +48,7 @@ export async function convertSaleNoteToSaleAction(formData: FormData) {
     const uploadData = await uploadRes.json();
     const invoiceFileId = uploadData.data?.id || uploadData.id;
 
-    // Step 2: Convert sale-order to sale via backend
+    // Step 2: Convert quotation to sale via backend
     const convertRes = await fetch(`${backendUrl}/transactions/quotations/${saleNoteId}/convert-to-sale`, {
       method: 'POST',
       headers: {
@@ -59,12 +56,9 @@ export async function convertSaleNoteToSaleAction(formData: FormData) {
         'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify({
-        folioNumber,
-        invoiceFileId,
-        metadata: {
-          invoiceFile: invoiceFile.name,
-          convertedAt: new Date().toISOString(),
-        }
+        invoiceFolio: folioNumber,
+        documentUrl: invoiceFileId,
+        userId: (session.user as any)?.id || (session.user as any)?.userId,
       }),
     });
 
