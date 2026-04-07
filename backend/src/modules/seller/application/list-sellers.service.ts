@@ -42,8 +42,11 @@ export class ListSellersService {
       
       // Obtener inicio y fin del mes actual
       const now = DateTimeUtil.now();
-      const startOfMonth = DateTimeUtil.startOfDay(DateTimeUtil.minus(now, { days: now.day - 1 }));
-      const endOfMonth = DateTimeUtil.endOfDay(now);
+      const startOfMonth = now.startOf('month');
+      const endOfMonth = now.endOf('month');
+
+      console.log(`[ListSellersService] Calculating metrics for seller ${seller.id} (${seller.user?.userName})`);
+      console.log(`[ListSellersService] Month range: ${startOfMonth.toISO()} to ${endOfMonth.toISO()}`);
 
       // Obtener todas las transacciones del vendedor en el mes
       const transactions = await transactionRepo
@@ -54,6 +57,8 @@ export class ListSellersService {
         .andWhere('t.isVoided = false')
         .getMany();
 
+      console.log(`[ListSellersService] Found ${transactions.length} transactions for seller ${seller.user?.userName}`);
+
       // Calcular métricas
       const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
       const paymentTransactions = transactions.filter(t => t.type === TransactionType.PAYMENT);
@@ -61,6 +66,8 @@ export class ListSellersService {
       const monthlyVentas = saleTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlySalesCount = saleTransactions.length;
+
+      console.log(`[ListSellersService] Metrics: sales=${saleTransactions.length}, ventas=$${monthlyVentas}, collected=$${monthlyCollected}`);
 
       return {
         ...seller,
