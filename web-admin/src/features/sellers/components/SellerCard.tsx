@@ -101,9 +101,9 @@ const SellerCard: React.FC<SellerCardProps> = ({
         </div>
 
         {/* Total comisión del mes */}
-        <div className="flex items-center justify-between text-sm bg-primary/10 rounded p-2 border border-primary/20">
-          <span className="text-neutral-700 font-medium">Total comisión mes:</span>
-          <span className="font-bold text-primary">
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-neutral-700">Total comisión mes:</span>
+          <span className="font-semibold text-foreground">
             ${commissionAmount.toLocaleString('es-CL')}
           </span>
         </div>
