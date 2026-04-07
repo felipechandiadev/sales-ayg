@@ -117,13 +117,15 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
             )}
 
             {/* Notification Bell */}
-            <NotificationBell
-              unreadCount={unreadCount}
-              isConnected={isConnected}
-              onMarkAsRead={markAsRead}
-              onMarkAllAsRead={markAllAsRead}
-              notifications={notifications}
-            />
+            <div className="mr-4">
+              <NotificationBell
+                unreadCount={unreadCount}
+                isConnected={isConnected}
+                onMarkAsRead={markAsRead}
+                onMarkAllAsRead={markAllAsRead}
+                notifications={notifications}
+              />
+            </div>
 
             {/* User Profile Dropdown */}
             {showUserButton && (

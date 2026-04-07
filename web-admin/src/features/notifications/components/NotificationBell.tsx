@@ -32,37 +32,26 @@ export function NotificationBell({
           setIsDropdownOpen(!isDropdownOpen);
         }}
         className={`
-          relative p-2 rounded-full transition-all
-          ${isDropdownOpen ? 'bg-primary/10 text-primary' : 'bg-background hover:bg-neutral/50 text-foreground'}
-          ${!isConnected ? 'opacity-80 bg-neutral/100 text-muted-foreground border border-border' : 'border border-transparent'}
+          relative p-2 transition-all
+          ${isDropdownOpen ? 'text-primary' : 'text-foreground hover:text-secondary'}
+          ${!isConnected ? 'opacity-80 text-muted-foreground' : ''}
         `}
         title={isConnected ? 'Notificaciones' : 'Desconectado'}
       >
-        {/* Bell Icon */}
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+        {/* Bell Icon - Material Symbols - Filled cuando hay notificaciones */}
+        <span 
+          className="material-symbols-outlined text-2xl" 
+          style={{ fontVariationSettings: unreadCount > 0 ? "'FILL' 1" : "'FILL' 0" }}
+          aria-hidden
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-          />
-        </svg>
+          {unreadCount > 0 ? 'notifications_active' : 'notifications'}
+        </span>
 
         {/* Badge - Número de notificaciones no leídas */}
         {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-error rounded-full min-w-0.5">
+          <span className="absolute top-1/2 -right-5 transform -translate-y-1/2 inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-error rounded-full">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
-        )}
-
-        {/* Connection indicator */}
-        {!isConnected && (
-          <span className="absolute bottom-0 right-0 w-2 h-2 bg-warning rounded-full" title="Reconectando..." />
         )}
       </button>
 

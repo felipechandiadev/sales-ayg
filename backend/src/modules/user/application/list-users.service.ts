@@ -18,6 +18,13 @@ export class ListUsersService {
   ) {}
 
   async execute(): Promise<User[]> {
-    return this.userRepo.find({ relations: ['person'] });
+    const users = await this.userRepo.find({ 
+      relations: ['person'],
+      where: { deletedAt: null } // Only active users (not soft deleted)
+    });
+    
+    console.log('[ListUsersService] Found users:', users.map(u => ({ id: u.id, userName: u.userName, deleted: u.deletedAt })));
+    
+    return users;
   }
 }

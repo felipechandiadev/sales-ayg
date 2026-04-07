@@ -23,10 +23,13 @@ export class LoginService {
     console.log('[Auth] login - Attempting login for user:', credentials.userName);
 
     const users = await this.listUsersService.execute();
+    console.log('[Auth] login - Available users:', users.map(u => u.userName));
+    
     const foundUser = users.find((u) => u && u.userName === credentials.userName);
 
     if (!foundUser) {
       console.error('[Auth] login - User not found:', credentials.userName);
+      console.error('[Auth] login - Available usernames:', users.map(u => u.userName).join(', '));
       throw new UnauthorizedException('Invalid credentials');
     }
 
