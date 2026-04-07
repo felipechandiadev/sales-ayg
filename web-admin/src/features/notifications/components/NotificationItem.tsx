@@ -1,12 +1,9 @@
 'use client';
 
 import { Card } from '@/shared/components/ui/Card';
-import { Badge } from '@/shared/components/ui/Badge';
 import { Notification } from '../types/notification.types';
 import {
-  getNotificationTypeLabel,
   getRelativeTime,
-  getPriorityColor,
   getNotificationIcon,
 } from '../utils/notificationHelpers';
 
@@ -65,13 +62,6 @@ export function NotificationItem({
             <span className="text-xs text-neutral-500">
               {getRelativeTime(notification.createdAt)}
             </span>
-            <Badge 
-              variant="outlined" 
-              size="small"
-              className="text-xs"
-            >
-              {getNotificationTypeLabel(notification.type)}
-            </Badge>
           </div>
         </div>
 
