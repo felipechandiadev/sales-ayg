@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { Select } from '@/shared/components/ui/Select';
+import { Button } from '@/shared/components/ui/Button';
 import type { Notification, NotificationType } from '../types/notification.types';
 import { NotificationItem } from './NotificationItem';
 import { getNotificationTypeLabel } from '../utils/notificationHelpers';
@@ -41,6 +43,22 @@ export function NotificationList({
     new Set(notifications.map((n) => n.type))
   );
 
+  // Opciones para Select de estado
+  const statusOptions = [
+    { id: 'all', label: 'Todas' },
+    { id: 'unread', label: 'Sin leer' },
+    { id: 'read', label: 'Leídas' },
+  ];
+
+  // Opciones para Select de tipo
+  const typeOptions = [
+    { id: 'all', label: 'Todos los tipos' },
+    ...uniqueTypes.map((type) => ({
+      id: type,
+      label: getNotificationTypeLabel(type),
+    })),
+  ];
+
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
@@ -56,50 +74,34 @@ export function NotificationList({
             </p>
           </div>
           {unreadCount > 0 && (
-            <button
+            <Button
               onClick={onMarkAllAsRead}
-              className="px-4 py-2 text-sm bg-primary text-white rounded hover:bg-primary/80"
+              variant="primary"
+              size="medium"
             >
               Marcar todas como leídas
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Filtros */}
       <div className="bg-white rounded-lg border border-gray-200 p-4 grid grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs font-semibold text-neutral-700 block mb-2">
-            Filtrar por estado
-          </label>
-          <select
-            value={filterRead}
-            onChange={(e) => setFilterRead(e.target.value as any)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-          >
-            <option value="all">Todas</option>
-            <option value="unread">Sin leer</option>
-            <option value="read">Leídas</option>
-          </select>
-        </div>
+        <Select
+          label="Filtrar por estado"
+          options={statusOptions}
+          value={filterRead}
+          onChange={(value) => setFilterRead(value as 'all' | 'unread' | 'read')}
+          placeholder="Selecciona un estado"
+        />
 
-        <div>
-          <label className="text-xs font-semibold text-neutral-700 block mb-2">
-            Filtrar por tipo
-          </label>
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-          >
-            <option value="all">Todos los tipos</option>
-            {uniqueTypes.map((type) => (
-              <option key={type} value={type}>
-                {getNotificationTypeLabel(type)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Filtrar por tipo"
+          options={typeOptions}
+          value={filterType}
+          onChange={(value) => setFilterType(value as string)}
+          placeholder="Selecciona un tipo"
+        />
       </div>
 
       {/* Error */}
