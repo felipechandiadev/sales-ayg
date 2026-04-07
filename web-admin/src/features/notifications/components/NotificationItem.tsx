@@ -72,10 +72,10 @@ export function NotificationItem({
               e.stopPropagation();
               onDelete(notification.id);
             }}
-            className="flex-shrink-0 text-neutral-400 hover:text-error text-sm material-symbols-outlined transition-colors"
+            className="flex-shrink-0 text-neutral-400 hover:text-error text-lg transition-colors font-light"
             title="Eliminar"
           >
-            close
+            ×
           </button>
         )}
       </div>
