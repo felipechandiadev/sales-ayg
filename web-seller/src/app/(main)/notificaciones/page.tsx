@@ -1,59 +1,86 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Bell } from 'lucide-react';
-
-interface Notification {
-  id: number;
-  title: string;
-  message: string;
-  time: string;
-  read: boolean;
-}
-
-const INITIAL_NOTIFICATIONS: Notification[] = [
-  { id: 1, title: 'Venta procesada', message: 'Se registró una nueva venta.', time: '2m', read: false },
-  { id: 2, title: 'Cobranza completada', message: 'Pago confirmado en efectivo.', time: '15m', read: false },
-  { id: 3, title: 'Rendición pendiente', message: 'Revisa tu rendición del día.', time: '1h', read: true },
-];
+import { useEffect } from 'react';
+import { useNotificationsSocket } from '@/features/notifications/hooks/useNotificationsSocket';
 
 export default function NotificacionesPage() {
-  const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS);
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotificationsSocket();
 
   useEffect(() => {
-    const unread = notifications.filter((n) => !n.read).length;
-    document.title = `${unread > 0 ? `(${unread}) ` : ''}Notificaciones - Seller App`;
-  }, [notifications]);
+    document.title = `${unreadCount > 0 ? `(${unreadCount}) ` : ''}Notificaciones - Seller App`;
+  }, [unreadCount]);
 
-  const markAsRead = (id: number) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  };
+  if (isLoading) {
+    return (
+      <main className="p-6 pb-32">
+        <div className="text-center py-8">
+          <p className="text-sm text-slate-600">Cargando notificaciones...</p>
+        </div>
+      </main>
+    );
+  }
+
+  const unreadNotifications = notifications.filter(n => !n.isRead);
 
   return (
     <main className="p-6 space-y-4 pb-32">
-      <div className="flex items-center gap-3">
-        <Bell className="w-6 h-6 text-blue-600" />
-        <h1 className="text-2xl font-bold">Notificaciones</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-bold text-slate-900">
+          Notificaciones ({unreadCount})
+        </h1>
+        {unreadCount > 0 && (
+          <button
+            onClick={markAllAsRead}
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+          >
+            Marcar todas como leídas
+          </button>
+        )}
       </div>
 
-      <div className="space-y-2">
-        {notifications.map((notif) => (
-          <div key={notif.id} className={`rounded-xl p-4 border ${notif.read ? 'border-slate-200 bg-slate-50' : 'border-blue-200 bg-blue-50'}`}>
-            <div className="flex justify-between items-center gap-4">
-              <div>
-                <p className="font-bold text-slate-800">{notif.title}</p>
-                <p className="text-sm text-slate-600">{notif.message}</p>
+      {unreadNotifications.length === 0 ? (
+        <div className="text-center py-8">
+          <p className="text-xs text-slate-500">No hay notificaciones nuevas</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {unreadNotifications.map((notif) => {
+            const fechaObj = new Date(notif.createdAt);
+            const ahora = new Date();
+            const diffMs = ahora.getTime() - fechaObj.getTime();
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHoras = Math.floor(diffMs / 3600000);
+            const diffDias = Math.floor(diffMs / 86400000);
+
+            let timeText = '';
+            if (diffMins < 1) timeText = 'justo ahora';
+            else if (diffMins < 60) timeText = `hace ${diffMins}m`;
+            else if (diffHoras < 24) timeText = `hace ${diffHoras}h`;
+            else timeText = `hace ${diffDias}d`;
+
+            return (
+              <div
+                key={notif.id}
+                className="rounded-lg p-3 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors"
+              >
+                <div className="flex justify-between items-start gap-3">
+                  <div className="flex-1">
+                    <p className="font-semibold text-xs text-slate-900">{notif.title}</p>
+                    <p className="text-xs text-slate-700 mt-1">{notif.message}</p>
+                    <p className="text-xs text-slate-500 mt-1">{timeText}</p>
+                  </div>
+                  <button
+                    onClick={() => markAsRead(notif.id)}
+                    className="text-xs text-blue-600 hover:text-blue-700 font-medium flex-shrink-0"
+                  >
+                    ✓
+                  </button>
+                </div>
               </div>
-              <span className="text-xs text-slate-500">{notif.time}</span>
-            </div>
-            {!notif.read && (
-              <button onClick={() => markAsRead(notif.id)} className="mt-2 text-xs text-blue-700 font-bold">
-                Marcar como leído
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </main>
   );
 }
