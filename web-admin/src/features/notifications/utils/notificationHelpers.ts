@@ -101,26 +101,26 @@ export function getFormattedDateTime(dateString: string): string {
 }
 
 /**
- * Obtener icono por tipo de notificación
+ * Obtener icono por tipo de notificación (Material Symbols)
  */
 const NOTIFICATION_ICONS: Record<string, string> = {
-  [NotificationType.TRANSACTION_CONFIRMED]: '✓',
-  [NotificationType.TRANSACTION_CANCELLED]: '✕',
-  [NotificationType.SALE_ORDER_CREATED]: '📋',
-  [NotificationType.PAYMENT_APPROVED]: '✓',
-  [NotificationType.PAYMENT_REJECTED]: '✕',
-  [NotificationType.CUSTOMER_CREATED]: '👤',
-  [NotificationType.CUSTOMER_BLOCKED]: '🚫',
-  [NotificationType.CUSTOMER_UPDATED]: '🔄',
-  [NotificationType.ORDER_SHIPPED]: '📦',
-  [NotificationType.LOW_INVENTORY]: '⚠️',
-  [NotificationType.SYSTEM_ERROR]: '❌',
-  [NotificationType.SYSTEM_ALERT]: '⚠️',
+  [NotificationType.TRANSACTION_CONFIRMED]: 'check_circle',
+  [NotificationType.TRANSACTION_CANCELLED]: 'cancel',
+  [NotificationType.SALE_ORDER_CREATED]: 'description',
+  [NotificationType.PAYMENT_APPROVED]: 'check_circle',
+  [NotificationType.PAYMENT_REJECTED]: 'cancel',
+  [NotificationType.CUSTOMER_CREATED]: 'person_add',
+  [NotificationType.CUSTOMER_BLOCKED]: 'person_off',
+  [NotificationType.CUSTOMER_UPDATED]: 'person_edit',
+  [NotificationType.ORDER_SHIPPED]: 'local_shipping',
+  [NotificationType.LOW_INVENTORY]: 'inventory_2',
+  [NotificationType.SYSTEM_ERROR]: 'error',
+  [NotificationType.SYSTEM_ALERT]: 'warning',
 };
 
 /**
- * Obtener emoji/icono por tipo de notificación
+ * Obtener icono Material Symbols por tipo de notificación
  */
 export function getNotificationIcon(type: string): string {
-  return NOTIFICATION_ICONS[type] || '📬';
+  return NOTIFICATION_ICONS[type] || 'notifications';
 }
