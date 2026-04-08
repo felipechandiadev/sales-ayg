@@ -224,33 +224,33 @@ export function Step2SelectProducts({
       )}
 
       {/* Summary */}
-      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-3 sticky bottom-27">
-        <div className="flex items-center justify-between mb-2">
+      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-2 sticky bottom-40">
+        <div className="flex items-center justify-between mb-1">
           <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
             Total de venta
           </p>
-          <p className="text-2xl font-black text-blue-600">
+          <p className="text-xl font-black text-blue-600">
             ${total.toLocaleString('es-CL')}
           </p>
         </div>
-        <p className="text-xs text-slate-600 font-bold mb-3">
+        <p className="text-xs text-slate-600 font-bold mb-2">
           {localProducts.length} producto{localProducts.length !== 1 ? 's' : ''} seleccionado
           {localProducts.length !== 1 ? 's' : ''}
         </p>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <button
             onClick={onPrev}
-            className="flex-1 bg-white border-2 border-slate-200 text-slate-900 font-black rounded-3xl py-4 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 bg-white border-2 border-slate-200 text-slate-900 font-black rounded-3xl py-2 text-sm hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             Atrás
           </button>
           <button
             onClick={handleNext}
             disabled={localProducts.length === 0}
-            className="flex-1 bg-blue-600 text-white font-black rounded-3xl py-4 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 bg-blue-600 text-white font-black rounded-3xl py-2 text-sm hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            Revisar <ChevronRight className="w-5 h-5" />
+            Revisar <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
