@@ -42,9 +42,25 @@ export async function createNotaVentaAction(
 
   const { customerId, productos, notas, mediaFiles } = payload;
 
+  // Validar customerId is a valid UUID
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!customerId || !uuidRegex.test(customerId)) {
+    throw new Error('Cliente inválido o no seleccionado');
+  }
+
   // Validar que haya al menos un producto
   if (!productos || productos.length === 0) {
     throw new Error('Debes agregar al menos un producto');
+  }
+
+  // Validar que cada producto tenga cantidad y precio válidos
+  for (const item of productos) {
+    if (!item.cantidad || item.cantidad <= 0) {
+      throw new Error(`Producto ${item.productName}: cantidad debe ser mayor a 0`);
+    }
+    if (!item.precioUnitario || item.precioUnitario <= 0) {
+      throw new Error(`Producto ${item.productName}: precio debe ser mayor a 0`);
+    }
   }
 
   // Calcular montos
@@ -53,8 +69,37 @@ export async function createNotaVentaAction(
     return sum + itemTotal;
   }, 0);
 
+  // Validar que el monto neto sea válido
+  if (netAmount < 0.01) {
+    throw new Error('El monto total debe ser mayor o igual a $0.01');
+  }
+
   const taxAmount = Math.round(netAmount * VAT_RATE);
   const totalAmount = netAmount + taxAmount;
+
+  // Round total amount to 2 decimal places for money
+  const roundedTotalAmount = Math.round(totalAmount * 100) / 100;
+
+  // Final validation before sending to backend
+  if (isNaN(roundedTotalAmount) || roundedTotalAmount < 0.01) {
+    console.error('[createNotaVentaAction] Invalid total amount:', {
+      netAmount,
+      taxAmount,
+      totalAmount,
+      roundedTotalAmount,
+      isNaN: isNaN(roundedTotalAmount),
+    });
+    throw new Error(
+      `Monto total inválido: $${roundedTotalAmount}. Verifica que los productos tengan precios válidos.`
+    );
+  }
+
+  console.log('[createNotaVentaAction] Calculated amounts:', {
+    netAmount,
+    taxAmount,
+    totalAmount,
+    roundedTotalAmount,
+  });
 
   const backendUrl = process.env.BACKEND_API_URL;
   if (!backendUrl) {
@@ -66,7 +111,7 @@ export async function createNotaVentaAction(
     userId: session.user.id,
     netAmount,
     taxAmount,
-    totalAmount,
+    totalAmount: roundedTotalAmount,
     itemsCount: productos.length,
     mediaFilesCount: mediaFiles?.length || 0,
   });
@@ -76,7 +121,7 @@ export async function createNotaVentaAction(
     const saleOrderData = {
       customerId,
       userId: session.user.id,
-      amount: totalAmount,
+      amount: roundedTotalAmount,
       metadata: {
         items: productos.map(p => ({
           productId: p.productoId,
