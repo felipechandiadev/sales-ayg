@@ -20,7 +20,7 @@ export function SalesTable({ sales }: Props) {
     },
     {
       field: 'documentNumber',
-      headerName: 'Documento',
+      headerName: 'Folio Venta',
       flex: 0.12,
       minWidth: 120,
     },

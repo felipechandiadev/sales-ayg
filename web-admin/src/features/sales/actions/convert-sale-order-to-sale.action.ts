@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth-options';
 
 interface ConvertPayload {
   saleOrderId: string;
+  invoiceNumber: string;
   paymentTerms: Array<{
     dueDate: string;
     amount: number;
@@ -62,6 +63,7 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
     // Step 2: Call backend convert endpoint
     console.log('[convertSaleOrderToSaleAction] Converting sale order:', {
       saleOrderId: payload.saleOrderId,
+      invoiceNumber: payload.invoiceNumber,
       paymentTermsCount: payload.paymentTerms.length,
       invoiceMediaId,
     });
@@ -77,6 +79,7 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
         },
         body: JSON.stringify({
           saleOrderId: payload.saleOrderId,
+          invoiceFolio: payload.invoiceNumber,
           paymentTerms: payload.paymentTerms,
           invoiceMediaId,
         }),

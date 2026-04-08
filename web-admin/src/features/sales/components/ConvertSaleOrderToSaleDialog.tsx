@@ -135,14 +135,20 @@ export function ConvertSaleOrderToSaleDialog({
       return;
     }
 
+    if (!invoiceNumber.trim()) {
+      setFormError('El Folio de Factura es requerido');
+      return;
+    }
+
     if (!saleOrder) {
       setFormError('Nota de venta no seleccionada');
       return;
     }
 
     try {
-      const invoiceNumber = await convert({
+      const result = await convert({
         saleOrderId: saleOrder.id,
+        invoiceNumber: invoiceNumber.trim(),
         paymentTerms: paymentTerms.map(term => ({
           dueDate: term.dueDate,
           amount: term.amount,
@@ -151,7 +157,7 @@ export function ConvertSaleOrderToSaleDialog({
         file,
       });
 
-      onSuccess(invoiceNumber);
+      onSuccess(result);
       handleClose();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Error al generar factura');

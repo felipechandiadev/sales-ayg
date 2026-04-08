@@ -73,8 +73,11 @@ export class ConvertSaleOrderToSaleService {
 
       // 3. Generate invoice number (VTA prefix)
       const invoiceNumber = await this.generateInvoiceNumber('VTA', manager);
+      
+      // 4. Use provided invoice folio or generate one if not provided
+      const invoiceFolio = dto.invoiceFolio || Math.floor(Math.random() * 90000) + 10000; // Random 5-digit if not provided
 
-      // 4. Create NEW SALE transaction (not updating the original SALE_ORDER)
+      // 5. Create NEW SALE transaction (not updating the original SALE_ORDER)
       // This creates a separate SALE transaction linked to the original note
       const newSaleData = {
         type: TransactionType.SALE,
@@ -83,12 +86,13 @@ export class ConvertSaleOrderToSaleService {
         userId: saleOrder.userId,
         amount: saleOrder.amount,
         documentNumber: invoiceNumber,
-        invoiceFolio: invoiceNumber,
+        invoiceFolio: invoiceFolio.toString(),
         relatedTransactionId: saleOrder.id, // Link to original note
         metadata: {
           ...saleOrder.metadata,
           invoiceGeneratedAt: DateTimeUtil.nowISO(),
           invoiceNumber,
+          invoiceFolio: invoiceFolio.toString(),
           originalNoteId: saleOrder.id,
           originalNoteNumber: saleOrder.documentNumber,
           netAmount: saleOrder.metadata?.netAmount,

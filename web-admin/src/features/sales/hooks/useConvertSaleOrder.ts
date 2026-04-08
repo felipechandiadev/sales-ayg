@@ -5,6 +5,7 @@ import { convertSaleOrderToSaleAction } from '../actions/convert-sale-order-to-s
 
 interface ConvertPayload {
   saleOrderId: string;
+  invoiceNumber: string;
   paymentTerms: Array<{
     dueDate: string;
     amount: number;

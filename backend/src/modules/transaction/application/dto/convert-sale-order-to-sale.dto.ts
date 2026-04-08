@@ -8,6 +8,7 @@ import {
   IsArray,
   IsDateString,
   ValidateNested,
+  IsString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaymentMethod } from '@shared/enums/transaction.enums';
@@ -38,6 +39,10 @@ class PaymentTermDto {
 export class ConvertSaleOrderToSaleDto {
   @IsUUID()
   saleOrderId!: string; // ID of the SALE_ORDER transaction to convert
+
+  @IsString()
+  @IsOptional()
+  invoiceFolio?: string; // Invoice folio number entered by user
 
   @IsArray()
   @ValidateNested({ each: true })
