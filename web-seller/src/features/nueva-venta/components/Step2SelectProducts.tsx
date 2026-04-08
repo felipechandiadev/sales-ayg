@@ -224,7 +224,7 @@ export function Step2SelectProducts({
       )}
 
       {/* Summary */}
-      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-2 sticky bottom-40">
+      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-2 sticky bottom-24">
         <div className="flex items-center justify-between mb-1">
           <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
             Total de venta
