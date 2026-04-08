@@ -5,10 +5,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
 import Badge from '@/shared/components/ui/Badge/Badge';
+import Alert from '@/shared/components/ui/Alert/Alert';
 import SaleNotePrint from './SaleNotePrint';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import { ConvertSaleOrderToSaleDialog } from './ConvertSaleOrderToSaleDialog';
+import { voidSaleNoteAction } from '../actions/void-sale-note.action';
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {
@@ -40,6 +42,9 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
   const [selectedMediaNote, setSelectedMediaNote] = useState<SaleNote | null>(null);
   const [convertDialogOpen, setConvertDialogOpen] = useState(false);
   const [selectedForConvert, setSelectedForConvert] = useState<SaleNote | null>(null);
+  const [voidLoading, setVoidLoading] = useState<string | null>(null);
+  const [voidError, setVoidError] = useState<string | null>(null);
+  const [voidSuccess, setVoidSuccess] = useState<string | null>(null);
 
   const handleOpenPrint = (note: SaleNote) => {
     // Fetch full transaction details (including metadata.items) from server proxy
@@ -101,6 +106,36 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     setSelectedForConvert(null);
   };
 
+  const handleVoidSaleNote = async (note: SaleNote) => {
+    // Confirm with user
+    if (!window.confirm(`¿Estás seguro que deseas anular esta nota de venta (${note.documentNumber})?`)) {
+      return;
+    }
+
+    setVoidLoading(note.id);
+    setVoidError(null);
+    setVoidSuccess(null);
+
+    try {
+      const result = await voidSaleNoteAction(note.id);
+      
+      if (result.success) {
+        setVoidSuccess(result.message || 'Nota de venta anulada');
+        // Refetch the sale notes table
+        queryClient.invalidateQueries({ queryKey: ['sale-notes'] });
+        // Clear success message after 3 seconds
+        setTimeout(() => setVoidSuccess(null), 3000);
+      } else {
+        setVoidError(result.error || 'Error al anular');
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error desconocido';
+      setVoidError(message);
+    } finally {
+      setVoidLoading(null);
+    }
+  };
+
   const handleConvertSuccess = (invoiceNumber: string) => {
     console.log('[SaleNotesTable] Conversion successful:', invoiceNumber);
     // Refetch the sale notes table
@@ -111,6 +146,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
 
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => {
     const isConverted = row.status === 'CONFIRMED' || row.status === 'PAID';
+    const isVoided = row.status === 'VOIDED';
     
     return (
       <div className="flex gap-2 items-center">
@@ -138,6 +174,15 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
           onClick={() => handleOpenConvertDialog(row)}
           ariaLabel="Generar Factura"
           title={isConverted ? 'Ya convertida' : 'Generar Factura'}
+        />
+        <IconButton
+          icon="delete"
+          variant="outlined"
+          size="sm"
+          disabled={isVoided || voidLoading === row.id}
+          onClick={() => handleVoidSaleNote(row)}
+          ariaLabel="Anular nota"
+          title={isVoided ? 'Ya anulada' : 'Anular nota de venta'}
         />
       </div>
     );
@@ -181,6 +226,9 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
   return (
     <>
       <div>
+        {voidSuccess && <Alert variant="success">{voidSuccess}</Alert>}
+        {voidError && <Alert variant="error">{voidError}</Alert>}
+        
         <DataGrid
           columns={columns}
           rows={[...notes].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
