@@ -222,7 +222,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
     }},
     { field: 'customerName', headerName: 'Cliente', width: 300 },
-    { field: 'sellerName', headerName: 'Vendedor', width: 300, renderCell: ({ value }) => value || '-' },
+    { field: 'sellerName', headerName: 'Vendedor', width: 210, renderCell: ({ value }) => value || '-' },
     { field: 'netAmount', headerName: 'Neto', width: 130, renderCell: ({ row, value }) => {
       const v = row?.netAmount ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
@@ -250,6 +250,8 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
           enablePagination
           showBorder={showBorder}
           height={'80vh'}
+          pinActionsColumn={true}
+          actionsColumnField="actions"
         />
       </div>
 
