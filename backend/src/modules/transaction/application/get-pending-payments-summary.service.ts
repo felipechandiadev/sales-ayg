@@ -15,11 +15,19 @@ export class GetPendingPaymentsSummaryService {
     private readonly debtRepo: Repository<DebtCommitment>,
   ) {}
 
-  async execute() {
-    const debtCommitments = await this.debtRepo.find({
-      where: { status: DebtStatus.PENDING as any },
-      relations: ['transaction', 'transaction.customer', 'transaction.customer.person'],
-    });
+  async execute(userId?: string) {
+    const query = this.debtRepo.createQueryBuilder('dc')
+      .leftJoinAndSelect('dc.transaction', 'transaction')
+      .leftJoinAndSelect('transaction.customer', 'customer')
+      .leftJoinAndSelect('customer.person', 'person')
+      .where('dc.status = :status', { status: DebtStatus.PENDING });
+    
+    // Filter by userId if provided (only show debts for this seller's sales)
+    if (userId) {
+      query.andWhere('transaction.userId = :userId', { userId });
+    }
+    
+    const debtCommitments = await query.getMany();
 
     const grouped = new Map<string, { customerId: string; customerName: string; totalPending: number; nextDue?: Date }>();
 
@@ -27,7 +35,7 @@ export class GetPendingPaymentsSummaryService {
       if (!dc.transaction?.customer) continue;
 
       const customerId = dc.transaction.customer.id;
-      const customerPerson = (dc.transaction.customer as any).person;
+      const customerPerson = (dc.transaction as any).customer?.person;
       const customerName =
         (customerPerson?.businessName || `${customerPerson?.firstName || ''} ${customerPerson?.lastName || ''}`.trim()) ||
         'Unknown';

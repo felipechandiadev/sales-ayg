@@ -18,6 +18,9 @@ export enum TransactionStatus {
     OPEN = 'OPEN',         // Borrador o preventa activa
     CONFIRMED = 'CONFIRMED', // Confirmada
     ARCHIVED = 'ARCHIVED',   // Archivada
+    PARTIALLY_PAID = 'PARTIALLY_PAID', // Pagado parcialmente (hay pagos pero quedan deudas)
+    OVERDUE = 'OVERDUE', // Vencido (plazo pasado pero aún con deudas)
+    CANCELLED = 'CANCELLED', // Cancelada
 }
 
 export enum PaymentMethod {

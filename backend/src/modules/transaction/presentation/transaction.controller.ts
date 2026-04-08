@@ -391,10 +391,15 @@ export class TransactionController {
     /**
      * GET /transactions/pending-payments-summary
      * Resumen total por cliente de deudas pendientes.
+     * Filtra por el usuario actual (vendedor)
      */
     @Get('pending-payments-summary')
-    async pendingPaymentsSummary() {
-        const data = await this.transactionService.getPendingPaymentsSummary();
+    async pendingPaymentsSummary(@Req() req: any) {
+        const userId = req.user?.userId;
+        if (!userId) {
+            throw new BadRequestException('Usuario no identificado');
+        }
+        const data = await this.transactionService.getPendingPaymentsSummary(userId);
         return { data, timestamp: new Date().toISOString() };
     }
 

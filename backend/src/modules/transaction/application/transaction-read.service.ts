@@ -62,8 +62,8 @@ export class TransactionReadService {
     return this.getPendingDebtsService.execute(customerId);
   }
 
-  async getPendingPaymentsSummary() {
-    return this.getPendingPaymentsSummaryService.execute();
+  async getPendingPaymentsSummary(userId?: string) {
+    return this.getPendingPaymentsSummaryService.execute(userId);
   }
 
   async getSalesSummary(byDate: Date, userId?: string) {
