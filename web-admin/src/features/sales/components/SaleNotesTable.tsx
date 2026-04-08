@@ -235,7 +235,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       const v = row?.amount ?? row?.total ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
-    { field: 'actions', headerName: 'Acciones', width: 220, sticky: true, actionComponent: (PrintAction as any) },
+    { field: 'actions', headerName: '', width: 220, sticky: true, actionComponent: (PrintAction as any) },
   ];
 
   return (

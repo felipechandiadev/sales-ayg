@@ -62,8 +62,10 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
                 <div className="px-6 py-6 space-y-4 flex-grow">
                     {/* Ícono */}
                     <div className="flex justify-center mb-4">
-                    <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center border border-red-200">
-                        <Trash2 size={24} strokeWidth={1.5} className="text-red-500" />
+                        <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center border border-red-200">
+                            <Trash2 size={24} strokeWidth={1.5} className="text-red-500" />
+                        </div>
+                    </div>
 
                     {/* Mensaje */}
                     <p className="text-center text-base text-foreground leading-relaxed">
