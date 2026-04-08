@@ -43,6 +43,7 @@ export function ConvertSaleOrderToSaleDialog({
   const { convert, isPending, error } = useConvertSaleOrder();
   const [paymentTerms, setPaymentTerms] = useState<PaymentTermRow[]>([]);
   const [file, setFile] = useState<File | null>(null);
+  const [invoiceNumber, setInvoiceNumber] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
 
   // Auto-initialize payment terms on dialog open
@@ -160,6 +161,7 @@ export function ConvertSaleOrderToSaleDialog({
   const handleClose = () => {
     setPaymentTerms([]);
     setFile(null);
+    setInvoiceNumber('');
     setFormError(null);
     onClose();
   };
@@ -167,7 +169,7 @@ export function ConvertSaleOrderToSaleDialog({
   if (!saleOrder) return null;
 
   return (
-    <Dialog open={isOpen} onClose={handleClose} title="Generar Factura" size="lg">
+    <Dialog open={isOpen} onClose={handleClose} title="Generar Venta" size="lg">
       <div className="space-y-6">
         {/* Información de Nota de Venta */}
         <div className="bg-gray-50 rounded-lg p-4 space-y-2">
@@ -183,12 +185,14 @@ export function ConvertSaleOrderToSaleDialog({
             <div>
               <p className="text-sm text-gray-600">Monto Total</p>
               <p className="font-medium text-lg text-blue-600">
-                ${(saleOrder.amount ?? 0).toLocaleString('es-CL', { minimumFractionDigits: 2 })}
+                ${(saleOrder.amount ?? 0).toLocaleString('es-CL')}
               </p>
             </div>
             <div>
               <p className="text-sm text-gray-600">Estado</p>
-              <p className="font-medium">{saleOrder.status}</p>
+              <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
+                {saleOrder.status === 'OPEN' ? 'ABIERTA' : saleOrder.status}
+              </span>
             </div>
           </div>
         </div>
@@ -196,6 +200,19 @@ export function ConvertSaleOrderToSaleDialog({
         {/* Errores */}
         {formError && <Alert variant="error">{formError}</Alert>}
         {error && <Alert variant="error">{error}</Alert>}
+
+        {/* Folio de Factura */}
+        <div>
+          <label className="text-sm font-medium text-gray-900">Folio Factura *</label>
+          <input
+            type="text"
+            placeholder="Ej: VTA-000123"
+            value={invoiceNumber}
+            onChange={(e) => setInvoiceNumber(e.target.value.toUpperCase())}
+            disabled={isPending}
+            className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
 
         {/* Términos de Pago */}
         <div className="space-y-3">
@@ -228,9 +245,9 @@ export function ConvertSaleOrderToSaleDialog({
                   <label className="text-xs text-gray-600">Monto</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="1"
                     value={term.amount}
-                    onChange={(e) => handleTermChange(term.id, 'amount', parseFloat(e.target.value) || 0)}
+                    onChange={(e) => handleTermChange(term.id, 'amount', parseInt(e.target.value, 10) || 0)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                     disabled={isPending}
                   />
@@ -272,8 +289,8 @@ export function ConvertSaleOrderToSaleDialog({
 
           {/* Validation Message */}
           <div className={`text-sm font-medium ${isValidTerms ? 'text-green-600' : 'text-red-600'}`}>
-            Total términos: ${totalPaymentTerms.toLocaleString('es-CL', { minimumFractionDigits: 2 })}
-            {!isValidTerms && ` (Debe ser ${(saleOrder.amount ?? 0).toLocaleString('es-CL', { minimumFractionDigits: 2 })})`}
+            Total términos: ${totalPaymentTerms.toLocaleString('es-CL')}
+            {!isValidTerms && ` (Debe ser ${(saleOrder.amount ?? 0).toLocaleString('es-CL')})`}
           </div>
         </div>
 
@@ -307,11 +324,11 @@ export function ConvertSaleOrderToSaleDialog({
             Cancelar
           </Button>
           <Button
-            disabled={!isValidForm || isPending}
+            disabled={!isValidForm || isPending || !invoiceNumber.trim()}
             onClick={handleSubmit}
             className={isPending ? 'opacity-75 cursor-wait' : ''}
           >
-            {isPending ? 'Generando...' : 'Generar Factura'}
+            {isPending ? 'Generando...' : 'Generar Venta'}
           </Button>
         </div>
       </div>
