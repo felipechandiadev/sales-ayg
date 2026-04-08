@@ -17,6 +17,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { TransactionService } from '../application/transaction.service';
 import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
 import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order-to-sale.service';
+import { GetPendingPaymentsSummaryService } from '../application/get-pending-payments-summary.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
@@ -36,6 +37,7 @@ export class TransactionController {
         private readonly transactionService: TransactionService,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
+        private readonly getPendingPaymentsSummaryService: GetPendingPaymentsSummaryService,
         private readonly eventEmitter: EventEmitter2,
     ) {}
 
@@ -248,7 +250,7 @@ export class TransactionController {
             const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
 
             // Obtener archivos adjuntos
-            let attachedMedia = [];
+            let attachedMedia: any[] = [];
             try {
                 attachedMedia = await this.getSaleOrderMediaService.execute(t.id);
             } catch (err) {
@@ -391,15 +393,21 @@ export class TransactionController {
     /**
      * GET /transactions/pending-payments-summary
      * Resumen total por cliente de deudas pendientes.
-     * Filtra por el usuario actual (vendedor)
+     * Filtra por el usuario actual (vendedor) a menos que sea ADMIN
      */
     @Get('pending-payments-summary')
     async pendingPaymentsSummary(@Req() req: any) {
         const userId = req.user?.userId;
+        const role = req.user?.role;
+        
         if (!userId) {
             throw new BadRequestException('Usuario no identificado');
         }
-        const data = await this.transactionService.getPendingPaymentsSummary(userId);
+        
+        // Admin sees all accounts receivable, sellers see only theirs
+        const userIdFilter = role === 'ADMIN' ? undefined : userId;
+        
+        const data = await this.getPendingPaymentsSummaryService.execute(userIdFilter);
         return { data, timestamp: new Date().toISOString() };
     }
 
@@ -472,6 +480,60 @@ export class TransactionController {
     }
 
     /**
+     * GET /transactions/debug/current-user
+     * DEBUG: Get current logged-in user info
+     */
+    @Get('debug/current-user')
+    async debugCurrentUser(@Req() req: any) {
+        const userId = req.user?.userId;
+        const userName = req.user?.userName;
+        return {
+            currentUserId: userId,
+            currentUserName: userName,
+            hasUser: !!req.user,
+            userKeys: req.user ? Object.keys(req.user) : [],
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions/debug/all-sales
+     * DEBUG: Get all SALE transactions
+     */
+    @Get('debug/all-sales')
+    async debugAllSales() {
+        const data = await this.transactionService.findByType(TransactionType.SALE);
+        return {
+            salesCount: data.length,
+            sales: data.map(s => ({
+                id: s.id,
+                documentNumber: s.documentNumber,
+                userId: (s as any).userId,
+                amount: s.amount,
+            })).slice(0, 10),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions/debug/user-match
+     * DEBUG: Compare current user with sales owners
+     */
+    @Get('debug/user-match')
+    async debugUserMatch(@Req() req: any) {
+        const currentUserId = req.user?.userId;
+        const allSales = await this.transactionService.findByType(TransactionType.SALE);
+        const salesByCurrentUser = allSales.filter(s => (s as any).userId === currentUserId);
+        
+        return {
+            currentUserId,
+            totalSales: allSales.length,
+            salesByCurrentUser: salesByCurrentUser.length,
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
      * GET /transactions
      * DEBUG: Lista TODOS los DebtCommitments sin filtrar (para diagnóstico)
      */
@@ -493,6 +555,31 @@ export class TransactionController {
     async findAll() {
         return {
             data: await this.transactionService.findAll(),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions/debug/pending-summary-check
+     * DEBUG: Verifies pending payments summary for current user
+     */
+    @Get('debug/pending-summary-check')
+    async debugPendingSummaryCheck(@Req() req: any) {
+        const userId = req.user?.userId;
+        const role = req.user?.role;
+        
+        if (!userId) {
+            return { error: 'No user ID in request', userId };
+        }
+        
+        const userIdFilter = role === 'ADMIN' ? undefined : userId;
+        const data = await this.getPendingPaymentsSummaryService.execute(userIdFilter);
+        
+        return {
+            requestUser: { userId, role },
+            filterApplied: userIdFilter ? `userId = ${userIdFilter}` : 'No filter (ADMIN)',
+            resultCount: data?.length || 0,
+            results: data,
             timestamp: new Date().toISOString(),
         };
     }

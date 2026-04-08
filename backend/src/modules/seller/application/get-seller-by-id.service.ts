@@ -107,7 +107,7 @@ export class GetSellerByIdService {
 
       // Calcular métricas
       const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
-      const paymentTransactions = transactions.filter(t => t.type === TransactionType.PAYMENT);
+      const paymentTransactions = transactions.filter(t => t.type === TransactionType.CUSTOMER_PAYMENT);
 
       const monthlyVentas = saleTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);

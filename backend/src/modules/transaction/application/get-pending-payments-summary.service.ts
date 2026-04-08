@@ -20,6 +20,7 @@ export class GetPendingPaymentsSummaryService {
   async execute(userId?: string) {
     this.logger.log(`[execute] Starting with userId: ${userId}`);
     
+    // Use eager loading from Transaction -> Customer -> Person
     const query = this.debtRepo.createQueryBuilder('dc')
       .leftJoinAndSelect('dc.transaction', 'transaction')
       .leftJoinAndSelect('transaction.customer', 'customer')
@@ -29,34 +30,39 @@ export class GetPendingPaymentsSummaryService {
     // Filter by userId if provided (only show debts for this seller's sales)
     if (userId) {
       query.andWhere('transaction.userId = :userId', { userId });
+      this.logger.log(`[execute] Filtering by userId: ${userId}`);
+    } else {
+      this.logger.log(`[execute] No userId filter - returning all debts`);
     }
     
-    const debtCommitments = await query.getMany();
-    this.logger.log(`[execute] Found ${debtCommitments.length} debt commitments for userId: ${userId}`);
+    const debtCommitments = await query.orderBy('dc.createdAt', 'DESC').getMany();
+    this.logger.log(`[execute] Found ${debtCommitments.length} debt commitments`);
+    
+    if (debtCommitments.length === 0) {
+      this.logger.warn(`[execute] No debt commitments found. Raw query would have returned SQL result.`);
+    }
 
-    const grouped = new Map<string, { customerId: string; customerName: string; totalPending: number; nextDue?: Date }>();
-
-    for (const dc of debtCommitments) {
-      if (!dc.transaction?.customer) continue;
-
-      const customerId = dc.transaction.customer.id;
-      const customerPerson = (dc.transaction as any).customer?.person;
+    // Return one row per debt commitment (not grouped)
+    const result = debtCommitments.map((dc) => {
+      const customerId = dc.transaction?.customer?.id || 'unknown';
+      const customerPerson = (dc.transaction as any)?.customer?.person;
       const customerName =
         (customerPerson?.businessName || `${customerPerson?.firstName || ''} ${customerPerson?.lastName || ''}`.trim()) ||
         'Unknown';
 
-      if (!grouped.has(customerId)) {
-        grouped.set(customerId, { customerId, customerName, totalPending: 0, nextDue: dc.dueDate || null });
-      }
+      return {
+        id: dc.id, // Use debt commitment ID as row ID
+        customerId,
+        customerName,
+        totalPending: dc.amount || 0,
+        nextDue: dc.dueDate ? new Date(dc.dueDate).toISOString().split('T')[0] : undefined,
+        paymentMethod: dc.paymentMethod || 'N/A',
+        status: dc.status,
+        debtCommitmentId: dc.id, // Include for reference
+      };
+    });
 
-      const entry = grouped.get(customerId)!;
-      entry.totalPending += dc.amount || 0;
-
-      if (dc.dueDate && (!entry.nextDue || new Date(dc.dueDate) < new Date(entry.nextDue))) {
-        entry.nextDue = dc.dueDate;
-      }
-    }
-
-    return Array.from(grouped.values());
+    this.logger.log(`[execute] Returning ${result.length} individual commitments: ${JSON.stringify(result.slice(0, 2))}`);
+    return result;
   }
 }

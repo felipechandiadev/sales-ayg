@@ -25,10 +25,14 @@ export interface LedgerResponse {
 }
 
 export interface AccountReceivable {
+  id: string; // Debt commitment ID
   customerId: string;
   customerName: string;
   totalPending: number;
-  nextDue: string;
+  nextDue?: string;
+  paymentMethod?: string;
+  status?: string;
+  debtCommitmentId?: string;
 }
 
 export interface AccountsReceivableResponse {

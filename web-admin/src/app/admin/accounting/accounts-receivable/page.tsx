@@ -17,6 +17,11 @@ export default async function AccountsReceivablePage() {
 
   try {
     const result = await getAccountsReceivableAction();
+    console.log('[Page] Got result:', {
+      resultKeys: Object.keys(result),
+      dataLength: result.data?.length,
+      fullResult: result,
+    });
     items = result.data || [];
   } catch (err) {
     error = err instanceof Error ? err.message : 'Ocurrió un error desconocido';

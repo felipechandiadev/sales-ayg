@@ -42,7 +42,7 @@ export class ConvertSaleOrderToSaleService {
    * Execute the conversion from SALE_ORDER to SALE
    */
   async execute(dto: ConvertSaleOrderToSaleDto, userId?: string): Promise<Transaction> {
-    return await this.dataSource.transaction(async (manager) => {
+    return await this.dataSource.transaction(async (manager): Promise<Transaction> => {
       // 1. Find and validate the sale order
       const saleOrder = await manager.getRepository(Transaction).findOne({
         where: { id: dto.saleOrderId },
@@ -76,14 +76,12 @@ export class ConvertSaleOrderToSaleService {
 
       // 4. Create NEW SALE transaction (not updating the original SALE_ORDER)
       // This creates a separate SALE transaction linked to the original note
-      const newSale = manager.getRepository(Transaction).create({
+      const newSaleData = {
         type: TransactionType.SALE,
         status: TransactionStatus.CONFIRMED,
         customerId: saleOrder.customerId,
         userId: saleOrder.userId,
         amount: saleOrder.amount,
-        netAmount: saleOrder.netAmount,
-        taxAmount: saleOrder.taxAmount,
         documentNumber: invoiceNumber,
         relatedTransactionId: saleOrder.id, // Link to original note
         metadata: {
@@ -92,10 +90,13 @@ export class ConvertSaleOrderToSaleService {
           invoiceNumber,
           originalNoteId: saleOrder.id,
           originalNoteNumber: saleOrder.documentNumber,
+          netAmount: saleOrder.metadata?.netAmount,
+          taxAmount: saleOrder.metadata?.taxAmount,
         },
-      });
+      } as const;
+      const newSale = manager.getRepository(Transaction).create(newSaleData);
 
-      const newSaleTransaction = await manager.getRepository(Transaction).save(newSale);
+      const newSaleTransaction = await manager.getRepository(Transaction).save(newSale) as any as Transaction;
 
       // 5. Mark original SALE_ORDER as processed (update status but keep type)
       saleOrder.status = TransactionStatus.CONFIRMED;

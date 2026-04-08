@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { User } from '../domain/user.entity';
 
 /**
@@ -18,10 +18,10 @@ export class ListUsersService {
   ) {}
 
   async execute(): Promise<User[]> {
-    const users = await this.userRepo.find({ 
-      relations: ['person'],
-      where: { deletedAt: null } // Only active users (not soft deleted)
-    });
+    const users = await this.userRepo.createQueryBuilder('u')
+      .leftJoinAndSelect('u.person', 'person')
+      .where('u.deletedAt IS NULL')
+      .getMany();
     
     console.log('[ListUsersService] Found users:', users.map(u => ({ id: u.id, userName: u.userName, deleted: u.deletedAt })));
     

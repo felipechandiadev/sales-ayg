@@ -61,7 +61,7 @@ export class ListSellersService {
 
       // Calcular métricas
       const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
-      const paymentTransactions = transactions.filter(t => t.type === TransactionType.PAYMENT);
+const paymentTransactions = transactions.filter(t => t.type === TransactionType.CUSTOMER_PAYMENT);
 
       const monthlyVentas = saleTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
@@ -80,7 +80,7 @@ export class ListSellersService {
         monthlyVentas,
         monthlyCollected,
         monthlySalesCount,
-      };
+      } as any;
     } catch (error) {
       console.error(`Error calculating monthly metrics for seller ${seller.id}:`, error);
       // Retornar vendedor sin métricas en caso de error
@@ -95,7 +95,7 @@ export class ListSellersService {
         monthlyVentas: 0,
         monthlyCollected: 0,
         monthlySalesCount: 0,
-      };
+      } as any;
     }
   }
 }

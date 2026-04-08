@@ -117,12 +117,12 @@ export class SellerController {
 
       // Calcular métricas
       const salesCount = monthTransactions.filter(t => t.type === TransactionType.SALE).length;
-      const paymentsCount = monthTransactions.filter(t => t.type === TransactionType.PAYMENT).length;
+      const paymentsCount = monthTransactions.filter(t => t.type === TransactionType.CUSTOMER_PAYMENT).length;
       const monthlyVentas = monthTransactions
         .filter(t => t.type === TransactionType.SALE)
         .reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlyCollected = monthTransactions
-        .filter(t => t.type === TransactionType.PAYMENT)
+        .filter(t => t.type === TransactionType.CUSTOMER_PAYMENT)
         .reduce((sum, t) => sum + (t.amount || 0), 0);
 
       return {
@@ -157,8 +157,8 @@ export class SellerController {
     } catch (error) {
       console.error('[SellerController DEBUG] Error:', error);
       return {
-        error: error.message,
-        stack: error.stack,
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
       };
     }
   }

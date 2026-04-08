@@ -10,21 +10,40 @@ interface Props {
 }
 
 export function AccountsReceivableTable({ items, loading }: Props) {
+  console.log('[AccountsReceivableTable] Received items:', {
+    itemCount: items?.length || 0,
+    items: items,
+    firstItem: items?.[0],
+    firstItemKeys: items?.[0] ? Object.keys(items[0]) : null,
+    firstItemJSON: items?.[0] ? JSON.stringify(items[0], null, 2) : null,
+  });
+
   const columns: DataGridColumn[] = [
     { field: 'customerName', headerName: 'Cliente', flex: 1 },
-    { field: 'totalPending', headerName: 'Monto Pendiente', type: 'number', width: 150 },
-    { field: 'nextDue', headerName: 'Próximo Vencimiento', type: 'date', width: 150 },
+    { field: 'totalPending', headerName: 'Monto', type: 'number', width: 120 },
+    { field: 'nextDue', headerName: 'Vence', type: 'date', width: 120 },
+    { field: 'paymentMethod', headerName: 'Método', width: 100 },
+    { field: 'status', headerName: 'Estado', width: 100 },
   ];
 
-  // Calculate totals
+  // Calculate totals - sum all individual commitments
   const totalPending = items.reduce((sum, item) => sum + (item.totalPending || 0), 0);
-  const customersCount = items.length;
+  const uniqueCustomers = new Set(items.map(item => item.customerId)).size;
+  
+  // Show count of commitments, not customers
+  const commitmentsCount = items.length;
 
-  // Ensure items have proper formatting for DataGrid
+  // Ensure items have proper formatting for DataGrid (id is already set by backend)
   const processedItems = items.map(item => ({
     ...item,
-    id: item.customerId,
+    // DataGrid expects 'id' field - already provided by backend
   }));
+
+  console.log('[AccountsReceivableTable] Processed items for DataGrid:', {
+    count: processedItems.length,
+    firstProcessed: processedItems[0],
+    columns: columns.map(c => c.field),
+  });
 
   return (
     <div className="w-full space-y-4">
@@ -39,8 +58,9 @@ export function AccountsReceivableTable({ items, loading }: Props) {
         </Card>
         <Card>
           <div className="p-4">
-            <p className="text-sm text-gray-500">Clientes con Deuda</p>
-            <p className="text-2xl font-bold">{customersCount}</p>
+            <p className="text-sm text-gray-500">Compromisos Pendientes</p>
+            <p className="text-2xl font-bold">{commitmentsCount}</p>
+            <p className="text-xs text-gray-400">({uniqueCustomers} cliente{uniqueCustomers !== 1 ? 's' : ''})</p>
           </div>
         </Card>
       </div>
