@@ -272,7 +272,7 @@ async function createSellersMinimal(dataSource: DataSource, company: Company): P
     const user = dataSource.getRepository(User).create({
       userName: `seller${i + 1}`,
       mail: person.email!,
-      pass: 'Seller@123',
+      pass: '098098',
       rol: UserRole.SELLER,
       person,
     });

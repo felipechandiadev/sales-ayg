@@ -132,7 +132,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
         />
         <IconButton
           icon="check"
-          variant={isConverted ? 'basicDisabled' : 'basicSecondary'}
+          variant="basicSecondary"
           size="sm"
           disabled={isConverted}
           onClick={() => handleOpenConvertDialog(row)}

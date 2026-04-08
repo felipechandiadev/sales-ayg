@@ -1,6 +1,7 @@
 'use server';
 
-import { getSession } from 'next-auth/react';
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/auth/auth-options';
 
 interface ConvertPayload {
   saleOrderId: string;
@@ -115,8 +116,16 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
  * Helper to get session token from NextAuth
  */
 async function getSessionToken(): Promise<string> {
-  // Note: In a real app, we'd use getServerSession here
-  // For now, we rely on credentials: 'include' in fetch
-  // This is a placeholder - actual implementation depends on NextAuth setup
-  return 'token-from-nextauth'; // Will be replaced by proper implementation
+  const session = await getServerSession(authOptions);
+  
+  if (!session?.user) {
+    throw new Error('No session found. Please login first.');
+  }
+
+  const accessToken = (session.user as any).accessToken;
+  if (!accessToken) {
+    throw new Error('No access token in session');
+  }
+
+  return accessToken;
 }

@@ -5,7 +5,7 @@ import { X, Plus, Trash2, FileUp } from 'lucide-react';
 import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { Button } from '@/shared/components/ui/Button/Button';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import { Select } from '@/shared/components/ui/Select/Select';
+import Select from '@/shared/components/ui/Select/Select';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import type { SaleNote } from '../types/sales.types';
 import { useConvertSaleOrder } from '../hooks/useConvertSaleOrder';
@@ -22,6 +22,7 @@ interface PaymentTermRow {
   dueDate: string;
   amount: number;
   paymentMethod: 'CASH' | 'TRANSFER' | 'CHECK' | 'DEBIT' | 'CREDIT' | 'INTERNAL_CREDIT';
+  metadata?: Record<string, any>;
 }
 
 const PAYMENT_METHODS = [
@@ -55,7 +56,7 @@ export function ConvertSaleOrderToSaleDialog({
         {
           id: '1',
           dueDate: nextMonth,
-          amount: saleOrder.amount,
+          amount: saleOrder.amount ?? 0,
           paymentMethod: 'TRANSFER',
         },
       ]);
@@ -68,7 +69,7 @@ export function ConvertSaleOrderToSaleDialog({
     [paymentTerms]
   );
 
-  const isValidTerms = saleOrder && Math.abs(totalPaymentTerms - saleOrder.amount) < 0.01;
+  const isValidTerms = saleOrder && Math.abs(totalPaymentTerms - (saleOrder.amount ?? 0)) < 0.01;
   const isValidForm = isValidTerms && paymentTerms.length > 0;
 
   const handleAddTerm = () => {
@@ -106,11 +107,11 @@ export function ConvertSaleOrderToSaleDialog({
   const handleAutoSplit = () => {
     if (!saleOrder || paymentTerms.length === 0) return;
     
-    const amountPerTerm = saleOrder.amount / paymentTerms.length;
+    const amountPerTerm = (saleOrder.amount ?? 0) / paymentTerms.length;
     const newTerms = paymentTerms.map((term, index) => ({
       ...term,
       amount: index === paymentTerms.length - 1 
-        ? saleOrder.amount - (amountPerTerm * (paymentTerms.length - 1))
+        ? (saleOrder.amount ?? 0) - (amountPerTerm * (paymentTerms.length - 1))
         : amountPerTerm,
     }));
     
@@ -166,7 +167,7 @@ export function ConvertSaleOrderToSaleDialog({
   if (!saleOrder) return null;
 
   return (
-    <Dialog isOpen={isOpen} onClose={handleClose} title="Generar Factura" size="lg">
+    <Dialog open={isOpen} onClose={handleClose} title="Generar Factura" size="lg">
       <div className="space-y-6">
         {/* Información de Nota de Venta */}
         <div className="bg-gray-50 rounded-lg p-4 space-y-2">
@@ -182,7 +183,7 @@ export function ConvertSaleOrderToSaleDialog({
             <div>
               <p className="text-sm text-gray-600">Monto Total</p>
               <p className="font-medium text-lg text-blue-600">
-                ${saleOrder.amount.toLocaleString('es-CL', { minimumFractionDigits: 2 })}
+                ${(saleOrder.amount ?? 0).toLocaleString('es-CL', { minimumFractionDigits: 2 })}
               </p>
             </div>
             <div>
@@ -193,8 +194,8 @@ export function ConvertSaleOrderToSaleDialog({
         </div>
 
         {/* Errores */}
-        {formError && <Alert type="error" title="Error" message={formError} />}
-        {error && <Alert type="error" title="Error del Servidor" message={error} />}
+        {formError && <Alert variant="error">{formError}</Alert>}
+        {error && <Alert variant="error">{error}</Alert>}
 
         {/* Términos de Pago */}
         <div className="space-y-3">
@@ -272,7 +273,7 @@ export function ConvertSaleOrderToSaleDialog({
           {/* Validation Message */}
           <div className={`text-sm font-medium ${isValidTerms ? 'text-green-600' : 'text-red-600'}`}>
             Total términos: ${totalPaymentTerms.toLocaleString('es-CL', { minimumFractionDigits: 2 })}
-            {!isValidTerms && ` (Debe ser ${saleOrder.amount.toLocaleString('es-CL', { minimumFractionDigits: 2 })})`}
+            {!isValidTerms && ` (Debe ser ${(saleOrder.amount ?? 0).toLocaleString('es-CL', { minimumFractionDigits: 2 })})`}
           </div>
         </div>
 
