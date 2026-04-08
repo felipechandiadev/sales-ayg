@@ -64,20 +64,36 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user, account }) {
-      // Add user data and token to JWT on sign in
+      // CRÍTICO: Cuando authorize devuelve user con accessToken,
+      // DEBE guardarse aquí en el token JWT que se encriptará y enviará al navegador
       if (user) {
         token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
         token.role = (user as any).role;
+        // ✅ ESTO ES CRÍTICO: Guardar accessToken del backend
         token.accessToken = (user as any).accessToken;
+        
+        console.log('[✅ NextAuth JWT Callback] Token updated:', {
+          userId: token.id,
+          hasAccessToken: !!token.accessToken,
+          accessTokenLength: String(token.accessToken || '').length,
+        });
       }
       return token;
     },
     async session({ session, token }) {
-      // Add user data to session
+      // Propagar datos del token a la sesión que recibe el frontend
       if (session.user) {
-        (session.user as any).id = token.id as string;
-        (session.user as any).role = (token as any).role as string;
-        (session.user as any).accessToken = (token as any).accessToken as string;
+        (session.user as any).id = token.id;
+        (session.user as any).role = token.role;
+        // ✅ Pasar accessToken del token JWT a la sesión
+        (session.user as any).accessToken = token.accessToken;
+        
+        console.log('[✅ NextAuth Session Callback] Session populated:', {
+          userId: session.user?.id,
+          hasAccessToken: !!(session.user as any).accessToken,
+        });
       }
       return session;
     },
@@ -87,7 +103,17 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 24 * 60 * 60, // 24 hours
+    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
   },
-  secret: process.env.NEXTAUTH_SECRET || 'ayg-sales-secret-key-2026',
+  jwt: {
+    /**
+     * CRITICAL: NEXTAUTH_SECRET must be configured in .env.local
+     * Never use fallback defaults in production!
+     *
+     * Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     */
+    secret: process.env.NEXTAUTH_SECRET,
+    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
+  },
+  secret: process.env.NEXTAUTH_SECRET,
 };

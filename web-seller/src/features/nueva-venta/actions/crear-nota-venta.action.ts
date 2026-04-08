@@ -37,8 +37,23 @@ export async function createNotaVentaAction(
 ): Promise<NotaVentaResponse> {
   const session = await getServerSession(authOptions);
 
-  if (!session?.user?.id || !session.user.accessToken) {
-    throw new Error('Usuario no autenticado');
+  console.log('[createNotaVentaAction] Session check:', {
+    hasSession: !!session,
+    hasUser: !!session?.user,
+    userId: session?.user?.id,
+    hasAccessToken: !!(session?.user as any)?.accessToken,
+    accessTokenLength: String(((session?.user as any)?.accessToken || '')).length,
+    accessTokenPreview: ((session?.user as any)?.accessToken || '').substring(0, 50),
+  });
+
+  if (!session?.user?.id || !(session.user as any)?.accessToken) {
+    console.error('[createNotaVentaAction] Auth error:', {
+      sessionExists: !!session,
+      userExists: !!session?.user,
+      userId: session?.user?.id,
+      accessTokenExists: !!(session?.user as any)?.accessToken,
+    });
+    throw new Error('Usuario no autenticado o token no disponible');
   }
 
   const { customerId, productos, notas } = payload;
@@ -154,11 +169,18 @@ export async function createNotaVentaAction(
     });
 
     // Create sale order with JSON (no FormData)
+    const authHeader = `Bearer ${(session.user as any).accessToken}`;
+    console.log('[createNotaVentaAction] Sending request:', {
+      url: `${backendUrl}/transactions/sale-order`,
+      authHeaderLength: authHeader.length,
+      authHeaderPreview: authHeader.substring(0, 50),
+    });
+
     const response = await fetch(`${backendUrl}/transactions/sale-order`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.user.accessToken}`,
+        Authorization: authHeader,
       },
       body: JSON.stringify(saleOrderData),
     });

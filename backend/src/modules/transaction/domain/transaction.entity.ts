@@ -77,6 +77,9 @@ export class Transaction {
         bank?: string;
         checkNumber?: string;
         dueDate?: string;
+        reference?: string; // Reference for payment (cheque #, transfer ref, etc)
+        notes?: string; // Notes about payment or transaction
+        mediaIds?: string[]; // Media files attached to payment
         items?: Array<{
             productId: string;
             productName: string;
@@ -86,11 +89,11 @@ export class Transaction {
         }>;
         netAmount?: number;
         taxAmount?: number;
-        notes?: string;
         reason?: string; // For void transactions
         invoiceNumber?: string; // Generated when converting SALE_ORDER to SALE
         invoiceGeneratedAt?: string; // ISO timestamp when invoice generated
         uploadedAt?: string; // When initially created
+        paymentDate?: string; // ISO timestamp when payment made
     };
 
     @ManyToOne(() => Transaction, { nullable: true })

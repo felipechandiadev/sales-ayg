@@ -92,28 +92,60 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async jwt({ token, user }) {
-      if (user && 'accessToken' in user) {
-        token.accessToken = user.accessToken;
-      }
-      if (user && 'id' in user) {
+      // CRÍTICO: Cuando authorize devuelve user, guardar TODO el token del backend
+      if (user) {
+        console.log('[✅ JWT Callback] User received from authorize:', {
+          id: user.id,
+          name: user.name,
+          role: (user as any).role,
+          hasAccessToken: !!(user as any).accessToken,
+        });
+        
         token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
+        token.role = (user as any).role;
+        // ✅ CRÍTICO: Guardar accessToken del backend
+        token.accessToken = (user as any).accessToken;
+        
+        console.log('[✅ JWT Callback] Token updated with backend accessToken:', {
+          hasAccessToken: !!token.accessToken,
+          tokenLength: String(token.accessToken || '').length,
+        });
       }
       return token;
     },
     async session({ session, token }) {
+      // Pasar token JWT (con accessToken) a la sesión del navegador
       if (session.user) {
-        session.user.accessToken = token.accessToken;
-        session.user.id = token.id as string | undefined;
+        session.user.id = (token.id as string | undefined) || session.user.id;
+        session.user.email = (token.email as string | undefined) || session.user.email;
+        session.user.name = (token.name as string | undefined) || session.user.name;
+        (session.user as any).role = token.role;
+        // ✅ Pasar accessToken del backend a la sesión
+        (session.user as any).accessToken = token.accessToken;
+        
+        console.log('[✅ Session Callback] Session populated with backend token:', {
+          userId: session.user?.id,
+          hasAccessToken: !!(session.user as any).accessToken,
+        });
       }
       return session;
     },
   },
   session: {
     strategy: 'jwt',
-    maxAge: 24 * 60 * 60,
+    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
   },
   jwt: {
-    secret: process.env.NEXTAUTH_SECRET || 'development-secret-key-change-in-production',
+    /**
+     * CRITICAL: NEXTAUTH_SECRET must be configured in .env.local
+     * Never use fallback defaults in production!
+     *
+     * Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     */
+    secret: process.env.NEXTAUTH_SECRET,
+    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
   },
-  secret: process.env.NEXTAUTH_SECRET || 'development-secret-key-change-in-production',
+  secret: process.env.NEXTAUTH_SECRET,
 };

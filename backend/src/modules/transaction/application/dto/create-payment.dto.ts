@@ -1,4 +1,4 @@
-import { IsUUID, IsEnum, IsOptional, IsObject, IsNumber, Min } from 'class-validator';
+import { IsUUID, IsEnum, IsOptional, IsObject, IsNumber, Min, IsString, IsArray } from 'class-validator';
 import { PaymentMethod } from '@shared/enums/transaction.enums';
 
 export class CreatePaymentDto {
@@ -6,7 +6,8 @@ export class CreatePaymentDto {
     debtCommitmentId!: string;
 
     @IsUUID()
-    customerId!: string;
+    @IsOptional()
+    customerId?: string; // Optional - can be extracted from commitment relation
 
     @IsUUID()
     @IsOptional()
@@ -19,6 +20,18 @@ export class CreatePaymentDto {
     @IsEnum(PaymentMethod)
     paymentMethod!: PaymentMethod;
 
+    @IsString()
+    @IsOptional()
+    reference?: string; // Cheque #, transferencia ref, etc.
+
+    @IsString()
+    @IsOptional()
+    notes?: string; // Optional notes about the payment
+
+    @IsArray()
+    @IsOptional()
+    mediaIds?: string[]; // Optional media IDs for proofs/receipts
+
     @IsObject()
     @IsOptional()
     metadata?: {
@@ -26,5 +39,6 @@ export class CreatePaymentDto {
         checkNumber?: string;
         dueDate?: string;
         notes?: string;
+        reference?: string;
     };
 }

@@ -17,15 +17,33 @@ export interface Session {
  */
 export const apiClient = {
   async get<T>(url: string, token?: string): Promise<T> {
+    console.log('[🔐 API Client Seller] GET', url, {
+      hasToken: !!token,
+      tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
+      tokenLength: token ? token.length : 0,
+    });
+    
     const response = await fetch(url, {
       method: 'GET',
       headers: token ? { 'Authorization': `Bearer ${token}` } : {},
     });
-    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    
+    if (!response.ok) {
+      console.error('[❌ API Client Seller] Error GET', url, {
+        status: response.status,
+        hasToken: !!token,
+      });
+      throw new Error(`API Error: ${response.status}`);
+    }
     return response.json();
   },
 
   async post<T>(url: string, data: any, token?: string): Promise<T> {
+    console.log('[🔐 API Client Seller] POST', url, {
+      hasToken: !!token,
+      tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
+    });
+    
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -34,11 +52,20 @@ export const apiClient = {
       },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    
+    if (!response.ok) {
+      console.error('[❌ API Client Seller] Error POST', url, response.status);
+      throw new Error(`API Error: ${response.status}`);
+    }
     return response.json();
   },
 
   async put<T>(url: string, data: any, token?: string): Promise<T> {
+    console.log('[🔐 API Client Seller] PUT', url, {
+      hasToken: !!token,
+      tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
+    });
+    
     const response = await fetch(url, {
       method: 'PUT',
       headers: {
@@ -47,16 +74,29 @@ export const apiClient = {
       },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    
+    if (!response.ok) {
+      console.error('[❌ API Client Seller] Error PUT', url, response.status);
+      throw new Error(`API Error: ${response.status}`);
+    }
     return response.json();
   },
 
   async delete<T>(url: string, token?: string): Promise<T> {
+    console.log('[🔐 API Client Seller] DELETE', url, {
+      hasToken: !!token,
+      tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
+    });
+    
     const response = await fetch(url, {
       method: 'DELETE',
       headers: token ? { 'Authorization': `Bearer ${token}` } : {},
     });
-    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    
+    if (!response.ok) {
+      console.error('[❌ API Client Seller] Error DELETE', url, response.status);
+      throw new Error(`API Error: ${response.status}`);
+    }
     return response.json();
   },
 };

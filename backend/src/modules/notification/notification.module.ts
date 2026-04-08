@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Notification } from './domain/notification.entity';
 import { NotificationService } from './application/notification.service';
 import { NotificationReadService } from './application/notification-read.service';
@@ -30,9 +31,19 @@ import { UserModule } from '../user/user.module';
   imports: [
     TypeOrmModule.forFeature([Notification]),
     UserModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'ayg-sales-jwt-secret-key-2026-super-secret',
-      signOptions: { expiresIn: '24h' },
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => {
+        const jwtSecret = configService.get<string>('JWT_SECRET') || process.env.JWT_SECRET;
+        if (!jwtSecret) {
+          throw new Error('JWT_SECRET is not configured');
+        }
+        return {
+          secret: jwtSecret,
+          signOptions: { expiresIn: '24h' },
+        };
+      },
+      inject: [ConfigService],
     }),
   ],
   providers: [

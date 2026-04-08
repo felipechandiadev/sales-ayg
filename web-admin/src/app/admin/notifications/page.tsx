@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useNotificationsSocket } from '@/features/notifications/hooks/useNotificationsSocket';
 import { NotificationList } from '@/features/notifications/components/NotificationList';
+import { NotificationPermissionsControl } from '@/features/notifications/components/NotificationPermissionsControl';
+import { WebSocketConnectionStatus } from '@/features/notifications/components/WebSocketConnectionStatus';
 import { notificationsService } from '@/features/notifications/services/notifications.service';
 
 /**
@@ -21,6 +23,7 @@ export default function NotificationsPage() {
     markAsRead,
     markAllAsRead,
     setNotifications,
+    socket,
   } = useNotificationsSocket();
 
   // Cargar notificaciones al montar la página
@@ -67,27 +70,18 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="text-3xl font-bold text-primary mb-2">Notificaciones</h1>
-          <p className="text-neutral-600">
-            {isConnected ? (
-              <span className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-success rounded-full"></span>
-                Conectado · Recibiendo notificaciones en tiempo real
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-warning rounded-full animate-pulse"></span>
-                Reconectando...
-              </span>
-            )}
-          </p>
-        </div>
-      </div>
+      {/* WebSocket Connection Status */}
+      <WebSocketConnectionStatus
+        isConnected={isConnected}
+        socket={socket}
+        unreadCount={unreadCount}
+        error={error}
+      />
 
-      {/* Content */}
+      {/* Notification Permissions Control */}
+      <NotificationPermissionsControl />
+
+      {/* Notifications List */}
       <NotificationList
         notifications={notifications}
         isLoading={isLoading}

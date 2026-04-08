@@ -44,7 +44,7 @@ export class NotifySaleOrderCreatedService {
       const notification = this.notificationRepo.create({
         type: 'SALE_ORDER_CREATED',
         title: 'Nueva Nota de Venta',
-        message: `${sellerName} creó una nota de venta para ${customerName} por $${amount.toLocaleString('es-CL')}`,
+        message: `Nueva nota de venta creada por ${sellerName}`,
         icon: 'document_check',
         action: `/sales-orders/${transactionId}`,
         priority: 'HIGH',

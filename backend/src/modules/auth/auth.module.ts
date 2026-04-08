@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { LoginService } from './application/login.service';
 import { ChangePasswordService } from './application/change-password.service';
@@ -28,9 +29,19 @@ import { UserModule } from '../user/user.module';
 @Module({
   imports: [
     PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'ayg-sales-jwt-secret-key-2026-super-secret',
-      signOptions: { expiresIn: parseInt(process.env.JWT_EXPIRES_IN || '86400') }, // 24h in seconds
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => {
+        const jwtSecret = configService.get<string>('JWT_SECRET') || process.env.JWT_SECRET;
+        if (!jwtSecret) {
+          throw new Error('JWT_SECRET is not configured');
+        }
+        return {
+          secret: jwtSecret,
+          signOptions: { expiresIn: '2h' },
+        };
+      },
+      inject: [ConfigService],
     }),
     UserModule,
   ],

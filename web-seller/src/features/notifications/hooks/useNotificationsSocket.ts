@@ -8,6 +8,7 @@ import type {
   WebSocketNotificationPayload,
   NotificationsState,
 } from '../types/notification.types';
+import { getUnreadNotificationsAction } from '../actions/get-unread-notifications.action';
 import { notificationsService } from '../services/notifications.service';
 
 const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
@@ -29,12 +30,16 @@ export function useNotificationsSocket() {
     error: null,
   });
 
-  // Cargar notificaciones iniciales desde API
-  const loadInitialNotifications = async (token: string) => {
+  // Cargar notificaciones iniciales desde server action
+  const loadInitialNotifications = async () => {
     try {
+      console.log('[🔔 Notifications Seller] Loading initial notifications via server action');
+      
       setState(prev => ({ ...prev, isLoading: true }));
-      const unreadNotifications = await notificationsService.getUnread(token);
+      const unreadNotifications = await getUnreadNotificationsAction();
       const unreadCount = unreadNotifications.filter(n => !n.isRead).length;
+      
+      console.log('[✅ Notifications Seller] Loaded', unreadNotifications.length, 'unread notifications');
       
       setState(prev => ({
         ...prev,
@@ -43,7 +48,9 @@ export function useNotificationsSocket() {
         isLoading: false,
       }));
     } catch (error) {
-      console.error('[Notifications Hook] Error loading initial notifications:', error);
+      console.error('[❌ Notifications Seller] Error loading initial notifications:', {
+        error,
+      });
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -55,13 +62,22 @@ export function useNotificationsSocket() {
   // Conectar a WebSocket
   useEffect(() => {
     const token = session?.user?.accessToken;
-    if (!token) return;
+    console.log('[🔔 Notifications Seller] useEffect hook triggered:', {
+      sessionExists: !!session,
+      userExists: !!session?.user,
+      tokenExists: !!token,
+    });
+    
+    if (!session?.user) {
+      console.warn('[⚠️  Notifications Seller] No session available yet, skipping initialization');
+      return;
+    }
 
-    // Cargar notificaciones iniciales
-    loadInitialNotifications(token);
+    // Cargar notificaciones iniciales (el server action manejará el token)
+    loadInitialNotifications();
 
     // Conectar a WebSocket
-    console.log('[Notifications Hook] Conectando a WebSocket...');
+    console.log('[🔔 Notifications Seller] Conectando a WebSocket...');
     socketRef.current = io(`${SOCKET_URL}${SOCKET_NAMESPACE}`, {
       path: '/socket.io',
       transports: ['websocket', 'polling'],

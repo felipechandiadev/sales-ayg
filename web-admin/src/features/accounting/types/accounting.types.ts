@@ -59,11 +59,13 @@ export interface AccountMovement {
 export interface Sale {
   id: string;
   documentNumber: string;
+  invoiceFolio?: string;
   amount: number;
   netAmount: number;
   taxAmount: number;
   itemsCount: number;
   customerName: string;
+  sellerName?: string;
   createdAt: string;
   metadata?: Record<string, any>;
   status: string;

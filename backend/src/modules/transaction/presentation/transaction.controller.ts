@@ -18,6 +18,7 @@ import { TransactionService } from '../application/transaction.service';
 import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
 import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order-to-sale.service';
 import { GetPendingPaymentsSummaryService } from '../application/get-pending-payments-summary.service';
+import { GetPendingCommitmentsByCustomerService } from '../application/get-pending-commitments-by-customer.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
@@ -38,6 +39,7 @@ export class TransactionController {
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
         private readonly getPendingPaymentsSummaryService: GetPendingPaymentsSummaryService,
+        private readonly getPendingCommitmentsByCustomerService: GetPendingCommitmentsByCustomerService,
         private readonly eventEmitter: EventEmitter2,
     ) {}
 
@@ -141,6 +143,23 @@ export class TransactionController {
      */
     @Post('payment')
     async createPayment(@Body() dto: CreatePaymentDto, @Req() req: any) {
+        // Extract userId from JWT token (set by JwtAuthGuard)
+        dto.userId = req.user.userId;
+        
+        return {
+            data: await this.transactionService.createPayment(dto),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * POST /transactions/payments
+     * Alias endpoint - same as /payment (plural for API consistency)
+     * Registra un pago de cliente
+     * userId es extraído automáticamente del JWT
+     */
+    @Post('payments')
+    async createPaymentAlias(@Body() dto: CreatePaymentDto, @Req() req: any) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         dto.userId = req.user.userId;
         
@@ -333,6 +352,7 @@ export class TransactionController {
             return {
                 id: t.id,
                 documentNumber: t.documentNumber,
+                invoiceFolio: t.invoiceFolio,
                 amount: t.amount,
                 netAmount,
                 taxAmount,
@@ -409,6 +429,39 @@ export class TransactionController {
         
         const data = await this.getPendingPaymentsSummaryService.execute(userIdFilter);
         return { data, timestamp: new Date().toISOString() };
+    }
+
+    /**
+     * GET /transactions/pending-commitments-by-customer/:customerId
+     * Obtiene todos los compromisos de pago pendientes de un cliente específico
+     * Solo devuelve compromisos del vendedor actual (a menos que sea ADMIN)
+     * Status filtrados: PENDING, PARTIALLY_PAID
+     */
+    @Get('pending-commitments-by-customer/:customerId')
+    async getPendingCommitmentsByCustomer(
+        @Param('customerId', ParseUUIDPipe) customerId: string,
+        @Req() req: any,
+    ) {
+        const userId = req.user?.userId;
+        const role = req.user?.role;
+        
+        if (!userId) {
+            throw new BadRequestException('Usuario no identificado');
+        }
+        
+        // Solo vendedores ven sus propios compromisos (a menos que sean ADMIN)
+        const userIdFilter = role === 'ADMIN' ? undefined : userId;
+        
+        const data = await this.getPendingCommitmentsByCustomerService.execute(
+            customerId,
+            userIdFilter,
+        );
+        
+        return {
+            data,
+            count: data.length,
+            timestamp: new Date().toISOString(),
+        };
     }
 
     /**

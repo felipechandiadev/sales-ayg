@@ -10,30 +10,45 @@ interface Props {
 export function SalesTable({ sales }: Props) {
   const columns: DataGridColumn[] = [
     {
+      field: 'invoiceFolio',
+      headerName: 'Folio Factura',
+      flex: 0.1,
+      minWidth: 100,
+      renderCell: ({ value }) => {
+        return value || '-';
+      },
+    },
+    {
       field: 'documentNumber',
-      headerName: 'N° Documento',
+      headerName: 'Documento',
       flex: 0.12,
       minWidth: 120,
     },
     {
       field: 'customerName',
       headerName: 'Cliente',
-      flex: 0.22,
+      flex: 0.2,
       minWidth: 160,
+    },
+    {
+      field: 'sellerName',
+      headerName: 'Vendedor',
+      flex: 0.15,
+      minWidth: 130,
     },
     {
       field: 'itemsCount',
       headerName: 'N° Items',
       type: 'number',
-      flex: 0.1,
-      minWidth: 90,
+      flex: 0.08,
+      minWidth: 80,
     },
     {
       field: 'netAmount',
       headerName: 'Neto',
       type: 'number',
-      flex: 0.14,
-      minWidth: 120,
+      flex: 0.1,
+      minWidth: 100,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
@@ -45,8 +60,8 @@ export function SalesTable({ sales }: Props) {
       field: 'taxAmount',
       headerName: 'IVA',
       type: 'number',
-      flex: 0.12,
-      minWidth: 110,
+      flex: 0.1,
+      minWidth: 90,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
@@ -58,8 +73,8 @@ export function SalesTable({ sales }: Props) {
       field: 'amount',
       headerName: 'Total',
       type: 'number',
-      flex: 0.14,
-      minWidth: 120,
+      flex: 0.11,
+      minWidth: 100,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
@@ -71,8 +86,8 @@ export function SalesTable({ sales }: Props) {
       field: 'createdAt',
       headerName: 'Fecha',
       type: 'date',
-      flex: 0.12,
-      minWidth: 110,
+      flex: 0.11,
+      minWidth: 100,
       renderCell: ({ value }) => {
         if (typeof value === 'string') {
           return new Date(value).toLocaleDateString('es-CL');

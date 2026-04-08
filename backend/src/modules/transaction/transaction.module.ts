@@ -30,6 +30,7 @@ import { GetSalespersonCashService } from './application/get-salesperson-cash.se
 import { AttachMediaToSaleOrderService } from './application/attach-media-to-sale-order.service';
 import { GetSaleOrderMediaService } from './application/get-sale-order-media.service';
 import { DeleteSaleOrderMediaService } from './application/delete-sale-order-media.service';
+import { GetPendingCommitmentsByCustomerService } from './application/get-pending-commitments-by-customer.service';
 
 import { TransactionRepository } from './infrastructure/transaction.repository';
 import { DebtCommitmentRepository } from './infrastructure/debt-commitment.repository';
@@ -74,6 +75,7 @@ import { MediaModule } from '../media/media.module';
         GetTransactionByIdService,
         GetPendingDebtsService,
         GetPendingPaymentsSummaryService,
+        GetPendingCommitmentsByCustomerService,
         GetSalesSummaryService,
         GetSalespersonCashService,
         // Media use case services
@@ -101,6 +103,7 @@ import { MediaModule } from '../media/media.module';
         GetTransactionByIdService,
         GetPendingDebtsService,
         GetPendingPaymentsSummaryService,
+        GetPendingCommitmentsByCustomerService,
         GetSalesSummaryService,
         GetSalespersonCashService,
         AttachMediaToSaleOrderService,

@@ -3,6 +3,8 @@ import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import AuthProvider from "@/providers/AuthProvider";
 import { ErrorHandlerProvider } from "@/providers/ErrorHandlerProvider";
+import { NotificationsInitializer } from "@/providers/NotificationsInitializer";
+import { ToastProvider } from "@/providers/ToastProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -97,9 +99,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ErrorHandlerProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </ErrorHandlerProvider>
+        <ToastProvider>
+          <ErrorHandlerProvider>
+            <AuthProvider>
+              <NotificationsInitializer />
+              {children}
+            </AuthProvider>
+          </ErrorHandlerProvider>
+        </ToastProvider>
         
         {/* Service Worker Registration */}
         <Script

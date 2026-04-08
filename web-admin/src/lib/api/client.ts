@@ -31,6 +31,13 @@ class ApiClient {
 
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+      console.log(`[🔐 API Client] ${fetchOptions.method || 'GET'} ${endpoint}:`, {
+        hasToken: !!token,
+        tokenPreview: token.substring(0, 50) + '...',
+        authHeader: headers['Authorization'].substring(0, 50) + '...',
+      });
+    } else {
+      console.warn(`[⚠️  API Client] ${fetchOptions.method || 'GET'} ${endpoint}: NO TOKEN PROVIDED`);
     }
 
     const response = await fetch(`${this.baseUrl}${endpoint}`, {
@@ -42,6 +49,7 @@ class ApiClient {
       const error = await response.json().catch(() => ({
         message: 'Unknown error',
       }));
+      console.error(`[❌ API Client] Error ${response.status}:`, error);
       throw new Error(error.message || `HTTP ${response.status}`);
     }
 

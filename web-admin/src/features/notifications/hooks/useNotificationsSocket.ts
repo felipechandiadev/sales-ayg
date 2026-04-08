@@ -10,7 +10,9 @@ import type {
   NotificationsState,
 } from '../types/notification.types';
 import { NotificationType } from '../types/notification.types';
+import { getUnreadNotificationsAction } from '../actions/get-unread-notifications.action';
 import { notificationsService } from '../services/notifications.service';
+import { showBrowserNotification } from '@/lib/notifications/browser-notification.util';
 
 const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
 const SOCKET_NAMESPACE = '/notifications';
@@ -122,21 +124,34 @@ export function useNotificationsSocket() {
    */
   const connect = useCallback(() => {
     const accessToken = (session?.user as any)?.accessToken;
+    console.log('[🔔 Notifications] Connect attempt:', {
+      sessionExists: !!session,
+      userExists: !!session?.user,
+      tokenExists: !!accessToken,
+      tokenPreview: accessToken ? accessToken.substring(0, 50) + '...' : 'N/A',
+      tokenLength: accessToken ? accessToken.length : 0,
+      fullSession: JSON.stringify(session?.user, null, 2),
+    });
+    
     if (!session?.user || !accessToken) {
-      console.warn('[Notifications WebSocket] Session does not have accessToken yet', session?.user);
+      console.warn('[🔴 Notifications] Cannot connect - missing session or token', {
+        sessionUser: session?.user,
+        accessToken: accessToken ? 'exists' : 'missing',
+      });
       return;
     }
 
     // Evitar múltiples conexiones
     if (socketRef.current?.connected) {
+      console.log('[🔔 Notifications] Already connected, skipping');
       return;
     }
 
-    // Cargar notificaciones iniciales del API
+    // Cargar notificaciones iniciales desde server action
     (async () => {
       try {
-        console.log('[Notifications WebSocket] Loading initial unread notifications...');
-        const unreadNotifications = await notificationsService.getUnread(accessToken);
+        console.log('[🔔 Notifications] Loading initial unread notifications via server action...');
+        const unreadNotifications = await getUnreadNotificationsAction();
         const unreadCount = unreadNotifications.filter((n) => !n.isRead).length;
         
         setState((prev) => ({
@@ -145,9 +160,9 @@ export function useNotificationsSocket() {
           unreadCount,
         }));
         
-        console.log('[Notifications WebSocket] Loaded', unreadNotifications.length, 'unread notifications');
+        console.log('[✅ Notifications] Loaded', unreadNotifications.length, 'unread notifications');
       } catch (error) {
-        console.error('[Notifications WebSocket] Error loading initial notifications:', error);
+        console.error('[❌ Notifications] Error loading initial notifications:', error);
       }
     })();
 
@@ -183,6 +198,16 @@ export function useNotificationsSocket() {
 
         if (payload.notification.type === NotificationType.SALE_ORDER_CREATED) {
           playNotificationSound();
+          
+          // Mostrar notificación del navegador si está permitida
+          showBrowserNotification({
+            title: 'Nueva Nota de Venta',
+            body: payload.notification.message,
+            tag: `sale-order-${payload.notification.id}`,
+            requireInteraction: false,
+          }).catch((error) => {
+            console.warn('[Notifications WebSocket] Error showing browser notification:', error);
+          });
         }
 
         setState((prev) => {

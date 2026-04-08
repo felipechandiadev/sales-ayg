@@ -7,8 +7,11 @@ import { JwtPayload, AuthContext } from '../domain/auth.interface';
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(private readonly validateJwtPayloadService: ValidateJwtPayloadService) {
-    const jwtSecret = process.env.JWT_SECRET || 'ayg-sales-jwt-secret-key-2026-super-secret';
-    console.log('[JwtStrategy] Initializing with secret:', jwtSecret.substring(0, 20) + '...');
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+      throw new Error('JWT_SECRET is not configured in environment variables');
+    }
+    console.log('[JwtStrategy] Initialized with JWT_SECRET (first 20 chars):', jwtSecret.substring(0, 20) + '...');
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,

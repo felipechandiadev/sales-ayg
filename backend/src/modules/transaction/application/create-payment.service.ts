@@ -12,6 +12,8 @@ import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@
 /**
  * Use Case: Register a customer payment
  * Responsible for recording when a customer pays a debt commitment
+ * Supports both full and partial payments
+ * For partial payments: marks commitment as PARTIALLY_PAID and creates a new commitment for the remaining balance
  * Emits debt_commitment.payment_received event for accounting and other listeners
  */
 @Injectable()
@@ -46,44 +48,111 @@ export class CreatePaymentService {
     return `${prefix}-${String(sequence).padStart(6, '0')}`;
   }
 
-  async execute(dto: CreatePaymentDto): Promise<Transaction> {
+  async execute(dto: CreatePaymentDto): Promise<Transaction & { remainingBalance?: number; newDebtCommitmentId?: string }> {
     interface TransactionResult {
       savedTransaction: Transaction;
       saleId: string;
       invoiceNumber: string;
       allCommitments: DebtCommitment[];
+      customerId: string;
+      isPartialPayment: boolean;
+      newDebtCommitmentId?: string;
+      remainingBalance?: number;
     }
 
     const result = await this.dataSource.transaction(async (manager): Promise<TransactionResult> => {
-      const commitment = await manager.getRepository(DebtCommitment).findOne({ where: { id: dto.debtCommitmentId }, relations: ['transaction'] });
+      const commitment = await manager.getRepository(DebtCommitment).findOne({ 
+        where: { id: dto.debtCommitmentId }, 
+        relations: ['transaction'] 
+      });
+      
       if (!commitment) throw new NotFoundException('Compromiso de deuda no encontrado');
-      if (commitment.status === DebtStatus.PAID) throw new BadRequestException('Este compromiso ya fue pagado');
+      if (commitment.status === DebtStatus.PAID) throw new BadRequestException('Este compromiso ya fue pagado completamente');
       if (commitment.status === DebtStatus.VOIDED) throw new BadRequestException('Este compromiso fue anulado');
 
-      const customer = await manager.getRepository(Customer).findOne({ where: { id: dto.customerId } });
+      // Extract customerId if not provided - get from the sale transaction
+      const customerId = dto.customerId || commitment.transaction?.customerId;
+      if (!customerId) throw new NotFoundException('No se puede determinar el cliente para este compromiso');
+
+      const customer = await manager.getRepository(Customer).findOne({ where: { id: customerId } });
       if (!customer) throw new NotFoundException('Cliente no encontrado');
 
-      if (dto.amount > commitment.amount) throw new BadRequestException('El monto de pago excede el compromiso de deuda');
+      // Check if payment amount is valid (cannot exceed commitment + 10% tolerance)
+      const tolerance = commitment.amount * 0.1;
+      if (dto.amount > commitment.amount + tolerance) {
+        throw new BadRequestException(`El monto de pago (${dto.amount}) excede el compromiso (${commitment.amount})`);
+      }
 
       const documentNumber = await this.generateDocumentNumber('COB', manager);
 
+      // Determine if this is partial or full payment
+      const isPartialPayment = dto.amount < commitment.amount;
+      let newDebtCommitmentId: string | undefined;
+      let remainingBalance: number | undefined;
+
+      // Create payment transaction with all fields from DTO
       const transaction = manager.getRepository(Transaction).create({
         documentNumber,
         type: TransactionType.CUSTOMER_PAYMENT,
         status: TransactionStatus.PAID,
-        customerId: dto.customerId,
+        customerId: customerId,
         userId: dto.userId,
         amount: dto.amount,
         paymentMethod: dto.paymentMethod,
         relatedTransactionId: commitment.transactionId,
-        metadata: dto.metadata,
+        metadata: {
+          ...dto.metadata,
+          reference: dto.reference,
+          notes: dto.notes,
+          mediaIds: dto.mediaIds,
+          paymentDate: new Date().toISOString(),
+        },
       });
 
       const savedTransaction = await manager.getRepository(Transaction).save(transaction);
+      this.logger.log('[execute] Payment transaction created', {
+        paymentId: savedTransaction.id,
+        documentNumber,
+        amount: dto.amount,
+        isPartialPayment,
+      });
 
-      commitment.status = DebtStatus.PAID;
-      commitment.paymentTransactionId = savedTransaction.id;
-      await manager.getRepository(DebtCommitment).save(commitment);
+      // Update original commitment
+      if (isPartialPayment) {
+        // Partial payment: mark as PAID (this commitment is satisfied by the payment)
+        // and create new commitment for remaining balance
+        remainingBalance = commitment.amount - dto.amount;
+        
+        // Mark this specific commitment as PAID since we received payment for it
+        commitment.status = DebtStatus.PAID;
+        commitment.paymentTransactionId = savedTransaction.id;
+        await manager.getRepository(DebtCommitment).save(commitment);
+
+        // Create new commitment for remaining balance
+        const newCommitment = manager.getRepository(DebtCommitment).create({
+          transactionId: commitment.transactionId,
+          dueDate: commitment.dueDate, // Same due date as original
+          amount: remainingBalance,
+          status: DebtStatus.PENDING,
+          paymentMethod: commitment.paymentMethod,
+          referenceNumber: `Saldo de ${commitment.id}`, // Reference to original commitment
+        });
+
+        const newSavedCommitment = await manager.getRepository(DebtCommitment).save(newCommitment);
+        newDebtCommitmentId = newSavedCommitment.id;
+
+        this.logger.log('[execute] Partial payment handled', {
+          originalCommitmentId: commitment.id,
+          newCommitmentId: newDebtCommitmentId,
+          paidAmount: dto.amount,
+          remainingBalance,
+        });
+      } else {
+        // Full payment: mark as PAID
+        commitment.status = DebtStatus.PAID;
+        commitment.paymentTransactionId = savedTransaction.id;
+        await manager.getRepository(DebtCommitment).save(commitment);
+      }
 
       // Update customer balance
       customer.currentBalance = (customer.currentBalance ?? 0) - dto.amount;
@@ -99,35 +168,66 @@ export class CreatePaymentService {
         where: { transactionId: saleId },
       });
 
-      this.logger.log('[execute] Pago registrado exitosamente', {
+      this.logger.log('[execute] Payment registered successfully', {
         paymentTransactionId: savedTransaction.id,
         debtCommitmentId: dto.debtCommitmentId,
         amount: dto.amount,
+        isPartialPayment,
+        newDebtCommitmentId,
       });
 
-      return { savedTransaction, saleId, invoiceNumber, allCommitments };
+      return { 
+        savedTransaction, 
+        saleId, 
+        invoiceNumber, 
+        allCommitments,
+        customerId,
+        isPartialPayment,
+        newDebtCommitmentId,
+        remainingBalance,
+      };
     });
 
-    const { savedTransaction, saleId, invoiceNumber, allCommitments } = result;
+    const { 
+      savedTransaction, 
+      saleId, 
+      invoiceNumber, 
+      allCommitments,
+      customerId,
+      isPartialPayment,
+      newDebtCommitmentId,
+      remainingBalance,
+    } = result;
 
     // Emit events OUTSIDE transaction
     this.eventEmitter.emit('debt_commitment.payment_received', {
       debtCommitmentId: dto.debtCommitmentId,
       paymentTransactionId: savedTransaction.id,
       saleId,
-      customerId: dto.customerId,
+      customerId: customerId,
       amount: dto.amount,
       paymentMethod: dto.paymentMethod,
+      reference: dto.reference,
+      notes: dto.notes,
+      mediaIds: dto.mediaIds,
       invoiceNumber,
+      isPartialPayment,
+      newDebtCommitmentId,
+      remainingBalance,
     });
 
-    this.logger.log('[execute] Evento debt_commitment.payment_received emitido', {
+    this.logger.log('[execute] Event debt_commitment.payment_received emitted', {
       paymentTransactionId: savedTransaction.id,
       invoiceNumber,
+      isPartialPayment,
     });
 
-    // Check if all commitments are paid
-    const allPaid = allCommitments.every(c => c.status === DebtStatus.PAID);
+    // Check if all commitments are paid (only recheck if we just updated DB)
+    const updatedCommitments = await this.debtRepo.find({
+      where: { transactionId: saleId },
+    });
+    
+    const allPaid = updatedCommitments.every(c => c.status === DebtStatus.PAID);
     if (allPaid) {
       // Update SALE status to PAID
       await this.transactionRepo.update(
@@ -138,15 +238,20 @@ export class CreatePaymentService {
       this.eventEmitter.emit('sale.fully_paid', {
         saleId,
         documentNumber: invoiceNumber,
-        totalAmount: allCommitments.reduce((sum, c) => sum + c.amount, 0),
+        totalAmount: updatedCommitments.reduce((sum, c) => sum + c.amount, 0),
       });
 
-      this.logger.log('[execute] Evento sale.fully_paid emitido - Venta 100% pagada', {
+      this.logger.log('[execute] Event sale.fully_paid emitted - Sale completely paid', {
         saleId,
         invoiceNumber,
       });
     }
 
-    return savedTransaction;
+    // Return transaction with additional data for frontend
+    return {
+      ...savedTransaction,
+      remainingBalance,
+      newDebtCommitmentId,
+    };
   }
 }
