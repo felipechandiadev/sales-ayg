@@ -52,7 +52,7 @@ export function Header({
   return (
     <header className="glass fixed inset-x-0 z-50 backdrop-blur-md border-b border-white/10 shadow-lg">
       <div className="mx-auto w-full max-w-md">
-        <div className="px-4 py-2 flex justify-between items-center">
+        <div className="px-4 py-2 flex justify-between items-center" suppressHydrationWarning>
           <div className="flex items-center gap-3 flex-1">
             {showBack && (
               <button
