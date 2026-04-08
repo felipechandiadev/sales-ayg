@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Home, Users, History, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 
 type TabType = "home" | "clientes" | "ventas" | "perfil";
 
@@ -87,8 +88,8 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
             
-            // Insert logo in the middle (after 2nd tab)
-            const showLogo = index === 2;
+            // Insert logo after Clientes tab (index 1)
+            const showLogo = index === 1;
 
             return (
               <React.Fragment key={`tab-${tab.id}`}>
@@ -131,8 +132,14 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
               </Link>
               {showLogo && (
                 <div className="flex flex-col items-center justify-center">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                    <span className="text-white font-black text-lg">AyG</span>
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30 p-2">
+                    <Image
+                      src="/logo.svg"
+                      alt="AyG Logo"
+                      width={24}
+                      height={24}
+                      className="w-6 h-6"
+                    />
                   </div>
                 </div>
               )}
