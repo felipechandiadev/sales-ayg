@@ -6,10 +6,31 @@ import { Providers } from '@/providers';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'Sales AYG - Vendedor',
-  description: 'PWA para vendedores AYG',
+  title: 'AyG - Notas de Venta',
+  description: 'Aplicación PWA para gestionar notas de venta, clientes y multimedia',
   manifest: '/manifest.json',
-  themeColor: '#1e293b',
+  themeColor: '#1976D2',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'AyG Ventas',
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
+      { url: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      { url: '/icons/apple-touch-icon-152.png', sizes: '152x152', type: 'image/png' },
+      { url: '/icons/apple-touch-icon-167.png', sizes: '167x167', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({
@@ -24,10 +45,24 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Sales AYG" />
-        <meta name="application-name" content="Sales AYG" />
-        <meta name="msapplication-TileColor" content="#1e293b" />
-        <meta name="theme-color" content="#1e293b" />
+        <meta name="apple-mobile-web-app-title" content="AyG Ventas" />
+        <meta name="application-name" content="AyG Ventas" />
+        <meta name="msapplication-TileColor" content="#1976D2" />
+        <meta name="msapplication-config" content="/browserconfig.xml" />
+        <meta name="theme-color" content="#1976D2" />
+        
+        {/* iOS Icons */}
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon-152.png" sizes="152x152" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon-167.png" sizes="167x167" />
+        
+        {/* Favicon */}
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512x512.png" />
+        
+        {/* Manifest */}
+        <link rel="manifest" href="/manifest.json" />
       </head>
       <body className="max-w-md mx-auto bg-slate-50 min-h-screen font-sans relative overflow-x-hidden selection:bg-blue-100">
         <Providers>{children}</Providers>
