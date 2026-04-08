@@ -473,6 +473,20 @@ export class TransactionController {
 
     /**
      * GET /transactions
+     * DEBUG: Lista TODOS los DebtCommitments sin filtrar (para diagnóstico)
+     */
+    @Get('debug/all-debt-commitments')
+    async debugAllDebtCommitments() {
+        const data = await this.transactionService.debugGetAllDebtCommitments();
+        return {
+            data,
+            count: data.length,
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions
      * Lista todas las transacciones
      */
     @Get()

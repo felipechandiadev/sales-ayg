@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { TransactionReadService } from './transaction-read.service';
 import { TransactionWriteService } from './transaction-write.service';
 import { CreateSaleOrderDto } from './dto/create-sale-order.dto';
@@ -9,6 +11,7 @@ import { CreatePaymentDto } from './dto/create-payment.dto';
 import { VoidTransactionDto } from './dto/void-transaction.dto';
 import { CreateCreditNoteDto } from './dto/create-credit-note.dto';
 import { Transaction } from '../domain/transaction.entity';
+import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { AttachMediaToSaleOrderService } from './attach-media-to-sale-order.service';
 import { GetSaleOrderMediaService } from './get-sale-order-media.service';
@@ -52,6 +55,8 @@ export class TransactionService {
         private readonly attachMediaService: AttachMediaToSaleOrderService,
         private readonly getMediaService: GetSaleOrderMediaService,
         private readonly deleteMediaService: DeleteSaleOrderMediaService,
+        @InjectRepository(DebtCommitment)
+        private readonly debtCommitmentRepo: Repository<DebtCommitment>,
     ) {}
 
     // ============================================================================
@@ -130,6 +135,21 @@ export class TransactionService {
      */
     async getCustomerStatement(customerId: string) {
         return this.read.getCustomerStatement(customerId);
+    }
+
+    // ============================================================================
+    // DEBUG OPERATIONS
+    // ============================================================================
+
+    /**
+     * DEBUG: Get ALL DebtCommitments without filtering
+     * Used to diagnose if debt commitments are being created properly
+     */
+    async debugGetAllDebtCommitments() {
+        return this.debtCommitmentRepo.find({
+            relations: ['transaction', 'transaction.customer', 'transaction.customer.person', 'transaction.user'],
+            order: { createdAt: 'DESC' },
+        });
     }
 
     /**

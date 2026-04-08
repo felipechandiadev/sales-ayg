@@ -107,6 +107,11 @@ export class ConvertSaleOrderToSaleService {
 
       // 6. Create debt commitments for each payment term (linked to SALE, not SALE_ORDER)
       const debts: DebtCommitment[] = [];
+      console.log('[ConvertSaleOrderToSaleService] Creating debt commitments', {
+        paymentTermsCount: dto.paymentTerms.length,
+        newSaleTransactionId: newSaleTransaction.id,
+      });
+
       for (const term of dto.paymentTerms) {
         const commitment = manager.getRepository(DebtCommitment).create({
           transactionId: newSaleTransaction.id, // Link to new SALE transaction
@@ -117,8 +122,16 @@ export class ConvertSaleOrderToSaleService {
           referenceNumber: term.metadata?.checkNumber,
         });
         const savedCommitment = await manager.getRepository(DebtCommitment).save(commitment);
+        console.log('[ConvertSaleOrderToSaleService] Created debt commitment', {
+          commitmentId: savedCommitment.id,
+          transactionId: savedCommitment.transactionId,
+          amount: savedCommitment.amount,
+          status: savedCommitment.status,
+        });
         debts.push(savedCommitment);
       }
+
+      console.log('[ConvertSaleOrderToSaleService] Total debt commitments created:', debts.length);
 
       // 7. Create accounting ledger entries (linked to new SALE)
       const netAmount = newSaleTransaction.metadata?.netAmount ?? newSaleTransaction.amount / (1 + VAT_RATE);

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
@@ -10,12 +10,16 @@ import { DebtStatus } from '@shared/enums/transaction.enums';
  */
 @Injectable()
 export class GetPendingPaymentsSummaryService {
+  private readonly logger = new Logger('GetPendingPaymentsSummaryService');
+
   constructor(
     @InjectRepository(DebtCommitment)
     private readonly debtRepo: Repository<DebtCommitment>,
   ) {}
 
   async execute(userId?: string) {
+    this.logger.log(`[execute] Starting with userId: ${userId}`);
+    
     const query = this.debtRepo.createQueryBuilder('dc')
       .leftJoinAndSelect('dc.transaction', 'transaction')
       .leftJoinAndSelect('transaction.customer', 'customer')
@@ -28,6 +32,7 @@ export class GetPendingPaymentsSummaryService {
     }
     
     const debtCommitments = await query.getMany();
+    this.logger.log(`[execute] Found ${debtCommitments.length} debt commitments for userId: ${userId}`);
 
     const grouped = new Map<string, { customerId: string; customerName: string; totalPending: number; nextDue?: Date }>();
 
