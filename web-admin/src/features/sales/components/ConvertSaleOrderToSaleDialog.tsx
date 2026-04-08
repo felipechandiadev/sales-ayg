@@ -168,9 +168,19 @@ export function ConvertSaleOrderToSaleDialog({
 
   if (!saleOrder) return null;
 
+  // Validate sale order status - only OPEN can be converted
+  const canConvert = saleOrder.status === 'OPEN';
+
   return (
     <Dialog open={isOpen} onClose={handleClose} title="Generar Venta" size="lg">
       <div className="space-y-6">
+        {/* Status validation alert */}
+        {!canConvert && (
+          <Alert variant="error">
+            Esta nota de venta no puede ser convertida. Solo se pueden convertir notas en estado "Pendiente" (OPEN).
+          </Alert>
+        )}
+
         {/* Información de Nota de Venta */}
         <div className="bg-gray-50 rounded-lg p-4 space-y-2">
           <div className="grid grid-cols-2 gap-4">
@@ -324,7 +334,7 @@ export function ConvertSaleOrderToSaleDialog({
             Cancelar
           </Button>
           <Button
-            disabled={!isValidForm || isPending || !invoiceNumber.trim()}
+            disabled={!isValidForm || isPending || !invoiceNumber.trim() || !canConvert}
             onClick={handleSubmit}
             className={isPending ? 'opacity-75 cursor-wait' : ''}
           >

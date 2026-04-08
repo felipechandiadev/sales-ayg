@@ -57,9 +57,9 @@ export class ConvertSaleOrderToSaleService {
         throw new BadRequestException('Solo se pueden convertir Notas de Venta (SALE_ORDER)');
       }
 
-      if (saleOrder.status !== TransactionStatus.PENDING && saleOrder.status !== TransactionStatus.OPEN) {
+      if (saleOrder.status !== TransactionStatus.OPEN) {
         throw new ConflictException(
-          `Esta nota de venta ya ha sido convertida o no está en estado disponible. Estado actual: ${saleOrder.status}`,
+          `Solo se puede convertir notas en estado OPEN. Estado actual: ${saleOrder.status}`,
         );
       }
 
@@ -76,7 +76,7 @@ export class ConvertSaleOrderToSaleService {
 
       // 4. Update transaction to SALE type
       saleOrder.type = TransactionType.SALE;
-      saleOrder.status = TransactionStatus.PENDING; // Keeps as PENDING until paid
+      saleOrder.status = TransactionStatus.CONFIRMED; // Mark as CONFIRMED after conversion
       saleOrder.metadata = saleOrder.metadata || {};
       saleOrder.metadata.invoiceGeneratedAt = DateTimeUtil.nowISO();
       saleOrder.metadata.invoiceNumber = invoiceNumber;
