@@ -205,9 +205,15 @@ export function Step2AttachMedia({
       {/* Navigation Buttons */}
       <div className="flex gap-3">
         <button
+          onClick={onPrev}
+          className="flex-1 bg-white border-2 border-slate-200 text-slate-900 font-black rounded-3xl py-4 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          Atrás
+        </button>
+        <button
           onClick={handleContinue}
           disabled={isUploading}
-          className="flex-1 bg-blue-600 text-white p-4 rounded-2xl font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-1 bg-blue-600 text-white font-black rounded-3xl py-4 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {isUploading ? (
             <>
