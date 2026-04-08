@@ -82,7 +82,7 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
         <div className="absolute inset-0 glass rounded-t-3xl border-t border-white/20"></div>
 
         {/* Tab container */}
-        <div className="relative flex justify-around items-end px-2 sm:px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))] gap-2 min-w-full">
+        <div className="relative flex justify-around items-center px-2 sm:px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))] gap-2 min-w-full">
           {isMounted && tabs.map((tab, index) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
