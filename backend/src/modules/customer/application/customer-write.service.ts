@@ -2,9 +2,9 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, EntityManager } from 'typeorm';
 import { Customer } from '../domain/customer.entity';
+import { Seller } from '../../seller/domain/seller.entity';
 import { CreatePersonService } from '../../person/application/create-person.service';
 import { PersonType } from '../../person/domain/person.entity';
-import { GetUserByIdService } from '../../user/application/get-user-by-id.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { UpdateCustomerDto } from './dto/update-customer.dto';
 
@@ -13,8 +13,9 @@ export class CustomerWriteService {
   constructor(
     @InjectRepository(Customer)
     private readonly repo: Repository<Customer>,
+    @InjectRepository(Seller)
+    private readonly sellerRepo: Repository<Seller>,
     private readonly createPersonService: CreatePersonService,
-    private readonly getUserByIdService: GetUserByIdService,
   ) {}
 
   async createCustomer(data: CreateCustomerDto) {
@@ -48,7 +49,13 @@ export class CustomerWriteService {
 
     let assignedSeller = null;
     if (data.assignedSellerId) {
-      assignedSeller = await this.getUserByIdService.execute(data.assignedSellerId);
+      assignedSeller = await this.sellerRepo.findOne({
+        where: { id: data.assignedSellerId },
+        relations: ['user', 'user.person'],
+      });
+      if (!assignedSeller) {
+        throw new NotFoundException(`Seller with ID ${data.assignedSellerId} not found`);
+      }
     }
 
     const customer = this.repo.create({

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import Badge from '@/shared/components/ui/Badge/Badge';
-import type { SaleNote } from '../types/sales.types';
+import type { SaleNote } from '@/features/sales/types/sales.types';
 
 interface SellerSalesTableProps {
   sales: SaleNote[];

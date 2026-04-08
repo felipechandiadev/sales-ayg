@@ -105,8 +105,10 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
                   <p className="text-sm font-medium text-foreground">
                     {entry.oldCommissionType && entry.newCommissionType
                       ? `${COMMISSION_TYPE_MAP[entry.oldCommissionType]} ${entry.oldCommission.toFixed(2)}% → ${COMMISSION_TYPE_MAP[entry.newCommissionType]} ${entry.newCommission.toFixed(2)}%`
-                      : entry.oldCommissionType || entry.newCommissionType
-                      ? `${COMMISSION_TYPE_MAP[entry.oldCommissionType || entry.newCommissionType]} ${entry.oldCommission.toFixed(2)}% → ${COMMISSION_TYPE_MAP[entry.newCommissionType || entry.oldCommissionType]} ${entry.newCommission.toFixed(2)}%`
+                      : entry.oldCommissionType
+                      ? `${COMMISSION_TYPE_MAP[entry.oldCommissionType]} ${entry.oldCommission.toFixed(2)}% → ${entry.newCommission.toFixed(2)}%`
+                      : entry.newCommissionType
+                      ? `${entry.oldCommission.toFixed(2)}% → ${COMMISSION_TYPE_MAP[entry.newCommissionType]} ${entry.newCommission.toFixed(2)}%`
                       : `${entry.oldCommission.toFixed(2)}% → ${entry.newCommission.toFixed(2)}%`
                     }
                   </p>

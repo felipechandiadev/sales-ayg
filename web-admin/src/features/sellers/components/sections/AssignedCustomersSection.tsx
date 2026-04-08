@@ -1,10 +1,18 @@
+'use client';
+
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import type { SellerDetail } from '../../types/seller-detail.types';
+import { AssignCustomerDialog } from '../AssignCustomerDialog';
 
 interface AssignedCustomersSectionProps {
   seller: SellerDetail | null;
+  onUpdate?: () => void;
 }
 
-export function AssignedCustomersSection({ seller }: AssignedCustomersSectionProps) {
+export function AssignedCustomersSection({ seller, onUpdate }: AssignedCustomersSectionProps) {
+  const [showDialog, setShowDialog] = useState(false);
+
   if (!seller) return null;
 
   const customers = seller.assignedCustomers || [];
@@ -50,10 +58,17 @@ export function AssignedCustomersSection({ seller }: AssignedCustomersSectionPro
       {/* Tarjeta: Lista de clientes */}
       {customers.length > 0 ? (
         <div className="bg-white rounded-lg border border-gray-200">
-          <div className="px-4 py-3 border-b border-gray-200">
+          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-neutral-600 uppercase">
               Clientes
             </h3>
+            <button
+              onClick={() => setShowDialog(true)}
+              className="flex items-center gap-1 px-3 py-1 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition"
+            >
+              <Plus size={14} />
+              Asignar Cliente
+            </button>
           </div>
 
           <div className="divide-y divide-gray-200">
@@ -82,9 +97,30 @@ export function AssignedCustomersSection({ seller }: AssignedCustomersSectionPro
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 p-4 text-center">
+        <div className="bg-white rounded-lg border border-gray-200 p-4 text-center space-y-3">
           <p className="text-sm text-neutral-600">No hay clientes asignados</p>
+          <button
+            onClick={() => setShowDialog(true)}
+            className="inline-flex items-center gap-1 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700 transition"
+          >
+            <Plus size={16} />
+            Asignar Primer Cliente
+          </button>
         </div>
+      )}
+
+      {/* Dialog para asignar cliente */}
+      {showDialog && (
+        <AssignCustomerDialog
+          sellerId={seller.id}
+          sellerName={
+            seller.person?.firstName
+              ? `${seller.person.firstName} ${seller.person.lastName || ''}`.trim()
+              : seller.person?.businessName || seller.user?.userName || 'Vendedor'
+          }
+          onClose={() => setShowDialog(false)}
+          onSuccess={onUpdate}
+        />
       )}
     </div>
   );

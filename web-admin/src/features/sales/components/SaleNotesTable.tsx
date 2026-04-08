@@ -6,6 +6,7 @@ import PrintDialog from '@/shared/components/ui/PrintDialog';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import SaleNotePrint from './SaleNotePrint';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {
@@ -32,6 +33,8 @@ const getStatusBadge = (status: string) => {
 export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: Props) {
   const [printOpen, setPrintOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
+  const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
+  const [selectedMediaNote, setSelectedMediaNote] = useState<SaleNote | null>(null);
 
   const handleOpenPrint = (note: SaleNote) => {
     // Fetch full transaction details (including metadata.items) from server proxy
@@ -68,8 +71,27 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     setSelected(null);
   };
 
+  const handleOpenMedia = (note: SaleNote) => {
+    setSelectedMediaNote(note);
+    setMediaDialogOpen(true);
+  };
+
+  const handleCloseMedia = () => {
+    setMediaDialogOpen(false);
+    setSelectedMediaNote(null);
+  };
+
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => (
     <div className="flex gap-2 items-center">
+      <IconButton
+        icon="attachment"
+        variant="basicSecondary"
+        size="sm"
+        disabled={(row?.mediaCount ?? 0) === 0}
+        onClick={() => handleOpenMedia(row)}
+        ariaLabel={`Ver archivos adjuntos (${row?.mediaCount ?? 0})`}
+        title={`${row?.mediaCount ?? 0} archivo(s) adjunto(s)`}
+      />
       <IconButton
         icon="print"
         variant="basicSecondary"
@@ -131,6 +153,15 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       <PrintDialog open={printOpen} onClose={handleClosePrint} title="Nota de Venta" fileName={`nota-${selected?.documentNumber ?? ''}`}>
         <SaleNotePrint note={selected} />
       </PrintDialog>
+
+      {selectedMediaNote && (
+        <ViewSaleOrderMediaDialog
+          isOpen={mediaDialogOpen}
+          onClose={handleCloseMedia}
+          media={selectedMediaNote.attachedMedia || []}
+          documentNumber={selectedMediaNote.documentNumber}
+        />
+      )}
     </>
   );
 }

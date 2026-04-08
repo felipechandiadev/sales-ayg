@@ -77,7 +77,7 @@ export function NotificationList({
             <Button
               onClick={onMarkAllAsRead}
               variant="primary"
-              size="medium"
+              size="md"
             >
               Marcar todas como leídas
             </Button>

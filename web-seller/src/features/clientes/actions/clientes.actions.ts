@@ -53,7 +53,8 @@ export async function getClientesAction(): Promise<Cliente[]> {
     }
 
     const backendUrl = getBackendUrl();
-    const url = `${backendUrl}/customers?sellerId=${encodeURIComponent(session.user.id)}`;
+    // Pass userId (User.id) instead of sellerId - backend will find the Seller.id internally
+    const url = `${backendUrl}/customers?userId=${encodeURIComponent(session.user.id)}`;
     console.log('[getClientesAction] Fetching from backend (server-side)');
     console.log('[getClientesAction] Token:', session.user.accessToken.substring(0, 20) + '...');
 

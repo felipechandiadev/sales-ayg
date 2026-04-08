@@ -21,7 +21,9 @@ export class ListCustomersService {
     const qb = this.customerRepo
       .createQueryBuilder('customer')
       .leftJoinAndSelect('customer.person', 'person')
-      .leftJoinAndSelect('customer.assignedSeller', 'assignedSeller');
+      .leftJoinAndSelect('customer.assignedSeller', 'assignedSeller')
+      .leftJoinAndSelect('assignedSeller.user', 'seller_user')
+      .leftJoinAndSelect('seller_user.person', 'seller_person');
 
     if (params) {
       if (params.search) {
@@ -31,9 +33,16 @@ export class ListCustomersService {
           { s },
         );
       }
+      // Accept either sellerId (Seller.id) or userId (User.id)
       if (params.sellerId) {
         qb.andWhere('assignedSeller.id = :sellerId', {
           sellerId: String(params.sellerId),
+        });
+      }
+      if (params.userId) {
+        // Find customers assigned to the seller whose user.id matches userId
+        qb.andWhere('seller_user.id = :userId', {
+          userId: String(params.userId),
         });
       }
       if (params.limit) {

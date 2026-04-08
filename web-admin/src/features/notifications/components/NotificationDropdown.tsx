@@ -37,7 +37,7 @@ export function NotificationDropdown({
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-foreground">Notificaciones</h3>
           {hasUnreadNotifications && (
-            <Badge variant="solid" size="small">
+            <Badge variant="primary">
               {unreadCount}
             </Badge>
           )}
@@ -45,7 +45,7 @@ export function NotificationDropdown({
         {hasUnreadNotifications && (
           <Button
             variant="text"
-            size="small"
+            size="sm"
             onClick={onMarkAllAsRead}
             className="text-xs font-medium"
           >
@@ -82,7 +82,7 @@ export function NotificationDropdown({
       {hasUnreadNotifications && (
         <div className="px-4 py-3 border-t border-neutral-200 bg-surface-secondary">
           <Link href="/admin/notifications">
-            <Button variant="text" size="small" className="w-full text-center">
+            <Button variant="text" size="sm" className="w-full text-center">
               <span className="flex items-center justify-center gap-1">
                 Ver todas
                 <span className="material-symbols-outlined text-lg">arrow_forward</span>

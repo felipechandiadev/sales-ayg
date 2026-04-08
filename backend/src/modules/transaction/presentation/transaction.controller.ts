@@ -14,6 +14,7 @@ import {
     InternalServerErrorException,
 } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
+import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
@@ -28,7 +29,10 @@ import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 @Controller('transactions')
 @UseGuards(JwtAuthGuard)
 export class TransactionController {
-    constructor(private readonly transactionService: TransactionService) {}
+    constructor(
+        private readonly transactionService: TransactionService,
+        private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
+    ) {}
 
     /**
      * POST /transactions/sale-order
@@ -180,7 +184,7 @@ export class TransactionController {
             }))
         });
 
-        const mapped = data.map((t) => {
+        const mapped = await Promise.all(data.map(async (t) => {
             const items = t.metadata?.items ?? [];
             const itemsCount = items.length;
             const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
@@ -191,6 +195,14 @@ export class TransactionController {
             // Get seller (user) name
             const sellerPerson = (t as any).user?.person;
             const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
+
+            // Obtener archivos adjuntos
+            let attachedMedia = [];
+            try {
+                attachedMedia = await this.getSaleOrderMediaService.execute(t.id);
+            } catch (err) {
+                console.warn(`[TransactionController] Failed to get media for sale order ${t.id}:`, err);
+            }
 
             const mapped = {
                 id: t.id,
@@ -210,6 +222,15 @@ export class TransactionController {
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 status: t.status,
+                attachedMedia: attachedMedia.map(m => ({
+                    id: m.id,
+                    fileName: m.fileName,
+                    mimeType: m.mimeType,
+                    fileSize: m.size,
+                    fileUrl: m.cloudflareUrl || (m.localPath ? `/uploads${m.localPath}` : ''),
+                    uploadedAt: m.createdAt,
+                })),
+                mediaCount: attachedMedia.length,
             };
             
             if (!sellerName || sellerName === '-') {
@@ -224,7 +245,7 @@ export class TransactionController {
             }
 
             return mapped;
-        });
+        }));
 
         console.log('[TransactionController] GET sale-orders - Mapped response:', {
             count: mapped.length,

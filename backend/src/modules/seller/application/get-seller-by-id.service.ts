@@ -32,7 +32,7 @@ export class GetSellerByIdService {
     }
 
     const customers = await this.dataSource.getRepository('Customer').find({
-      where: { assignedSeller: { id: seller.user.id } },
+      where: { assignedSeller: { id: seller.id } },
       relations: ['person'],
     });
 

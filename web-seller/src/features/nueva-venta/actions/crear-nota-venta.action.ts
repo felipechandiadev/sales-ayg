@@ -32,7 +32,8 @@ interface NotaVentaResponse {
 }
 
 export async function createNotaVentaAction(
-  payload: CreateNotaVentaPayload
+  payload: CreateNotaVentaPayload,
+  mediaIds: string[] = []
 ): Promise<NotaVentaResponse> {
   const session = await getServerSession(authOptions);
 
@@ -40,13 +41,13 @@ export async function createNotaVentaAction(
     throw new Error('Usuario no autenticado');
   }
 
-  const { customerId, productos, notas, mediaFiles } = payload;
+  const { customerId, productos, notas } = payload;
 
   // Log raw input for debugging
   console.log('[createNotaVentaAction] Raw input:', {
     customerId: customerId || 'UNDEFINED/NULL',
     productosCount: productos?.length || 0,
-    productos: productos?.slice(0, 2) || [], // Show first 2
+    mediaIdsCount: mediaIds.length,
   });
 
   // Validar customerId is a valid UUID
@@ -108,6 +109,7 @@ export async function createNotaVentaAction(
     taxAmount,
     totalAmount,
     roundedTotalAmount,
+    mediaIds: mediaIds.length,
   });
 
   const backendUrl = process.env.BACKEND_API_URL;
@@ -122,15 +124,16 @@ export async function createNotaVentaAction(
     taxAmount,
     totalAmount: roundedTotalAmount,
     itemsCount: productos.length,
-    mediaFilesCount: mediaFiles?.length || 0,
+    mediaIdsCount: mediaIds.length,
   });
 
   try {
-    // Build sale order data
+    // Build sale order data WITH mediaIds (received from client-side upload)
     const saleOrderData = {
       customerId,
       userId: session.user.id,
       amount: roundedTotalAmount,
+      mediaIds: mediaIds.length > 0 ? mediaIds : undefined,
       metadata: {
         items: productos.map(p => ({
           productId: p.productoId,
@@ -147,40 +150,18 @@ export async function createNotaVentaAction(
 
     console.log('[createNotaVentaAction] About to send to backend:', {
       ...saleOrderData,
-      mediaFiles: mediaFiles ? `${mediaFiles.length} files` : 'none',
+      mediaIds: saleOrderData.mediaIds?.length || 0,
     });
 
-    let response: Response;
-
-    // If there are media files, use FormData
-    if (mediaFiles && mediaFiles.length > 0) {
-      const formData = new FormData();
-      formData.append('data', JSON.stringify(saleOrderData));
-      
-      // Add each media file
-      mediaFiles.forEach(file => {
-        formData.append('media', file);
-      });
-
-      response = await fetch(`${backendUrl}/transactions/sale-order`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${session.user.accessToken}`,
-          // Don't set Content-Type; browser will set it with boundary
-        },
-        body: formData,
-      });
-    } else {
-      // No media, use JSON
-      response = await fetch(`${backendUrl}/transactions/sale-order`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.user.accessToken}`,
-        },
-        body: JSON.stringify(saleOrderData),
-      });
-    }
+    // Create sale order with JSON (no FormData)
+    const response = await fetch(`${backendUrl}/transactions/sale-order`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.user.accessToken}`,
+      },
+      body: JSON.stringify(saleOrderData),
+    });
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -192,6 +173,7 @@ export async function createNotaVentaAction(
           customerId,
           amount: roundedTotalAmount,
           itemsCount: productos.length,
+          mediaIds: mediaIds.length,
         },
       });
       throw new Error(
@@ -201,7 +183,7 @@ export async function createNotaVentaAction(
 
     const result = await response.json();
     console.log('[createNotaVentaAction] Successfully created:', result.data?.id, {
-      withMedia: !!mediaFiles?.length,
+      withMedia: mediaIds.length > 0,
     });
 
     return result.data;

@@ -10,7 +10,7 @@ import {
   DeleteDateColumn,
 } from 'typeorm';
 import { Person } from '../../person/domain/person.entity';
-import { User } from '../../user/domain/user.entity';
+import { Seller } from '../../seller/domain/seller.entity';
 
 // Transformer para manejar precisión decimal de PostgreSQL a número JS
 const decimalTransformer = {
@@ -43,8 +43,8 @@ export class Customer {
   @Column({ type: 'integer', default: 0 })
   paymentTermsDays!: number; // Días de plazo (ej: 15, 30 días)
 
-  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
-  assignedSeller?: User; // Vendedor asignado (para la App Mobile)
+  @ManyToOne(() => Seller, { nullable: true, onDelete: 'SET NULL' })
+  assignedSeller?: Seller; // Vendedor asignado (para la App Mobile)
 
   @CreateDateColumn()
   createdAt!: Date;

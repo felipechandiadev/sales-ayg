@@ -8,8 +8,14 @@ import {
   UseInterceptors,
   UploadedFile,
   UseGuards,
+  Res,
+  BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { MediaService } from '../application/media.service';
 import { CreateMediaDto } from '../application/dto/create-media.dto';
@@ -22,14 +28,56 @@ export class MediaController {
     private readonly cloudflareR2Service: CloudflareR2Service,
   ) {}
 
+  @Get('health')
+  health() {
+    return { status: 'ok', service: 'media', timestamp: new Date().toISOString() };
+  }
+
   @Post('upload')
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadFile(
     @UploadedFile() file: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string },
-    @Body() createMediaDto: CreateMediaDto,
+    @Body('entityType') entityType?: string,
+    @Body('entityId') entityId?: string,
   ) {
-    return this.mediaService.uploadFile(file, createMediaDto);
+    console.log('[MediaController] POST /upload', {
+      fileName: file?.originalname,
+      mimeType: file?.mimetype,
+      size: file?.size,
+      entityType,
+      entityId,
+    });
+
+    if (!file) {
+      console.error('[MediaController] No file provided');
+      throw new Error('No file provided');
+    }
+
+    if (!entityType || !entityId) {
+      console.error('[MediaController] Missing required fields:', { entityType, entityId });
+      throw new Error('entityType and entityId are required');
+    }
+
+    try {
+      const createMediaDto = new CreateMediaDto();
+      createMediaDto.entityType = entityType;
+      createMediaDto.entityId = entityId;
+
+      const media = await this.mediaService.uploadFile(file, createMediaDto);
+      console.log('[MediaController] File uploaded successfully:', media.id);
+      return {
+        id: media.id,
+        fileName: media.fileName,
+        mimeType: media.mimeType,
+        fileSize: media.size,
+        fileUrl: media.cloudflareUrl || media.localPath || '',
+        uploadedAt: media.metadata?.uploadedAt,
+      };
+    } catch (error) {
+      console.error('[MediaController] Upload error:', error);
+      throw error;
+    }
   }
 
   /**
@@ -44,6 +92,129 @@ export class MediaController {
       cloudflareR2: isHealthy ? '✅ Connected' : '❌ Connection failed',
       timestamp: new Date().toISOString(),
     };
+  }
+
+  /**
+   * Download media file by ID
+   * GET /media/download/:id
+   * Returns downloadable file or redirect URL to Cloudflare
+   */
+  @Get('download/:id')
+  @UseGuards(JwtAuthGuard)
+  async downloadMedia(
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
+    console.log('[MediaController] GET /download/:id', { id });
+
+    try {
+      const media = await this.mediaService.findById(id);
+
+      if (!media) {
+        console.error('[MediaController] Media not found:', id);
+        throw new NotFoundException(`Media with id ${id} not found`);
+      }
+
+      console.log('[MediaController] Media found:', {
+        id: media.id,
+        storageType: media.storageType,
+        cloudflareUrl: media.cloudflareUrl ? 'yes' : 'no',
+        localPath: media.localPath ? 'yes' : 'no',
+      });
+
+      // For Cloudflare R2 files - fetch from R2 and stream to client
+      if (media.storageType === 'CLOUDFLARE' && media.cloudflareUrl) {
+        console.log('[MediaController] Downloading from Cloudflare R2:', media.cloudflareUrl);
+        
+        try {
+          // Fetch the file from Cloudflare R2
+          const cloudflareResponse = await fetch(media.cloudflareUrl);
+          
+          if (!cloudflareResponse.ok) {
+            console.error('[MediaController] Cloudflare fetch failed:', {
+              status: cloudflareResponse.status,
+              statusText: cloudflareResponse.statusText,
+            });
+            throw new NotFoundException(`Failed to fetch from Cloudflare: ${cloudflareResponse.status}`);
+          }
+          
+          const fileBuffer = await cloudflareResponse.arrayBuffer();
+          
+          // Set response headers for download
+          res.setHeader('Content-Type', media.mimeType || 'application/octet-stream');
+          res.setHeader('Content-Disposition', `attachment; filename="${media.originalName}"`);
+          res.setHeader('Content-Length', fileBuffer.byteLength);
+          
+          console.log('[MediaController] Sending Cloudflare file:', {
+            fileName: media.originalName,
+            size: fileBuffer.byteLength,
+            mimeType: media.mimeType,
+          });
+          
+          return res.send(Buffer.from(fileBuffer));
+        } catch (cloudflareError) {
+          console.error('[MediaController] Error fetching from Cloudflare:', cloudflareError);
+          throw new NotFoundException('Failed to download file from Cloudflare');
+        }
+      }
+
+      // For local storage files - read and send the content directly
+      if (media.storageType === 'LOCAL' && media.localPath) {
+        const basePath = process.env.LOCAL_STORAGE_PATH || './public/uploads';
+        const fullPath = path.join(basePath, media.localPath.replace(/^\/.*?uploads\//, '').replace(/^\//,''));
+
+        console.log('[MediaController] Serving local file:', {
+          localPath: media.localPath,
+          basePath,
+          fullPath,
+        });
+
+        try {
+          // Check if file exists
+          const fileContent = await fs.readFile(fullPath);
+          
+          // Set response headers for download
+          res.setHeader('Content-Type', media.mimeType || 'application/octet-stream');
+          res.setHeader('Content-Disposition', `attachment; filename="${media.originalName}"`);
+          res.setHeader('Content-Length', fileContent.length);
+          
+          console.log('[MediaController] Sending local file:', {
+            fileName: media.originalName,
+            size: fileContent.length,
+          });
+
+          return res.send(fileContent);
+        } catch (fsError) {
+          console.error('[MediaController] Error reading local file:', {
+            path: fullPath,
+            error: fsError,
+          });
+          throw new NotFoundException(`File not found at ${fullPath}`);
+        }
+      }
+
+      console.error('[MediaController] No valid storage for media:', {
+        storageType: media.storageType,
+        hasCloudflare: !!media.cloudflareUrl,
+        hasLocal: !!media.localPath,
+      });
+      throw new BadRequestException('No valid storage URL for media');
+    } catch (error) {
+      console.error('[MediaController] Download error:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Helper to check if file exists
+   */
+  private async fileExists(filePath: string): Promise<boolean> {
+    try {
+      await fs.access(filePath);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**

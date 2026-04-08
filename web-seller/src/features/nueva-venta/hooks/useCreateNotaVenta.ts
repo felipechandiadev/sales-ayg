@@ -22,6 +22,14 @@ interface NotaVentaResponse {
   amount: number;
 }
 
+interface MediaUploadResponse {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  fileUrl: string;
+}
+
 export function useCreateNotaVenta() {
   const { data: session } = useSession();
 
@@ -31,8 +39,117 @@ export function useCreateNotaVenta() {
         throw new Error('Usuario no autenticado');
       }
 
+      if (!session?.user?.accessToken) {
+        throw new Error('No access token found');
+      }
+
+      const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_API_URL;
+      if (!backendUrl) {
+        throw new Error('BACKEND_API_URL not configured');
+      }
+
       console.log('[useCreateNotaVenta] Creating nota venta for:', payload.customerId);
-      const result = await createNotaVentaAction(payload);
+
+      // Step 0: Verify backend is accessible
+      try {
+        const healthCheck = await fetch(`${backendUrl}/media/health`);
+        if (!healthCheck.ok) {
+          throw new Error(`Backend health check failed: ${healthCheck.status}`);
+        }
+        console.log('[useCreateNotaVenta] Backend is accessible ✓');
+      } catch (error) {
+        console.error('[useCreateNotaVenta] Backend is NOT accessible:', error);
+        throw new Error(`Cannot reach backend at ${backendUrl}. Make sure backend server is running.`);
+      }
+
+      // Step 1: Upload media files client-side if present
+      let mediaIds: string[] = [];
+      if (payload.mediaFiles && payload.mediaFiles.length > 0) {
+        console.log('[useCreateNotaVenta] Uploading', payload.mediaFiles.length, 'files client-side...');
+
+        try {
+          const uploadPromises = payload.mediaFiles.map(async (file) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('entityType', 'sale-order');
+            formData.append('entityId', payload.customerId); // Temporary; will be updated after sale order creation
+
+            console.log('[useCreateNotaVenta] Uploading:', {
+              file: file.name,
+              size: file.size,
+              type: file.type,
+              url: `${backendUrl}/media/upload`,
+            });
+
+            const uploadResponse = await fetch(`${backendUrl}/media/upload`, {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${session.user.accessToken}`,
+                // Don't set Content-Type; browser will set it with boundary for FormData
+              },
+              body: formData,
+            });
+
+            console.log('[useCreateNotaVenta] Upload response:', {
+              status: uploadResponse.status,
+              statusText: uploadResponse.statusText,
+              contentType: uploadResponse.headers.get('content-type'),
+            });
+
+            if (!uploadResponse.ok) {
+              let errorMessage = '';
+              try {
+                const errorData = await uploadResponse.clone().json();
+                errorMessage = JSON.stringify(errorData);
+              } catch {
+                try {
+                  errorMessage = await uploadResponse.text();
+                } catch {
+                  errorMessage = uploadResponse.statusText;
+                }
+              }
+
+              console.error('[useCreateNotaVenta] Upload failed:', {
+                file: file.name,
+                status: uploadResponse.status,
+                statusText: uploadResponse.statusText,
+                error: errorMessage || '(sin mensaje de error)',
+              });
+              throw new Error(`Failed to upload ${file.name}: ${uploadResponse.status} ${uploadResponse.statusText} - ${errorMessage}`);
+            }
+
+            try {
+              const uploadedMedia = (await uploadResponse.json()) as MediaUploadResponse;
+              console.log('[useCreateNotaVenta] File uploaded successfully:', {
+                file: file.name,
+                mediaId: uploadedMedia.id,
+              });
+              return uploadedMedia.id;
+            } catch (parseError) {
+              console.error('[useCreateNotaVenta] Failed to parse upload response:', {
+                error: parseError,
+                response: await uploadResponse.clone().text(),
+              });
+              throw new Error(`Invalid response from upload: ${parseError}`);
+            }
+          });
+
+          mediaIds = await Promise.all(uploadPromises);
+          console.log('[useCreateNotaVenta] All files uploaded successfully:', mediaIds.length, 'files');
+        } catch (error) {
+          console.error('[useCreateNotaVenta] Media upload error:', error);
+          throw error instanceof Error 
+            ? error 
+            : new Error('Error uploading files');
+        }
+      }
+
+      // Step 2: Call server action WITHOUT mediaFiles, pass mediaIds instead
+      const result = await createNotaVentaAction({
+        ...payload,
+        mediaFiles: undefined, // Don't send File objects to server action
+      }, mediaIds);
+
       console.log('[useCreateNotaVenta] Success:', result.documentNumber);
       return result as NotaVentaResponse;
     },

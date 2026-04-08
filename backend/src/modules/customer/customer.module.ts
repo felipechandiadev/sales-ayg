@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Customer } from './domain/customer.entity';
+import { User } from '../user/domain/user.entity';
+import { Seller } from '../seller/domain/seller.entity';
 import { CustomerController } from './presentation/customer.controller';
 import { CustomerRepository } from './infrastructure/customer.repository';
 import { CreateCustomerService } from './application/create-customer.service';
@@ -16,7 +18,7 @@ import { PersonModule } from '../person/person.module';
 import { UserModule } from '../user/user.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Customer]), PersonModule, UserModule],
+  imports: [TypeOrmModule.forFeature([Customer, User, Seller]), PersonModule, UserModule],
   controllers: [CustomerController],
   providers: [
     CustomerRepository,

@@ -71,8 +71,11 @@ export function SellersPage() {
     setOpenDetailDialog(true);
   };
 
-  const handleUpdateCommission = async (sellerId: string, newCommission: number) => {
-    await sellersService.updateSellerCommission(sellerId, { newCommission });
+  const handleUpdateCommission = async (
+    sellerId: string,
+    data: { commissionType?: 'SALES' | 'COLLECTION'; commissionPercentage?: number }
+  ) => {
+    await sellersService.updateSellerCommission(sellerId, data);
     await refetch();
   };
 

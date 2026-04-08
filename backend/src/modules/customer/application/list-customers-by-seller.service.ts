@@ -13,7 +13,7 @@ export class ListCustomersBySellerService {
   async execute(sellerId: string) {
     return this.repo.find({
       where: { assignedSeller: { id: sellerId } },
-      relations: ['person', 'assignedSeller'],
+      relations: ['person', 'assignedSeller', 'assignedSeller.user', 'assignedSeller.user.person'],
     });
   }
 }

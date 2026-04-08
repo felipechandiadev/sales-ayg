@@ -13,14 +13,14 @@ export class CustomerRepository {
   async findAllBySeller(sellerId: string) {
     return this.repo.find({
       where: { assignedSeller: { id: sellerId } },
-      relations: ['person', 'assignedSeller'],
+      relations: ['person', 'assignedSeller', 'assignedSeller.user', 'assignedSeller.user.person'],
     });
   }
 
   async findWithStatement(customerId: string) {
     return this.repo.findOne({
       where: { id: customerId },
-      relations: ['person', 'assignedSeller'],
+      relations: ['person', 'assignedSeller', 'assignedSeller.user', 'assignedSeller.user.person'],
     });
   }
 

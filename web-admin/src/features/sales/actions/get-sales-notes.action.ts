@@ -60,7 +60,8 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
         id: tx.id, 
         customerName: tx.customerName,
         sellerName: tx.sellerName,
-        itemsCount: tx.itemsCount 
+        itemsCount: tx.itemsCount,
+        mediaCount: tx.mediaCount,
       });
       return {
         id: tx.id,
@@ -77,6 +78,8 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
         metadata: tx.metadata,
         customer: tx.customer,
         seller: tx.seller, // Add seller object
+        attachedMedia: tx.attachedMedia || [],
+        mediaCount: tx.mediaCount || 0,
       };
     });
 

@@ -21,10 +21,15 @@ export default function Error({ error, reset }: ErrorProps) {
 
   const checkBackendStatus = async () => {
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      
       const response = await fetch('http://localhost:3020/health', {
         method: 'GET',
-        timeout: 3000,
+        signal: controller.signal,
       }).catch(() => null);
+      
+      clearTimeout(timeoutId);
       
       if (!response || !response.ok) {
         setIsBackendDown(true);

@@ -12,7 +12,7 @@ interface UpdateSellerCommissionDialogProps {
   open: boolean;
   onClose: () => void;
   seller: Seller;
-  onSubmit: (sellerId: string, data: { commissionType?: string; commissionPercentage?: number }) => Promise<void>;
+  onSubmit: (sellerId: string, data: { commissionType?: 'SALES' | 'COLLECTION'; commissionPercentage?: number }) => Promise<void>;
 }
 
 const COMMISSION_TYPE_OPTIONS = [
@@ -67,8 +67,9 @@ export default function UpdateSellerCommissionDialog({
     setIsLoading(true);
 
     try {
+      const type = commissionType as 'SALES' | 'COLLECTION';
       await onSubmit(seller.id, {
-        commissionType: String(commissionType),
+        commissionType: type,
         commissionPercentage: Number(parsed.toFixed(2)),
       });
       onClose();

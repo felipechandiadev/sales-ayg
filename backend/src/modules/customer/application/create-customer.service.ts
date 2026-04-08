@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Customer } from '../domain/customer.entity';
@@ -6,6 +6,8 @@ import { CreatePersonService } from '../../person/application/create-person.serv
 import { PersonType } from '../../person/domain/person.entity';
 import { GetUserByIdService } from '../../user/application/get-user-by-id.service';
 import { CreateCustomerDto } from './dto/create-customer.dto';
+import { Seller } from '../../seller/domain/seller.entity';
+import { User } from '../../user/domain/user.entity';
 
 /**
  * CreateCustomerService
@@ -20,6 +22,10 @@ export class CreateCustomerService {
   constructor(
     @InjectRepository(Customer)
     private readonly customerRepo: Repository<Customer>,
+    @InjectRepository(Seller)
+    private readonly sellerRepo: Repository<Seller>,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
     private readonly createPersonService: CreatePersonService,
     private readonly getUserByIdService: GetUserByIdService,
   ) {}
@@ -58,7 +64,31 @@ export class CreateCustomerService {
 
     let assignedSeller = null;
     if (data.assignedSellerId) {
-      assignedSeller = await this.getUserByIdService.execute(data.assignedSellerId);
+      // Try to find as Seller ID first
+      assignedSeller = await this.sellerRepo.findOne({
+        where: { id: data.assignedSellerId },
+        relations: ['user'],
+      });
+
+      // If not found as Seller ID, try as User ID and get the associated Seller
+      if (!assignedSeller) {
+        const user = await this.userRepo.findOne({
+          where: { id: data.assignedSellerId },
+        });
+
+        if (user) {
+          assignedSeller = await this.sellerRepo.findOne({
+            where: { user: { id: user.id } },
+            relations: ['user'],
+          });
+        }
+      }
+
+      if (!assignedSeller) {
+        throw new NotFoundException(
+          `Seller with ID ${data.assignedSellerId} or associated User not found`,
+        );
+      }
     }
 
     const customer = this.customerRepo.create({

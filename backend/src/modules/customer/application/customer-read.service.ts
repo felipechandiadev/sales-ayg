@@ -13,7 +13,9 @@ export class CustomerReadService {
   async findAll(params?: Record<string, any>) {
     const qb = this.repo.createQueryBuilder('customer')
       .leftJoinAndSelect('customer.person', 'person')
-      .leftJoinAndSelect('customer.assignedSeller', 'assignedSeller');
+      .leftJoinAndSelect('customer.assignedSeller', 'assignedSeller')
+      .leftJoinAndSelect('assignedSeller.user', 'seller_user')
+      .leftJoinAndSelect('seller_user.person', 'seller_person');
 
     if (params) {
       if (params.search) {
@@ -40,13 +42,19 @@ export class CustomerReadService {
   }
 
   async findOne(id: string) {
-    const customer = await this.repo.findOne({ where: { id }, relations: ['person', 'assignedSeller'] });
+    const customer = await this.repo.findOne({ 
+      where: { id }, 
+      relations: ['person', 'assignedSeller', 'assignedSeller.user', 'assignedSeller.user.person'] 
+    });
     if (!customer) throw new NotFoundException('Customer not found');
     return customer;
   }
 
   async findAllBySeller(sellerId: string) {
-    return this.repo.find({ where: { assignedSeller: { id: sellerId } }, relations: ['person', 'assignedSeller'] });
+    return this.repo.find({ 
+      where: { assignedSeller: { id: sellerId } }, 
+      relations: ['person', 'assignedSeller', 'assignedSeller.user', 'assignedSeller.user.person'] 
+    });
   }
 
   async getStatement(customerId: string) {

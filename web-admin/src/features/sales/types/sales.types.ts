@@ -1,5 +1,14 @@
 // Types used across sales feature
 
+export interface AttachedMedia {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSize?: number;
+  fileUrl: string;
+  uploadedAt?: string;
+}
+
 export interface SaleNote {
   id: string;
   documentNumber: string;
@@ -12,6 +21,8 @@ export interface SaleNote {
   total?: number;
   status: string;
   createdAt: string;
+  attachedMedia?: AttachedMedia[];
+  mediaCount?: number;
   metadata?: {
     items?: Array<{
       productId: string;
