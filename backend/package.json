@@ -11,6 +11,7 @@
     "seed:phase1": "ts-node-dev --require tsconfig-paths/register src/seeds/index.ts",
     "seed:fresh": "npm run db:reset && npm run seed:phase1",
     "seed:dev": "ts-node-dev --require tsconfig-paths/register src/seeds/index.ts",
+    "seed:minimal": "ts-node-dev --require tsconfig-paths/register src/seeds/minimal-orchestrator.ts",
     "test": "jest --runInBand",
     "test:watch": "jest --watch"
   },

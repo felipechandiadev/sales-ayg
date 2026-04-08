@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import SaleNotePrint from './SaleNotePrint';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
+import { ConvertSaleOrderToSaleDialog } from './ConvertSaleOrderToSaleDialog';
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {
@@ -31,10 +33,13 @@ const getStatusBadge = (status: string) => {
 };
 
 export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: Props) {
+  const queryClient = useQueryClient();
   const [printOpen, setPrintOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [selectedMediaNote, setSelectedMediaNote] = useState<SaleNote | null>(null);
+  const [convertDialogOpen, setConvertDialogOpen] = useState(false);
+  const [selectedForConvert, setSelectedForConvert] = useState<SaleNote | null>(null);
 
   const handleOpenPrint = (note: SaleNote) => {
     // Fetch full transaction details (including metadata.items) from server proxy
@@ -81,26 +86,62 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     setSelectedMediaNote(null);
   };
 
-  const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => (
-    <div className="flex gap-2 items-center">
-      <IconButton
-        icon="attachment"
-        variant="basicSecondary"
-        size="sm"
-        disabled={(row?.mediaCount ?? 0) === 0}
-        onClick={() => handleOpenMedia(row)}
-        ariaLabel={`Ver archivos adjuntos (${row?.mediaCount ?? 0})`}
-        title={`${row?.mediaCount ?? 0} archivo(s) adjunto(s)`}
-      />
-      <IconButton
-        icon="print"
-        variant="basicSecondary"
-        size="sm"
-        onClick={() => handleOpenPrint(row)}
-        ariaLabel="Imprimir"
-      />
-    </div>
-  );
+  const handleOpenConvertDialog = (note: SaleNote) => {
+    // Only allow conversion if status is not already SALE
+    if (note.status === 'SALE' || note.status === 'CONFIRMED' || note.status === 'PAID') {
+      console.warn('Cannot convert already converted sale order');
+      return;
+    }
+    setSelectedForConvert(note);
+    setConvertDialogOpen(true);
+  };
+
+  const handleCloseConvertDialog = () => {
+    setConvertDialogOpen(false);
+    setSelectedForConvert(null);
+  };
+
+  const handleConvertSuccess = (invoiceNumber: string) => {
+    console.log('[SaleNotesTable] Conversion successful:', invoiceNumber);
+    // Refetch the sale notes table
+    queryClient.invalidateQueries({ queryKey: ['sale-notes'] });
+    // Call parent callback if provided
+    onConvertSuccess?.();
+  };
+
+  const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => {
+    const isConverted = row.status === 'SALE' || row.status === 'CONFIRMED' || row.status === 'PAID';
+    
+    return (
+      <div className="flex gap-2 items-center">
+        <IconButton
+          icon="attachment"
+          variant="basicSecondary"
+          size="sm"
+          disabled={(row?.mediaCount ?? 0) === 0}
+          onClick={() => handleOpenMedia(row)}
+          ariaLabel={`Ver archivos adjuntos (${row?.mediaCount ?? 0})`}
+          title={`${row?.mediaCount ?? 0} archivo(s) adjunto(s)`}
+        />
+        <IconButton
+          icon="print"
+          variant="basicSecondary"
+          size="sm"
+          onClick={() => handleOpenPrint(row)}
+          ariaLabel="Imprimir"
+        />
+        <IconButton
+          icon="check"
+          variant={isConverted ? 'basicDisabled' : 'basicSecondary'}
+          size="sm"
+          disabled={isConverted}
+          onClick={() => handleOpenConvertDialog(row)}
+          ariaLabel="Generar Factura"
+          title={isConverted ? 'Ya convertida' : 'Generar Factura'}
+        />
+      </div>
+    );
+  };
 
   const columns: DataGridColumn[] = [
     { field: 'createdAt', headerName: 'Fecha', width: 180, renderCell: ({ value }) => {
@@ -160,6 +201,15 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
           onClose={handleCloseMedia}
           media={selectedMediaNote.attachedMedia || []}
           documentNumber={selectedMediaNote.documentNumber}
+        />
+      )}
+
+      {selectedForConvert && (
+        <ConvertSaleOrderToSaleDialog
+          isOpen={convertDialogOpen}
+          saleOrder={selectedForConvert}
+          onClose={handleCloseConvertDialog}
+          onSuccess={handleConvertSuccess}
         />
       )}
     </>
