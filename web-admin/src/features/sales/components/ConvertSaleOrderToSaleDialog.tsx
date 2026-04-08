@@ -6,7 +6,6 @@ import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { Button } from '@/shared/components/ui/Button/Button';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import type { SaleNote } from '../types/sales.types';
 import { useConvertSaleOrder } from '../hooks/useConvertSaleOrder';
@@ -22,18 +21,8 @@ interface PaymentTermRow {
   id: string;
   dueDate: string;
   amount: number;
-  paymentMethod: 'CASH' | 'TRANSFER' | 'CHECK' | 'DEBIT' | 'CREDIT' | 'INTERNAL_CREDIT';
   metadata?: Record<string, any>;
 }
-
-const PAYMENT_METHODS = [
-  { id: 'CASH', label: 'Efectivo' },
-  { id: 'TRANSFER', label: 'Transferencia' },
-  { id: 'CHECK', label: 'Cheque' },
-  { id: 'DEBIT', label: 'Débito' },
-  { id: 'CREDIT', label: 'Crédito' },
-  { id: 'INTERNAL_CREDIT', label: 'Crédito Interno' },
-];
 
 export function ConvertSaleOrderToSaleDialog({
   isOpen,
@@ -59,7 +48,6 @@ export function ConvertSaleOrderToSaleDialog({
           id: '1',
           dueDate: nextMonth,
           amount: saleOrder.amount ?? 0,
-          paymentMethod: 'TRANSFER',
         },
       ]);
     }
@@ -84,7 +72,6 @@ export function ConvertSaleOrderToSaleDialog({
         id: newId,
         dueDate: nextMonth,
         amount: 0,
-        paymentMethod: 'TRANSFER',
       },
     ]);
   };
@@ -153,7 +140,6 @@ export function ConvertSaleOrderToSaleDialog({
         paymentTerms: paymentTerms.map(term => ({
           dueDate: term.dueDate,
           amount: term.amount,
-          paymentMethod: term.paymentMethod,
         })),
         file,
       });
@@ -232,7 +218,17 @@ export function ConvertSaleOrderToSaleDialog({
         {/* Términos de Pago */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-gray-900">Términos de pago</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-gray-900">Términos de pago</h3>
+              <IconButton
+                icon="add"
+                variant="text"
+                size="sm"
+                onClick={handleAddTerm}
+                disabled={isPending}
+                ariaLabel="Agregar nuevo término de pago"
+              />
+            </div>
             <Button
               variant="secondary"
               size="sm"
@@ -265,15 +261,7 @@ export function ConvertSaleOrderToSaleDialog({
                     disabled={isPending}
                   />
                 </div>
-                <div className="flex-1">
-                  <Select
-                    label="Método Pago"
-                    value={term.paymentMethod}
-                    onChange={(id) => handleTermChange(term.id, 'paymentMethod', id)}
-                    disabled={isPending}
-                    options={PAYMENT_METHODS}
-                  />
-                </div>
+
                 <IconButton
                   icon="delete"
                   variant="outlined"
@@ -285,16 +273,6 @@ export function ConvertSaleOrderToSaleDialog({
               </div>
             ))}
           </div>
-
-          {/* Add Row Button */}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleAddTerm}
-            disabled={isPending}
-          >
-            + Agregar término
-          </Button>
 
           {/* Validation Message */}
           <div className={`text-sm font-medium ${isValidTerms ? 'text-green-600' : 'text-red-600'}`}>

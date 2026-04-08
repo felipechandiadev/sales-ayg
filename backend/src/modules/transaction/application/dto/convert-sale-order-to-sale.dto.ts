@@ -1,5 +1,4 @@
 import {
-  IsEnum,
   IsUUID,
   IsOptional,
   IsObject,
@@ -11,7 +10,6 @@ import {
   IsString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { PaymentMethod } from '@shared/enums/transaction.enums';
 
 class PaymentTermDto {
   @IsDateString()
@@ -20,9 +18,6 @@ class PaymentTermDto {
   @IsNumber()
   @Min(0.01)
   amount!: number;
-
-  @IsEnum(PaymentMethod)
-  paymentMethod!: PaymentMethod;
 
   @IsOptional()
   @IsObject()

@@ -9,7 +9,6 @@ interface ConvertPayload {
   paymentTerms: Array<{
     dueDate: string;
     amount: number;
-    paymentMethod: 'CASH' | 'TRANSFER' | 'CHECK' | 'DEBIT' | 'CREDIT' | 'INTERNAL_CREDIT';
   }>;
   file?: File | null;
 }

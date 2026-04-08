@@ -124,7 +124,7 @@ export class ConvertSaleOrderToSaleService {
           dueDate: new Date(term.dueDate),
           amount: term.amount,
           status: DebtStatus.PENDING,
-          paymentMethod: term.paymentMethod,
+          // paymentMethod is set when payment is received, not at commitment creation
           referenceNumber: term.metadata?.checkNumber,
         });
         const savedCommitment = await manager.getRepository(DebtCommitment).save(commitment);
@@ -171,10 +171,11 @@ export class ConvertSaleOrderToSaleService {
 
       // Debit: Accounts receivable (one entry per payment term)
       for (const term of dto.paymentTerms) {
-        const accountCode = term.paymentMethod === 'CHECK' ? AccountCodes.CHECKS_RECEIVABLE : AccountCodes.ACCOUNTS_RECEIVABLE;
+        // All payment terms use ACCOUNTS_RECEIVABLE
+        // Payment method is determined when payment is actually received
         ledgerEntries.push(
           manager.getRepository(Ledger).create({
-            accountCode,
+            accountCode: AccountCodes.ACCOUNTS_RECEIVABLE,
             debit: term.amount,
             credit: 0,
             transactionId: newSaleTransaction.id,
