@@ -74,22 +74,42 @@ export class ConvertSaleOrderToSaleService {
       // 3. Generate invoice number (VTA prefix)
       const invoiceNumber = await this.generateInvoiceNumber('VTA', manager);
 
-      // 4. Update transaction to CONFIRMED (keep type as SALE_ORDER to maintain in list)
-      // Note: Keeping type as SALE_ORDER allows the converted note to remain visible
-      // in the sales orders list but marked as CONFIRMED/PROCESSED
-      saleOrder.status = TransactionStatus.CONFIRMED; // Mark as CONFIRMED after conversion
+      // 4. Create NEW SALE transaction (not updating the original SALE_ORDER)
+      // This creates a separate SALE transaction linked to the original note
+      const newSale = manager.getRepository(Transaction).create({
+        type: TransactionType.SALE,
+        status: TransactionStatus.CONFIRMED,
+        customerId: saleOrder.customerId,
+        userId: saleOrder.userId,
+        amount: saleOrder.amount,
+        netAmount: saleOrder.netAmount,
+        taxAmount: saleOrder.taxAmount,
+        documentNumber: invoiceNumber,
+        relatedTransactionId: saleOrder.id, // Link to original note
+        metadata: {
+          ...saleOrder.metadata,
+          invoiceGeneratedAt: DateTimeUtil.nowISO(),
+          invoiceNumber,
+          originalNoteId: saleOrder.id,
+          originalNoteNumber: saleOrder.documentNumber,
+        },
+      });
+
+      const newSaleTransaction = await manager.getRepository(Transaction).save(newSale);
+
+      // 5. Mark original SALE_ORDER as processed (update status but keep type)
+      saleOrder.status = TransactionStatus.CONFIRMED;
+      saleOrder.relatedTransactionId = newSaleTransaction.id; // Associate with new SALE
       saleOrder.metadata = saleOrder.metadata || {};
       saleOrder.metadata.invoiceGeneratedAt = DateTimeUtil.nowISO();
       saleOrder.metadata.invoiceNumber = invoiceNumber;
-      saleOrder.metadata.isConverted = true; // Flag to indicate it's been converted to SALE
+      await manager.getRepository(Transaction).save(saleOrder);
 
-      const updatedTransaction = await manager.getRepository(Transaction).save(saleOrder);
-
-      // 5. Create debt commitments for each payment term
+      // 6. Create debt commitments for each payment term (linked to SALE, not SALE_ORDER)
       const debts: DebtCommitment[] = [];
       for (const term of dto.paymentTerms) {
         const commitment = manager.getRepository(DebtCommitment).create({
-          transactionId: updatedTransaction.id,
+          transactionId: newSaleTransaction.id, // Link to new SALE transaction
           dueDate: new Date(term.dueDate),
           amount: term.amount,
           status: DebtStatus.PENDING,
@@ -100,9 +120,9 @@ export class ConvertSaleOrderToSaleService {
         debts.push(savedCommitment);
       }
 
-      // 6. Create accounting ledger entries
-      const netAmount = saleOrder.metadata?.netAmount ?? saleOrder.amount / (1 + VAT_RATE);
-      const taxAmount = saleOrder.metadata?.taxAmount ?? saleOrder.amount - netAmount;
+      // 7. Create accounting ledger entries (linked to new SALE)
+      const netAmount = newSaleTransaction.metadata?.netAmount ?? newSaleTransaction.amount / (1 + VAT_RATE);
+      const taxAmount = newSaleTransaction.metadata?.taxAmount ?? newSaleTransaction.amount - netAmount;
 
       const ledgerEntries = [];
 
@@ -112,8 +132,8 @@ export class ConvertSaleOrderToSaleService {
           accountCode: AccountCodes.SALES,
           debit: 0,
           credit: netAmount,
-          transactionId: updatedTransaction.id,
-          customerId: saleOrder.customerId,
+          transactionId: newSaleTransaction.id,
+          customerId: newSaleTransaction.customerId,
           description: `Venta ${invoiceNumber}`,
         }),
       );
@@ -124,8 +144,8 @@ export class ConvertSaleOrderToSaleService {
           accountCode: AccountCodes.VAT_PAYABLE,
           debit: 0,
           credit: taxAmount,
-          transactionId: updatedTransaction.id,
-          customerId: saleOrder.customerId,
+          transactionId: newSaleTransaction.id,
+          customerId: newSaleTransaction.customerId,
           description: `IVA Venta ${invoiceNumber}`,
         }),
       );
@@ -138,8 +158,8 @@ export class ConvertSaleOrderToSaleService {
             accountCode,
             debit: term.amount,
             credit: 0,
-            transactionId: updatedTransaction.id,
-            customerId: saleOrder.customerId,
+            transactionId: newSaleTransaction.id,
+            customerId: newSaleTransaction.customerId,
             description: `Cta. Cte. ${invoiceNumber} - Vence ${term.dueDate}`,
           }),
         );
@@ -147,19 +167,19 @@ export class ConvertSaleOrderToSaleService {
 
       await manager.getRepository(Ledger).save(ledgerEntries);
 
-      // 7. Update customer balance
+      // 8. Update customer balance
       const customer = saleOrder.customer;
       if (customer) {
         customer.currentBalance = (customer.currentBalance ?? 0) + saleOrder.amount;
         await manager.getRepository(Customer).save(customer);
       }
 
-      // 8. Attach invoice media if provided
+      // 10. Attach invoice media if provided
       if (dto.invoiceMediaId) {
         const media = await manager.getRepository(Media).findOne({ where: { id: dto.invoiceMediaId } });
         if (media) {
           media.entityType = 'sale';
-          media.entityId = updatedTransaction.id;
+          media.entityId = newSaleTransaction.id;
           media.metadata = media.metadata || {};
           media.metadata.attachedAsInvoice = true;
           media.metadata.attachedAt = DateTimeUtil.nowISO();
@@ -167,22 +187,22 @@ export class ConvertSaleOrderToSaleService {
         }
       }
 
-      // 9. Emit sale.confirmed event to trigger listeners (notifications, accounting)
-      const invoiceNumberForEvent = updatedTransaction.metadata?.invoiceNumber;
+      // 11. Emit sale.confirmed event to trigger listeners (notifications, accounting)
+      const invoiceNumberForEvent = newSaleTransaction.metadata?.invoiceNumber;
       const customerName = saleOrder.customer?.person?.businessName 
         || `${saleOrder.customer?.person?.firstName || ''} ${saleOrder.customer?.person?.lastName || ''}`.trim()
         || 'Cliente';
       
       this.eventEmitter.emit('sale.confirmed', {
         userId: saleOrder.userId,
-        saleId: updatedTransaction.id,
+        saleId: newSaleTransaction.id,
         documentNumber: invoiceNumberForEvent,
         customerName,
-        amount: updatedTransaction.amount,
+        amount: newSaleTransaction.amount,
         originalDocumentNumber: saleOrder.documentNumber,
       });
 
-      return updatedTransaction;
+      return newSaleTransaction;
     });
   }
 
