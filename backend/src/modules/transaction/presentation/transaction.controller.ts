@@ -242,11 +242,21 @@ export class TransactionController {
 
     /**
      * GET /transactions/sale-orders
-     * Lista notas de venta (borradores)
+     * Lista notas de venta (borradores) con paginación
+     * Query params: page (default: 1), limit (default: 25)
      */
     @Get('sale-orders')
-    async getSaleOrders() {
-        const data = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+    async getSaleOrders(
+        @Query('page') page: string = '1',
+        @Query('limit') limit: string = '25'
+    ) {
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
+        const skip = (pageNum - 1) * pageSize;
+
+        const allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+        const total = allData.length;
+        const data = allData.slice(skip, skip + pageSize);
         console.log('[TransactionController] GET sale-orders - Raw data from service:', {
             count: data.length,
             hasRelations: data.map(t => ({
@@ -321,10 +331,19 @@ export class TransactionController {
 
         console.log('[TransactionController] GET sale-orders - Mapped response:', {
             count: mapped.length,
+            total,
+            page: pageNum,
+            limit: pageSize,
             sample: mapped.slice(0, 2),
         });
 
-        return { data: mapped, timestamp: new Date().toISOString() };
+        return { 
+            data: mapped, 
+            total,
+            page: pageNum,
+            limit: pageSize,
+            timestamp: new Date().toISOString() 
+        };
     }
 
     /**

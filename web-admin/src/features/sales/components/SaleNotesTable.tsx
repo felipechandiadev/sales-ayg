@@ -16,6 +16,9 @@ import type { SaleNote } from '../types/sales.types';
 
 interface Props {
   notes: SaleNote[];
+  total?: number;
+  page?: number;
+  limit?: number;
   showBorder?: boolean;
   onConvertSuccess?: () => void;
 }
@@ -35,7 +38,7 @@ const getStatusBadge = (status: string) => {
   return config;
 };
 
-export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: Props) {
+export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBorder = false, onConvertSuccess }: Props) {
   const queryClient = useQueryClient();
   const [printOpen, setPrintOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
@@ -163,6 +166,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => {
     const isConverted = row.status === 'CONFIRMED' || row.status === 'PAID';
     const isVoided = row.status === 'VOIDED';
+    const isProcessed = isConverted || isVoided;
     
     return (
       <div className="flex gap-2 items-center">
@@ -195,10 +199,10 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
           icon="delete"
           variant="basicSecondary"
           size="sm"
-          disabled={isVoided}
+          disabled={isProcessed}
           onClick={() => handleOpenVoidDialog(row)}
           ariaLabel="Anular nota"
-          title={isVoided ? 'Ya anulada' : 'Anular nota de venta'}
+          title={isProcessed ? 'No se puede anular' : 'Anular nota de venta'}
         />
       </div>
     );
@@ -245,7 +249,8 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
         
         <DataGrid
           columns={columns}
-          rows={[...notes].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
+          rows={notes}
+          totalRows={total}
           enableSearch
           enablePagination
           showBorder={showBorder}

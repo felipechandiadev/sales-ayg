@@ -6,10 +6,17 @@ import type { SaleNote } from '../types/sales.types';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
+export interface GetSalesNotesResponse {
+  data: SaleNote[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 /**
- * Obtener lista de notas de venta (SALE_ORDER)
+ * Obtener lista de notas de venta (SALE_ORDER) con paginación
  */
-export async function getSalesNotes(): Promise<SaleNote[]> {
+export async function getSalesNotes(page = 1, limit = 25): Promise<GetSalesNotesResponse> {
   try {
     const session = await getServerSession(authOptions);
 
@@ -17,13 +24,17 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
       throw new Error('No autenticado - Token no disponible');
     }
 
-    const response = await fetch(`${API_URL}/transactions/sale-orders`, {
+    const url = new URL(`${API_URL}/transactions/sale-orders`);
+    url.searchParams.set('page', String(page));
+    url.searchParams.set('limit', String(limit));
+
+    const response = await fetch(url.toString(), {
       headers: {
         Authorization: `Bearer ${(session.user as any).accessToken}`,
         'Content-Type': 'application/json',
       },
-      next: { revalidate: 10 }, // Reduce cache time to 10 seconds
-      cache: 'no-store', // No server-side caching
+      next: { revalidate: 10 },
+      cache: 'no-store',
     });
 
     console.log('[getSalesNotes] Response status:', response.status);
@@ -36,7 +47,12 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
 
     const data = await response.json();
 
-    console.log('[getSalesNotes] Response received:', data);
+    console.log('[getSalesNotes] Response received:', { 
+      total: data.total, 
+      page: data.page, 
+      limit: data.limit,
+      count: data.data?.length
+    });
     
     // Helper to extract customer name
     const getCustomerName = (tx: any): string => {
@@ -56,18 +72,11 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
 
     // Transform backend response to SaleNote
     const notes = (data.data || []).map((tx: any) => {
-      console.log('[getSalesNotes] Processing transaction:', { 
-        id: tx.id, 
-        customerName: tx.customerName,
-        sellerName: tx.sellerName,
-        itemsCount: tx.itemsCount,
-        mediaCount: tx.mediaCount,
-      });
       return {
         id: tx.id,
         documentNumber: tx.documentNumber,
         customerName: getCustomerName(tx),
-        sellerName: tx.sellerName || '-', // Add seller name from backend
+        sellerName: tx.sellerName || '-',
         total: Number(tx.amount),
         amount: Number(tx.amount),
         status: tx.status,
@@ -77,14 +86,20 @@ export async function getSalesNotes(): Promise<SaleNote[]> {
         taxAmount: tx.taxAmount || 0,
         metadata: tx.metadata,
         customer: tx.customer,
-        seller: tx.seller, // Add seller object
+        seller: tx.seller,
         attachedMedia: tx.attachedMedia || [],
         mediaCount: tx.mediaCount || 0,
       };
     });
 
-    console.log('[getSalesNotes] Final notes:', notes);
-    return notes;
+    console.log('[getSalesNotes] Final notes count:', notes.length);
+    
+    return {
+      data: notes,
+      total: data.total || 0,
+      page: data.page || 1,
+      limit: data.limit || 25,
+    };
   } catch (error) {
     console.error('[getSalesNotes] Error:', error);
     throw error;
