@@ -7,11 +7,13 @@ import { Ledger } from './domain/ledger.entity';
 import { Customer } from '../customer/domain/customer.entity';
 import { Product } from '../product/domain/product.entity';
 import { User } from '../user/domain/user.entity';
+import { Media } from '../media/domain/media.entity';
 import { TransactionService } from './application/transaction.service';
 import { TransactionReadService } from './application/transaction-read.service';
 import { TransactionWriteService } from './application/transaction-write.service';
 import { CreateSaleOrderService } from './application/create-sale-order.service';
 import { CreateSaleService } from './application/create-sale.service';
+import { ConvertSaleOrderToSaleService } from './application/convert-sale-order-to-sale.service';
 import { CreatePaymentService } from './application/create-payment.service';
 import { VoidTransactionService } from './application/void-transaction.service';
 import { CreateCreditNoteService } from './application/create-credit-note.service';
@@ -47,6 +49,7 @@ import { MediaModule } from '../media/media.module';
             Customer,
             Product,
             User,
+            Media,
         ]),
         UserModule,
         MediaModule,
@@ -60,6 +63,7 @@ import { MediaModule } from '../media/media.module';
         // Write use case services
         CreateSaleOrderService,
         CreateSaleService,
+        ConvertSaleOrderToSaleService,
         CreatePaymentService,
         VoidTransactionService,
         CreateCreditNoteService,
@@ -87,6 +91,7 @@ import { MediaModule } from '../media/media.module';
         TransactionWriteService,
         CreateSaleOrderService,
         CreateSaleService,
+        ConvertSaleOrderToSaleService,
         CreatePaymentService,
         VoidTransactionService,
         CreateCreditNoteService,

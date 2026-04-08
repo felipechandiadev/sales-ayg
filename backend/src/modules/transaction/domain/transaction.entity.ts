@@ -88,6 +88,9 @@ export class Transaction {
         taxAmount?: number;
         notes?: string;
         reason?: string; // For void transactions
+        invoiceNumber?: string; // Generated when converting SALE_ORDER to SALE
+        invoiceGeneratedAt?: string; // ISO timestamp when invoice generated
+        uploadedAt?: string; // When initially created
     };
 
     @ManyToOne(() => Transaction, { nullable: true })

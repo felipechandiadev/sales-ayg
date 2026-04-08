@@ -15,11 +15,13 @@ import {
 } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
 import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
+import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order-to-sale.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
 import { CreateSaleOrderWithMediaDto } from '../application/dto/create-sale-order-with-media.dto';
 import { AttachMediaToSaleOrderDto } from '../application/dto/attach-media-to-sale-order.dto';
+import { ConvertSaleOrderToSaleDto } from '../application/dto/convert-sale-order-to-sale.dto';
 import { CreateSaleDto } from '../application/dto/create-sale.dto';
 import { CreatePaymentDto } from '../application/dto/create-payment.dto';
 import { VoidTransactionDto } from '../application/dto/void-transaction.dto';
@@ -32,6 +34,7 @@ export class TransactionController {
     constructor(
         private readonly transactionService: TransactionService,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
+        private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
     ) {}
 
     /**
@@ -63,6 +66,48 @@ export class TransactionController {
             data: await this.transactionService.createSaleOrder(dto),
             timestamp: new Date().toISOString(),
         };
+    }
+
+    /**
+     * POST /transactions/sale-orders/:id/convert-to-sale
+     * Convierte una nota de venta (SALE_ORDER) a una venta confirmada (SALE)
+     * Genera número de factura (VTA-XXXXXX)
+     * Crea compromisos de deuda y asientos contables
+     * userId es extraído automáticamente del JWT
+     */
+    @Post('sale-orders/:id/convert-to-sale')
+    async convertSaleOrderToSale(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: ConvertSaleOrderToSaleDto,
+        @Req() req: any,
+    ) {
+        console.log('[TransactionController] POST sale-orders/:id/convert-to-sale', {
+            saleOrderId: id,
+            paymentTermsCount: dto.paymentTerms.length,
+            invoiceMediaId: dto.invoiceMediaId,
+            userId: req.user?.userId,
+        });
+
+        try {
+            const converted = await this.convertSaleOrderToSaleService.execute(dto, req.user?.userId);
+            
+            console.log('[TransactionController] Conversion successful', {
+                transactionId: converted.id,
+                invoiceNumber: converted.metadata?.invoiceNumber,
+            });
+
+            return {
+                success: true,
+                transactionId: converted.id,
+                documentNumber: converted.documentNumber,
+                invoiceNumber: converted.metadata?.invoiceNumber,
+                data: converted,
+                timestamp: new Date().toISOString(),
+            };
+        } catch (error) {
+            console.error('[TransactionController] Conversion failed:', error);
+            throw error;
+        }
     }
 
     /**
