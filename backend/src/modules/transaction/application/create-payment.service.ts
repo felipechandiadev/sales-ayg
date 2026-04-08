@@ -1,20 +1,23 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Transaction } from '../domain/transaction.entity';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { Ledger } from '../domain/ledger.entity';
 import { Customer } from '../../customer/domain/customer.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
-import { AccountCodes } from '@shared/constants/account-codes';
 import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
 
 /**
  * Use Case: Register a customer payment
  * Responsible for recording when a customer pays a debt commitment
+ * Emits debt_commitment.payment_received event for accounting and other listeners
  */
 @Injectable()
 export class CreatePaymentService {
+  private readonly logger = new Logger('CreatePaymentService');
+
   constructor(
     @InjectRepository(Transaction)
     private readonly transactionRepo: Repository<Transaction>,
@@ -25,6 +28,7 @@ export class CreatePaymentService {
     @InjectRepository(Customer)
     private readonly customerRepo: Repository<Customer>,
     private readonly dataSource: DataSource,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
@@ -43,7 +47,14 @@ export class CreatePaymentService {
   }
 
   async execute(dto: CreatePaymentDto): Promise<Transaction> {
-    return await this.dataSource.transaction(async (manager) => {
+    interface TransactionResult {
+      savedTransaction: Transaction;
+      saleId: string;
+      invoiceNumber: string;
+      allCommitments: DebtCommitment[];
+    }
+
+    const result = await this.dataSource.transaction(async (manager): Promise<TransactionResult> => {
       const commitment = await manager.getRepository(DebtCommitment).findOne({ where: { id: dto.debtCommitmentId }, relations: ['transaction'] });
       if (!commitment) throw new NotFoundException('Compromiso de deuda no encontrado');
       if (commitment.status === DebtStatus.PAID) throw new BadRequestException('Este compromiso ya fue pagado');
@@ -74,21 +85,68 @@ export class CreatePaymentService {
       commitment.paymentTransactionId = savedTransaction.id;
       await manager.getRepository(DebtCommitment).save(commitment);
 
-      const ledgerEntries = [];
-      let debitAccountCode = AccountCodes.SALESPERSON_CASH;
-      if (dto.paymentMethod === PaymentMethod.TRANSFER) debitAccountCode = AccountCodes.BANK;
-      else if (dto.paymentMethod === PaymentMethod.CHECK) debitAccountCode = AccountCodes.CHECKS_RECEIVABLE;
-
-      ledgerEntries.push(manager.getRepository(Ledger).create({ accountCode: debitAccountCode, debit: dto.amount, credit: 0, transactionId: savedTransaction.id, description: `Pago recibido ${documentNumber}` }));
-
-      ledgerEntries.push(manager.getRepository(Ledger).create({ accountCode: AccountCodes.ACCOUNTS_RECEIVABLE, debit: 0, credit: dto.amount, transactionId: savedTransaction.id, customerId: dto.customerId, description: `Pago aplicado ${documentNumber}` }));
-
-      await manager.getRepository(Ledger).save(ledgerEntries);
-
+      // Update customer balance
       customer.currentBalance = (customer.currentBalance ?? 0) - dto.amount;
       await manager.getRepository(Customer).save(customer);
 
-      return savedTransaction;
+      // Get info for events
+      const saleId = commitment.transactionId;
+      const sale = await manager.getRepository(Transaction).findOne({ where: { id: saleId } });
+      const invoiceNumber = sale?.metadata?.invoiceNumber as string || 'N/A';
+
+      // Get all commitments for this sale
+      const allCommitments = await manager.getRepository(DebtCommitment).find({
+        where: { transactionId: saleId },
+      });
+
+      this.logger.log('[execute] Pago registrado exitosamente', {
+        paymentTransactionId: savedTransaction.id,
+        debtCommitmentId: dto.debtCommitmentId,
+        amount: dto.amount,
+      });
+
+      return { savedTransaction, saleId, invoiceNumber, allCommitments };
     });
+
+    const { savedTransaction, saleId, invoiceNumber, allCommitments } = result;
+
+    // Emit events OUTSIDE transaction
+    this.eventEmitter.emit('debt_commitment.payment_received', {
+      debtCommitmentId: dto.debtCommitmentId,
+      paymentTransactionId: savedTransaction.id,
+      saleId,
+      customerId: dto.customerId,
+      amount: dto.amount,
+      paymentMethod: dto.paymentMethod,
+      invoiceNumber,
+    });
+
+    this.logger.log('[execute] Evento debt_commitment.payment_received emitido', {
+      paymentTransactionId: savedTransaction.id,
+      invoiceNumber,
+    });
+
+    // Check if all commitments are paid
+    const allPaid = allCommitments.every(c => c.status === DebtStatus.PAID);
+    if (allPaid) {
+      // Update SALE status to PAID
+      await this.transactionRepo.update(
+        { id: saleId },
+        { status: TransactionStatus.PAID }
+      );
+
+      this.eventEmitter.emit('sale.fully_paid', {
+        saleId,
+        documentNumber: invoiceNumber,
+        totalAmount: allCommitments.reduce((sum, c) => sum + c.amount, 0),
+      });
+
+      this.logger.log('[execute] Evento sale.fully_paid emitido - Venta 100% pagada', {
+        saleId,
+        invoiceNumber,
+      });
+    }
+
+    return savedTransaction;
   }
 }

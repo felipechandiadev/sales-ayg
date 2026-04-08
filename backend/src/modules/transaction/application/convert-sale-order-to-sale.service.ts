@@ -165,6 +165,21 @@ export class ConvertSaleOrderToSaleService {
         }
       }
 
+      // 9. Emit sale.confirmed event to trigger listeners (notifications, accounting)
+      const invoiceNumberForEvent = updatedTransaction.metadata?.invoiceNumber;
+      const customerName = saleOrder.customer?.person?.businessName 
+        || `${saleOrder.customer?.person?.firstName || ''} ${saleOrder.customer?.person?.lastName || ''}`.trim()
+        || 'Cliente';
+      
+      this.eventEmitter.emit('sale.confirmed', {
+        userId: saleOrder.userId,
+        saleId: updatedTransaction.id,
+        documentNumber: invoiceNumberForEvent,
+        customerName,
+        amount: updatedTransaction.amount,
+        originalDocumentNumber: saleOrder.documentNumber,
+      });
+
       return updatedTransaction;
     });
   }

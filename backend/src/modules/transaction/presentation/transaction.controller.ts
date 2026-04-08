@@ -99,26 +99,8 @@ export class TransactionController {
                 invoiceNumber: converted.metadata?.invoiceNumber,
             });
 
-            // Emit sale.confirmed event to trigger listeners (notifications, accounting)
-            const invoiceNumber = converted.metadata?.invoiceNumber;
-            const originalDocumentNumber = converted.documentNumber;
-            const customerName = converted.customer?.person?.businessName 
-                || `${converted.customer?.person?.firstName || ''} ${converted.customer?.person?.lastName || ''}`.trim()
-                || 'Cliente';
-            
-            this.eventEmitter.emit('sale.confirmed', {
-                userId: sellerId,
-                saleId: converted.id,
-                documentNumber: invoiceNumber,
-                customerName,
-                amount: converted.amount,
-                originalDocumentNumber,
-            });
-
-            console.log('[TransactionController] sale.confirmed event emitted', {
-                saleId: converted.id,
-                invoiceNumber,
-            });
+            // Event sale.confirmed is now emitted by ConvertSaleOrderToSaleService
+            // No need to emit it here anymore
 
             return {
                 success: true,
