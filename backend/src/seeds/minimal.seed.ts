@@ -283,8 +283,8 @@ async function createSellersMinimal(dataSource: DataSource, company: Company): P
       commissionPercentage: def.commission,
       commissionHistory: [
         {
-          date: new Date(),
-          oldCommission: null,
+          date: new Date().toISOString(),
+          oldCommission: 0,
           newCommission: def.commission,
         },
       ],
@@ -329,7 +329,6 @@ async function createCustomersMinimal(
     await dataSource.getRepository(Person).save(person);
 
     const assignedSeller = sellers[def.sellerIdx];
-    const sellerUser = assignedSeller.user;
 
     const customer = dataSource.getRepository(Customer).create({
       id: person.id,
@@ -337,7 +336,7 @@ async function createCustomersMinimal(
       creditLimit: generateCreditLimit(),
       currentBalance: 0,
       paymentTermsDays: generatePaymentTerms(),
-      assignedSeller: sellerUser,
+      assignedSeller: assignedSeller,
     });
     const saved = await dataSource.getRepository(Customer).save(customer);
     customers.push(saved);

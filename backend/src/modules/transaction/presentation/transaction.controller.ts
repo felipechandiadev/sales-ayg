@@ -13,6 +13,7 @@ import {
     NotFoundException,
     InternalServerErrorException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { TransactionService } from '../application/transaction.service';
 import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
 import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order-to-sale.service';
@@ -35,6 +36,7 @@ export class TransactionController {
         private readonly transactionService: TransactionService,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     /**
@@ -81,19 +83,41 @@ export class TransactionController {
         @Body() dto: ConvertSaleOrderToSaleDto,
         @Req() req: any,
     ) {
+        const sellerId = req.user?.userId;
         console.log('[TransactionController] POST sale-orders/:id/convert-to-sale', {
             saleOrderId: id,
             paymentTermsCount: dto.paymentTerms.length,
             invoiceMediaId: dto.invoiceMediaId,
-            userId: req.user?.userId,
+            sellerId,
         });
 
         try {
-            const converted = await this.convertSaleOrderToSaleService.execute(dto, req.user?.userId);
+            const converted = await this.convertSaleOrderToSaleService.execute(dto, sellerId);
             
             console.log('[TransactionController] Conversion successful', {
                 transactionId: converted.id,
                 invoiceNumber: converted.metadata?.invoiceNumber,
+            });
+
+            // Emit sale.confirmed event to trigger listeners (notifications, accounting)
+            const invoiceNumber = converted.metadata?.invoiceNumber;
+            const originalDocumentNumber = converted.documentNumber;
+            const customerName = converted.customer?.person?.businessName 
+                || `${converted.customer?.person?.firstName || ''} ${converted.customer?.person?.lastName || ''}`.trim()
+                || 'Cliente';
+            
+            this.eventEmitter.emit('sale.confirmed', {
+                userId: sellerId,
+                saleId: converted.id,
+                documentNumber: invoiceNumber,
+                customerName,
+                amount: converted.amount,
+                originalDocumentNumber,
+            });
+
+            console.log('[TransactionController] sale.confirmed event emitted', {
+                saleId: converted.id,
+                invoiceNumber,
             });
 
             return {
