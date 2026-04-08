@@ -97,9 +97,6 @@ export default function NuevaVentaPage() {
         </div>
 
         {/* Step counter */}
-        <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3 -mt-2">
-          Paso {step} de 4
-        </p>
 
         {/* Steps */}
         {step === 1 && (
