@@ -6,7 +6,7 @@ import { useClientes } from '@/features/clientes/hooks/useClientes';
 import { useProductos } from '@/features/productos/hooks/useProductos';
 import { useCreateNotaVenta } from '@/features/nueva-venta/hooks/useCreateNotaVenta';
 import { VentaWizardState } from '@/app/(main)/nueva-venta/page';
-import { ChevronLeft, AlertCircle, Loader2, FileText, Image as ImageIcon, Paperclip } from 'lucide-react';
+import { ChevronLeft, AlertCircle, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
 
 interface Step3Props {
   venta: VentaWizardState;
@@ -108,24 +108,12 @@ export function Step3Review({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <h2 className="text-2xl font-black text-slate-900 mb-1">
-              Confirma Nota de Venta
-            </h2>
-            <p className="text-slate-600 font-bold text-sm">
-              Revisa los detalles antes de enviar
-            </p>
-          </div>
-          {venta.mediaFiles && venta.mediaFiles.length > 0 && (
-            <div className="flex items-center gap-2 bg-green-50 border border-green-300 rounded-2xl px-3 py-2">
-              <Paperclip className="w-4 h-4 text-green-600" />
-              <span className="text-xs font-black text-green-700">
-                {venta.mediaFiles.length} archivo{venta.mediaFiles.length !== 1 ? 's' : ''} adjunto{venta.mediaFiles.length !== 1 ? 's' : ''}
-              </span>
-            </div>
-          )}
-        </div>
+        <h2 className="text-2xl font-black text-slate-900 mb-1">
+          Confirma Nota de Venta
+        </h2>
+        <p className="text-slate-600 font-bold text-sm">
+          Revisa los detalles antes de enviar
+        </p>
       </div>
 
       {/* Cliente Section */}
