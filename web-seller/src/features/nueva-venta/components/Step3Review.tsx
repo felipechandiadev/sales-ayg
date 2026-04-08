@@ -28,7 +28,7 @@ export function Step3Review({
   const { data: productos } = useProductos();
   const { mutate: createNotaVenta, isPending, error } = useCreateNotaVenta();
   const [localNotas, setLocalNotas] = useState(venta.notas || '');
-  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const cliente = clientes.find(c => c.id === venta.clienteId);
 
@@ -51,8 +51,8 @@ export function Step3Review({
   });
 
   const handleConfirm = async () => {
-    // Prevent multiple submissions
-    if (hasSubmitted || isPending) {
+    // Prevent multiple submissions - use only local state for immediate block
+    if (isLoading) {
       return;
     }
 
@@ -66,8 +66,8 @@ export function Step3Review({
       return;
     }
 
-    // Mark as submitted to prevent multiple clicks
-    setHasSubmitted(true);
+    // Set loading state immediately to block further clicks
+    setIsLoading(true);
     onNotasChange(localNotas);
 
     createNotaVenta(
@@ -90,7 +90,7 @@ export function Step3Review({
         onError: err => {
           console.error('[Step3Review] Error:', err);
           // Reset on error so user can retry
-          setHasSubmitted(false);
+          setIsLoading(false);
         },
       }
     );
@@ -237,7 +237,7 @@ export function Step3Review({
       <div className="flex gap-3 pt-4">
         <button
           onClick={onPrev}
-          disabled={isPending || hasSubmitted}
+          disabled={isLoading}
           className="flex-1 bg-white border-2 border-slate-200 text-slate-900 font-black rounded-3xl py-4 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -245,10 +245,10 @@ export function Step3Review({
         </button>
         <button
           onClick={handleConfirm}
-          disabled={isPending || hasSubmitted || venta.productos.length === 0}
+          disabled={isLoading || venta.productos.length === 0}
           className="flex-1 bg-blue-600 text-white font-black rounded-3xl py-4 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600 flex items-center justify-center gap-2"
         >
-          {isPending || hasSubmitted ? (
+          {isLoading ? (
             <Loader2 className="w-6 h-6 animate-spin" />
           ) : (
             'Confirmar'
