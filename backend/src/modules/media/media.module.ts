@@ -21,6 +21,6 @@ import { MediaController } from './presentation/media.controller';
     LocalStorageService,
   ],
   controllers: [MediaController],
-  exports: [MediaService, MediaReadService, MediaWriteService],
+  exports: [MediaService, MediaReadService, MediaWriteService, MediaRepository],
 })
 export class MediaModule {}

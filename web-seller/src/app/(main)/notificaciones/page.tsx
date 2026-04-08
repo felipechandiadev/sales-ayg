@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useNotificationsSocket } from '@/features/notifications/hooks/useNotificationsSocket';
+import { useNotifications } from '@/features/notifications/context/useNotifications';
 
 export default function NotificacionesPage() {
-  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotificationsSocket();
+  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
 
   useEffect(() => {
     document.title = `${unreadCount > 0 ? `(${unreadCount}) ` : ''}Notificaciones - Seller App`;

@@ -112,5 +112,8 @@ export const authOptions: NextAuthOptions = {
     strategy: 'jwt',
     maxAge: 24 * 60 * 60,
   },
-  secret: process.env.NEXTAUTH_SECRET || 'fallback-secret-please-change',
+  jwt: {
+    secret: process.env.NEXTAUTH_SECRET || 'development-secret-key-change-in-production',
+  },
+  secret: process.env.NEXTAUTH_SECRET || 'development-secret-key-change-in-production',
 };

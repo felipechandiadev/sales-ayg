@@ -2,12 +2,10 @@
 
 import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import { Button } from '@/shared/components/ui/Button/Button';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
 import Badge from '@/shared/components/ui/Badge/Badge';
-import { ConvertToSaleDialog } from './ConvertToSaleDialog';
 import SaleNotePrint from './SaleNotePrint';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {
@@ -33,7 +31,6 @@ const getStatusBadge = (status: string) => {
 
 export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: Props) {
   const [printOpen, setPrintOpen] = useState(false);
-  const [convertOpen, setConvertOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
 
   const handleOpenPrint = (note: SaleNote) => {
@@ -66,25 +63,9 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     })();
   };
 
-  const handleOpenConvert = (note: SaleNote) => {
-    setSelected(note);
-    setConvertOpen(true);
-  };
-
   const handleClosePrint = () => {
     setPrintOpen(false);
     setSelected(null);
-  };
-
-  const handleCloseConvert = () => {
-    setConvertOpen(false);
-    setSelected(null);
-  };
-
-  const handleConvertSuccess = () => {
-    setConvertOpen(false);
-    setSelected(null);
-    onConvertSuccess?.();
   };
 
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => (
@@ -95,14 +76,6 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
         size="sm"
         onClick={() => handleOpenPrint(row)}
         ariaLabel="Imprimir"
-      />
-      <IconButton
-        icon="check_circle"
-        variant="basicSecondary"
-        size="sm"
-        onClick={() => handleOpenConvert(row)}
-        ariaLabel="Confirmar venta"
-        className="text-green-600 hover:text-green-700"
       />
     </div>
   );
@@ -158,13 +131,6 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       <PrintDialog open={printOpen} onClose={handleClosePrint} title="Nota de Venta" fileName={`nota-${selected?.documentNumber ?? ''}`}>
         <SaleNotePrint note={selected} />
       </PrintDialog>
-
-      <ConvertToSaleDialog
-        open={convertOpen}
-        onClose={handleCloseConvert}
-        saleNote={selected}
-        onSuccess={handleConvertSuccess}
-      />
     </>
   );
 }

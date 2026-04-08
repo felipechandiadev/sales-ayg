@@ -2,17 +2,23 @@ import {
     Controller,
     Get,
     Post,
+    Delete,
     Body,
     Param,
     UseGuards,
     ParseUUIDPipe,
     Query,
     Req,
+    BadRequestException,
+    NotFoundException,
+    InternalServerErrorException,
 } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
+import { CreateSaleOrderWithMediaDto } from '../application/dto/create-sale-order-with-media.dto';
+import { AttachMediaToSaleOrderDto } from '../application/dto/attach-media-to-sale-order.dto';
 import { CreateSaleDto } from '../application/dto/create-sale.dto';
 import { CreatePaymentDto } from '../application/dto/create-payment.dto';
 import { VoidTransactionDto } from '../application/dto/void-transaction.dto';
@@ -28,9 +34,10 @@ export class TransactionController {
      * POST /transactions/sale-order
      * Crea una nota de venta (borrador)
      * userId es extraído automáticamente del JWT
+     * Opcionalmente: incluir mediaIds para adjuntar archivos
      */
     @Post('sale-order')
-    async createSaleOrder(@Body() dto: CreateSaleOrderDto, @Req() req: any) {
+    async createSaleOrder(@Body() dto: CreateSaleOrderWithMediaDto, @Req() req: any) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         const userId = req.user?.userId;
         console.log('[TransactionController] POST sale-order - User from JWT:', { userId, userName: req.user?.userName });
@@ -44,7 +51,8 @@ export class TransactionController {
         console.log('[TransactionController] POST sale-order - Creating with:', { 
             customerId: dto.customerId,
             userId: dto.userId,
-            amount: dto.amount
+            amount: dto.amount,
+            mediaIds: (dto as CreateSaleOrderWithMediaDto).mediaIds?.length || 0,
         });
         
         return {
@@ -114,6 +122,45 @@ export class TransactionController {
     }
 
     /**
+     * POST /transactions/sale-orders/:saleOrderId/media
+     * Vincular archivo (ya subido) a nota de venta
+     * Body: { mediaId, description? }
+     */
+    @Post('sale-orders/:saleOrderId/media')
+    async attachMediaToSaleOrder(
+        @Param('saleOrderId', ParseUUIDPipe) saleOrderId: string,
+        @Body() body: AttachMediaToSaleOrderDto,
+    ) {
+        const attachedMedia = await this.transactionService.attachMediaToSaleOrder({
+            ...body,
+            saleOrderId,
+        });
+        
+        return {
+            data: attachedMedia,
+            message: 'Media attached successfully',
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * DELETE /transactions/sale-orders/:saleOrderId/media/:mediaId
+     * Desasociar archivo de nota de venta
+     */
+    @Delete('sale-orders/:saleOrderId/media/:mediaId')
+    async deleteSaleOrderMedia(
+        @Param('saleOrderId', ParseUUIDPipe) saleOrderId: string,
+        @Param('mediaId', ParseUUIDPipe) mediaId: string,
+    ) {
+        await this.transactionService.deleteSaleOrderMedia(mediaId);
+        
+        return {
+            message: 'Media removed from sale order',
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
      * GET ALL - Specific routes must come BEFORE generic :id route
      */
 
@@ -143,7 +190,7 @@ export class TransactionController {
             
             // Get seller (user) name
             const sellerPerson = (t as any).user?.person;
-            const sellerName = sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim() || (t as any).user?.userName || null;
+            const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
 
             const mapped = {
                 id: t.id,
@@ -206,7 +253,7 @@ export class TransactionController {
             
             // Get seller (user) name
             const sellerPerson = (t as any).user?.person;
-            const sellerName = sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim() || (t as any).user?.userName || null;
+            const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
 
             return {
                 id: t.id,
@@ -301,53 +348,6 @@ export class TransactionController {
     }
 
     /**
-     * GET /transactions/quotations
-     * Lista todas las notas de venta (QUOTATION) sin factura
-     */
-    @Get('quotations')
-    async getQuotations() {
-        const data = await this.transactionService.findByType(TransactionType.QUOTATION);
-        
-        const mapped = data.map((t) => {
-            const items = t.metadata?.items ?? [];
-            const itemsCount = items.length;
-            const customerPerson = (t as any).customer?.person;
-            const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
-
-            return {
-                id: t.id,
-                documentNumber: t.documentNumber,
-                customerName: customerName || 'Unknown',
-                amount: t.amount,
-                itemsCount,
-                createdAt: new Date(t.createdAt).toISOString().split('T')[0],
-                status: t.status,
-            };
-        });
-
-        return { data: mapped, total: mapped.length, timestamp: new Date().toISOString() };
-    }
-
-    /**
-     * POST /transactions/quotations/:quotationId/convert-to-sale
-     * Convierte una nota de venta (QUOTATION) en venta confirmada (SALE)
-     * Requiere: invoiceFolio, documentUrl, userId
-     */
-    @Post('quotations/:quotationId/convert-to-sale')
-    async convertQuotationToSale(
-        @Param('quotationId', ParseUUIDPipe) quotationId: string,
-        @Body() body: { invoiceFolio: string; documentUrl: string; userId: string },
-    ) {
-        const result = await this.transactionService.convertQuotationToSale(
-            quotationId,
-            body.invoiceFolio,
-            body.documentUrl,
-            body.userId,
-        );
-        return { ...result, timestamp: new Date().toISOString() };
-    }
-
-    /**
      * GET /transactions/customer/:customerId/statement
      * Obtiene el estado de cuenta de un cliente
      */
@@ -371,6 +371,24 @@ export class TransactionController {
     ) {
         return {
             data: await this.transactionService.getPendingDebts(customerId),
+            timestamp: new Date().toISOString(),
+        };
+    }
+
+    /**
+     * GET /transactions/sale-orders/:saleOrderId/media
+     * Obtener archivos adjuntos de una nota de venta
+     * - Solo imágenes y PDFs
+     * - Incluye URLs de descarga
+     */
+    @Get('sale-orders/:saleOrderId/media')
+    async getSaleOrderMedia(
+        @Param('saleOrderId', ParseUUIDPipe) saleOrderId: string,
+    ) {
+        const media = await this.transactionService.getSaleOrderMedia(saleOrderId);
+        return {
+            data: media,
+            count: media.length,
             timestamp: new Date().toISOString(),
         };
     }

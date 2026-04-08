@@ -13,6 +13,7 @@ import { Customer } from '../../customer/domain/customer.entity';
 import { User } from '../../user/domain/user.entity';
 import { DebtCommitment } from './debt-commitment.entity';
 import { Ledger } from './ledger.entity';
+import { Media } from '../../media/domain/media.entity';
 import { TransactionType, TransactionStatus, PaymentMethod } from '@shared/enums/transaction.enums';
 
 // Transformer para manejar decimales con precisión
@@ -104,6 +105,9 @@ export class Transaction {
     @OneToMany(() => Ledger, (ledger) => ledger.transaction, { cascade: true })
     ledgerEntries?: Ledger[];
 
+    @OneToMany(() => Media, (media) => media.entityId, { lazy: true })
+    attachedMedia?: Media[];
+
     @CreateDateColumn()
     createdAt!: Date;
 
@@ -112,33 +116,13 @@ export class Transaction {
 
     /**
      * Documento de factura (PDF/imagen) - URL desde servicio multimedia
-     * Solo present en transacciones type=SALE que fueron convertidas desde QUOTATION
      */
     @Column({ type: 'text', nullable: true })
     invoiceDocument?: string;
 
     /**
      * Folio de factura - único identificador de documento fiscal
-     * Solo present en transacciones type=SALE que fueron convertidas desde QUOTATION
      */
     @Column({ type: 'varchar', length: 50, nullable: true })
     invoiceFolio?: string;
-
-    /**
-     * Usuario que transformó la quotation a sale
-     */
-    @Column({ type: 'uuid', nullable: true })
-    transformedBy?: string;
-
-    /**
-     * Fecha/hora en que se transformó la quotation a sale
-     */
-    @Column({ type: 'timestamp', nullable: true })
-    transformedAt?: Date;
-
-    /**
-     * Referencia a la quotation original si esta transacción fue creada desde una
-     */
-    @Column({ type: 'uuid', nullable: true })
-    originalQuotationId?: string;
 }

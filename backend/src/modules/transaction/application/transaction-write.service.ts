@@ -10,7 +10,6 @@ import { CreateSaleService } from './create-sale.service';
 import { CreatePaymentService } from './create-payment.service';
 import { VoidTransactionService } from './void-transaction.service';
 import { CreateCreditNoteService } from './create-credit-note.service';
-import { ConvertQuotationToSaleService } from './convert-quotation-to-sale.service';
 
 /**
  * TransactionWriteService - Delegator for all write operations on transactions
@@ -20,12 +19,11 @@ import { ConvertQuotationToSaleService } from './convert-quotation-to-sale.servi
  * specialized service implementing that specific use case.
  *
  * Use case services:
- * - CreateSaleOrderService: Create quotation transactions
+ * - CreateSaleOrderService: Create sale order transactions
  * - CreateSaleService: Create confirmed sales with payment terms
  * - CreatePaymentService: Record customer payments
  * - VoidTransactionService: Reverse transactions with accounting entries
  * - CreateCreditNoteService: Issue credit notes against sales
- * - ConvertQuotationToSaleService: Transform quotations to confirmed sales
  */
 @Injectable()
 export class TransactionWriteService {
@@ -35,7 +33,6 @@ export class TransactionWriteService {
     private readonly createPaymentService: CreatePaymentService,
     private readonly voidTransactionService: VoidTransactionService,
     private readonly createCreditNoteService: CreateCreditNoteService,
-    private readonly convertQuotationToSaleService: ConvertQuotationToSaleService,
   ) {}
 
   async createSaleOrder(dto: CreateSaleOrderDto): Promise<Transaction> {
@@ -56,9 +53,5 @@ export class TransactionWriteService {
 
   async createCreditNote(dto: CreateCreditNoteDto): Promise<Transaction> {
     return this.createCreditNoteService.execute(dto);
-  }
-
-  async convertQuotationToSale(quotationId: string, invoiceFolio: string, documentUrl: string, userId: string) {
-    return this.convertQuotationToSaleService.execute(quotationId, invoiceFolio, documentUrl, userId);
   }
 }

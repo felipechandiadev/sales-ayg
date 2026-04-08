@@ -185,11 +185,23 @@ export function useNotificationsSocket() {
           playNotificationSound();
         }
 
-        setState((prev) => ({
-          ...prev,
-          notifications: [payload.notification, ...prev.notifications],
-          unreadCount: prev.unreadCount + 1,
-        }));
+        setState((prev) => {
+          // Evitar duplicados: no agregar si ya existe la notificación
+          const notificationExists = prev.notifications.some(
+            (n) => n.id === payload.notification.id
+          );
+
+          if (notificationExists) {
+            console.log('[Notifications WebSocket] Notification already exists, skipping duplicate');
+            return prev;
+          }
+
+          return {
+            ...prev,
+            notifications: [payload.notification, ...prev.notifications],
+            unreadCount: prev.unreadCount + 1,
+          };
+        });
       });
 
       /**
@@ -351,13 +363,24 @@ export function useNotificationsSocket() {
 
   /**
    * Actualizar notificaciones locales (desde React Query o fetch manual)
+   * Deduplica notificaciones por ID, manteniendo la primera ocurrencia
    */
   const setNotifications = useCallback((notifications: Notification[]) => {
     const unreadCount = notifications.filter((notification) => !notification.isRead).length;
 
+    // Deduplicar por ID usando Set
+    const seenIds = new Set<string>();
+    const deduplicatedNotifications = notifications.filter((n) => {
+      if (seenIds.has(n.id)) {
+        return false;
+      }
+      seenIds.add(n.id);
+      return true;
+    });
+
     setState((prev) => ({
       ...prev,
-      notifications,
+      notifications: deduplicatedNotifications,
       unreadCount,
     }));
   }, []);

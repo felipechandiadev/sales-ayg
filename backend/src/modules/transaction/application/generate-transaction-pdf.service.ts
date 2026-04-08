@@ -22,10 +22,10 @@ export class GenerateTransactionPdfService {
       throw new Error(`Transaction ${transactionId} not found`);
     }
 
-    // Generate PDF for SALE_ORDER (Nota de Venta) or QUOTATION transactions
-    if (transaction.type !== TransactionType.SALE_ORDER && transaction.type !== TransactionType.QUOTATION) {
+    // Generate PDF for SALE_ORDER (Nota de Venta) transactions
+    if (transaction.type !== TransactionType.SALE_ORDER) {
       throw new Error(
-        `PDF generation is only supported for SALE_ORDER/QUOTATION transactions, got ${transaction.type}`,
+        `PDF generation is only supported for SALE_ORDER transactions, got ${transaction.type}`,
       );
     }
 

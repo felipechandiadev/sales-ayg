@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Bell, ArrowLeft, User } from "lucide-react";
-import { useNotificationsSocket } from "@/features/notifications/hooks/useNotificationsSocket";
+import { useNotifications } from "@/features/notifications";
 
 interface HeaderProps {
   title?: string;
@@ -27,7 +27,7 @@ export function Header({
 }: HeaderProps) {
   const router = useRouter();
   const { data: session } = useSession();
-  const { unreadCount } = useNotificationsSocket();
+  const { unreadCount, isConnected } = useNotifications();
   const effectiveUserName =
     userName || session?.user?.name || session?.user?.email || "Vendedor";
 
@@ -63,17 +63,10 @@ export function Header({
               </button>
             )}
             {variant === "home" ? (
-              <div className="flex flex-col items-center gap-1">
-                <img
-                  src="/logo.svg"
-                  alt="AYG Logo"
-                  className="h-8 w-8 object-contain mx-auto"
-                />
-                <div className="text-center">
-                  <h1 className="text-base font-bold gradient-text leading-tight">
-                    Seller App AyG
-                  </h1>
-                </div>
+              <div>
+                <h1 className="text-base font-bold gradient-text leading-tight">
+                  Seller App AyG
+                </h1>
               </div>
             ) : (
               <div>
@@ -93,20 +86,27 @@ export function Header({
 
             {/* Notifications */}
             {showNotifications && (
-              <div className="flex items-center gap-0.5">
+              <div className="flex items-center gap-0.5 relative">
                 <button
-                  onClick={() => router.push("/notificaciones")}
-                  className="p-2 rounded-xl transition-all hover:bg-slate-100"
+                  onClick={() => router.push("/(main)/notificaciones")}
+                  className="p-2 rounded-xl transition-all hover:bg-slate-100 relative"
+                  title={isConnected ? "Conectado" : "Conectando..."}
                 >
                   <Bell
                     className={`w-5 h-5 ${
                       unreadCount > 0 ? "text-blue-600" : "text-slate-600"
+                    } ${!isConnected ? "opacity-60" : ""}`}
+                  />
+                  {/* Indicador de conexión WebSocket */}
+                  <div
+                    className={`absolute bottom-1 right-1 w-2 h-2 rounded-full ${
+                      isConnected ? "bg-green-500" : "bg-yellow-400 animate-pulse"
                     }`}
                   />
                 </button>
                 {unreadCount > 0 && (
-                  <span className="w-5 h-5 bg-blue-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold shadow-lg">
-                    {unreadCount}
+                  <span className="w-5 h-5 bg-red-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold shadow-lg">
+                    {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
               </div>

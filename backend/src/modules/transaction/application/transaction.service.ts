@@ -2,12 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { TransactionReadService } from './transaction-read.service';
 import { TransactionWriteService } from './transaction-write.service';
 import { CreateSaleOrderDto } from './dto/create-sale-order.dto';
+import { CreateSaleOrderWithMediaDto } from './dto/create-sale-order-with-media.dto';
+import { AttachMediaToSaleOrderDto } from './dto/attach-media-to-sale-order.dto';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { VoidTransactionDto } from './dto/void-transaction.dto';
 import { CreateCreditNoteDto } from './dto/create-credit-note.dto';
 import { Transaction } from '../domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
+import { AttachMediaToSaleOrderService } from './attach-media-to-sale-order.service';
+import { GetSaleOrderMediaService } from './get-sale-order-media.service';
+import { DeleteSaleOrderMediaService } from './delete-sale-order-media.service';
+import { Media } from '../../media/domain/media.entity';
 
 /**
  * TransactionService - Main aggregator for all transaction operations
@@ -43,6 +49,9 @@ export class TransactionService {
     constructor(
         private readonly read: TransactionReadService,
         private readonly write: TransactionWriteService,
+        private readonly attachMediaService: AttachMediaToSaleOrderService,
+        private readonly getMediaService: GetSaleOrderMediaService,
+        private readonly deleteMediaService: DeleteSaleOrderMediaService,
     ) {}
 
     // ============================================================================
@@ -109,20 +118,6 @@ export class TransactionService {
      * Changes status to CONFIRMED, generates new VTA document number
      * Creates debt commitments based on payment terms
      * Creates accounting ledger entries
-     * @param quotationId ID of the quotation to convert
-     * @param invoiceFolio Invoice folio number for tracking
-     * @param documentUrl URL to the invoice document
-     * @param userId ID of user performing the conversion
-     * @returns Promise with success status, new sale ID, and confirmation message
-     */
-    async convertQuotationToSale(
-        quotationId: string,
-        invoiceFolio: string,
-        documentUrl: string,
-        userId: string,
-    ) {
-        return this.write.convertQuotationToSale(quotationId, invoiceFolio, documentUrl, userId);
-    }
 
     // ============================================================================
     // READ OPERATIONS - Queries & Reports
@@ -202,5 +197,38 @@ export class TransactionService {
      */
     async getSalespersonCash() {
         return this.read.getSalespersonCash();
+    }
+
+    // ============================================================================
+    // MEDIA OPERATIONS - Attachments & Files
+    // ============================================================================
+
+    /**
+     * Get all media attached to a sale order (images & PDFs only)
+     * @param saleOrderId ID of the sale order
+     * @returns Promise<Media[]> array of attached media
+     */
+    async getSaleOrderMedia(saleOrderId: string): Promise<Media[]> {
+        return this.getMediaService.execute(saleOrderId);
+    }
+
+    /**
+     * Attach media to a sale order
+     * @param dto AttachMediaToSaleOrderDto with mediaId and saleOrderId
+     * @returns Promise<Media[]> updated list of attached media
+     */
+    async attachMediaToSaleOrder(
+        dto: AttachMediaToSaleOrderDto,
+    ): Promise<Media[]> {
+        return this.attachMediaService.execute(dto);
+    }
+
+    /**
+     * Delete/remove media from a sale order
+     * @param mediaId ID of the media to delete
+     * @returns Promise<void>
+     */
+    async deleteSaleOrderMedia(mediaId: string): Promise<void> {
+        return this.deleteMediaService.execute(mediaId);
     }
 }

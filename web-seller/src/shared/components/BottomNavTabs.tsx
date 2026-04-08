@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Home, Users, History, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,16 +13,36 @@ interface BottomNavTabsProps {
 
 export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
   const pathname = usePathname();
+  const [currentTab, setCurrentTab] = useState<TabType | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
 
-  const getActiveTab = (): TabType => {
-    if (pathname === "/home" || pathname === "/") return "home";
-    if (pathname.includes("clientes")) return "clientes";
-    if (pathname.includes("ventas")) return "ventas";
-    if (pathname.includes("perfil")) return "perfil";
-    return activeTab || "home";
-  };
-
-  const currentTab = getActiveTab();
+  // Determine which tab should be active based on pathname
+  useEffect(() => {
+    setIsMounted(true);
+    
+    let tab: TabType | null = null;
+    
+    // Don't highlight any tab if we're in intermediate routes
+    if (pathname.includes("nueva-venta")) {
+      tab = null;
+    } else if (pathname.includes("cobranza")) {
+      tab = null;
+    } else if (pathname.includes("notificaciones")) {
+      tab = null;
+    } else if (pathname === "/home" || pathname === "/") {
+      tab = "home";
+    } else if (pathname.includes("clientes")) {
+      tab = "clientes";
+    } else if (pathname.includes("ventas")) {
+      tab = "ventas";
+    } else if (pathname.includes("perfil")) {
+      tab = "perfil";
+    } else {
+      tab = null;
+    }
+    
+    setCurrentTab(tab);
+  }, [pathname]);
 
   const tabs = [
     {
@@ -56,14 +76,14 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 w-full z-50">
+    <nav className="fixed bottom-0 inset-x-0 w-full z-50" suppressHydrationWarning>
       <div className="mx-auto w-full max-w-md">
         {/* Blur background */}
         <div className="absolute inset-0 glass rounded-t-3xl border-t border-white/20"></div>
 
         {/* Tab container */}
         <div className="relative flex justify-around items-end px-2 sm:px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))] gap-2 min-w-full">
-          {tabs.map((tab) => {
+          {isMounted && tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
 
@@ -95,7 +115,7 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
 
                 {/* Label */}
                 <span
-                  className={`text-[10px] font-bold uppercase mt-2 tracking-widest transition-all duration-300 ${
+                  className={`text-[10px] font-bold uppercase mt-1 tracking-widest transition-all duration-300 ${
                     isActive
                       ? "text-slate-900 font-black"
                       : "text-slate-500 group-hover:text-slate-600"
@@ -104,10 +124,7 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
                   {tab.label}
                 </span>
 
-                {/* Active dot */}
-                {isActive && (
-                  <div className="w-1 h-1 bg-blue-600 rounded-full mt-1.5"></div>
-                )}
+                {/* Active dot - REMOVED */}
               </Link>
             );
           })}

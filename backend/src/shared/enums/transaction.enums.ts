@@ -3,7 +3,6 @@
  */
 
 export enum TransactionType {
-    QUOTATION = 'QUOTATION', // Nota de venta (sin factura)
     SALE_ORDER = 'SALE_ORDER', // Nota de venta (borrador)
     SALE = 'SALE', // Venta confirmada
     CUSTOMER_PAYMENT = 'CUSTOMER_PAYMENT', // Pago de cliente
@@ -17,8 +16,8 @@ export enum TransactionStatus {
     PAID = 'PAID',         // Liquidado totalmente
     VOIDED = 'VOIDED',     // Anulado
     OPEN = 'OPEN',         // Borrador o preventa activa
-    CONFIRMED = 'CONFIRMED', // Confirmada (venta transformada)
-    ARCHIVED = 'ARCHIVED',   // Archivada (quotation convertida)
+    CONFIRMED = 'CONFIRMED', // Confirmada
+    ARCHIVED = 'ARCHIVED',   // Archivada
 }
 
 export enum PaymentMethod {

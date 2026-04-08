@@ -55,7 +55,7 @@ export const notificationsService = {
   async markAsRead(notificationId: string, token?: string): Promise<void> {
     try {
       const url = `${BACKEND_API_URL}${NOTIFICATIONS_ENDPOINT}/${notificationId}/read`;
-      await apiClient.put(url, {}, token);
+      await apiClient.post(url, {}, token);
     } catch (error) {
       console.error('[Notifications Service] Error marking as read:', error);
       throw error;
@@ -67,7 +67,7 @@ export const notificationsService = {
    */
   async markAllAsRead(token?: string): Promise<void> {
     try {
-      const url = `${BACKEND_API_URL}${NOTIFICATIONS_ENDPOINT}/read-all`;
+      const url = `${BACKEND_API_URL}${NOTIFICATIONS_ENDPOINT}/mark-all-read`;
       await apiClient.post(url, {}, token);
     } catch (error) {
       console.error('[Notifications Service] Error marking all as read:', error);

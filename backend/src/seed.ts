@@ -13,7 +13,7 @@ import { Category } from "./modules/category/domain/category.entity";
 import { Transaction } from "./modules/transaction/domain/transaction.entity";
 import { DebtCommitment } from "./modules/transaction/domain/debt-commitment.entity";
 import { Ledger } from "./modules/transaction/domain/ledger.entity";
-import { QuotationTransformation } from "./modules/transaction/domain/quotation-transformation.entity";
+
 import { Account } from "./modules/accounting/domain/account.entity";
 import {
   TransactionType,
@@ -53,7 +53,6 @@ async function seed() {
       Transaction,
       DebtCommitment,
       Ledger,
-      QuotationTransformation,
       Account,
     ],
     synchronize: true,
@@ -876,173 +875,6 @@ async function seed() {
       console.log(
         `✅ Created ${totalPaymentsCreated} seeded CUSTOMER_PAYMENT transactions (pagos recibidos)`,
       );
-    }
-
-    // Create QUOTATION transactions (notas de venta sin factura)
-    {
-      const transactionRepo = dataSource.getRepository(Transaction);
-      const debtCommitmentRepo = dataSource.getRepository(DebtCommitment);
-      const ledgerRepo = dataSource.getRepository(Ledger);
-      const quotationTransformationRepo = dataSource.getRepository(
-        QuotationTransformation,
-      );
-
-      const existingQuotations = await transactionRepo.find({
-        where: { type: "QUOTATION" as any },
-      });
-
-      if (existingQuotations.length === 0) {
-        const quotations = [];
-        const quotationCustomers = customers.slice(10, 20); // Use customers 10-20 for quotations
-
-        // Create 10 quotations
-        for (let i = 0; i < 10; i++) {
-          const customer = quotationCustomers[i % quotationCustomers.length];
-          const baseAmount = Math.round(Math.random() * 15000 + 5000);
-          const netAmount = Math.round(baseAmount / (1 + VAT_RATE));
-          const taxAmount = baseAmount - netAmount;
-
-          const quotation = transactionRepo.create({
-            documentNumber: `NV-${String(i + 1).padStart(6, "0")}`,
-            type: TransactionType.QUOTATION,
-            status: TransactionStatus.PENDING,
-            customerId: customer.id,
-            userId: adminUser.id,
-            amount: baseAmount,
-            metadata: {
-              netAmount,
-              taxAmount,
-              items: [
-                {
-                  productId: products[0].id,
-                  productName: products[0].name,
-                  quantity: Math.floor(Math.random() * 3) + 1,
-                  unitPrice: Math.round(Math.random() * 5000 + 1000),
-                  total: Math.round(Math.random() * 8000 + 2000),
-                },
-              ],
-              notes: `Presupuesto del cliente ${customer.person.firstName}`,
-            },
-          });
-
-          quotations.push(quotation);
-        }
-
-        await transactionRepo.save(quotations);
-        console.log(
-          `✅ Created ${quotations.length} QUOTATION transactions (notas de venta)`,
-        );
-
-        // Convert 3 quotations to SALE transactions
-        const quotationsToConvert = quotations.slice(0, 3);
-
-        for (let i = 0; i < quotationsToConvert.length; i++) {
-          const quotation = quotationsToConvert[i];
-          const documentNumber = `VTA-${String(i + 1).padStart(6, "0")}`;
-          const invoiceFolio = `FAC-2026-${String(i + 1).padStart(4, "0")}`;
-
-          // Create sale transaction
-          const sale = transactionRepo.create({
-            documentNumber,
-            type: TransactionType.SALE,
-            status: TransactionStatus.CONFIRMED,
-            customerId: quotation.customerId,
-            userId: quotation.userId,
-            amount: quotation.amount,
-            invoiceDocument: `https://multimedia-service/docs/factura-${i + 1}.pdf`,
-            invoiceFolio,
-            transformedBy: adminUser.id,
-            transformedAt: new Date(),
-            originalQuotationId: quotation.id,
-            metadata: quotation.metadata,
-          });
-
-          const savedSale = await transactionRepo.save(sale);
-
-          // Create debt commitment
-          const commitment = debtCommitmentRepo.create({
-            transactionId: savedSale.id,
-            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // +30 días
-            amount: quotation.amount,
-            status: "PENDING" as any,
-            paymentMethod: PaymentMethod.TRANSFER,
-          });
-
-          await debtCommitmentRepo.save(commitment);
-
-          // Create ledger entries
-          const netAmount =
-            (quotation.metadata as any)?.netAmount ||
-            quotation.amount / (1 + VAT_RATE);
-          const taxAmount =
-            (quotation.metadata as any)?.taxAmount ||
-            quotation.amount - netAmount;
-
-          const ledgerEntries = [
-            // Credit: Sales
-            ledgerRepo.create({
-              accountCode: AccountCodes.SALES,
-              debit: 0,
-              credit: netAmount,
-              transactionId: savedSale.id,
-              customerId: quotation.customerId,
-              description: `Venta ${documentNumber} (convertida de ${quotation.documentNumber})`,
-            }),
-            // Credit: VAT Payable
-            ledgerRepo.create({
-              accountCode: AccountCodes.VAT_PAYABLE,
-              debit: 0,
-              credit: taxAmount,
-              transactionId: savedSale.id,
-              description: `IVA Venta ${documentNumber}`,
-            }),
-            // Debit: Accounts Receivable
-            ledgerRepo.create({
-              accountCode: AccountCodes.ACCOUNTS_RECEIVABLE,
-              debit: quotation.amount,
-              credit: 0,
-              transactionId: savedSale.id,
-              customerId: quotation.customerId,
-              description: `Cta. Cte. ${documentNumber} (Factura ${invoiceFolio})`,
-            }),
-          ];
-
-          await ledgerRepo.save(ledgerEntries);
-
-          // Update customer balance
-          const customerRepository = dataSource.getRepository(Customer);
-          const updatedCustomer = await customerRepository.findOne({
-            where: { id: quotation.customerId },
-          });
-          if (updatedCustomer) {
-            updatedCustomer.currentBalance =
-              (updatedCustomer.currentBalance ?? 0) + quotation.amount;
-            await customerRepository.save(updatedCustomer);
-          }
-
-          // Mark quotation as archived
-          quotation.status = TransactionStatus.ARCHIVED;
-          await transactionRepo.save(quotation);
-
-          // Create audit log
-          await quotationTransformationRepo.save({
-            quotationId: quotation.id,
-            newSaleId: savedSale.id,
-            userId: adminUser.id,
-            invoiceFolio,
-            documentUrl: `https://multimedia-service/docs/factura-${i + 1}.pdf`,
-            transformedAt: new Date(),
-          });
-        }
-
-        console.log(
-          `✅ Converted ${quotationsToConvert.length} quotations to SALE transactions`,
-        );
-      } else {
-        console.log(
-          `⚠️  QUOTATION transactions already exist (${existingQuotations.length} quotations), skipping creation`,
-        );
-      }
     }
 
     console.log("🎉 Seed completed successfully!");

@@ -6,7 +6,9 @@ import { Transaction } from '../domain/transaction.entity';
 import { Customer } from '../../customer/domain/customer.entity';
 import { User } from '../../user/domain/user.entity';
 import { CreateSaleOrderDto } from './dto/create-sale-order.dto';
+import { CreateSaleOrderWithMediaDto } from './dto/create-sale-order-with-media.dto';
 import { TransactionType, TransactionStatus } from '@shared/enums/transaction.enums';
+import { MediaRepository } from '../../media/infrastructure/media.repository';
 
 /**
  * Use Case: Create a sale order (quotation/estimate)
@@ -23,6 +25,7 @@ export class CreateSaleOrderService {
     private readonly userRepo: Repository<User>,
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
+    private readonly mediaRepository: MediaRepository,
   ) {}
 
   private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
@@ -72,7 +75,7 @@ export class CreateSaleOrderService {
     return `${firstName} ${lastName}`.trim() || 'Vendedor';
   }
 
-  async execute(dto: CreateSaleOrderDto): Promise<Transaction> {
+  async execute(dto: CreateSaleOrderDto | CreateSaleOrderWithMediaDto): Promise<Transaction> {
     const maxRetries = 5;
     let lastError: Error | null = null;
 
@@ -96,6 +99,21 @@ export class CreateSaleOrderService {
           });
 
           const savedTransaction = await manager.getRepository(Transaction).save(transaction);
+
+          // ✅ NUEVO: Vincular archivos si hay en CreateSaleOrderWithMediaDto
+          const dtoWithMedia = dto as CreateSaleOrderWithMediaDto;
+          if (dtoWithMedia.mediaIds && dtoWithMedia.mediaIds.length > 0) {
+            for (const mediaId of dtoWithMedia.mediaIds) {
+              const media = await this.mediaRepository.findOne({
+                where: { id: mediaId },
+              });
+              if (media) {
+                media.entityType = 'sale_order';
+                media.entityId = savedTransaction.id;
+                await this.mediaRepository.save(media);
+              }
+            }
+          }
 
           // Get seller information for notification
           const seller = await this.userRepo.findOne({

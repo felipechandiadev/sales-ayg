@@ -23,6 +23,7 @@ import { NotificationController } from './presentation/notification.controller';
 import { NotificationGateway } from './presentation/notification.gateway';
 import { TransactionConfirmedListener } from './application/listeners/transaction-confirmed.listener';
 import { SaleOrderCreatedListener } from './application/listeners/sale-order-created.listener';
+import { SaleConfirmedListener } from './application/listeners/sale-confirmed.listener';
 import { UserModule } from '../user/user.module';
 
 @Module({
@@ -59,6 +60,7 @@ import { UserModule } from '../user/user.module';
     NotificationGateway,
     TransactionConfirmedListener,
     SaleOrderCreatedListener,
+    SaleConfirmedListener,
   ],
   controllers: [NotificationController],
   exports: [
@@ -79,6 +81,7 @@ import { UserModule } from '../user/user.module';
     GetUnreadCountService,
     ListUnreadNotificationsService,
     NotificationRepository,
+    NotificationGateway,
   ],
 })
 export class NotificationModule {}

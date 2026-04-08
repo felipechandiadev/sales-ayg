@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Step1SelectCliente } from '@/features/nueva-venta/components/Step1SelectCliente';
+import { Step2AttachMedia } from '@/features/nueva-venta/components/Step2AttachMedia';
 import { Step2SelectProducts } from '@/features/nueva-venta/components/Step2SelectProducts';
 import { Step3Review } from '@/features/nueva-venta/components/Step3Review';
 import { SuccessModal } from '@/shared/components/SuccessModal';
@@ -19,7 +20,7 @@ export interface VentaWizardState {
 
 export default function NuevaVentaPage() {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [showSuccess, setShowSuccess] = useState(false);
   const [venta, setVenta] = useState<VentaWizardState>({
     clienteId: null,
@@ -29,14 +30,16 @@ export default function NuevaVentaPage() {
   const handleNextStep = () => {
     if (step === 1 && venta.clienteId) {
       setStep(2);
-    } else if (step === 2 && venta.productos.length > 0) {
+    } else if (step === 2) {
       setStep(3);
+    } else if (step === 3 && venta.productos.length > 0) {
+      setStep(4);
     }
   };
 
   const handlePrevStep = () => {
     if (step > 1) {
-      setStep((step - 1) as 1 | 2 | 3);
+      setStep((step - 1) as 1 | 2 | 3 | 4);
     }
   };
 
@@ -78,7 +81,7 @@ export default function NuevaVentaPage() {
       <main className="p-6 pb-32">
         {/* Progress bar */}
         <div className="flex gap-2 mb-8">
-          {[1, 2, 3].map(s => (
+          {[1, 2, 3, 4].map(s => (
             <div
               key={s}
               className={`flex-1 h-2 rounded-full transition-all ${
@@ -90,7 +93,7 @@ export default function NuevaVentaPage() {
 
         {/* Step counter */}
         <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-6">
-          Paso {step} de 3
+          Paso {step} de 4
         </p>
 
         {/* Steps */}
@@ -105,6 +108,14 @@ export default function NuevaVentaPage() {
         )}
 
         {step === 2 && (
+          <Step2AttachMedia
+            venta={venta}
+            onNext={handleNextStep}
+            onPrev={handlePrevStep}
+          />
+        )}
+
+        {step === 3 && (
           <Step2SelectProducts
             venta={venta}
             onProductosChange={productos =>
@@ -115,7 +126,7 @@ export default function NuevaVentaPage() {
           />
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <Step3Review
             venta={venta}
             onNotasChange={notas => setVenta(prev => ({ ...prev, notas }))}
