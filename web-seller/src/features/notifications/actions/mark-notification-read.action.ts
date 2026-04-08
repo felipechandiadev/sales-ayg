@@ -1,6 +1,6 @@
 'use server';
 
-import { getSession } from 'next-auth/react';
+import { getSession } from '@/lib/auth/get-session';
 import { notificationsService } from '../services/notifications.service';
 
 export async function markNotificationReadAction(notificationId: string) {

@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Notification } from '../domain/notification.entity';
 
 @Injectable()
 export class NotificationRepository {
+  private readonly logger = new Logger('NotificationRepository');
+
   constructor(
     @InjectRepository(Notification)
     private readonly repo: Repository<Notification>,
@@ -25,10 +27,16 @@ export class NotificationRepository {
   }
 
   async findUnreadByUser(userId: string): Promise<Notification[]> {
-    return this.repo.find({
+    this.logger.log(`[findUnreadByUser] Fetching unread notifications for user ${userId}`);
+    const result = await this.repo.find({
       where: { user: { id: userId }, isRead: false },
       order: { createdAt: 'DESC' },
     });
+    this.logger.log(`[findUnreadByUser] Found ${result.length} unread notifications for user ${userId}`);
+    result.forEach((notif, index) => {
+      this.logger.log(`[findUnreadByUser] Notification ${index}:`, { id: notif.id, isRead: notif.isRead, title: notif.title });
+    });
+    return result;
   }
 
   async findByType(userId: string, type: string): Promise<Notification[]> {
@@ -39,12 +47,23 @@ export class NotificationRepository {
   }
 
   async markAsRead(notificationId: string): Promise<Notification> {
-    await this.repo.update({ id: notificationId }, {
+    this.logger.log(`[markAsRead] Updating notification ${notificationId} with isRead=true`);
+    
+    const updateResult = await this.repo.update({ id: notificationId }, {
       isRead: true,
       readAt: new Date(),
     });
+    
+    this.logger.log(`[markAsRead] Update result for ${notificationId}:`, updateResult);
+    
     const updated = await this.repo.findOne({ where: { id: notificationId } });
-    if (!updated) throw new Error('Notification not found');
+    
+    if (!updated) {
+      this.logger.error(`[markAsRead] Notification ${notificationId} not found after update`);
+      throw new Error('Notification not found');
+    }
+    
+    this.logger.log(`[markAsRead] Notification ${notificationId} after update:`, { id: updated.id, isRead: updated.isRead, readAt: updated.readAt });
     return updated;
   }
 

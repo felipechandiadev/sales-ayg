@@ -1,17 +1,26 @@
+'use client';
+
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/get-session";
+import { useSession } from "next-auth/react";
+import { useEffect } from "react";
 import { BottomNavTabs } from "@/shared/components/BottomNavTabs";
 import { MainHeader } from "@/shared/components/MainHeader";
 
-export default async function MainLayout({
+export default function MainLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const { data: session, status } = useSession();
 
-  if (!session) {
-    redirect("/login");
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      redirect("/login");
+    }
+  }, [status]);
+
+  if (status === 'loading') {
+    return <div className="flex items-center justify-center min-h-screen">Cargando...</div>;
   }
 
   return (

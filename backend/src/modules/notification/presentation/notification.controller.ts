@@ -8,6 +8,7 @@ import {
   UseGuards,
   Req,
   HttpCode,
+  Logger,
 } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
@@ -26,6 +27,8 @@ interface AuthenticatedRequest extends Request {
 @Controller('notifications')
 @UseGuards(JwtAuthGuard)
 export class NotificationController {
+  private readonly logger = new Logger('NotificationController');
+
   constructor(
     private readonly listNotificationsService: ListNotificationsService,
     private readonly getUnreadCountService: GetUnreadCountService,
@@ -64,7 +67,15 @@ export class NotificationController {
   @Post(':id/read')
   @HttpCode(200)
   async markAsRead(@Param('id') id: string) {
-    return this.markNotificationReadService.execute(id);
+    this.logger.log(`[markAsRead] Marking notification ${id} as read`);
+    try {
+      const result = await this.markNotificationReadService.execute(id);
+      this.logger.log(`[markAsRead] Successfully marked notification ${id} as read`);
+      return result;
+    } catch (error) {
+      this.logger.error(`[markAsRead] Error marking notification ${id} as read:`, error);
+      throw error;
+    }
   }
 
   @Post('mark-all-read')

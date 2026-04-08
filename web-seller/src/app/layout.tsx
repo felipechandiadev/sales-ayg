@@ -66,28 +66,6 @@ export default function RootLayout({
       </head>
       <body className="max-w-md mx-auto bg-slate-50 min-h-screen font-sans relative overflow-x-hidden selection:bg-blue-100">
         <Providers>{children}</Providers>
-        
-        {/* Service Worker Registration */}
-        <Script
-          id="sw-register"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', async () => {
-                  try {
-                    const registration = await navigator.serviceWorker.register('/sw.js', {
-                      scope: '/',
-                    });
-                    console.log('[PWA] Service Worker registered:', registration);
-                  } catch (error) {
-                    console.error('[PWA] Service Worker registration failed:', error);
-                  }
-                });
-              }
-            `,
-          }}
-        />
       </body>
     </html>
   );

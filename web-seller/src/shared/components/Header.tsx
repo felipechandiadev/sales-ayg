@@ -88,7 +88,7 @@ export function Header({
             {showNotifications && (
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => router.push("/(main)/notificaciones")}
+                  onClick={() => router.push("/notificaciones")}
                   className="p-2 rounded-xl transition-all hover:bg-slate-100"
                   title="Ver notificaciones"
                 >
