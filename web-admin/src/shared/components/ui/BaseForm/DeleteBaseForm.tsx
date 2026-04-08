@@ -35,41 +35,64 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
     const dataTestId = props["data-test-id"];
 
     return (
-        <form
-            onSubmit={(e) => {
-                e.preventDefault();
-                onSubmit();
-            }}
-            className="form-container"
+        <div
+            className="flex flex-col w-full"
             data-test-id={dataTestId || "delete-base-form-root"}
         >
-			{(title || subtitle) && (
-				<div className="flex flex-col gap-0">
-					{title && title !== "" && (
-						<div className="title p-1 pb-0 w-full mb-0 leading-tight">{title}</div>
-					)}
-					{subtitle && subtitle !== "" && (
-						<div className="subtitle p-1 pt-0 w-full mb-0 leading-snug">{subtitle}</div>
-					)}
-				</div>
-			)}            <div className="p-4 space-y-4">
-                <div className="mb-4 flex flex-col items-center gap-4">
-                    <div className="w-32 h-32 bg-red-600/20 rounded-full flex items-center justify-center shadow-lg border-2 border-red-600">
-                        <Trash2 size={45} color="#dc2626" />
-                    </div>
-                    <p className="font-semibold text-base leading-relaxed text-center">{message}</p>
+            {/* Encabezado */}
+            {(title || subtitle) && (
+                <div className="px-6 py-4 border-b border-gray-200">
+                    {title && title !== "" && (
+                        <h2 className="text-lg font-bold text-foreground">{title}</h2>
+                    )}
+                    {subtitle && subtitle !== "" && (
+                        <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
+                    )}
                 </div>
-            </div>
+            )}
 
-            <div className="form-actions">
-                <div />
-                <div className="flex gap-2">
+            {/* Contenido */}
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    onSubmit();
+                }}
+                className="flex flex-col flex-grow"
+            >
+                <div className="px-6 py-6 space-y-4 flex-grow">
+                    {/* Ícono */}
+                    <div className="flex justify-center mb-4">
+                        <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center border-2 border-red-200">
+                            <Trash2 size={32} className="text-red-600" />
+                        </div>
+                    </div>
+
+                    {/* Mensaje */}
+                    <p className="text-center text-base text-foreground leading-relaxed">
+                        {message}
+                    </p>
+
+                    {/* Errores */}
+                    {errors.length > 0 && (
+                        <div className="flex flex-col gap-2 mt-4">
+                            {errors.map((err, i) => (
+                                <Alert key={i} variant="error">
+                                    {err}
+                                </Alert>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                {/* Footer con botones */}
+                <div className="px-6 py-4 border-t border-gray-200 flex gap-3 justify-end">
                     {cancelButton && onCancel && (
                         <Button
                             variant="outlined"
                             type="button"
                             onClick={onCancel}
                             disabled={isSubmitting}
+                            className="min-w-[120px]"
                         >
                             <div className="flex items-center justify-center min-h-[20px]">
                                 {cancelButtonText}
@@ -77,29 +100,30 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
                         </Button>
                     )}
                     {isSubmitting ? (
-                        <Button variant="primary" type="submit" disabled className="bg-red-600/20">
+                        <Button
+                            variant="primary"
+                            type="submit"
+                            disabled
+                            className="min-w-[120px] bg-red-600/20 hover:bg-red-600/20"
+                        >
                             <div className="flex items-center justify-center min-h-[20px]">
                                 <DotProgress size={12} />
                             </div>
                         </Button>
                     ) : (
-                        <Button variant="primary" type="submit" className="bg-red-600/40 hover:bg-red-600/30 text-foreground font-[600] border-red-600 border-2">
+                        <Button
+                            variant="primary"
+                            type="submit"
+                            className="min-w-[120px] bg-red-600 hover:bg-red-700 text-white font-semibold"
+                        >
                             <div className="flex items-center justify-center min-h-[20px]">
-                                {submitLabel ?? "Eliminar permanentemente"}
+                                {submitLabel ?? "Eliminar"}
                             </div>
                         </Button>
                     )}
                 </div>
-            </div>
-
-            {errors.length > 0 && (
-                <div className="flex flex-col gap-2 mt-4">
-                    {errors.map((err, i) => (
-                        <Alert key={i} variant="error">{err}</Alert>
-                    ))}
-                </div>
-            )}
-        </form>
+            </form>
+        </div>
     );
 };
 

@@ -81,12 +81,46 @@ Aplica estas reglas cada vez que implementes un modal:
     ```tsx
     <Button
       variant="primary"
-      className="bg-red-500 text-white hover:bg-red-600 rounded-full"
+      className="bg-red-600 hover:bg-red-700 text-white font-semibold"
     >
       Eliminar
     </Button>
     ```
     Esto garantiza consistencia visual entre todos los modales de eliminación.
+
+### Diálogos de Confirmación de Eliminación (DeleteBaseForm)
+
+Para diálogos de eliminación, usa el componente `DeleteBaseForm` que implementa automáticamente todos estos estándares:
+
+```tsx
+{isDialogOpen && selectedItem && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <DeleteBaseForm
+        title="Anular Nota de Venta"
+        subtitle={`Folio: ${selectedItem.documentNumber}`}
+        message={`¿Estás seguro que deseas anular ${selectedItem.name}? Esta acción no se puede deshacer.`}
+        onSubmit={handleConfirmDelete}
+        onCancel={handleCloseDialog}
+        isSubmitting={isLoading}
+        submitLabel="Anular"
+        cancelButton={true}
+        cancelButtonText="Cancelar"
+        errors={errors}
+      />
+    </div>
+  </div>
+)}
+```
+
+Características del `DeleteBaseForm`:
+- ✅ Encabezado con título y subtítulo opcionales
+- ✅ Ícono de papelera rojo centrado
+- ✅ Mensaje de confirmación claramente visible
+- ✅ Visualización de errores
+- ✅ Botón "Cancelar" (outline) y "Eliminar" (rojo destructivo)
+- ✅ Estados de carga con animación
+- ✅ Estructura completa dentro del componente
 
 - **Limpieza de estado al cerrar:** todos los diálogos de creación o edición deben reiniciar su estado interno *después* de cerrarse, ya sea porque el usuario canceló la operación o porque se realizó la acción correctamente. Esto incluye campos, errores y banderas de carga. La lógica puede implementarse usando un efecto que observe la propiedad `open` o envolviendo la llamada a `onClose` en una función de reset. Aunque es un comportamiento más funcional que de estilo, lo mantenemos documentado aquí para que el equipo no lo olvide.
 
