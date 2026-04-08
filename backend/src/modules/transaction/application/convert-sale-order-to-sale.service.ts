@@ -83,6 +83,7 @@ export class ConvertSaleOrderToSaleService {
         userId: saleOrder.userId,
         amount: saleOrder.amount,
         documentNumber: invoiceNumber,
+        invoiceFolio: invoiceNumber,
         relatedTransactionId: saleOrder.id, // Link to original note
         metadata: {
           ...saleOrder.metadata,
