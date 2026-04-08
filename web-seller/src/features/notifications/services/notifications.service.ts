@@ -74,4 +74,17 @@ export const notificationsService = {
       throw error;
     }
   },
+
+  /**
+   * Eliminar una notificación
+   */
+  async deleteNotification(notificationId: string, token?: string): Promise<void> {
+    try {
+      const url = `${BACKEND_API_URL}${NOTIFICATIONS_ENDPOINT}/${notificationId}`;
+      await apiClient.delete(url, token);
+    } catch (error) {
+      console.error('[Notifications Service] Error deleting notification:', error);
+      throw error;
+    }
+  },
 };

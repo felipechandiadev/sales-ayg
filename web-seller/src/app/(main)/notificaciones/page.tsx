@@ -1,7 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useEffect } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { useNotifications } from '@/features/notifications/context/useNotifications';
+import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 
 // Función para limpiar emojis del título
 function cleanTitle(title: string): string {
@@ -11,6 +14,19 @@ function cleanTitle(title: string): string {
 
 export default function NotificacionesPage() {
   const { notifications, unreadCount, isLoading, markAsRead } = useNotifications();
+  const [processingId, setProcessingId] = useState<string | null>(null);
+
+  const handleMarkAsRead = async (notificationId: string) => {
+    setProcessingId(notificationId);
+    try {
+      await markNotificationReadAction(notificationId);
+      markAsRead(notificationId);
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    } finally {
+      setProcessingId(null);
+    }
+  };
 
   useEffect(() => {
     document.title = `${unreadCount > 0 ? `(${unreadCount}) ` : ''}Notificaciones - Seller App`;
@@ -62,6 +78,18 @@ export default function NotificacionesPage() {
                     </p>
                     <p className="text-xs text-slate-700 mt-1">{notif.message}</p>
                     <p className="text-xs text-slate-500 mt-1">{timeText}</p>
+                  </div>
+                  {/* Action Button */}
+                  <div className="flex-shrink-0">
+                    {/* Mark as Read Button */}
+                    <button
+                      onClick={() => handleMarkAsRead(notif.id)}
+                      disabled={processingId === notif.id}
+                      className="p-1.5 rounded-lg hover:bg-blue-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      title="Marcar como leída"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                    </button>
                   </div>
                 </div>
               </div>

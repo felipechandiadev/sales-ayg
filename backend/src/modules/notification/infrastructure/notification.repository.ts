@@ -39,7 +39,7 @@ export class NotificationRepository {
   }
 
   async markAsRead(notificationId: string): Promise<Notification> {
-    await this.repo.update(notificationId, {
+    await this.repo.update({ id: notificationId }, {
       isRead: true,
       readAt: new Date(),
     });

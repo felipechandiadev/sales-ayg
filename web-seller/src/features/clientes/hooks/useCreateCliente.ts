@@ -11,7 +11,7 @@ interface CreateClienteInput {
   phone: string;
   email: string;
   address: string;
-  creditLimit: number;
+  documentNumber?: string;
   paymentTermsDays?: number;
 }
 

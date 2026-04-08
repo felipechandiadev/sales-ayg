@@ -56,7 +56,8 @@ export class CreateCustomerDto {
 
   // Datos de Customer
   @IsNumber()
-  creditLimit!: number;
+  @IsOptional()
+  creditLimit?: number;
 
   @IsNumber()
   @IsOptional()

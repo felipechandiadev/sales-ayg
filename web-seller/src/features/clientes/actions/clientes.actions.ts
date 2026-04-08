@@ -88,7 +88,7 @@ export async function createClienteAction(payload: {
   phone: string;
   email: string;
   address: string;
-  creditLimit: number;
+  documentNumber?: string;
   paymentTermsDays?: number;
 }): Promise<Cliente> {
   try {
@@ -111,10 +111,10 @@ export async function createClienteAction(payload: {
       businessName: payload.name,
       firstName: undefined,
       lastName: undefined,
-      email: payload.email,
+      email: payload.email || undefined,
       phone: payload.phone,
       address: payload.address,
-      creditLimit: payload.creditLimit,
+      documentNumber: payload.documentNumber || undefined,
       paymentTermsDays: payload.paymentTermsDays ?? 0,
       assignedSellerId: session.user.id,
     };
