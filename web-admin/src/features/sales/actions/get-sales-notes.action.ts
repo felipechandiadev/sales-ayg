@@ -14,9 +14,14 @@ export interface GetSalesNotesResponse {
 }
 
 /**
- * Obtener lista de notas de venta (SALE_ORDER) con paginación
+ * Obtener lista de notas de venta (SALE_ORDER) con paginación y ordenamiento
  */
-export async function getSalesNotes(page = 1, limit = 25): Promise<GetSalesNotesResponse> {
+export async function getSalesNotes(
+  page = 1, 
+  limit = 25,
+  sortField?: string,
+  sort?: 'asc' | 'desc'
+): Promise<GetSalesNotesResponse> {
   try {
     const session = await getServerSession(authOptions);
 
@@ -27,6 +32,8 @@ export async function getSalesNotes(page = 1, limit = 25): Promise<GetSalesNotes
     const url = new URL(`${API_URL}/transactions/sale-orders`);
     url.searchParams.set('page', String(page));
     url.searchParams.set('limit', String(limit));
+    if (sortField) url.searchParams.set('sortField', sortField);
+    if (sort) url.searchParams.set('sort', sort);
 
     const response = await fetch(url.toString(), {
       headers: {

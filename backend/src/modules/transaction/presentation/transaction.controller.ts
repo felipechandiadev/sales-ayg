@@ -242,19 +242,47 @@ export class TransactionController {
 
     /**
      * GET /transactions/sale-orders
-     * Lista notas de venta (borradores) con paginación
-     * Query params: page (default: 1), limit (default: 25)
+     * Lista notas de venta (borradores) con paginación y ordenamiento
+     * Query params: page (default: 1), limit (default: 25), sortField, sort (asc|desc)
      */
     @Get('sale-orders')
     async getSaleOrders(
         @Query('page') page: string = '1',
-        @Query('limit') limit: string = '25'
+        @Query('limit') limit: string = '25',
+        @Query('sortField') sortField?: string,
+        @Query('sort') sort?: string
     ) {
         const pageNum = Math.max(1, parseInt(page, 10) || 1);
         const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
         const skip = (pageNum - 1) * pageSize;
+        const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
-        const allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+        let allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+        
+        // Apply sorting if sortField is provided
+        if (sortField) {
+            allData = allData.sort((a, b) => {
+                const aVal = (a as any)[sortField];
+                const bVal = (b as any)[sortField];
+                
+                // Handle null/undefined
+                if (aVal == null && bVal == null) return 0;
+                if (aVal == null) return sortOrder === 'asc' ? 1 : -1;
+                if (bVal == null) return sortOrder === 'asc' ? -1 : 1;
+                
+                // Compare values
+                if (typeof aVal === 'string') {
+                    return sortOrder === 'asc' 
+                        ? aVal.localeCompare(bVal) 
+                        : bVal.localeCompare(aVal);
+                }
+                
+                if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
+                if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+        
         const total = allData.length;
         const data = allData.slice(skip, skip + pageSize);
         console.log('[TransactionController] GET sale-orders - Raw data from service:', {
