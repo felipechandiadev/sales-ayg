@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Bell } from 'lucide-react';
 import { NotificationDropdown } from './NotificationDropdown';
 
 interface NotificationBellProps {
@@ -38,14 +39,13 @@ export function NotificationBell({
         `}
         title={isConnected ? 'Notificaciones' : 'Desconectado'}
       >
-        {/* Bell Icon - Material Symbols - Filled cuando hay notificaciones */}
-        <span 
-          className="material-symbols-outlined text-2xl" 
-          style={{ fontVariationSettings: unreadCount > 0 ? "'FILL' 1" : "'FILL' 0" }}
-          aria-hidden
-        >
-          {unreadCount > 0 ? 'notifications_active' : 'notifications'}
-        </span>
+        {/* Bell Icon */}
+        <Bell 
+          className={`w-5 h-5 transition-colors ${
+            unreadCount > 0 ? 'text-blue-600' : 'text-slate-600'
+          } ${!isConnected ? 'opacity-50' : ''}`}
+          fill={unreadCount > 0 ? 'currentColor' : 'none'}
+        />
 
         {/* Badge - Número de notificaciones no leídas */}
         {unreadCount > 0 && (
