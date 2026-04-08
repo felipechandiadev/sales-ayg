@@ -87,8 +87,8 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
   };
 
   const handleOpenConvertDialog = (note: SaleNote) => {
-    // Only allow conversion if status is not already SALE
-    if (note.status === 'SALE' || note.status === 'CONFIRMED' || note.status === 'PAID') {
+    // Only allow conversion if not already converted (status is not CONFIRMED)
+    if (note.status === 'CONFIRMED' || note.status === 'PAID') {
       console.warn('Cannot convert already converted sale order');
       return;
     }
@@ -110,7 +110,7 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
   };
 
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => {
-    const isConverted = row.status === 'SALE' || row.status === 'CONFIRMED' || row.status === 'PAID';
+    const isConverted = row.status === 'CONFIRMED' || row.status === 'PAID';
     
     return (
       <div className="flex gap-2 items-center">

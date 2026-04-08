@@ -74,12 +74,14 @@ export class ConvertSaleOrderToSaleService {
       // 3. Generate invoice number (VTA prefix)
       const invoiceNumber = await this.generateInvoiceNumber('VTA', manager);
 
-      // 4. Update transaction to SALE type
-      saleOrder.type = TransactionType.SALE;
+      // 4. Update transaction to CONFIRMED (keep type as SALE_ORDER to maintain in list)
+      // Note: Keeping type as SALE_ORDER allows the converted note to remain visible
+      // in the sales orders list but marked as CONFIRMED/PROCESSED
       saleOrder.status = TransactionStatus.CONFIRMED; // Mark as CONFIRMED after conversion
       saleOrder.metadata = saleOrder.metadata || {};
       saleOrder.metadata.invoiceGeneratedAt = DateTimeUtil.nowISO();
       saleOrder.metadata.invoiceNumber = invoiceNumber;
+      saleOrder.metadata.isConverted = true; // Flag to indicate it's been converted to SALE
 
       const updatedTransaction = await manager.getRepository(Transaction).save(saleOrder);
 
