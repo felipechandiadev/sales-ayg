@@ -165,15 +165,15 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     { field: 'itemsCount', headerName: 'Ítems', width: 80, renderCell: ({ row, value }) => row?.itemsCount ?? value ?? 0 },
     { field: 'netAmount', headerName: 'Neto', width: 130, renderCell: ({ row, value }) => {
       const v = row?.netAmount ?? value ?? 0;
-      try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
+      try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
     { field: 'taxAmount', headerName: 'IVA', width: 130, renderCell: ({ row, value }) => {
       const v = row?.taxAmount ?? value ?? 0;
-      try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
+      try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
     { field: 'amount', headerName: 'Total', width: 130, renderCell: ({ row, value }) => {
       const v = row?.amount ?? row?.total ?? value ?? 0;
-      try { return Number(v).toLocaleString('es-CL'); } catch { return v; }
+      try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
     { field: 'actions', headerName: 'Acciones', width: 180, actionComponent: (PrintAction as any) },
   ];

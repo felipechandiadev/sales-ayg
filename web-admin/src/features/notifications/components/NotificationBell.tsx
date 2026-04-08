@@ -41,10 +41,8 @@ export function NotificationBell({
       >
         {/* Bell Icon */}
         <Bell 
-          className={`w-5 h-5 transition-colors ${
-            unreadCount > 0 ? 'text-blue-600' : 'text-slate-600'
-          } ${!isConnected ? 'opacity-50' : ''}`}
-          fill={unreadCount > 0 ? 'currentColor' : 'none'}
+          className={`w-5 h-5 transition-colors text-blue-600 ${!isConnected ? 'opacity-50' : ''}`}
+          fill="none"
         />
 
         {/* Badge - Número de notificaciones no leídas */}
