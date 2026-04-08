@@ -55,6 +55,7 @@ export function NotificationPermissionsControl() {
         await showBrowserNotification({
           title: 'Notificaciones Habilitadas',
           body: 'Ahora recibirás alertas en tiempo real cuando se creen nuevas ventas',
+          icon: '/favicon-192x192.png',
           tag: 'permission-granted',
           requireInteraction: false,
         });
@@ -92,6 +93,7 @@ export function NotificationPermissionsControl() {
       const notification = await showBrowserNotification({
         title: 'Notificación de Prueba',
         body: 'Este es un ejemplo de cómo verás las alertas de nuevas ventas. Esta notificación se cerrará automáticamente en 7 segundos.',
+        icon: '/favicon-192x192.png',
         tag: 'test-notification-' + Date.now(),
         requireInteraction: false,
       });

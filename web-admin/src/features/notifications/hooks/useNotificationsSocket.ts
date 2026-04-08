@@ -203,6 +203,7 @@ export function useNotificationsSocket() {
           showBrowserNotification({
             title: 'Nueva Nota de Venta',
             body: payload.notification.message,
+            icon: '/favicon-192x192.png',
             tag: `sale-order-${payload.notification.id}`,
             requireInteraction: false,
           }).catch((error) => {
