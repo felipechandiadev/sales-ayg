@@ -121,7 +121,7 @@ export function Step3Review({
             <div className="flex items-center gap-2 bg-green-50 border border-green-300 rounded-2xl px-3 py-2">
               <Paperclip className="w-4 h-4 text-green-600" />
               <span className="text-xs font-black text-green-700">
-                {venta.mediaFiles.length} archivo{venta.mediaFiles.length !== 1 ? 's' : ''}
+                {venta.mediaFiles.length} archivo{venta.mediaFiles.length !== 1 ? 's' : ''} adjunto{venta.mediaFiles.length !== 1 ? 's' : ''}
               </span>
             </div>
           )}
@@ -180,7 +180,7 @@ export function Step3Review({
       {venta.mediaFiles && venta.mediaFiles.length > 0 && (
         <div className="space-y-3">
           <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-            {venta.mediaFiles.length} archivo{venta.mediaFiles.length !== 1 ? 's' : ''} adjuntado{venta.mediaFiles.length !== 1 ? 's' : ''}
+            {venta.mediaFiles.length} archivo{venta.mediaFiles.length !== 1 ? 's' : ''} adjunto{venta.mediaFiles.length !== 1 ? 's' : ''}
           </p>
           <div className="grid grid-cols-2 gap-3">
             {venta.mediaFiles.map((file, index) => {
