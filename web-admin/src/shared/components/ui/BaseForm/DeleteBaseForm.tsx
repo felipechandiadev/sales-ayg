@@ -62,10 +62,8 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
                 <div className="px-6 py-6 space-y-4 flex-grow">
                     {/* Ícono */}
                     <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center border-2 border-red-200">
-                            <Trash2 size={32} className="text-red-600" />
-                        </div>
-                    </div>
+                    <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center border border-red-200">
+                        <Trash2 size={24} strokeWidth={1.5} className="text-red-500" />
 
                     {/* Mensaje */}
                     <p className="text-center text-base text-foreground leading-relaxed">
@@ -85,14 +83,14 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
                 </div>
 
                 {/* Footer con botones */}
-                <div className="px-6 py-4 border-t border-gray-200 flex gap-3 justify-end">
+                <div className="px-6 py-4 border-t border-gray-200 flex gap-3 justify-between">
                     {cancelButton && onCancel && (
                         <Button
                             variant="outlined"
                             type="button"
                             onClick={onCancel}
                             disabled={isSubmitting}
-                            className="min-w-[120px]"
+                            className="min-w-[100px]"
                         >
                             <div className="flex items-center justify-center min-h-[20px]">
                                 {cancelButtonText}
@@ -104,7 +102,7 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
                             variant="primary"
                             type="submit"
                             disabled
-                            className="min-w-[120px] bg-red-600/20 hover:bg-red-600/20"
+                            className="min-w-[100px] rounded-full bg-red-600/20 hover:bg-red-600/20"
                         >
                             <div className="flex items-center justify-center min-h-[20px]">
                                 <DotProgress size={12} />
@@ -114,7 +112,7 @@ const DeleteBaseForm: React.FC<DeleteBaseFormProps> = ({
                         <Button
                             variant="primary"
                             type="submit"
-                            className="min-w-[120px] bg-red-600 hover:bg-red-700 text-white font-semibold"
+                            className="min-w-[100px] rounded-full bg-red-600 hover:bg-red-700 text-white font-semibold"
                         >
                             <div className="flex items-center justify-center min-h-[20px]">
                                 {submitLabel ?? "Eliminar"}
