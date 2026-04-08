@@ -16,6 +16,7 @@ import { JournalEntryRepository } from './infrastructure/journal-entry.repositor
 import { AccountingController } from './presentation/accounting.controller';
 import { AccountingListener } from './application/listeners/accounting.listener';
 import { TransactionModule } from '../transaction/transaction.module';
+import { Ledger } from '../transaction/domain/ledger.entity';
 
 /**
  * AccountingModule
@@ -37,7 +38,7 @@ import { TransactionModule } from '../transaction/transaction.module';
  * - GetLedgerEntriesService
  */
 @Module({
-  imports: [TypeOrmModule.forFeature([Account, JournalEntry]), TransactionModule],
+  imports: [TypeOrmModule.forFeature([Account, JournalEntry, Ledger]), TransactionModule],
   providers: [
     // Write use case services
     InitializePlanOfAccountsService,
