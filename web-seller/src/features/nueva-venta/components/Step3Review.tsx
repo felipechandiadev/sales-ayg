@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useClientes } from '@/features/clientes/hooks/useClientes';
 import { useProductos } from '@/features/productos/hooks/useProductos';
@@ -29,6 +29,7 @@ export function Step3Review({
   const { mutate: createNotaVenta, isPending, error } = useCreateNotaVenta();
   const [localNotas, setLocalNotas] = useState(venta.notas || '');
   const [isLoading, setIsLoading] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const cliente = clientes.find(c => c.id === venta.clienteId);
 
@@ -50,9 +51,11 @@ export function Step3Review({
     };
   });
 
-  const handleConfirm = async () => {
-    // Prevent multiple submissions - use only local state for immediate block
-    if (isLoading) {
+  const handleConfirm = useCallback(async () => {
+    // Use ref for immediate, synchronous blocking of multiple clicks
+    // This prevents race conditions with React state updates
+    if (isSubmittingRef.current) {
+      console.log('[Step3Review] Already submitting, ignoring click');
       return;
     }
 
@@ -66,8 +69,11 @@ export function Step3Review({
       return;
     }
 
-    // Set loading state immediately to block further clicks
+    // Mark as submitting in ref IMMEDIATELY (synchronous, no re-render delay)
+    isSubmittingRef.current = true;
+    // Also update UI state for loading indicator
     setIsLoading(true);
+    
     onNotasChange(localNotas);
 
     createNotaVenta(
@@ -85,16 +91,18 @@ export function Step3Review({
       {
         onSuccess: result => {
           console.log('[Step3Review] Nota de venta creada:', result.documentNumber);
+          // Note: ref is NOT reset because we're navigating away
           onSubmit(result.id);
         },
         onError: err => {
           console.error('[Step3Review] Error:', err);
-          // Reset on error so user can retry
+          // Reset both ref and state on error to allow retry
+          isSubmittingRef.current = false;
           setIsLoading(false);
         },
       }
     );
-  };
+  }, [session?.user?.id, productosConNombre, venta.clienteId, venta.mediaFiles, localNotas, onNotasChange, onSubmit, createNotaVenta]);
 
   return (
     <div className="space-y-6">
