@@ -83,18 +83,21 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
 
         {/* Tab container */}
         <div className="relative flex justify-around items-end px-2 sm:px-4 py-3 pb-[calc(1rem+env(safe-area-inset-bottom))] gap-2 min-w-full">
-          {isMounted && tabs.map((tab) => {
+          {isMounted && tabs.map((tab, index) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
+            
+            // Insert logo in the middle (after 2nd tab)
+            const showLogo = index === 2;
 
             return (
-              <Link
-                key={tab.id}
-                href={tab.href}
-                className={`flex flex-col items-center transition-all duration-300 relative group ${
-                  isActive ? "scale-110" : "hover:scale-105"
-                }`}
-              >
+              <React.Fragment key={`tab-${tab.id}`}>
+                <Link
+                  href={tab.href}
+                  className={`flex flex-col items-center transition-all duration-300 relative group ${
+                    isActive ? "scale-110" : "hover:scale-105"
+                  }`}
+                >
                 {/* Active indicator background */}
                 {isActive && (
                   <div
@@ -126,6 +129,14 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
 
                 {/* Active dot - REMOVED */}
               </Link>
+              {showLogo && (
+                <div className="flex flex-col items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+                    <span className="text-white font-black text-lg">AyG</span>
+                  </div>
+                </div>
+              )}
+              </React.Fragment>
             );
           })}
         </div>
