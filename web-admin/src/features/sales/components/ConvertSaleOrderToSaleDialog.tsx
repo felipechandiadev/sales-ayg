@@ -191,7 +191,7 @@ export function ConvertSaleOrderToSaleDialog({
             <div>
               <p className="text-sm text-gray-600">Estado</p>
               <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
-                {saleOrder.status === 'OPEN' ? 'ABIERTA' : saleOrder.status}
+                {saleOrder.status === 'OPEN' ? 'Pendiente' : saleOrder.status}
               </span>
             </div>
           </div>
