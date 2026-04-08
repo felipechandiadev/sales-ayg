@@ -313,7 +313,18 @@ export class TransactionController {
      */
     @Get('sales')
     async getSales(@Query('userId') userId?: string) {
-        const data = await this.transactionService.findByType(TransactionType.SALE, userId);
+        // Get both SALE type and converted SALE_ORDER (status=CONFIRMED)
+        const salesData = await this.transactionService.findByType(TransactionType.SALE, userId);
+        const convertedOrdersData = await this.transactionService.find({
+            where: { 
+                type: TransactionType.SALE_ORDER, 
+                status: TransactionStatus.CONFIRMED,
+                userId: userId || undefined,
+            } as any,
+            relations: ['customer', 'user'],
+        });
+
+        const data = [...salesData, ...convertedOrdersData];
 
         const mapped = data.map((t) => {
             const items = t.metadata?.items ?? [];
