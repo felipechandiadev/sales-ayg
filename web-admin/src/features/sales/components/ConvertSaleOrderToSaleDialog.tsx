@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { X, Plus, Trash2, FileUp } from 'lucide-react';
+import { FileUp } from 'lucide-react';
 import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { Button } from '@/shared/components/ui/Button/Button';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
 import Alert from '@/shared/components/ui/Alert/Alert';
@@ -26,12 +27,12 @@ interface PaymentTermRow {
 }
 
 const PAYMENT_METHODS = [
-  { value: 'CASH', label: 'Efectivo' },
-  { value: 'TRANSFER', label: 'Transferencia' },
-  { value: 'CHECK', label: 'Cheque' },
-  { value: 'DEBIT', label: 'Débito' },
-  { value: 'CREDIT', label: 'Crédito' },
-  { value: 'INTERNAL_CREDIT', label: 'Crédito Interno' },
+  { id: 'CASH', label: 'Efectivo' },
+  { id: 'TRANSFER', label: 'Transferencia' },
+  { id: 'CHECK', label: 'Cheque' },
+  { id: 'DEBIT', label: 'Débito' },
+  { id: 'CREDIT', label: 'Crédito' },
+  { id: 'INTERNAL_CREDIT', label: 'Crédito Interno' },
 ];
 
 export function ConvertSaleOrderToSaleDialog({
@@ -218,17 +219,15 @@ export function ConvertSaleOrderToSaleDialog({
         {error && <Alert variant="error">{error}</Alert>}
 
         {/* Folio de Factura */}
-        <div>
-          <label className="text-sm font-medium text-gray-900">Folio Factura *</label>
-          <input
-            type="text"
-            placeholder="Ej: VTA-000123"
-            value={invoiceNumber}
-            onChange={(e) => setInvoiceNumber(e.target.value.toUpperCase())}
-            disabled={isPending}
-            className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
+        <TextField
+          label="Folio Factura"
+          type="text"
+          placeholder="Ej: VTA-000123"
+          value={invoiceNumber}
+          onChange={(e) => setInvoiceNumber(e.target.value.toUpperCase())}
+          disabled={isPending}
+          required
+        />
 
         {/* Términos de Pago */}
         <div className="space-y-3">
@@ -258,50 +257,44 @@ export function ConvertSaleOrderToSaleDialog({
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="text-xs text-gray-600">Monto</label>
-                  <input
-                    type="number"
-                    step="1"
-                    value={term.amount}
-                    onChange={(e) => handleTermChange(term.id, 'amount', parseInt(e.target.value, 10) || 0)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  <TextField
+                    label="Monto"
+                    type="currency"
+                    value={term.amount.toString()}
+                    onChange={(e) => handleTermChange(term.id, 'amount', parseInt(e.target.value.replace(/[^0-9]/g, ''), 10) || 0)}
                     disabled={isPending}
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="text-xs text-gray-600">Método Pago</label>
-                  <select
+                  <Select
+                    label="Método Pago"
                     value={term.paymentMethod}
-                    onChange={(e) => handleTermChange(term.id, 'paymentMethod', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    onChange={(id) => handleTermChange(term.id, 'paymentMethod', id)}
                     disabled={isPending}
-                  >
-                    {PAYMENT_METHODS.map(m => (
-                      <option key={m.value} value={m.value}>{m.label}</option>
-                    ))}
-                  </select>
+                    options={PAYMENT_METHODS}
+                  />
                 </div>
-                <button
+                <IconButton
+                  icon="delete"
+                  variant="outlined"
+                  size="sm"
                   onClick={() => handleRemoveTerm(term.id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-md"
                   disabled={isPending || paymentTerms.length === 1}
-                  title="Eliminar término"
-                >
-                  <Trash2 size={18} />
-                </button>
+                  ariaLabel="Eliminar término de pago"
+                />
               </div>
             ))}
           </div>
 
           {/* Add Row Button */}
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleAddTerm}
-            className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 disabled:text-gray-400"
             disabled={isPending}
           >
-            <Plus size={16} />
-            Agregar término
-          </button>
+            + Agregar término
+          </Button>
 
           {/* Validation Message */}
           <div className={`text-sm font-medium ${isValidTerms ? 'text-green-600' : 'text-red-600'}`}>
@@ -311,9 +304,9 @@ export function ConvertSaleOrderToSaleDialog({
         </div>
 
         {/* Invoice File Upload */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-900">Adjuntar Factura (PDF) - Opcional</label>
-          <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition">
+        <div className="space-y-3">
+          <label className="block text-sm font-medium text-gray-900">Adjuntar Factura (PDF) - Opcional</label>
+          <div className="relative border-2 border-dashed border-gray-200 rounded-lg p-6 bg-gray-50 hover:border-primary hover:bg-primary/5 transition">
             <input
               type="file"
               accept=".pdf"
@@ -321,13 +314,19 @@ export function ConvertSaleOrderToSaleDialog({
               disabled={isPending}
               className="absolute inset-0 opacity-0 cursor-pointer"
             />
-            <div className="flex items-center justify-center gap-2 text-gray-600 pointer-events-none">
-              <FileUp size={20} />
-              <div className="text-sm">
+            <div className="flex flex-col items-center justify-center gap-3 text-gray-600 pointer-events-none">
+              <FileUp size={24} className="text-gray-400" />
+              <div className="text-sm text-center">
                 {file ? (
-                  <span className="text-green-600 font-medium">{file.name}</span>
+                  <div>
+                    <p className="text-green-600 font-medium">{file.name}</p>
+                    <p className="text-xs text-gray-500 mt-1">Haz clic para cambiar</p>
+                  </div>
                 ) : (
-                  <span>Arrastra archivo o haz clic para seleccionar</span>
+                  <div>
+                    <p className="font-medium text-gray-700">Arrastra un PDF o haz clic</p>
+                    <p className="text-xs text-gray-500 mt-1">Máximo 10MB</p>
+                  </div>
                 )}
               </div>
             </div>
