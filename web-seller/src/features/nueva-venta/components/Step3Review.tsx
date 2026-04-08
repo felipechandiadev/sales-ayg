@@ -6,7 +6,7 @@ import { useClientes } from '@/features/clientes/hooks/useClientes';
 import { useProductos } from '@/features/productos/hooks/useProductos';
 import { useCreateNotaVenta } from '@/features/nueva-venta/hooks/useCreateNotaVenta';
 import { VentaWizardState } from '@/app/(main)/nueva-venta/page';
-import { ChevronLeft, AlertCircle, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
+import { AlertCircle, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
 
 interface Step3Props {
   venta: VentaWizardState;
@@ -225,14 +225,6 @@ export function Step3Review({
 
       {/* Action Buttons */}
       <div className="flex gap-3 pt-4">
-        <button
-          onClick={onPrev}
-          disabled={isPending}
-          className="flex-1 bg-white border-2 border-slate-200 text-slate-900 font-black rounded-3xl py-4 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
-          <ChevronLeft className="w-5 h-5" />
-          Volver
-        </button>
         <button
           onClick={handleConfirm}
           disabled={isPending || venta.productos.length === 0}
