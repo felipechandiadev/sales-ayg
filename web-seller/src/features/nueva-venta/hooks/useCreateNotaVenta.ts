@@ -13,6 +13,7 @@ interface CreateNotaVentaPayload {
     precioUnitario: number;
   }>;
   notas?: string;
+  mediaFiles?: File[];
 }
 
 interface NotaVentaResponse {

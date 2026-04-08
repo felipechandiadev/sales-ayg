@@ -7,7 +7,7 @@ import { CameraModal } from './CameraModal';
 
 interface Step2Props {
   venta: VentaWizardState;
-  onMediaSelect?: (mediaIds: string[]) => void;
+  onMediaFilesSelected?: (files: File[]) => void;
   onNext: () => void;
   onPrev: () => void;
 }
@@ -21,7 +21,7 @@ interface MediaPreview {
 
 export function Step2AttachMedia({
   venta,
-  onMediaSelect,
+  onMediaFilesSelected,
   onNext,
   onPrev,
 }: Step2Props) {
@@ -92,13 +92,10 @@ export function Step2AttachMedia({
   };
 
   const handleContinue = async () => {
-    // For now, we'll just continue without uploading
-    // The actual media upload will happen when creating the sale order
-    if (onMediaSelect && mediaItems.length > 0) {
-      // Store media items in temporary state
-      // They will be uploaded when creating the sale order
-      const fileList = mediaItems.map(m => m.file);
-      console.log('[Step2AttachMedia] Media items ready for upload:', fileList);
+    // Call the callback with selected media files if any
+    if (mediaItems.length > 0 && onMediaFilesSelected) {
+      const files = mediaItems.map(m => m.file);
+      onMediaFilesSelected(files);
     }
 
     onNext();

@@ -15,6 +15,7 @@ export interface VentaWizardState {
     cantidad: number;
     precioUnitario: number;
   }>;
+  mediaFiles?: File[];
   notas?: string;
 }
 
@@ -41,6 +42,10 @@ export default function NuevaVentaPage() {
     if (step > 1) {
       setStep((step - 1) as 1 | 2 | 3 | 4);
     }
+  };
+
+  const handleMediaFilesSelected = (files: File[]) => {
+    setVenta(prev => ({ ...prev, mediaFiles: files }));
   };
 
   const handleSubmitVenta = async (notaVentaId: string) => {
@@ -110,6 +115,7 @@ export default function NuevaVentaPage() {
         {step === 2 && (
           <Step2AttachMedia
             venta={venta}
+            onMediaFilesSelected={handleMediaFilesSelected}
             onNext={handleNextStep}
             onPrev={handlePrevStep}
           />

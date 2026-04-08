@@ -6,7 +6,7 @@ import { useClientes } from '@/features/clientes/hooks/useClientes';
 import { useProductos } from '@/features/productos/hooks/useProductos';
 import { useCreateNotaVenta } from '@/features/nueva-venta/hooks/useCreateNotaVenta';
 import { VentaWizardState } from '@/app/(main)/nueva-venta/page';
-import { ChevronLeft, AlertCircle, Loader2 } from 'lucide-react';
+import { ChevronLeft, AlertCircle, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
 
 interface Step3Props {
   venta: VentaWizardState;
@@ -72,6 +72,7 @@ export function Step3Review({
           precioUnitario: item.precioUnitario,
         })),
         notas: localNotas || undefined,
+        mediaFiles: venta.mediaFiles || undefined,
       },
       {
         onSuccess: result => {
@@ -144,6 +145,47 @@ export function Step3Review({
           className="w-full rounded-2xl border border-slate-200 p-4 text-sm font-bold text-slate-900 placeholder-slate-400 resize-none h-24 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
+
+      {/* Media Attachments Section */}
+      {venta.mediaFiles && venta.mediaFiles.length > 0 && (
+        <div className="space-y-3">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
+            {venta.mediaFiles.length} archivo{venta.mediaFiles.length !== 1 ? 's' : ''} adjuntado{venta.mediaFiles.length !== 1 ? 's' : ''}
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {venta.mediaFiles.map((file, index) => {
+              const isImage = file.type.startsWith('image/');
+              const isPdf = file.type === 'application/pdf';
+              
+              return (
+                <div
+                  key={`${file.name}-${index}`}
+                  className="bg-slate-100 rounded-2xl overflow-hidden aspect-square flex items-center justify-center border-2 border-slate-300 relative"
+                >
+                  {isImage && (
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt={file.name}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  {isPdf && (
+                    <div className="flex flex-col items-center gap-2 p-4 text-center">
+                      <FileText className="w-12 h-12 text-red-600" />
+                      <span className="text-xs font-bold text-slate-600 px-2 line-clamp-2">
+                        {file.name}
+                      </span>
+                    </div>
+                  )}
+                  {!isImage && !isPdf && (
+                    <ImageIcon className="w-12 h-12 text-slate-400" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Totals Section */}
       <div className="bg-slate-50 rounded-3xl p-5 space-y-3">

@@ -14,6 +14,7 @@ interface CreateNotaVentaPayload {
     precioUnitario: number;
   }>;
   notas?: string;
+  mediaFiles?: File[];
 }
 
 interface NotaVentaResponse {
@@ -39,7 +40,7 @@ export async function createNotaVentaAction(
     throw new Error('Usuario no autenticado');
   }
 
-  const { customerId, productos, notas } = payload;
+  const { customerId, productos, notas, mediaFiles } = payload;
 
   // Validar que haya al menos un producto
   if (!productos || productos.length === 0) {
@@ -67,33 +68,60 @@ export async function createNotaVentaAction(
     taxAmount,
     totalAmount,
     itemsCount: productos.length,
+    mediaFilesCount: mediaFiles?.length || 0,
   });
 
   try {
-    const response = await fetch(`${backendUrl}/transactions/sale-order`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.user.accessToken}`,
+    // Build sale order data
+    const saleOrderData = {
+      customerId,
+      userId: session.user.id,
+      amount: totalAmount,
+      metadata: {
+        items: productos.map(p => ({
+          productId: p.productoId,
+          productName: p.productName,
+          quantity: p.cantidad,
+          unitPrice: p.precioUnitario,
+          total: p.cantidad * p.precioUnitario,
+        })),
+        netAmount,
+        taxAmount,
+        notes: notas || undefined,
       },
-      body: JSON.stringify({
-        customerId,
-        userId: session.user.id,
-        amount: totalAmount,
-        metadata: {
-          items: productos.map(p => ({
-            productId: p.productoId,
-            productName: p.productName,
-            quantity: p.cantidad,
-            unitPrice: p.precioUnitario,
-            total: p.cantidad * p.precioUnitario,
-          })),
-          netAmount,
-          taxAmount,
-          notes: notas || undefined,
+    };
+
+    let response: Response;
+
+    // If there are media files, use FormData
+    if (mediaFiles && mediaFiles.length > 0) {
+      const formData = new FormData();
+      formData.append('data', JSON.stringify(saleOrderData));
+      
+      // Add each media file
+      mediaFiles.forEach(file => {
+        formData.append('media', file);
+      });
+
+      response = await fetch(`${backendUrl}/transactions/sale-order`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${session.user.accessToken}`,
+          // Don't set Content-Type; browser will set it with boundary
         },
-      }),
-    });
+        body: formData,
+      });
+    } else {
+      // No media, use JSON
+      response = await fetch(`${backendUrl}/transactions/sale-order`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.user.accessToken}`,
+        },
+        body: JSON.stringify(saleOrderData),
+      });
+    }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -107,7 +135,9 @@ export async function createNotaVentaAction(
     }
 
     const result = await response.json();
-    console.log('[createNotaVentaAction] Successfully created:', result.data?.id);
+    console.log('[createNotaVentaAction] Successfully created:', result.data?.id, {
+      withMedia: !!mediaFiles?.length,
+    });
 
     return result.data;
   } catch (error) {
