@@ -6,6 +6,7 @@ import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGr
 import PrintDialog from '@/shared/components/ui/PrintDialog';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import Alert from '@/shared/components/ui/Alert/Alert';
+import DeleteBaseForm from '@/shared/components/ui/BaseForm/DeleteBaseForm';
 import SaleNotePrint from './SaleNotePrint';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
@@ -42,8 +43,12 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
   const [selectedMediaNote, setSelectedMediaNote] = useState<SaleNote | null>(null);
   const [convertDialogOpen, setConvertDialogOpen] = useState(false);
   const [selectedForConvert, setSelectedForConvert] = useState<SaleNote | null>(null);
-  const [voidLoading, setVoidLoading] = useState<string | null>(null);
-  const [voidError, setVoidError] = useState<string | null>(null);
+  
+  // Estado para diálogo de confirmación de anulación
+  const [voidDialogOpen, setVoidDialogOpen] = useState(false);
+  const [selectedForVoid, setSelectedForVoid] = useState<SaleNote | null>(null);
+  const [voidLoading, setVoidLoading] = useState(false);
+  const [voidErrors, setVoidErrors] = useState<string[]>([]);
   const [voidSuccess, setVoidSuccess] = useState<string | null>(null);
 
   const handleOpenPrint = (note: SaleNote) => {
@@ -106,33 +111,44 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
     setSelectedForConvert(null);
   };
 
-  const handleVoidSaleNote = async (note: SaleNote) => {
-    // Confirm with user
-    if (!window.confirm(`¿Estás seguro que deseas anular esta nota de venta (${note.documentNumber})?`)) {
-      return;
-    }
+  const handleOpenVoidDialog = (note: SaleNote) => {
+    setSelectedForVoid(note);
+    setVoidDialogOpen(true);
+    setVoidErrors([]);
+  };
 
-    setVoidLoading(note.id);
-    setVoidError(null);
-    setVoidSuccess(null);
+  const handleCloseVoidDialog = () => {
+    setVoidDialogOpen(false);
+    setSelectedForVoid(null);
+    setVoidErrors([]);
+    setVoidLoading(false);
+  };
+
+  const handleConfirmVoid = async () => {
+    if (!selectedForVoid) return;
+
+    setVoidLoading(true);
+    setVoidErrors([]);
 
     try {
-      const result = await voidSaleNoteAction(note.id);
+      const result = await voidSaleNoteAction(selectedForVoid.id);
       
       if (result.success) {
-        setVoidSuccess(result.message || 'Nota de venta anulada');
+        setVoidSuccess(result.message || `Nota de venta ${selectedForVoid.documentNumber} anulada`);
         // Refetch the sale notes table
         queryClient.invalidateQueries({ queryKey: ['sale-notes'] });
+        // Cerrar diálogo después de éxito
+        handleCloseVoidDialog();
         // Clear success message after 3 seconds
         setTimeout(() => setVoidSuccess(null), 3000);
       } else {
-        setVoidError(result.error || 'Error al anular');
+        setVoidErrors([result.error || 'Error al anular la nota']);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconocido';
-      setVoidError(message);
+      setVoidErrors([message]);
     } finally {
-      setVoidLoading(null);
+      setVoidLoading(false);
     }
   };
 
@@ -177,10 +193,10 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
         />
         <IconButton
           icon="delete"
-          variant="outlined"
+          variant="basicSecondary"
           size="sm"
-          disabled={isVoided || voidLoading === row.id}
-          onClick={() => handleVoidSaleNote(row)}
+          disabled={isVoided}
+          onClick={() => handleOpenVoidDialog(row)}
           ariaLabel="Anular nota"
           title={isVoided ? 'Ya anulada' : 'Anular nota de venta'}
         />
@@ -205,9 +221,8 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       const statusConfig = getStatusBadge(value);
       return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
     }},
-    { field: 'customerName', headerName: 'Cliente', flex: 1 },
-    { field: 'sellerName', headerName: 'Vendedor', flex: 1, renderCell: ({ value }) => value || '-' },
-    { field: 'itemsCount', headerName: 'Ítems', width: 80, renderCell: ({ row, value }) => row?.itemsCount ?? value ?? 0 },
+    { field: 'customerName', headerName: 'Cliente', width: 300 },
+    { field: 'sellerName', headerName: 'Vendedor', width: 300, renderCell: ({ value }) => value || '-' },
     { field: 'netAmount', headerName: 'Neto', width: 130, renderCell: ({ row, value }) => {
       const v = row?.netAmount ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
@@ -220,14 +235,13 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
       const v = row?.amount ?? row?.total ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
-    { field: 'actions', headerName: 'Acciones', width: 180, actionComponent: (PrintAction as any) },
+    { field: 'actions', headerName: 'Acciones', width: 220, sticky: true, actionComponent: (PrintAction as any) },
   ];
 
   return (
     <>
       <div>
         {voidSuccess && <Alert variant="success">{voidSuccess}</Alert>}
-        {voidError && <Alert variant="error">{voidError}</Alert>}
         
         <DataGrid
           columns={columns}
@@ -259,6 +273,26 @@ export function SaleNotesTable({ notes, showBorder = false, onConvertSuccess }: 
           onClose={handleCloseConvertDialog}
           onSuccess={handleConvertSuccess}
         />
+      )}
+
+      {/* Diálogo de confirmación para anular nota de venta */}
+      {voidDialogOpen && selectedForVoid && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <DeleteBaseForm
+              title="Anular Nota de Venta"
+              subtitle={`Folio: ${selectedForVoid.documentNumber}`}
+              message={`¿Estás seguro que deseas anular la nota de venta ${selectedForVoid.documentNumber}? Esta acción no se puede deshacer.`}
+              onSubmit={handleConfirmVoid}
+              onCancel={handleCloseVoidDialog}
+              isSubmitting={voidLoading}
+              submitLabel="Anular"
+              cancelButton={true}
+              cancelButtonText="Cancelar"
+              errors={voidErrors}
+            />
+          </div>
+        </div>
       )}
     </>
   );

@@ -82,7 +82,7 @@ const Pagination: React.FC<PaginationProps> = ({ total, totalGeneral, mobileMode
       {/* Centro: Leyenda de total/filtrados */}
       <div className="flex-1 text-center">
         <div className="text-xs text-muted-foreground">
-          {totalGeneral && totalGeneral !== total ? `Registros filtrados: ${total} de ${totalGeneral}` : `Total de registros: ${total}`}
+          {totalGeneral && totalGeneral !== total ? `Registros filtrados: ${total} de ${totalGeneral}` : `Registros totales: ${total}`}
         </div>
       </div>
 

@@ -34,6 +34,7 @@ export interface DataGridColumn {
   align?: 'left' | 'right' | 'center';
   headerAlign?: 'left' | 'right' | 'center';
   hide?: boolean;
+  sticky?: boolean; // Fijar columna al lado derecho (compatibilidad hacia atrás)
   // Componente para acciones que operan sobre la fila completa
   actionComponent?: React.ComponentType<{ row: any; column: DataGridColumn }>;
 }
@@ -42,9 +43,9 @@ export interface DataGridProps {
   columns: DataGridColumn[];
   title?: string;
   rows?: any[];
-  loading?: boolean;
-  enableSearch?: boolean;
-  enablePagination?: boolean;
+  loading?: boolean; // Deprecated: mantener para compatibilidad hacia atrás
+  enableSearch?: boolean; // Deprecated: usar showSearch en su lugar
+  enablePagination?: boolean; // Deprecated: siempre habilitado
   sort?: 'asc' | 'desc';
   sortField?: string;
   search?: string;
@@ -55,6 +56,7 @@ export interface DataGridProps {
   createForm?: React.ReactNode;
   createFormTitle?: string;
   onAddClick?: () => void; // Callback para el botón + (abre diálogo externo)
+  addDisabled?: boolean; // Deshabilita el botón + sin ocultarlo
   ["data-test-id"]?: string;
   excelUrl?: string; // Absolute URL for Excel export endpoint
   excelFields?: string;
@@ -72,15 +74,18 @@ export interface DataGridProps {
   defaultExpandedRowIds?: (string | number)[]; // IDs de filas expandidas por defecto
   // Header slots
   headerActions?: React.ReactNode; // Componentes adicionales en el header (ej: filtros externos)
+  // Sticky actions column
+  pinActionsColumn?: boolean;
+  actionsColumnField?: string;
 }
 
 const DataGrid: React.FC<DataGridProps> = ({
   columns,
   title,
   rows,
-  loading = false,
-  enableSearch,
-  enablePagination,
+  loading: _deprecated_loading = false, // deprecated
+  enableSearch, // deprecated: map to showSearch
+  enablePagination, // deprecated: always enabled
   sort,
   sortField,
   search,
@@ -91,6 +96,7 @@ const DataGrid: React.FC<DataGridProps> = ({
   createForm,
   createFormTitle,
   onAddClick,
+  addDisabled,
   ["data-test-id"]: dataTestId,
   excelUrl,
   excelFields,
@@ -100,16 +106,21 @@ const DataGrid: React.FC<DataGridProps> = ({
   showSortButton = true,
   showFilterButton = true,
   showExportButton = true,
-  showSearch = true,
+  showSearch,
   onSearchChange,
   expandable = false,
   expandableRowContent,
   defaultExpandedRowIds = [],
   headerActions,
+  pinActionsColumn = false,
+  actionsColumnField = 'actions',
 }) => {
+  // Map deprecated props to new ones
+  const effectiveShowSearch = showSearch !== undefined ? showSearch : (enableSearch !== undefined ? enableSearch : true);
   const searchParams = useSearchParams();
   const router = useRouter();
   const [data, setData] = useState<any[]>(rows || []);
+  const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(totalRows || (rows ? rows.length : 0));
   const [expandedRowIds, setExpandedRowIds] = useState<Set<string | number>>(new Set(defaultExpandedRowIds));
   // Inicializar filterMode basado en si hay filtros activos en la URL
@@ -159,6 +170,8 @@ const DataGrid: React.FC<DataGridProps> = ({
   }, [searchParams, limit, router]);
 
   const containerClasses = `${DataGridStyles.container} ${DataGridStyles.responsive.minWidth} ${DataGridStyles.responsive.mobileScroll} ${showBorder ? 'border border-border' : ''}`.trim();
+  const visibleColumns = columns.filter((c) => !c.hide);
+  const computedStyles = calculateColumnStyles(columns, screenWidth);
 
   return (
     <div className={containerClasses} style={{ height: typeof height === 'number' ? `${height}px` : height }} data-test-id={dataTestId || "data-grid-root"}>
@@ -171,20 +184,21 @@ const DataGrid: React.FC<DataGridProps> = ({
         createForm={createForm}
         createFormTitle={createFormTitle}
         onAddClick={onAddClick}
+        addDisabled={addDisabled}
         screenWidth={screenWidth}
         onExportExcel={onExportExcel}
         headerActions={headerActions}
         showSortButton={showSortButton}
         showFilterButton={showFilterButton}
         showExportButton={showExportButton}
-        showSearch={enableSearch ?? showSearch}
+        showSearch={effectiveShowSearch}
         onSearchChange={onSearchChange}
       />
       {/* Scrollable container for columns header and body */}
       <div className={`${DataGridStyles.scrollContainer} relative`}>
         {/* Column Headers Row */}
         <div 
-          className={`${DataGridStyles.headerRow} sticky top-0 z-10 bg-background`}
+          className={`${DataGridStyles.headerRow} sticky top-0 z-30 bg-background`}
           style={{
             minWidth: 'max-content'
           }}
@@ -193,9 +207,10 @@ const DataGrid: React.FC<DataGridProps> = ({
           {expandable && (
             <div className="w-10 min-w-[40px] border-b border-gray-200" />
           )}
-          {columns.filter((c) => !c.hide).map((column, i) => {
-            const columnStyles = calculateColumnStyles(columns, screenWidth);
-            const style = columnStyles[i];
+          {visibleColumns.map((column, i) => {
+            const style = computedStyles[i];
+            const isPinnedActionsColumn =
+              pinActionsColumn && column.field === actionsColumnField;
 
             return (
               <ColHeader
@@ -203,6 +218,7 @@ const DataGrid: React.FC<DataGridProps> = ({
                 column={column}
                 computedStyle={style}
                 filterMode={filterMode}
+                isPinned={isPinnedActionsColumn}
               />
             );
           })}
@@ -217,6 +233,8 @@ const DataGrid: React.FC<DataGridProps> = ({
           expandedRowIds={expandedRowIds}
           onToggleExpand={toggleRowExpanded}
           expandableRowContent={expandableRowContent}
+          pinActionsColumn={pinActionsColumn}
+          actionsColumnField={actionsColumnField}
         />
       </div>
       {/* Footer - siempre pegado abajo */}

@@ -14,6 +14,8 @@ interface BodyProps {
   expandedRowIds?: Set<string | number>;
   onToggleExpand?: (rowId: string | number) => void;
   expandableRowContent?: (row: any) => React.ReactNode;
+  pinActionsColumn?: boolean;
+  actionsColumnField?: string;
 }
 
 const Body: React.FC<BodyProps> = ({ 
@@ -24,7 +26,9 @@ const Body: React.FC<BodyProps> = ({
   expandable = false,
   expandedRowIds = new Set(),
   onToggleExpand,
-  expandableRowContent 
+  expandableRowContent,
+  pinActionsColumn = false,
+  actionsColumnField = 'actions',
 }) => {
   const [hoveredRowId, setHoveredRowId] = useState<string | number | null>(null);
   const visibleColumns = columns.filter((c) => !c.hide);
@@ -41,7 +45,11 @@ const Body: React.FC<BodyProps> = ({
         
         return (
           <React.Fragment key={rowId}>
-            <div className="flex w-full items-stretch data-grid-row" data-test-id="data-grid-row">
+            <div
+              className="flex min-w-full items-stretch data-grid-row"
+              style={{ minWidth: 'max-content' }}
+              data-test-id="data-grid-row"
+            >
               {/* Expand/Collapse button */}
               {expandable && (
                 <div
@@ -66,6 +74,26 @@ const Body: React.FC<BodyProps> = ({
                 // compute raw value from row field
                 const rawValue = row[column.field];
                 const style = computedStyles[colIndex];
+                const isPinnedActionsColumn =
+                  pinActionsColumn && column.field === actionsColumnField;
+                const rowBackgroundColor =
+                  hoveredRowId === rowId
+                    ? 'var(--color-hover, #f5f5f5)'
+                    : 'var(--color-background, #ffffff)';
+
+                const cellStyle = {
+                  ...style,
+                  backgroundColor: rowBackgroundColor,
+                  ...(isPinnedActionsColumn
+                    ? {
+                        position: 'sticky' as const,
+                        right: 0,
+                        zIndex: 8,
+                        borderLeft: '1px solid #e5e7eb',
+                        flex: '0 0 auto',
+                      }
+                    : {}),
+                };
 
                 // if a valueGetter is provided, use it to derive the value
                 const value = column.valueGetter
@@ -79,10 +107,7 @@ const Body: React.FC<BodyProps> = ({
                     <div
                       key={`${column.field}-${rowId}`}
                       className="px-3 py-1 border-b border-gray-200 text-xs flex items-center justify-start"
-                      style={{
-                        ...style,
-                        backgroundColor: hoveredRowId === rowId ? 'var(--color-hover, #f5f5f5)' : 'transparent',
-                      }}
+                      style={cellStyle}
                       onMouseEnter={() => setHoveredRowId(rowId)}
                       onMouseLeave={() => setHoveredRowId(null)}
                     >
@@ -97,10 +122,7 @@ const Body: React.FC<BodyProps> = ({
                     <div
                       key={`${column.field}-${rowId}`}
                       className="px-3 py-1 border-b border-gray-200 text-xs flex items-center justify-start"
-                      style={{
-                        ...style,
-                        backgroundColor: hoveredRowId === rowId ? 'var(--color-hover, #f5f5f5)' : 'transparent',
-                      }}
+                      style={cellStyle}
                       onMouseEnter={() => setHoveredRowId(rowId)}
                       onMouseLeave={() => setHoveredRowId(null)}
                     >
@@ -113,10 +135,7 @@ const Body: React.FC<BodyProps> = ({
                   <div
                     key={`${column.field}-${rowId}`}
                     className="px-3 py-1 border-b border-gray-200 text-xs flex items-center justify-start"
-                    style={{
-                      ...style,
-                      backgroundColor: hoveredRowId === rowId ? 'var(--color-hover, #f5f5f5)' : 'transparent',
-                    }}
+                    style={cellStyle}
                     onMouseEnter={() => setHoveredRowId(rowId)}
                     onMouseLeave={() => setHoveredRowId(null)}
                   >
@@ -128,7 +147,8 @@ const Body: React.FC<BodyProps> = ({
             {/* Expanded content panel */}
             {expandable && isExpanded && expandableRowContent && (
               <div 
-                className="w-full bg-gray-50 border-b border-gray-200 overflow-hidden"
+                className="min-w-full bg-gray-50 border-b border-gray-200 overflow-hidden"
+                style={{ minWidth: 'max-content' }}
                 data-test-id="data-grid-expanded-row"
               >
                 <div className="p-4">

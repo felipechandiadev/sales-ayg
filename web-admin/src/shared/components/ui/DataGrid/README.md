@@ -97,8 +97,8 @@ export default async function Page({ searchParams }: PageProps) {
 // ui/UsersDataGrid.tsx
 'use client'
 
-import DataGrid from '@/baseComponents/DataGrid'
-import type { DataGridColumn } from '@/baseComponents/DataGrid'
+import DataGrid from '@/shared/components/ui/DataGrid'
+import type { DataGridColumn } from '@/shared/components/ui/DataGrid'
 
 interface User {
   id: string
