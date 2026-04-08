@@ -334,14 +334,15 @@ export function ConvertSaleOrderToSaleDialog({
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 justify-end pt-4 border-t">
-          <Button variant="secondary" onClick={handleClose} disabled={isPending}>
+        <div className="flex items-center justify-between pt-2">
+          <Button variant="outlined" onClick={handleClose} disabled={isPending}>
             Cancelar
           </Button>
           <Button
+            variant="primary"
             disabled={!isValidForm || isPending || !invoiceNumber.trim() || !canConvert}
+            loading={isPending}
             onClick={handleSubmit}
-            className={isPending ? 'opacity-75 cursor-wait' : ''}
           >
             {isPending ? 'Generando...' : 'Generar Venta'}
           </Button>
