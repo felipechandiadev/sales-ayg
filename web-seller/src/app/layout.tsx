@@ -6,14 +6,14 @@ import { Providers } from '@/providers';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'AyG - Notas de Venta',
+  title: 'Seller App AyG',
   description: 'Aplicación PWA para gestionar notas de venta, clientes y multimedia',
   manifest: '/manifest.json',
   themeColor: '#1976D2',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'AyG Ventas',
+    title: 'Seller App AyG',
   },
   formatDetection: {
     telephone: false,
@@ -45,8 +45,8 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="AyG Ventas" />
-        <meta name="application-name" content="AyG Ventas" />
+        <meta name="apple-mobile-web-app-title" content="Seller App AyG" />
+        <meta name="application-name" content="Seller App AyG" />
         <meta name="msapplication-TileColor" content="#1976D2" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
         <meta name="theme-color" content="#1976D2" />

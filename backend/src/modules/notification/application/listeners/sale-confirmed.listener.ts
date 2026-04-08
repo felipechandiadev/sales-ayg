@@ -37,13 +37,13 @@ export class SaleConfirmedListener {
         documentNumber: payload.documentNumber,
       });
 
-      const message = `Tu nota de venta ${payload.originalDocumentNumber} ha sido convertida a venta confirmada ${payload.documentNumber} por $${payload.amount.toLocaleString('es-CL')} con cliente ${payload.customerName}`;
+      const message = `Nota de venta ${payload.originalDocumentNumber} procesada a venta ${payload.documentNumber}. Monto: $${payload.amount.toLocaleString('es-CL')}. Cliente: ${payload.customerName}`;
       
       // Crear notificación en la base de datos
       const notification = await this.notificationService.create({
         userId: payload.userId,
         type: NotificationType.TRANSACTION_CONFIRMED,
-        title: '✅ Venta Confirmada',
+        title: 'Venta Confirmada',
         message,
         priority: 'HIGH',
         channels: {

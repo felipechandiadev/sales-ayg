@@ -86,21 +86,15 @@ export function Header({
 
             {/* Notifications */}
             {showNotifications && (
-              <div className="flex items-center gap-0.5 relative">
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => router.push("/(main)/notificaciones")}
-                  className="p-2 rounded-xl transition-all hover:bg-slate-100 relative"
-                  title={isConnected ? "Conectado" : "Conectando..."}
+                  onClick={() => router.push("/notificaciones")}
+                  className="p-2 rounded-xl transition-all hover:bg-slate-100"
+                  title="Ver notificaciones"
                 >
                   <Bell
                     className={`w-5 h-5 ${
                       unreadCount > 0 ? "text-blue-600" : "text-slate-600"
-                    } ${!isConnected ? "opacity-60" : ""}`}
-                  />
-                  {/* Indicador de conexión WebSocket */}
-                  <div
-                    className={`absolute bottom-1 right-1 w-2 h-2 rounded-full ${
-                      isConnected ? "bg-green-500" : "bg-yellow-400 animate-pulse"
                     }`}
                   />
                 </button>

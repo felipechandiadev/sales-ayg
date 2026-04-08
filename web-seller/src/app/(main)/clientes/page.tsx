@@ -1,17 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useClientes } from '@/features/clientes/hooks/useClientes';
 import { ClientesList } from '@/features/clientes/components/ClientesList';
-import { Plus, Users, TrendingUp } from 'lucide-react';
+import { Plus, Users, TrendingUp, Search, X } from 'lucide-react';
 
 export default function ClientesPage() {
   const { data: clientes, isLoading, isError, error } = useClientes();
+  const [searchTerm, setSearchTerm] = useState('');
 
   const actualClientes = clientes ?? [];
 
-  const deudaTotal = actualClientes.reduce((sum, c) => sum + c.deuda, 0);
+  // Filtrar clientes por búsqueda
+  const filteredClientes = useMemo(() => {
+    if (!searchTerm.trim()) return actualClientes;
+    
+    const term = searchTerm.toLowerCase();
+    return actualClientes.filter(
+      c =>
+        c.nombre.toLowerCase().includes(term) ||
+        c.contacto.telefono?.toLowerCase().includes(term) ||
+        c.contacto.email?.toLowerCase().includes(term)
+    );
+  }, [searchTerm, actualClientes]);
+
+  const deudaTotal = filteredClientes.reduce((sum, c) => sum + c.deuda, 0);
 
   if (isLoading) {
     return (
@@ -31,7 +45,7 @@ export default function ClientesPage() {
 
   return (
     <>
-      <main className="p-6 space-y-8 pb-32">
+      <main className="p-6 space-y-6 pb-32">
         {/* Header Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
@@ -47,6 +61,34 @@ export default function ClientesPage() {
               <span>Nuevo</span>
             </Link>
           </div>
+        </section>
+
+        {/* Search Filter */}
+        <section className="relative">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-600" />
+            <input
+              type="text"
+              placeholder="Buscar por nombre, teléfono o email..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-14 pr-12 py-3 rounded-xl bg-white border border-blue-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 p-1 hover:bg-slate-200/50 rounded-lg transition-all"
+                title="Limpiar búsqueda"
+              >
+                <X className="w-5 h-5 text-slate-400" />
+              </button>
+            )}
+          </div>
+          {searchTerm && (
+            <p className="mt-2 text-xs text-slate-600">
+              Se encontraron <span className="font-bold text-blue-600">{filteredClientes.length}</span> clientes
+            </p>
+          )}
         </section>
 
         {/* Total Deuda */}
@@ -66,9 +108,15 @@ export default function ClientesPage() {
         <section>
           <h3 className="text-sm font-bold text-slate-600 uppercase tracking-widest mb-4 flex items-center gap-2">
             <div className="w-1 h-4 bg-gradient-primary rounded-full"></div>
-            Lista de Clientes
+            {searchTerm ? `Resultados de búsqueda (${filteredClientes.length})` : 'Lista de Clientes'}
           </h3>
-          <ClientesList clientes={clientes} />
+          {filteredClientes.length === 0 && searchTerm ? (
+            <div className="text-center py-8">
+              <p className="text-slate-600">No se encontraron clientes con ese criterio</p>
+            </div>
+          ) : (
+            <ClientesList clientes={filteredClientes} />
+          )}
         </section>
       </main>
     </>

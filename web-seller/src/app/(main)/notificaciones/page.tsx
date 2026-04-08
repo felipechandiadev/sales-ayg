@@ -3,8 +3,14 @@
 import { useEffect } from 'react';
 import { useNotifications } from '@/features/notifications/context/useNotifications';
 
+// Función para limpiar emojis del título
+function cleanTitle(title: string): string {
+  // Remueve emojis y caracteres especiales del inicio
+  return title.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/gu, '').trim();
+}
+
 export default function NotificacionesPage() {
-  const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, isLoading, markAsRead } = useNotifications();
 
   useEffect(() => {
     document.title = `${unreadCount > 0 ? `(${unreadCount}) ` : ''}Notificaciones - Seller App`;
@@ -24,20 +30,6 @@ export default function NotificacionesPage() {
 
   return (
     <main className="p-6 space-y-4 pb-32">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-900">
-          Notificaciones ({unreadCount})
-        </h1>
-        {unreadCount > 0 && (
-          <button
-            onClick={markAllAsRead}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
-          >
-            Marcar todas como leídas
-          </button>
-        )}
-      </div>
-
       {unreadNotifications.length === 0 ? (
         <div className="text-center py-8">
           <p className="text-xs text-slate-500">No hay notificaciones nuevas</p>
@@ -65,16 +57,12 @@ export default function NotificacionesPage() {
               >
                 <div className="flex justify-between items-start gap-3">
                   <div className="flex-1">
-                    <p className="font-semibold text-xs text-slate-900">{notif.title}</p>
+                    <p className="font-semibold text-xs text-slate-900">
+                      {cleanTitle(notif.title)}
+                    </p>
                     <p className="text-xs text-slate-700 mt-1">{notif.message}</p>
                     <p className="text-xs text-slate-500 mt-1">{timeText}</p>
                   </div>
-                  <button
-                    onClick={() => markAsRead(notif.id)}
-                    className="text-xs text-blue-600 hover:text-blue-700 font-medium flex-shrink-0"
-                  >
-                    ✓
-                  </button>
                 </div>
               </div>
             );

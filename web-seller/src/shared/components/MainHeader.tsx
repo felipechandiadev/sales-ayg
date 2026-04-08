@@ -40,6 +40,10 @@ function getHeaderConfig(pathname: string): HeaderConfig {
     return { variant: 'section', title: 'Rendición', showBack: false };
   }
 
+
+  if (pathname.startsWith('/notificaciones')) {
+    return { variant: 'section', title: 'Notificaciones', showBack: false };
+  }
   if (pathname.startsWith('/perfil')) {
     return { variant: 'section', title: 'Mi Perfil', showBack: false };
   }

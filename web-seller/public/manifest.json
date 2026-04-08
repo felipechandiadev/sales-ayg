@@ -1,6 +1,6 @@
 {
-  "name": "AyG - Notas de Venta",
-  "short_name": "AyG Ventas",
+  "name": "Seller App AyG",
+  "short_name": "Seller App",
   "description": "Aplicación PWA para gestionar notas de venta, clientes y multimedia",
   "start_url": "/home",
   "scope": "/",
@@ -39,6 +39,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "platform": "macos"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "platform": "windows"
     }
   ],
   "screenshots": [
@@ -79,36 +91,6 @@
           "src": "/icons/icon-96x96.png",
           "sizes": "96x96",
           "type": "image/png"
-        }
-      ]
-    }
-  ]
-}
-  ],
-  "shortcuts": [
-    {
-      "name": "Nueva Venta",
-      "short_name": "Venta",
-      "description": "Inicia una nueva venta rápidamente",
-      "url": "/nueva-venta",
-      "icons": [
-        {
-          "src": "/icon.svg",
-          "sizes": "192x192",
-          "type": "image/svg+xml"
-        }
-      ]
-    },
-    {
-      "name": "Mis Clientes",
-      "short_name": "Clientes",
-      "description": "Gestiona tus clientes",
-      "url": "/clientes",
-      "icons": [
-        {
-          "src": "/icon.svg",
-          "sizes": "192x192",
-          "type": "image/svg+xml"
         }
       ]
     }

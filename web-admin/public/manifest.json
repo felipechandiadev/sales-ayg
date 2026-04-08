@@ -1,133 +1,72 @@
 {
-  "name": "Sales AYG - Panel de Administración",
-  "short_name": "Sales AYG",
-  "description": "Sistema de gestión administrativa para Arrocera Aparicio y García Ltda. Control de ventas, inventario, clientes y finanzas.",
-  "start_url": "/",
+  "name": "Ventas AyG - panel de administración",
+  "short_name": "Ventas AyG",
+  "description": "PWA para administración de ventas, clientes y multimedia",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
+  "theme_color": "#1976D2",
   "background_color": "#ffffff",
-  "theme_color": "#1976d2",
   "lang": "es-CL",
   "dir": "ltr",
-  "categories": [
-    "business",
-    "productivity",
-    "finance"
-  ],
+  "categories": ["business", "productivity", "finance"],
   "icons": [
     {
-      "src": "/favicon-16x16.png",
-      "sizes": "16x16",
-      "type": "image/png"
+      "src": "/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/favicon-32x32.png",
-      "sizes": "32x32",
-      "type": "image/png"
-    },
-    {
-      "src": "/favicon-192x192.png",
+      "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-192x192.png",
+      "src": "/icons/icon-192x192-maskable.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/favicon-512x512.png",
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-512x512.png",
+      "src": "/icons/icon-512x512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Nueva Venta",
-      "short_name": "Venta",
-      "description": "Registrar nueva venta",
-      "url": "/sales/create",
-      "icons": [
-        {
-          "src": "/icons/shortcut-sale.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     },
     {
-      "name": "Productos",
-      "short_name": "Productos",
-      "description": "Ver catálogo de productos",
-      "url": "/products",
-      "icons": [
-        {
-          "src": "/icons/shortcut-products.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "platform": "macos"
     },
     {
-      "name": "Clientes",
-      "short_name": "Clientes",
-      "description": "Gestionar clientes",
-      "url": "/customers",
-      "icons": [
-        {
-          "src": "/icons/shortcut-customers.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Reportes",
-      "short_name": "Reportes",
-      "description": "Ver reportes financieros",
-      "url": "/reports",
-      "icons": [
-        {
-          "src": "/icons/shortcut-reports.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "platform": "windows"
     }
   ],
   "screenshots": [
     {
-      "src": "/screenshots/dashboard.png",
-      "sizes": "1280x720",
+      "src": "/icons/screenshot-540x720.png",
+      "sizes": "540x720",
       "type": "image/png",
-      "form_factor": "wide",
-      "label": "Panel de control principal"
+      "form_factor": "narrow"
     },
     {
-      "src": "/screenshots/products.png",
+      "src": "/icons/screenshot-1280x720.png",
       "sizes": "1280x720",
       "type": "image/png",
-      "form_factor": "wide",
-      "label": "Gestión de productos"
-    },
-    {
-      "src": "/screenshots/mobile-dashboard.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Dashboard móvil"
+      "form_factor": "wide"
     }
-  ],
-  "prefer_related_applications": false,
-  "iarc_rating_id": ""
+  ]
 }

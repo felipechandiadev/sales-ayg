@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 
 /**
- * Script para generar iconos PWA desde logo.svg
- * Genera PNG en múltiples tamaños para Android, iOS, y navegadores
+ * Script para generar iconos PWA desde icon_app.png
+ * Genera PNG en múltiples tamaños para Android, iOS, Mac, Windows, y navegadores
  * 
  * Requisitos:
  * - npm install sharp
- * - npm install @resvg/resvg-js (para SVG a PNG)
  */
 
 const fs = require('fs');
 const path = require('path');
 const Sharp = require('sharp');
 
-const LOGO_PATH = path.join(__dirname, '../public/logo.svg');
+const LOGO_PATH = path.join(__dirname, '../public/icon_app.png');
 const ICONS_DIR = path.join(__dirname, '../public/icons');
 
 // Crear directorio de iconos si no existe
@@ -51,10 +50,10 @@ async function createMaskableIcon(buffer, size) {
 // Generar cada icono
 async function generateIcons() {
   try {
-    console.log('📱 Generando iconos PWA desde logo.svg...\n');
+    console.log('📱 Generando iconos PWA desde icon_app.png...\n');
     
     if (!fs.existsSync(LOGO_PATH)) {
-      throw new Error(`Logo no encontrado: ${LOGO_PATH}`);
+      throw new Error(`icon_app.png no encontrado: ${LOGO_PATH}`);
     }
 
     for (const icon of sizes) {
