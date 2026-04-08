@@ -64,10 +64,39 @@ export function Step3Review({
       return;
     }
 
+    // Validate client ID
+    if (!venta.clienteId) {
+      console.error('No se seleccionó cliente');
+      return;
+    }
+
     if (productosConNombre.length === 0) {
       console.error('No hay productos en la nota de venta');
       return;
     }
+
+    // Validate all products have complete data
+    for (const item of productosConNombre) {
+      if (!item.productName) {
+        console.error('Producto sin nombre encontrado:', item);
+        return;
+      }
+      if (item.cantidad <= 0) {
+        console.error('Producto con cantidad inválida:', item.productName, item.cantidad);
+        return;
+      }
+      if (item.precioUnitario <= 0) {
+        console.error('Producto con precio inválido:', item.productName, item.precioUnitario);
+        return;
+      }
+    }
+
+    // Log what we're about to send
+    console.log('[Step3Review] handleConfirm - sending:', {
+      clienteId: venta.clienteId,
+      productosCount: productosConNombre.length,
+      mediaCount: venta.mediaFiles?.length || 0,
+    });
 
     // Mark as submitting in ref IMMEDIATELY (synchronous, no re-render delay)
     isSubmittingRef.current = true;

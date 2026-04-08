@@ -42,10 +42,19 @@ export async function createNotaVentaAction(
 
   const { customerId, productos, notas, mediaFiles } = payload;
 
+  // Log raw input for debugging
+  console.log('[createNotaVentaAction] Raw input:', {
+    customerId: customerId || 'UNDEFINED/NULL',
+    productosCount: productos?.length || 0,
+    productos: productos?.slice(0, 2) || [], // Show first 2
+  });
+
   // Validar customerId is a valid UUID
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!customerId || !uuidRegex.test(customerId)) {
-    throw new Error('Cliente inválido o no seleccionado');
+    const error = `Cliente inválido o no seleccionado (recibido: ${customerId || 'null'})`;
+    console.error('[createNotaVentaAction] ' + error);
+    throw new Error(error);
   }
 
   // Validar que haya al menos un producto
@@ -136,6 +145,11 @@ export async function createNotaVentaAction(
       },
     };
 
+    console.log('[createNotaVentaAction] About to send to backend:', {
+      ...saleOrderData,
+      mediaFiles: mediaFiles ? `${mediaFiles.length} files` : 'none',
+    });
+
     let response: Response;
 
     // If there are media files, use FormData
@@ -172,10 +186,16 @@ export async function createNotaVentaAction(
       const errorData = await response.json().catch(() => ({}));
       console.error('[createNotaVentaAction] Backend error:', {
         status: response.status,
+        statusText: response.statusText,
         error: errorData,
+        sentData: {
+          customerId,
+          amount: roundedTotalAmount,
+          itemsCount: productos.length,
+        },
       });
       throw new Error(
-        errorData?.message || `Error al crear nota de venta (${response.status})`
+        errorData?.message || `Error al crear nota de venta (${response.status}): ${JSON.stringify(errorData)}`
       );
     }
 
