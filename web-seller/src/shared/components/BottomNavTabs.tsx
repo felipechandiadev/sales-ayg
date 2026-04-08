@@ -130,10 +130,8 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
                 {/* Active dot - REMOVED */}
               </Link>
               {showLogo && (
-                <div className="flex flex-col items-center justify-center">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30 p-2">
-                    <img src="/logo.svg" alt="AyG Logo" className="w-6 h-6" />
-                  </div>
+                <div className="flex items-center justify-center h-full">
+                  <img src="/logo.svg" alt="AyG Logo" className="w-12 h-12" />
                 </div>
               )}
               </React.Fragment>
