@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
 import { getSalesNotes, type GetSalesNotesResponse } from '@/features/sales/actions/get-sales-notes.action';
 import { SaleNotesTableClient } from './ui/SaleNotesTableClient';
 
@@ -59,8 +60,13 @@ export default function SaleOrdersPage(props: PageProps) {
   return (
     <Suspense
       fallback={
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-          <p className="text-blue-800">⏳ Cargando notas de venta...</p>
+        <div className="flex items-center justify-center min-h-screen w-full">
+          <DotProgress 
+            size={20} 
+            gap={12} 
+            totalSteps={5}
+            interval={350}
+          />
         </div>
       }
     >
