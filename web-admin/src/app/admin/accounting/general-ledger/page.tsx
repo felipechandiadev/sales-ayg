@@ -26,12 +26,7 @@ export default async function GeneralLedgerPage() {
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Libro Mayor</h1>
-          <p className="text-muted mt-1">Movimientos contables detallados del sistema</p>
-        </div>
-
+      <div>
         <Card className="border-error bg-error/5 p-6">
           <h3 className="font-semibold text-error mb-2">Error al cargar movimientos</h3>
           <p className="text-error/80 text-sm">{error}</p>
@@ -42,11 +37,6 @@ export default async function GeneralLedgerPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Libro Mayor</h1>
-        <p className="text-muted mt-1">Movimientos contables detallados del sistema</p>
-      </div>
 
       {/* Empty State */}
       {entries.length === 0 && (
