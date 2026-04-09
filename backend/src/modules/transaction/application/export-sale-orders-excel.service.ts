@@ -215,7 +215,7 @@ export class ExportSaleOrdersExcelService {
     }
 
     // Generate Excel file buffer
-    const buffer = (await workbook.xlsx.writeBuffer()) as Buffer;
+    const buffer = (await workbook.xlsx.writeBuffer()) as unknown as Buffer;
     return buffer;
   }
 

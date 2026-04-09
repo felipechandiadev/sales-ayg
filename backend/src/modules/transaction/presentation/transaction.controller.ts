@@ -452,11 +452,11 @@ export class TransactionController {
      */
     @Get('sale-orders/export/excel')
     async exportSaleOrdersToExcel(
+        @Response() res: any,
         @Query('sortField') sortField?: string,
         @Query('sort') sort?: string,
         @Query('search') search?: string,
         @Query('filters') filtersParam?: string,
-        @Response() res: any,
     ) {
         try {
             const buffer = await this.exportSaleOrdersExcelService.export(
