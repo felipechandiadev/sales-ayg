@@ -69,6 +69,15 @@ export interface Sale {
   createdAt: string;
   metadata?: Record<string, any>;
   status: string;
+  attachedMedia?: Array<{
+    id: string;
+    fileName: string;
+    mimeType: string;
+    fileSize?: number;
+    fileUrl: string;
+    uploadedAt?: string;
+  }>;
+  mediaCount?: number;
 }
 
 export interface SalesResponse {

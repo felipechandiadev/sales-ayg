@@ -30,11 +30,13 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
 
   const commissionPercentage = typeof seller.commissionPercentage === 'number' ? seller.commissionPercentage : 0;
   const commissionType = seller.commissionType || 'SALES';
-  const history = (seller.commissionHistory || []).map(entry => ({
-    ...entry,
-    oldCommission: typeof entry.oldCommission === 'number' ? entry.oldCommission : 0,
-    newCommission: typeof entry.newCommission === 'number' ? entry.newCommission : 0,
-  }));
+  const history = (seller.commissionHistory || [])
+    .map(entry => ({
+      ...entry,
+      oldCommission: typeof entry.oldCommission === 'number' ? entry.oldCommission : 0,
+      newCommission: typeof entry.newCommission === 'number' ? entry.newCommission : 0,
+    }))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const handleUpdateCommission = async (sellerId: string, data: { commissionType?: string; commissionPercentage?: number }) => {
     setIsPending(true);
@@ -117,6 +119,10 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',
+                    })}{' '}
+                    {new Date(entry.date).toLocaleTimeString('es-CL', {
+                      hour: '2-digit',
+                      minute: '2-digit',
                     })}
                   </p>
                 </div>

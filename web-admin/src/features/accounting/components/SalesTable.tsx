@@ -1,19 +1,90 @@
 'use client';
 
+import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import Badge from '@/shared/components/ui/Badge/Badge';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { ViewSaleOrderMediaDialog } from '@/features/sales/components/ViewSaleOrderMediaDialog';
 import type { Sale } from '../types/accounting.types';
 
 interface Props {
   sales: Sale[];
 }
 
+// Mapeo de estados con traducción y colores
+const statusMap: Record<string, { label: string; variant: any }> = {
+  CONFIRMED: { label: 'Procesada', variant: 'success' },
+  PENDING: { label: 'Pendiente', variant: 'warning' },
+  PAID: { label: 'Pagada', variant: 'success' },
+  VOIDED: { label: 'Anulada', variant: 'error' },
+  ARCHIVED: { label: 'Archivada', variant: 'secondary' },
+  confirmed: { label: 'Procesada', variant: 'success' },
+  pending: { label: 'Pendiente', variant: 'warning' },
+  paid: { label: 'Pagada', variant: 'success' },
+  cancelled: { label: 'Cancelada', variant: 'error' },
+  completed: { label: 'Completada', variant: 'success' },
+};
+
+const getStatusBadge = (status: string) => {
+  const config = statusMap[status] || { label: status, variant: 'secondary' };
+  return config;
+};
+
 export function SalesTable({ sales }: Props) {
+  const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
+  const [selectedMediaSale, setSelectedMediaSale] = useState<Sale | null>(null);
+
+  const handleOpenMedia = (sale: Sale) => {
+    setSelectedMediaSale(sale);
+    setMediaDialogOpen(true);
+  };
+
+  const handleCloseMedia = () => {
+    setMediaDialogOpen(false);
+    setSelectedMediaSale(null);
+  };
+
+  const ActionsCell: React.FC<{ row: Sale }> = ({ row }) => {
+    const hasMedia = (row?.mediaCount ?? 0) > 0;
+
+    return (
+      <div className="flex gap-2 items-center">
+        <IconButton
+          icon="attachment"
+          variant="basicSecondary"
+          size="sm"
+          disabled={!hasMedia}
+          onClick={() => handleOpenMedia(row)}
+          ariaLabel={`Ver archivos adjuntos (${row?.mediaCount ?? 0})`}
+          title={hasMedia ? `${row?.mediaCount ?? 0} archivo(s) adjunto(s)` : 'Sin adjuntos'}
+        />
+      </div>
+    );
+  };
+
   const columns: DataGridColumn[] = [
+    {
+      field: 'createdAt',
+      headerName: 'Fecha',
+      width: 180,
+      sortable: true,
+      renderCell: ({ value }) => {
+        if (!value) return '-';
+        const date = new Date(value);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+      },
+    },
     {
       field: 'invoiceFolio',
       headerName: 'Folio Factura',
-      flex: 0.1,
-      minWidth: 100,
+      width: 120,
+      sortable: true,
       renderCell: ({ value }) => {
         return value || '-';
       },
@@ -21,34 +92,45 @@ export function SalesTable({ sales }: Props) {
     {
       field: 'documentNumber',
       headerName: 'Folio Venta',
-      flex: 0.12,
-      minWidth: 120,
+      width: 120,
+      sortable: true,
     },
     {
       field: 'customerName',
       headerName: 'Cliente',
-      flex: 0.2,
-      minWidth: 160,
+      flex: 1,
+      sortable: true,
     },
     {
       field: 'sellerName',
       headerName: 'Vendedor',
-      flex: 0.15,
-      minWidth: 130,
+      width: 130,
+      sortable: true,
+      renderCell: ({ value }) => value || '-',
     },
     {
       field: 'itemsCount',
       headerName: 'N° Items',
       type: 'number',
-      flex: 0.08,
-      minWidth: 80,
+      width: 100,
+      sortable: true,
+    },
+    {
+      field: 'status',
+      headerName: 'Estado',
+      width: 140,
+      sortable: true,
+      renderCell: ({ value }) => {
+        const statusConfig = getStatusBadge(value);
+        return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
+      },
     },
     {
       field: 'netAmount',
       headerName: 'Neto',
       type: 'number',
-      flex: 0.1,
-      minWidth: 100,
+      width: 130,
+      sortable: true,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
@@ -60,8 +142,8 @@ export function SalesTable({ sales }: Props) {
       field: 'taxAmount',
       headerName: 'IVA',
       type: 'number',
-      flex: 0.1,
-      minWidth: 90,
+      width: 130,
+      sortable: true,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
@@ -73,8 +155,8 @@ export function SalesTable({ sales }: Props) {
       field: 'amount',
       headerName: 'Total',
       type: 'number',
-      flex: 0.11,
-      minWidth: 100,
+      width: 130,
+      sortable: true,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
@@ -83,43 +165,35 @@ export function SalesTable({ sales }: Props) {
       },
     },
     {
-      field: 'createdAt',
-      headerName: 'Fecha',
-      type: 'date',
-      flex: 0.11,
-      minWidth: 100,
-      renderCell: ({ value }) => {
-        if (typeof value === 'string') {
-          return new Date(value).toLocaleDateString('es-CL');
-        }
-        return value;
-      },
-    },
-    {
-      field: 'status',
-      headerName: 'Estado',
-      flex: 0.06,
-      minWidth: 90,
-      renderCell: ({ value }) => {
-        const statusMap: Record<string, string> = {
-          confirmed: 'Confirmada',
-          pending: 'Pendiente',
-          cancelled: 'Cancelada',
-          completed: 'Completada',
-        };
-        return statusMap[value as string] || value;
-      },
+      field: 'actions',
+      headerName: '',
+      width: 80,
+      sticky: true,
+      actionComponent: (ActionsCell as any),
     },
   ];
 
   return (
-    <div className="h-[85vh]">
-      <DataGrid
-        columns={columns}
-        rows={sales}
-        enableSearch
-        enablePagination
-      />
-    </div>
+    <>
+      <div className="h-[80vh]">
+        <DataGrid
+          columns={columns}
+          rows={sales}
+          enableSearch
+          enablePagination
+          pinActionsColumn={true}
+          actionsColumnField="actions"
+        />
+      </div>
+
+      {selectedMediaSale && (
+        <ViewSaleOrderMediaDialog
+          isOpen={mediaDialogOpen}
+          onClose={handleCloseMedia}
+          media={selectedMediaSale.attachedMedia || []}
+          documentNumber={selectedMediaSale.documentNumber}
+        />
+      )}
+    </>
   );
 }
