@@ -118,7 +118,7 @@ export class ExportSaleOrdersExcelService {
     });
 
     // Define columns
-    const columns: ExcelJS.Column[] = [
+    const columns: any[] = [
       { header: 'Folio', key: 'documentNumber', width: 15 },
       { header: 'Fecha', key: 'createdAt', width: 20 },
       { header: 'Cliente', key: 'customerName', width: 30 },
@@ -139,7 +139,7 @@ export class ExportSaleOrdersExcelService {
       pattern: 'solid',
       fgColor: { argb: 'FF366092' },
     };
-    worksheet.getRow(1).alignment = { horizontal: 'center', vertical: 'center' };
+    worksheet.getRow(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
     // Add data rows
     filtered.forEach((record) => {
@@ -168,8 +168,8 @@ export class ExportSaleOrdersExcelService {
     // Format data rows
     worksheet.eachRow((row) => {
       if (row.number > 1) {
-        row.alignment = { horizontal: 'left', vertical: 'center' };
-        row.borders = {
+        row.alignment = { horizontal: 'left', vertical: 'middle' };
+        row.border = {
           top: { style: 'thin', color: { argb: 'FFCCCCCC' } },
           left: { style: 'thin', color: { argb: 'FFCCCCCC' } },
           bottom: { style: 'thin', color: { argb: 'FFCCCCCC' } },
@@ -178,7 +178,7 @@ export class ExportSaleOrdersExcelService {
         // Format currency columns
         ['netAmount', 'taxAmount', 'amount'].forEach((key) => {
           const col = columns.findIndex((c) => c.key === key) + 1;
-          row.getCell(col).alignment = { horizontal: 'right', vertical: 'center' };
+          row.getCell(col).alignment = { horizontal: 'right', vertical: 'middle' };
         });
       }
     });
@@ -207,16 +207,16 @@ export class ExportSaleOrdersExcelService {
         pattern: 'solid',
         fgColor: { argb: 'FF366092' },
       };
-      totalsRow.alignment = { horizontal: 'left', vertical: 'center' };
+      totalsRow.alignment = { horizontal: 'left', vertical: 'middle' };
       ['netAmount', 'taxAmount', 'amount'].forEach((key) => {
         const col = columns.findIndex((c) => c.key === key) + 1;
-        totalsRow.getCell(col).alignment = { horizontal: 'right', vertical: 'center' };
+        totalsRow.getCell(col).alignment = { horizontal: 'right', vertical: 'middle' };
       });
     }
 
     // Generate Excel file buffer
-    const buffer = await workbook.xlsx.writeBuffer();
-    return buffer as Buffer;
+    const buffer = (await workbook.xlsx.writeBuffer()) as Buffer;
+    return buffer;
   }
 
   /**
