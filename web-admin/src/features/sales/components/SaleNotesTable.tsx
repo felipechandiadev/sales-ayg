@@ -209,7 +209,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
   };
 
   const columns: DataGridColumn[] = [
-    { field: 'createdAt', headerName: 'Fecha', width: 180, renderCell: ({ value }) => {
+    { field: 'createdAt', headerName: 'Fecha', width: 180, sortable: true, renderCell: ({ value }) => {
       if (!value) return '-';
       const date = new Date(value);
       const day = String(date.getDate()).padStart(2, '0');
@@ -220,22 +220,22 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
       const seconds = String(date.getSeconds()).padStart(2, '0');
       return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
     }},
-    { field: 'documentNumber', headerName: 'Folio', width: 120 },
+    { field: 'documentNumber', headerName: 'Folio', width: 120, sortable: true },
     { field: 'status', headerName: 'Estado', width: 140, renderCell: ({ value }) => {
       const statusConfig = getStatusBadge(value);
       return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
     }},
-    { field: 'customerName', headerName: 'Cliente', width: 300 },
-    { field: 'sellerName', headerName: 'Vendedor', width: 210, renderCell: ({ value }) => value || '-' },
-    { field: 'netAmount', headerName: 'Neto', width: 130, renderCell: ({ row, value }) => {
+    { field: 'customerName', headerName: 'Cliente', width: 300, sortable: true },
+    { field: 'sellerName', headerName: 'Vendedor', width: 210, sortable: true, renderCell: ({ value }) => value || '-' },
+    { field: 'netAmount', headerName: 'Neto', width: 130, sortable: true, renderCell: ({ row, value }) => {
       const v = row?.netAmount ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
-    { field: 'taxAmount', headerName: 'IVA', width: 130, renderCell: ({ row, value }) => {
+    { field: 'taxAmount', headerName: 'IVA', width: 130, sortable: true, renderCell: ({ row, value }) => {
       const v = row?.taxAmount ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
-    { field: 'amount', headerName: 'Total', width: 130, renderCell: ({ row, value }) => {
+    { field: 'amount', headerName: 'Total', width: 130, sortable: true, renderCell: ({ row, value }) => {
       const v = row?.amount ?? row?.total ?? value ?? 0;
       try { return `$${Number(v).toLocaleString('es-CL')}`; } catch { return `$${v}`; }
     } },
