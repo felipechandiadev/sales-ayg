@@ -188,21 +188,21 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
       }}
       data-test-id={`data-grid-column-header-${field}`}
     >
-      <div className="relative flex items-center w-full h-full min-w-0">
+      <div className="relative flex items-center w-full h-full min-w-0 overflow-visible">
         {hasSortIcon && (
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center">
+          <div className="absolute right-1 top-1/2 -translate-y-1/2 z-20 flex h-6 w-6 items-center justify-center pointer-events-auto">
             <IconButton
               icon={iconName}
               variant="text"
-              size="xs"
+              size="sm"
               title={isThisColumnSorted ? 
                 (currentSort === 'asc' ? 'Cambiar a descendente' : 'Cambiar a ascendente') : 
                 'Ordenar por esta columna'
               }
               onClick={handleSortClick}
               className={iconColor}
-              style={{ fontSize: 16, width: 20, height: 20, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-              aria-hidden
+              style={{ fontSize: 18, width: 24, height: 24, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              aria-hidden={false}
             />
           </div>
         )}
