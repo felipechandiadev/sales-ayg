@@ -45,26 +45,31 @@ export function AccountsReceivableTable({ items, loading }: Props) {
     columns: columns.map(c => c.field),
   });
 
-  return (
-    <div className="w-full space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <Card>
-          <div className="p-4">
-            <p className="text-sm text-gray-500">Total Pendiente</p>
-            <p className="text-2xl font-bold">
-              ${totalPending.toLocaleString('es-CL', { maximumFractionDigits: 0 })}
-            </p>
-          </div>
-        </Card>
-        <Card>
-          <div className="p-4">
-            <p className="text-sm text-gray-500">Compromisos Pendientes</p>
-            <p className="text-2xl font-bold">{commitmentsCount}</p>
-            <p className="text-xs text-gray-400">({uniqueCustomers} cliente{uniqueCustomers !== 1 ? 's' : ''})</p>
-          </div>
-        </Card>
+  // Header actions with summary stats
+  const headerActions = (
+    <div className="flex gap-4">
+      <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg border border-blue-200">
+        <div>
+          <p className="text-xs text-gray-600">Total Pendiente</p>
+          <p className="text-lg font-bold text-blue-700">
+            ${totalPending.toLocaleString('es-CL', { maximumFractionDigits: 0 })}
+          </p>
+        </div>
       </div>
+      <div className="flex items-center gap-2 px-3 py-2 bg-purple-50 rounded-lg border border-purple-200">
+        <div>
+          <p className="text-xs text-gray-600">Compromisos Pendientes</p>
+          <div className="flex items-baseline gap-1">
+            <p className="text-lg font-bold text-purple-700">{commitmentsCount}</p>
+            <p className="text-xs text-gray-500">({uniqueCustomers} cliente{uniqueCustomers !== 1 ? 's' : ''})</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
+  return (
+    <div className="w-full">
       <Card>
         <div className="p-4">
           <DataGrid
@@ -73,6 +78,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
             loading={loading}
             enableSearch
             enablePagination
+            headerActions={headerActions}
           />
         </div>
       </Card>
