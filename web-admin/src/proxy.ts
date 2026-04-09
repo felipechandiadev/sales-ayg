@@ -2,8 +2,8 @@ import { withAuth } from "next-auth/middleware";
 import { NextRequest } from "next/server";
 
 export default withAuth(
-  function middleware(req: NextRequest) {
-    // Auth middleware only - no proxy logic here
+  function proxy(req: NextRequest) {
+    // Auth proxy only - no proxy logic here
     // API routes are handled by Server Actions + Backend calls
   },
   {

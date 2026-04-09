@@ -1,11 +1,17 @@
 /**
  * Server-side session getter with improved error handling
  * Use this in server components to safely get the current user session
+ * 
+ * This handles JWT decryption failures gracefully by:
+ * 1. Catching JWEDecryptionFailed errors (old cookies with wrong secret)
+ * 2. Removing invalid session cookies
+ * 3. Returning null to allow the user to log in fresh
  */
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from './auth-options';
 import { handleJWTError } from './handle-jwt-error';
+import { cookies } from 'next/headers';
 
 export async function getSession() {
   try {
@@ -21,6 +27,25 @@ export async function getSession() {
     });
 
     // Handle JWT-specific errors gracefully
-    return handleJWTError(error);
+    const result = handleJWTError(error);
+    
+    // 🔥 CRÍTICO: Si hay un error de desencriptación, limpiar las cookies de sesión
+    // Esto previene que NextAuth continúe intentando desencriptar cookies viejas
+    if (error instanceof Error && error.message.includes('decryption operation failed')) {
+      console.warn('[Auth] Clearing invalid session cookies due to decryption error');
+      try {
+        const cookieStore = await cookies();
+        // Eliminar cookies de NextAuth que podrían estar corruptas
+        cookieStore.delete('next-auth.session-token');
+        cookieStore.delete('next-auth.csrf-token');
+        cookieStore.delete('next-auth.callback-url');
+        // También intentar eliminar todas las cookies que empiezan con "next-auth"
+        // (podría haber variantes según la configuración)
+      } catch (e) {
+        console.warn('[Auth] Could not clear session cookies:', e);
+      }
+    }
+    
+    return result;
   }
 }

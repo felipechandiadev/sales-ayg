@@ -4,7 +4,7 @@ import { getToken } from 'next-auth/jwt';
 
 const publicPaths = ['/login', '/api/auth', '/logo.svg', '/favicon.ico', '/manifest.json', '/sw.js'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   if (publicPaths.some(p => path.startsWith(p))) {
