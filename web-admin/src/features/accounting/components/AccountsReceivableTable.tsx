@@ -52,7 +52,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
           <div className="p-4">
             <p className="text-sm text-gray-500">Total Pendiente</p>
             <p className="text-2xl font-bold">
-              {totalPending.toLocaleString('es-CL', { minimumFractionDigits: 2 })}
+              ${totalPending.toLocaleString('es-CL', { maximumFractionDigits: 0 })}
             </p>
           </div>
         </Card>

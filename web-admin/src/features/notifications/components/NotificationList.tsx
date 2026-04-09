@@ -100,7 +100,6 @@ export function NotificationList({
       {/* Lista */}
       {!isLoading && filtered.length === 0 ? (
         <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-          <div className="text-3xl mb-2">📭</div>
           <p className="text-sm text-neutral-600">
             {notifications.length === 0 ? 'No tienes notificaciones.' : 'No hay notificaciones con estos filtros.'}
           </p>

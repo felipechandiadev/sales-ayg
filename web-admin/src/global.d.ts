@@ -7,8 +7,6 @@ declare global {
       | 'accounts-receivable'
       | 'received-payments'
       | 'general-ledger'
-      | 'bank-transactions'
-      | 'salesperson-cash'
       | 'sale-notes'
       | 'sales'
       | 'credit-notes';

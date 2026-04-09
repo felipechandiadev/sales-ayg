@@ -20,15 +20,6 @@ export const accountingService = {
     return apiClient.get('/transactions/ledger', token);
   },
 
-  async getBankTransactions(token?: string): Promise<LedgerEntry[]> {
-    return apiClient.get('/transactions/bank', token);
-  },
-
-  async getSalespersonCash(token?: string): Promise<AccountMovement[]> {
-    const response = await apiClient.get<{ data: AccountMovement[]; timestamp: string }>('/transactions/salesperson-cash', token);
-    return response?.data || [];
-  },
-
   async getChartOfAccounts(): Promise<Account[]> {
     return apiClient.get('/accounting/accounts');
   },
