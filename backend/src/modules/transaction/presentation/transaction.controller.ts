@@ -493,7 +493,7 @@ export class TransactionController {
         // Get only SALE type transactions (not converted SALE_ORDER)
         const data = await this.transactionService.findByType(TransactionType.SALE, userId);
 
-        const mapped = data.map((t) => {
+        const mapped = await Promise.all(data.map(async (t) => {
             const items = t.metadata?.items ?? [];
             const itemsCount = items.length;
             const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
@@ -504,6 +504,23 @@ export class TransactionController {
             // Get seller (user) name
             const sellerPerson = (t as any).user?.person;
             const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
+
+            // Fetch attached media for this sale (inherited from sale order or uploaded directly)
+            let attachedMedia: any[] = [];
+            try {
+                attachedMedia = await this.getSaleOrderMediaService.execute(t.id);
+            } catch (err) {
+                console.warn(`[TransactionController] Failed to get media for sale ${t.id}:`, err);
+            }
+
+            const attached = attachedMedia.map((m) => ({
+                id: m.id,
+                fileName: m.fileName,
+                mimeType: m.mimeType,
+                fileSize: m.size,
+                fileUrl: m.cloudflareUrl || (m.localPath ? `/uploads${m.localPath}` : ''),
+                uploadedAt: m.createdAt,
+            }));
 
             return {
                 id: t.id,
@@ -523,8 +540,10 @@ export class TransactionController {
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 status: t.status,
+                attachedMedia: attached,
+                mediaCount: attached.length,
             };
-        });
+        }));
 
         return { data: mapped, timestamp: new Date().toISOString() };
     }

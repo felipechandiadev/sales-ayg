@@ -20,6 +20,20 @@ const COMMISSION_TYPE_OPTIONS = [
   { id: 'COLLECTION', label: 'Cobranza' },
 ];
 
+/** Returns true if the seller already changed their commission TYPE this calendar month */
+function hasTypeChangeThisMonth(seller: Seller): boolean {
+  const now = new Date();
+  return (seller.commissionHistory || []).some((entry) => {
+    if (!entry.oldCommissionType || !entry.newCommissionType) return false;
+    if (entry.oldCommissionType === entry.newCommissionType) return false;
+    const entryDate = new Date(entry.date);
+    return (
+      entryDate.getFullYear() === now.getFullYear() &&
+      entryDate.getMonth() === now.getMonth()
+    );
+  });
+}
+
 export default function UpdateSellerCommissionDialog({
   open,
   onClose,
@@ -30,6 +44,8 @@ export default function UpdateSellerCommissionDialog({
   const [commission, setCommission] = useState('0');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const typeChangeLocked = hasTypeChangeThisMonth(seller);
 
   useEffect(() => {
     if (!open) {
@@ -64,10 +80,16 @@ export default function UpdateSellerCommissionDialog({
       return;
     }
 
+    // Guard: type change already done this month
+    const type = commissionType as 'SALES' | 'COLLECTION';
+    if (typeChangeLocked && type !== seller.commissionType) {
+      setError('El tipo de comisión ya fue modificado este mes. Solo puedes actualizar el porcentaje.');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      const type = commissionType as 'SALES' | 'COLLECTION';
       await onSubmit(seller.id, {
         commissionType: type,
         commissionPercentage: Number(parsed.toFixed(2)),
@@ -89,12 +111,19 @@ export default function UpdateSellerCommissionDialog({
       hideActions
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {typeChangeLocked && (
+          <Alert variant="warning">
+            El tipo de comisión ya fue modificado este mes. Solo puedes actualizar el porcentaje hasta el próximo mes.
+          </Alert>
+        )}
+
         <Select
           label="Tipo de comisión"
           value={commissionType}
           onChange={(id) => setCommissionType(id)}
           options={COMMISSION_TYPE_OPTIONS}
           required
+          disabled={typeChangeLocked}
         />
 
         <TextField
