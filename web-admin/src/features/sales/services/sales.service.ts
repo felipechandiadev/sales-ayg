@@ -64,8 +64,11 @@ export const salesService = {
         documentNumber: tx.documentNumber,
         amount: Number(tx.amount),
         customerName: getCustomerName(tx),
-        sellerName: tx.sellerName || '-', // Add seller name from backend
+        sellerName: tx.sellerName || '-',
         createdAt: tx.createdAt,
+        status: tx.status,
+        attachedMedia: tx.attachedMedia || [],
+        mediaCount: (tx.attachedMedia || []).length,
       }));
     } catch (error) {
       console.error('Error fetching sales:', error);

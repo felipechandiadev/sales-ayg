@@ -64,6 +64,9 @@ export interface Sale {
   customerName: string;
   sellerName?: string;
   createdAt: string;
+  status: string;
+  attachedMedia?: AttachedMedia[];
+  mediaCount?: number;
 }
 
 export interface CreditNote {

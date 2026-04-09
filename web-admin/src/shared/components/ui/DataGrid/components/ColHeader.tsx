@@ -46,8 +46,10 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
   const currentSortField = searchParams.get('sortField');
   const isThisColumnSorted = currentSortField === field;
   
-  // Show sort icon only if column is sortable AND global sorting is enabled
-  const hasSortIcon = Boolean(column.sortable && sortingEnabled);
+  // Sort is globally active only when there are sort params in the URL
+  const isSortGloballyActive = Boolean(currentSort || currentSortField);
+  // Show sort icon only if: sort is active in URL AND this column is sortable
+  const hasSortIcon = isSortGloballyActive && Boolean(column.sortable);
 
   // Get current filter value for this column from URL
   const filtersParam = searchParams.get('filters') || '';
@@ -125,7 +127,7 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
 
   // Handle sort click - toggle between asc/desc if this column is active, or activate this column
   const handleSortClick = () => {
-    if (!column.sortable || !sortingEnabled) return;
+    if (!column.sortable) return;
     
     const params = new URLSearchParams(searchParams.toString());
     
