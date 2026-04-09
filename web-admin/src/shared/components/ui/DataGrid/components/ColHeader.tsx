@@ -44,9 +44,8 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
   const currentSortField = searchParams.get('sortField');
   const isThisColumnSorted = currentSortField === field;
   
-  // Show sort icon only if sort parameters exist in URL
-  const shouldShowSortIcon = Boolean(currentSort || currentSortField);
-  const hasSortIcon = shouldShowSortIcon && Boolean(column.sortable);
+  // Show sort icon if column is sortable (always show for sortable columns)
+  const hasSortIcon = Boolean(column.sortable);
 
   // Get current filter value for this column from URL
   const filtersParam = searchParams.get('filters') || '';
@@ -147,14 +146,17 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
   let iconName: string;
   let iconColor: string;
   
-  if (isThisColumnSorted) {
+  if (!column.sortable) {
+    iconName = 'arrow_upward_alt';
+    iconColor = 'text-gray-300';
+  } else if (isThisColumnSorted) {
     // If this column is sorted, show the appropriate direction icon in primary color
     iconName = currentSort === 'asc' ? 'arrow_upward_alt' : 'arrow_downward_alt';
     iconColor = 'text-primary';
   } else {
-    // If not sorted, show upward arrow in secondary color
+    // If sortable but not sorted, show upward arrow in secondary color (lighter)
     iconName = 'arrow_upward_alt';
-    iconColor = 'text-secondary';
+    iconColor = 'text-gray-400 hover:text-secondary';
   }
 
   const headerStyle = {
