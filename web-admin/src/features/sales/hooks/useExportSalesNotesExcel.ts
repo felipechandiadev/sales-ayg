@@ -6,6 +6,7 @@ import { useCallback } from 'react';
 /**
  * Hook to export sale orders to Excel
  * Uses the export action with current URL parameters
+ * Handles the download on the client side
  */
 export function useExportSalesNotesExcel() {
   const searchParams = useSearchParams();
@@ -30,8 +31,28 @@ export function useExportSalesNotesExcel() {
         filters,
       });
 
-      // Call the server action
-      await exportSaleOrdersToExcelAction(sortField, sort, search, filters);
+      // Call the server action to fetch the Excel file (returns ArrayBuffer)
+      const arrayBuffer = await exportSaleOrdersToExcelAction(
+        sortField,
+        sort,
+        search,
+        filters,
+      );
+
+      console.log('[useExportSalesNotesExcel] Received Excel buffer:', arrayBuffer.byteLength, 'bytes');
+
+      // Handle the download on the client side
+      const blob = new Blob([arrayBuffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `notas-de-venta-${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(downloadUrl);
 
       console.log('[useExportSalesNotesExcel] Export completed successfully');
     } catch (error) {

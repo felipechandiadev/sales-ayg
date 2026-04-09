@@ -6,15 +6,15 @@ import { authOptions } from '@/lib/auth/auth-options';
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
 /**
- * Export sale orders to Excel file
- * Applies filters, search, and sorting but no pagination (all matching records)
+ * Export sale orders to Excel file (server-side validation and fetch)
+ * Returns the blob data that the client will download
  */
 export async function exportSaleOrdersToExcelAction(
   sortField?: string,
   sort?: 'asc' | 'desc',
   search?: string,
   filters?: string,
-): Promise<void> {
+): Promise<ArrayBuffer> {
   try {
     const session = await getServerSession(authOptions);
 
@@ -43,20 +43,10 @@ export async function exportSaleOrdersToExcelAction(
       throw new Error(`Error al descargar Excel: ${response.status} ${errorText}`);
     }
 
-    // Get the blob from response
-    const blob = await response.blob();
-
-    // Create a temporary URL and trigger download
-    const downloadUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.download = `notas-de-venta-${new Date().toISOString().split('T')[0]}.xlsx`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(downloadUrl);
-
-    console.log('[exportSaleOrdersToExcel] Export successful');
+    // Return ArrayBuffer (can be serialized over the wire)
+    const arrayBuffer = await response.arrayBuffer();
+    console.log('[exportSaleOrdersToExcel] Fetched Excel file, bytes:', arrayBuffer.byteLength);
+    return arrayBuffer;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Error desconocido';
     console.error('[exportSaleOrdersToExcel] Export failed:', message);
