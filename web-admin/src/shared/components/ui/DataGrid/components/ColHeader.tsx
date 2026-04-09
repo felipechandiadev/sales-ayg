@@ -9,6 +9,7 @@ interface ColHeaderProps {
   computedStyle?: Record<string, any>;
   filterMode?: boolean;
   isPinned?: boolean;
+  sortingEnabled?: boolean;
 }
 
 // Parse filters from URL format: "column1-value1,column2-value2"
@@ -33,6 +34,7 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
   computedStyle,
   filterMode = false,
   isPinned = false,
+  sortingEnabled = true,
 }) => {
   const { headerName, headerAlign, align, width, flex, minWidth, maxWidth, field, filterable = true } = column;
   const searchParams = useSearchParams();
@@ -44,8 +46,8 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
   const currentSortField = searchParams.get('sortField');
   const isThisColumnSorted = currentSortField === field;
   
-  // Show sort icon if column is sortable (always show for sortable columns)
-  const hasSortIcon = Boolean(column.sortable);
+  // Show sort icon only if column is sortable AND global sorting is enabled
+  const hasSortIcon = Boolean(column.sortable && sortingEnabled);
 
   // Get current filter value for this column from URL
   const filtersParam = searchParams.get('filters') || '';
@@ -123,7 +125,7 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
 
   // Handle sort click - toggle between asc/desc if this column is active, or activate this column
   const handleSortClick = () => {
-    if (!column.sortable) return;
+    if (!column.sortable || !sortingEnabled) return;
     
     const params = new URLSearchParams(searchParams.toString());
     
@@ -214,7 +216,7 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
             {headerName}
           </span>
         )}
-        {hasSortIcon && column.sortable && (
+        {hasSortIcon && (
           <div className="flex-shrink-0 flex h-full items-center justify-center" style={{ width: '28px' }}>
             <IconButton
               icon={iconName}

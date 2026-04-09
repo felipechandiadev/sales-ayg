@@ -10,6 +10,8 @@ interface PageProps {
     page?: string;
     limit?: string;
     search?: string;
+    filters?: string;
+    filtration?: string;
     sortField?: string;
     sort?: string;
   }>;
@@ -22,6 +24,9 @@ async function SaleOrdersServerContent({ searchParams }: PageProps) {
   const limit = params.limit ? parseInt(params.limit, 10) : 25;
   const sortField = params.sortField;
   const sort = (params.sort as 'asc' | 'desc') || undefined;
+  const search = params.search || undefined;
+  const filters = params.filters || undefined;
+  const filtration = params.filtration || undefined;
 
   let result: GetSalesNotesResponse = {
     data: [],
@@ -32,7 +37,7 @@ async function SaleOrdersServerContent({ searchParams }: PageProps) {
   let error: string | null = null;
 
   try {
-    result = await getSalesNotes(page, limit, sortField, sort);
+    result = await getSalesNotes(page, limit, sortField, sort, search, filters, filtration);
   } catch (err) {
     error = err instanceof Error ? err.message : 'Error desconocido';
     console.error('[SaleOrdersPage] Error:', error);

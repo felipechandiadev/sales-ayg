@@ -12,6 +12,7 @@ import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import { ConvertSaleOrderToSaleDialog } from './ConvertSaleOrderToSaleDialog';
 import { voidSaleNoteAction } from '../actions/void-sale-note.action';
+import { useExportSalesNotesExcel } from '../hooks/useExportSalesNotesExcel';
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {
@@ -40,6 +41,7 @@ const getStatusBadge = (status: string) => {
 
 export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBorder = false, onConvertSuccess }: Props) {
   const queryClient = useQueryClient();
+  const { handleExport: exportToExcel } = useExportSalesNotesExcel();
   const [printOpen, setPrintOpen] = useState(false);
   const [selected, setSelected] = useState<SaleNote | null>(null);
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
@@ -163,6 +165,19 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
     onConvertSuccess?.();
   };
 
+  const handleExportExcel = async () => {
+    try {
+      console.log('[SaleNotesTable] Starting Excel export...');
+      await exportToExcel();
+      console.log('[SaleNotesTable] Excel export completed');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error desconocido';
+      console.error('[SaleNotesTable] Excel export failed:', message);
+      // Optionally show an error toast/alert here if needed
+      // For now, errors are logged to console
+    }
+  };
+
   const PrintAction: React.FC<{ row: SaleNote }> = ({ row }) => {
     const isConverted = row.status === 'CONFIRMED' || row.status === 'PAID';
     const isVoided = row.status === 'VOIDED';
@@ -225,7 +240,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
       const statusConfig = getStatusBadge(value);
       return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
     }},
-    { field: 'customerName', headerName: 'Cliente', width: 300, sortable: true },
+    { field: 'customerName', headerName: 'Cliente', width: 240, sortable: true },
     { field: 'sellerName', headerName: 'Vendedor', width: 210, sortable: true, renderCell: ({ value }) => value || '-' },
     { field: 'netAmount', headerName: 'Neto', width: 130, sortable: true, renderCell: ({ row, value }) => {
       const v = row?.netAmount ?? value ?? 0;
@@ -257,6 +272,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
           height={'80vh'}
           pinActionsColumn={true}
           actionsColumnField="actions"
+          onExportExcel={handleExportExcel}
         />
       </div>
 

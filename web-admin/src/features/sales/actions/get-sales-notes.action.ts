@@ -17,10 +17,13 @@ export interface GetSalesNotesResponse {
  * Obtener lista de notas de venta (SALE_ORDER) con paginación y ordenamiento
  */
 export async function getSalesNotes(
-  page = 1, 
+  page = 1,
   limit = 25,
   sortField?: string,
-  sort?: 'asc' | 'desc'
+  sort?: 'asc' | 'desc',
+  search?: string,
+  filters?: string,
+  filtration?: string,
 ): Promise<GetSalesNotesResponse> {
   try {
     const session = await getServerSession(authOptions);
@@ -34,6 +37,9 @@ export async function getSalesNotes(
     url.searchParams.set('limit', String(limit));
     if (sortField) url.searchParams.set('sortField', sortField);
     if (sort) url.searchParams.set('sort', sort);
+    if (search) url.searchParams.set('search', search);
+    if (filters) url.searchParams.set('filters', filters);
+    if (filtration) url.searchParams.set('filtration', filtration);
 
     const response = await fetch(url.toString(), {
       headers: {

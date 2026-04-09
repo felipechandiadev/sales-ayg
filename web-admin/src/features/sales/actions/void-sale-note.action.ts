@@ -37,9 +37,9 @@ export async function voidSaleNoteAction(saleNoteId: string): Promise<{
       backendUrl,
     });
 
-    // Call backend endpoint to void the transaction
+    // Call backend endpoint to void the transaction (controller expects POST /transactions/void with transactionId in body)
     const response = await fetch(
-      `${backendUrl}/transactions/${saleNoteId}/void`,
+      `${backendUrl}/transactions/void`,
       {
         method: 'POST',
         headers: {
@@ -47,6 +47,7 @@ export async function voidSaleNoteAction(saleNoteId: string): Promise<{
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
+          transactionId: saleNoteId,
           reason: 'Cancelada por vendedor',
         }),
       }

@@ -31,6 +31,7 @@ import { AttachMediaToSaleOrderService } from './application/attach-media-to-sal
 import { GetSaleOrderMediaService } from './application/get-sale-order-media.service';
 import { DeleteSaleOrderMediaService } from './application/delete-sale-order-media.service';
 import { GetPendingCommitmentsByCustomerService } from './application/get-pending-commitments-by-customer.service';
+import { ExportSaleOrdersExcelService } from './application/export-sale-orders-excel.service';
 
 import { TransactionRepository } from './infrastructure/transaction.repository';
 import { DebtCommitmentRepository } from './infrastructure/debt-commitment.repository';
@@ -82,6 +83,8 @@ import { MediaModule } from '../media/media.module';
         AttachMediaToSaleOrderService,
         GetSaleOrderMediaService,
         DeleteSaleOrderMediaService,
+        // Export services
+        ExportSaleOrdersExcelService,
         // Infrastructure
         TransactionRepository,
         DebtCommitmentRepository,

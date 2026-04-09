@@ -219,6 +219,7 @@ const DataGrid: React.FC<DataGridProps> = ({
                 computedStyle={style}
                 filterMode={filterMode}
                 isPinned={isPinnedActionsColumn}
+                sortingEnabled={showSortButton}
               />
             );
           })}

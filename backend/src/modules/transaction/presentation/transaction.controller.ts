@@ -12,6 +12,7 @@ import {
     BadRequestException,
     NotFoundException,
     InternalServerErrorException,
+    Response,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { TransactionService } from '../application/transaction.service';
@@ -19,6 +20,7 @@ import { GetSaleOrderMediaService } from '../application/get-sale-order-media.se
 import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order-to-sale.service';
 import { GetPendingPaymentsSummaryService } from '../application/get-pending-payments-summary.service';
 import { GetPendingCommitmentsByCustomerService } from '../application/get-pending-commitments-by-customer.service';
+import { ExportSaleOrdersExcelService } from '../application/export-sale-orders-excel.service';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
@@ -40,6 +42,7 @@ export class TransactionController {
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
         private readonly getPendingPaymentsSummaryService: GetPendingPaymentsSummaryService,
         private readonly getPendingCommitmentsByCustomerService: GetPendingCommitmentsByCustomerService,
+        private readonly exportSaleOrdersExcelService: ExportSaleOrdersExcelService,
         private readonly eventEmitter: EventEmitter2,
     ) {}
 
@@ -241,80 +244,50 @@ export class TransactionController {
      */
 
     /**
-     * GET /transactions/sale-orders
-     * Lista notas de venta (borradores) con paginación y ordenamiento
-     * Query params: page (default: 1), limit (default: 25), sortField, sort (asc|desc)
+        * GET /transactions/sale-orders
+        * Lista notas de venta (borradores) con paginación, ordenamiento, búsqueda global y filtrado por columnas.
+        * Query params:
+        *  - page (default: 1)
+        *  - limit (default: 25)
+        *  - sortField (campo a ordenar, ej: customerName)
+        *  - sort (asc|desc)
+        *  - search (búsqueda global, aplicada a documentNumber/customerName/sellerName)
+        *  - filtration (flag booleano para indicar que se aplicaron filtros)
+        *  - filters (cadena: "columnA-valueA,columnB-valueB" donde los valores vienen codificados con encodeURIComponent)
+        *
+        * Ejemplo:
+        * /admin/transactions/sale-orders?limit=25&page=1&sort=desc&sortField=customerName&filtration=true&filters=customerName-ju%2Cstatus-Pro%2CdocumentNumber-90&search=i8io
      */
     @Get('sale-orders')
     async getSaleOrders(
         @Query('page') page: string = '1',
         @Query('limit') limit: string = '25',
         @Query('sortField') sortField?: string,
-        @Query('sort') sort?: string
+        @Query('sort') sort?: string,
+        @Query('search') search?: string,
+        @Query('filters') filtersParam?: string,
+        @Query('filtration') filtration?: string,
     ) {
         const pageNum = Math.max(1, parseInt(page, 10) || 1);
         const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
         const skip = (pageNum - 1) * pageSize;
         const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
+        // Load all sale-order transactions (small datasets expected; if large, move filtering to DB)
         let allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
-        
-        // Apply sorting if sortField is provided
-        if (sortField) {
-            allData = allData.sort((a, b) => {
-                const aVal = (a as any)[sortField];
-                const bVal = (b as any)[sortField];
-                
-                // Handle null/undefined
-                if (aVal == null && bVal == null) return 0;
-                if (aVal == null) return sortOrder === 'asc' ? 1 : -1;
-                if (bVal == null) return sortOrder === 'asc' ? -1 : 1;
-                
-                // Compare values
-                if (typeof aVal === 'string') {
-                    return sortOrder === 'asc' 
-                        ? aVal.localeCompare(bVal) 
-                        : bVal.localeCompare(aVal);
-                }
-                
-                if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
-                if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
-                return 0;
-            });
-        }
-        
-        const total = allData.length;
-        const data = allData.slice(skip, skip + pageSize);
-        console.log('[TransactionController] GET sale-orders - Raw data from service:', {
-            count: data.length,
-            hasRelations: data.map(t => ({
-                id: t.id,
-                hasUser: !!(t as any).user,
-                userId: (t as any).userId,
-            }))
-        });
 
-        const mapped = await Promise.all(data.map(async (t) => {
+        // Build lightweight records (no media yet) to perform search/filter/sort/pagination in-memory
+        const lightweight = allData.map((t) => {
             const items = t.metadata?.items ?? [];
             const itemsCount = items.length;
             const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
             const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
             const customerPerson = (t as any).customer?.person;
             const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
-            
-            // Get seller (user) name
             const sellerPerson = (t as any).user?.person;
             const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
 
-            // Obtener archivos adjuntos
-            let attachedMedia: any[] = [];
-            try {
-                attachedMedia = await this.getSaleOrderMediaService.execute(t.id);
-            } catch (err) {
-                console.warn(`[TransactionController] Failed to get media for sale order ${t.id}:`, err);
-            }
-
-            const mapped = {
+            return {
                 id: t.id,
                 documentNumber: t.documentNumber,
                 amount: t.amount,
@@ -332,29 +305,126 @@ export class TransactionController {
                 createdAt: t.createdAt,
                 metadata: t.metadata,
                 status: t.status,
-                attachedMedia: attachedMedia.map(m => ({
-                    id: m.id,
-                    fileName: m.fileName,
-                    mimeType: m.mimeType,
-                    fileSize: m.size,
-                    fileUrl: m.cloudflareUrl || (m.localPath ? `/uploads${m.localPath}` : ''),
-                    uploadedAt: m.createdAt,
-                })),
-                mediaCount: attachedMedia.length,
+                __original: t, // keep original reference for later media fetching
             };
-            
-            if (!sellerName || sellerName === '-') {
-                console.warn('[TransactionController] GET sale-orders - No seller name mapped:', {
-                    transactionId: t.id,
-                    documentNumber: t.documentNumber,
-                    sellerName,
-                    userId: (t as any).userId,
-                    user: (t as any).user,
-                    userPerson: (t as any).user?.person,
-                });
+        });
+
+        // Parse filters param: "column-value,column2-value2" (values are URL-encoded)
+        const filters: Record<string, string> = {};
+        if (filtersParam) {
+            const pairs = filtersParam.split(',').filter(Boolean);
+            pairs.forEach((pair) => {
+                const idx = pair.indexOf('-');
+                if (idx > -1) {
+                    const col = pair.substring(0, idx);
+                    const val = decodeURIComponent(pair.substring(idx + 1));
+                    filters[col] = val;
+                }
+            });
+        }
+
+        // Map of status labels (used for filtering by human-friendly label)
+        const statusLabel: Record<string, string> = {
+            OPEN: 'Pendiente',
+            CONFIRMED: 'Procesada',
+            PENDING: 'Pendiente',
+            PAID: 'Pagada',
+            VOIDED: 'Anulada',
+            ARCHIVED: 'Archivada',
+        };
+
+        // Apply column filters and global search (both are case-insensitive)
+        const searchLower = search ? String(search).trim().toLowerCase() : '';
+
+        let filtered = lightweight.filter((rec) => {
+            // Column filters
+            for (const [col, val] of Object.entries(filters)) {
+                const valLower = String(val).toLowerCase();
+                if (col === 'status') {
+                    const label = statusLabel[rec.status] || String(rec.status || '');
+                    if (!String(rec.status || '').toLowerCase().includes(valLower) && !label.toLowerCase().includes(valLower)) {
+                        return false;
+                    }
+                } else {
+                    const fieldVal = (rec as any)[col];
+                    if (fieldVal == null) return false;
+                    if (!String(fieldVal).toLowerCase().includes(valLower)) return false;
+                }
             }
 
-            return mapped;
+            // Global search across selected fields
+            if (searchLower) {
+                const hay = [rec.documentNumber, rec.customerName, rec.sellerName, (rec as any).metadata?.notes]
+                    .filter(Boolean)
+                    .map((v) => String(v).toLowerCase());
+
+                const matches = hay.some((h) => h.includes(searchLower));
+                if (!matches) return false;
+            }
+
+            return true;
+        });
+
+        // Apply sorting on the filtered set
+        if (sortField) {
+            filtered = filtered.sort((a, b) => {
+                const aVal = (a as any)[sortField];
+                const bVal = (b as any)[sortField];
+
+                if (aVal == null && bVal == null) return 0;
+                if (aVal == null) return sortOrder === 'asc' ? 1 : -1;
+                if (bVal == null) return sortOrder === 'asc' ? -1 : 1;
+
+                if (typeof aVal === 'string') {
+                    return sortOrder === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                }
+
+                if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
+                if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        const total = filtered.length;
+
+        // Paginate
+        const pageSlice = filtered.slice(skip, skip + pageSize);
+
+        // For the paged results, fetch attached media (keeps cost low)
+        const mapped = await Promise.all(pageSlice.map(async (rec) => {
+            let attachedMedia: any[] = [];
+            try {
+                attachedMedia = await this.getSaleOrderMediaService.execute(rec.id);
+            } catch (err) {
+                console.warn(`[TransactionController] Failed to get media for sale order ${rec.id}:`, err);
+            }
+
+            const attached = attachedMedia.map((m) => ({
+                id: m.id,
+                fileName: m.fileName,
+                mimeType: m.mimeType,
+                fileSize: m.size,
+                fileUrl: m.cloudflareUrl || (m.localPath ? `/uploads${m.localPath}` : ''),
+                uploadedAt: m.createdAt,
+            }));
+
+            return {
+                id: rec.id,
+                documentNumber: rec.documentNumber,
+                amount: rec.amount,
+                netAmount: rec.netAmount,
+                taxAmount: rec.taxAmount,
+                itemsCount: rec.itemsCount,
+                customerName: rec.customerName,
+                sellerName: rec.sellerName,
+                seller: rec.seller,
+                customer: rec.customer,
+                createdAt: rec.createdAt,
+                metadata: rec.metadata,
+                status: rec.status,
+                attachedMedia: attached,
+                mediaCount: attached.length,
+            };
         }));
 
         console.log('[TransactionController] GET sale-orders - Mapped response:', {
@@ -365,13 +435,52 @@ export class TransactionController {
             sample: mapped.slice(0, 2),
         });
 
-        return { 
-            data: mapped, 
+        return {
+            data: mapped,
             total,
             page: pageNum,
             limit: pageSize,
-            timestamp: new Date().toISOString() 
+            timestamp: new Date().toISOString(),
         };
+    }
+
+    /**
+     * GET /transactions/sale-orders/export/excel
+     * Exporta notas de venta a Excel con los mismos filtros, búsqueda y ordenamiento
+     * BUT sin paginación - devuelve TODOS los registros que coincidan los filtros
+     * Query params: mismos que /sale-orders (search, filters, sortField, sort)
+     */
+    @Get('sale-orders/export/excel')
+    async exportSaleOrdersToExcel(
+        @Query('sortField') sortField?: string,
+        @Query('sort') sort?: string,
+        @Query('search') search?: string,
+        @Query('filters') filtersParam?: string,
+        @Response() res: any,
+    ) {
+        try {
+            const buffer = await this.exportSaleOrdersExcelService.export(
+                search,
+                filtersParam,
+                sortField,
+                sort,
+            );
+
+            // Set headers for Excel file download
+            res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.setHeader('Content-Disposition', 'attachment; filename="notas-de-venta.xlsx"');
+            res.setHeader('Content-Length', buffer.length);
+
+            // Send the buffer
+            res.send(buffer);
+        } catch (error) {
+            console.error('[TransactionController] Export Excel failed:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error al exportar a Excel',
+                error: error instanceof Error ? error.message : 'Unknown error',
+            });
+        }
     }
 
     /**
