@@ -47,20 +47,20 @@ export function AccountsReceivableTable({ items, loading }: Props) {
 
   // Header actions with summary stats
   const headerActions = (
-    <div className="flex gap-4">
-      <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg border border-blue-200">
+    <div className="flex gap-8">
+      <div className="flex items-center gap-3">
         <div>
-          <p className="text-xs text-gray-600">Total Pendiente</p>
-          <p className="text-lg font-bold text-blue-700">
+          <p className="text-xs text-gray-600 font-medium">Total Pendiente</p>
+          <p className="text-xl font-semibold text-foreground">
             ${totalPending.toLocaleString('es-CL', { maximumFractionDigits: 0 })}
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-2 px-3 py-2 bg-purple-50 rounded-lg border border-purple-200">
+      <div className="flex items-center gap-3">
         <div>
-          <p className="text-xs text-gray-600">Compromisos Pendientes</p>
-          <div className="flex items-baseline gap-1">
-            <p className="text-lg font-bold text-purple-700">{commitmentsCount}</p>
+          <p className="text-xs text-gray-600 font-medium">Compromisos Pendientes</p>
+          <div className="flex items-baseline gap-2">
+            <p className="text-xl font-semibold text-foreground">{commitmentsCount}</p>
             <p className="text-xs text-gray-500">({uniqueCustomers} cliente{uniqueCustomers !== 1 ? 's' : ''})</p>
           </div>
         </div>
