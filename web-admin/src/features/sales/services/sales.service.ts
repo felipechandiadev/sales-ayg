@@ -71,7 +71,7 @@ export const salesService = {
         netAmount: Number(tx.netAmount ?? 0),
         taxAmount: Number(tx.taxAmount ?? 0),
         itemsCount: tx.itemsCount ?? 0,
-        customerName: getCustomerName(tx),
+        customerName: tx.customerName || '-',
         sellerName: tx.sellerName || '-',
         createdAt: tx.createdAt,
         status: tx.status,
