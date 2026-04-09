@@ -53,6 +53,11 @@ class ApiClient {
       throw new Error(error.message || `HTTP ${response.status}`);
     }
 
+    // 204 No Content (e.g. DELETE) — no body to parse
+    if (response.status === 204 || response.headers.get('content-length') === '0') {
+      return undefined as unknown as T;
+    }
+
     return response.json();
   }
 

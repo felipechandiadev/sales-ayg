@@ -4,35 +4,60 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { Sale, SalesResponse } from '../types/accounting.types';
 
-export async function getSalesAction(): Promise<Sale[]> {
+const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+
+export interface GetSalesResponse {
+  data: Sale[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export async function getSalesAction(
+  page = 1,
+  limit = 25,
+  sortField?: string,
+  sort?: 'asc' | 'desc',
+  search?: string,
+  filters?: string,
+  filtration?: string,
+): Promise<GetSalesResponse> {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session?.user?.id) {
-      throw new Error('No autorizado');
+    if (!session || !(session.user as any)?.accessToken) {
+      throw new Error('No autenticado - Token no disponible');
     }
 
-    const token = session.user.accessToken;
-    if (!token) {
-      throw new Error('Token no disponible');
-    }
+    const url = new URL(`${API_URL}/transactions/sales`);
+    url.searchParams.set('page', String(page));
+    url.searchParams.set('limit', String(limit));
+    if (sortField) url.searchParams.set('sortField', sortField);
+    if (sort) url.searchParams.set('sort', sort);
+    if (search) url.searchParams.set('search', search);
+    if (filters) url.searchParams.set('filters', filters);
+    if (filtration) url.searchParams.set('filtration', filtration);
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/transactions/sales`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    const response = await fetch(url.toString(), {
+      headers: {
+        Authorization: `Bearer ${(session.user as any).accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      next: { revalidate: 10 },
+      cache: 'no-store',
+    });
 
     if (!response.ok) {
       throw new Error(`API Error: ${response.statusText}`);
     }
 
     const result = (await response.json()) as SalesResponse;
-    return result.data || [];
+    return {
+      data: result.data || [],
+      total: result.total || 0,
+      page: result.page || page,
+      limit: result.limit || limit,
+    };
   } catch (error) {
     console.error('Error fetching sales:', error);
     throw new Error(

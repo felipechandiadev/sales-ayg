@@ -9,6 +9,9 @@ import type { Sale } from '../types/accounting.types';
 
 interface Props {
   sales: Sale[];
+  total?: number;
+  page?: number;
+  limit?: number;
 }
 
 // Mapeo de estados con traducción y colores
@@ -31,7 +34,7 @@ const getStatusBadge = (status: string) => {
   return config;
 };
 
-export function SalesTable({ sales }: Props) {
+export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [selectedMediaSale, setSelectedMediaSale] = useState<Sale | null>(null);
 
@@ -173,6 +176,7 @@ export function SalesTable({ sales }: Props) {
         <DataGrid
           columns={columns}
           rows={sales}
+          totalRows={total}
           enableSearch
           enablePagination
           height={'80vh'}

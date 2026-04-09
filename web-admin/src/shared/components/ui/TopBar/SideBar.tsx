@@ -73,6 +73,11 @@ const SideBar: React.FC<SideBarProps> = ({
     if (!url) return;
     // Close sidebar BEFORE navigating for faster perceived response
     if (typeof onClose === 'function') onClose();
+    // External URLs: open in same tab
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      window.location.href = url;
+      return;
+    }
     // if already on the target url, do nothing (no flash)
     if (typeof window !== 'undefined') {
       const current = window.location.pathname + window.location.search;

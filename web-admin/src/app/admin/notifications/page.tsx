@@ -70,18 +70,48 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* WebSocket Connection Status */}
-      <WebSocketConnectionStatus
-        isConnected={isConnected}
-        socket={socket}
-        unreadCount={unreadCount}
-        error={error}
-      />
+      {/* Fila superior 50/50 */}
+      <div className="grid grid-cols-2 gap-6">
+        {/* Izquierda: Configuración de notificaciones */}
+        <div className="bg-white rounded-lg border border-gray-200 p-5 flex flex-col gap-4">
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide text-neutral-500">
+            Configuración
+          </h2>
+          {/* Estado WebSocket */}
+          <WebSocketConnectionStatus
+            isConnected={isConnected}
+            socket={socket}
+            unreadCount={unreadCount}
+            error={error}
+          />
+          <div className="border-t border-gray-100" />
+          {/* Permisos del navegador */}
+          <NotificationPermissionsControl />
+        </div>
 
-      {/* Notification Permissions Control */}
-      <NotificationPermissionsControl />
+        {/* Derecha: Resumen de notificaciones */}
+        <div className="bg-white rounded-lg border border-gray-200 p-5 flex flex-col justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-foreground">Todas las notificaciones</h2>
+            <p className="text-sm text-neutral-600 mt-1">
+              Total: {notifications.length} notificaciones
+              {unreadCount > 0 && ` (${unreadCount} sin leer)`}
+            </p>
+          </div>
+          {unreadCount > 0 && (
+            <div className="mt-4">
+              <button
+                onClick={markAllAsRead}
+                className="px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium"
+              >
+                Marcar todas como leídas
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
-      {/* Notifications List */}
+      {/* Lista de notificaciones */}
       <NotificationList
         notifications={notifications}
         isLoading={isLoading}

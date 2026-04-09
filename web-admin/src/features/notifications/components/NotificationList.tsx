@@ -63,28 +63,6 @@ export function NotificationList({
 
   return (
     <div className="space-y-4">
-      {/* Resumen */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-lg font-bold text-foreground">Todas las notificaciones</h2>
-            <p className="text-sm text-neutral-600">
-              Total: {notifications.length} notificaciones
-              {unreadCount > 0 && ` (${unreadCount} sin leer)`}
-            </p>
-          </div>
-          {unreadCount > 0 && (
-            <Button
-              onClick={onMarkAllAsRead}
-              variant="primary"
-              size="md"
-            >
-              Marcar todas como leídas
-            </Button>
-          )}
-        </div>
-      </div>
-
       {/* Filtros */}
       <div className="bg-white rounded-lg border border-gray-200 p-4 grid grid-cols-2 gap-4">
         <Select

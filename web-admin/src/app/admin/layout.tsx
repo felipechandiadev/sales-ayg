@@ -84,11 +84,6 @@ const menuItems: SideBarMenuItem[] = [
       },
     ],
   },
-  {
-    id: 'company',
-    label: 'Empresa',
-    url: '/admin/company',
-  },
 ];
 
 const getPageTitle = (pathname: string): string => {

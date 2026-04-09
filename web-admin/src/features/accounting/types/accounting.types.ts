@@ -82,6 +82,9 @@ export interface Sale {
 
 export interface SalesResponse {
   data: Sale[];
+  total: number;
+  page: number;
+  limit: number;
   timestamp: string;
 }
 
