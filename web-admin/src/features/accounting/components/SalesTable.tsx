@@ -85,46 +85,44 @@ export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
       },
     },
     {
+      field: 'invoiceFolio',
+      headerName: 'Folio Factura',
+      width: 130,
+      sortable: true,
+      renderCell: ({ value }) => value || '-',
+    },
+    {
       field: 'documentNumber',
       headerName: 'Folio Venta',
-      width: 120,
+      width: 130,
       sortable: true,
     },
     {
       field: 'saleOrderDocumentNumber',
       headerName: 'Folio Nota',
-      width: 120,
+      width: 130,
       sortable: true,
       renderCell: ({ value }) => value || '-',
     },
     {
-      field: 'invoiceFolio',
+      field: 'customerName',
       headerName: 'Cliente',
-      width: 300,
+      width: 250,
       sortable: true,
+      renderCell: ({ value }) => value || '-',
     },
     {
       field: 'sellerName',
       headerName: 'Vendedor',
-      width: 200,
+      width: 180,
       sortable: true,
       renderCell: ({ value }) => value || '-',
-    },
-    {
-      field: 'status',
-      headerName: 'Estado',
-      width: 140,
-      sortable: true,
-      renderCell: ({ value }) => {
-        const statusConfig = getStatusBadge(value);
-        return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
-      },
     },
     {
       field: 'netAmount',
       headerName: 'Neto',
       type: 'number',
-      width: 130,
+      width: 120,
       sortable: true,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
@@ -137,7 +135,7 @@ export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
       field: 'taxAmount',
       headerName: 'IVA',
       type: 'number',
-      width: 130,
+      width: 120,
       sortable: true,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
@@ -150,13 +148,23 @@ export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
       field: 'amount',
       headerName: 'Total',
       type: 'number',
-      width: 130,
+      width: 120,
       sortable: true,
       renderCell: ({ value }) => {
         if (typeof value === 'number') {
           return `$${value.toLocaleString('es-CL')}`;
         }
         return value;
+      },
+    },
+    {
+      field: 'status',
+      headerName: 'Estado',
+      width: 140,
+      sortable: true,
+      renderCell: ({ value }) => {
+        const statusConfig = getStatusBadge(value);
+        return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
       },
     },
     {

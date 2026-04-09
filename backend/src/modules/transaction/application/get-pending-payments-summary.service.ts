@@ -20,11 +20,13 @@ export class GetPendingPaymentsSummaryService {
   async execute(userId?: string) {
     this.logger.log(`[execute] Starting with userId: ${userId}`);
     
-    // Use eager loading from Transaction -> Customer -> Person
+    // Use eager loading from Transaction -> Customer -> Person -> User (seller)
     const query = this.debtRepo.createQueryBuilder('dc')
       .leftJoinAndSelect('dc.transaction', 'transaction')
       .leftJoinAndSelect('transaction.customer', 'customer')
       .leftJoinAndSelect('customer.person', 'person')
+      .leftJoinAndSelect('transaction.user', 'seller')
+      .leftJoinAndSelect('seller.person', 'sellerPerson')
       .where('dc.status = :status', { status: DebtStatus.PENDING });
     
     // Filter by userId if provided (only show debts for this seller's sales)
@@ -50,13 +52,19 @@ export class GetPendingPaymentsSummaryService {
         (customerPerson?.businessName || `${customerPerson?.firstName || ''} ${customerPerson?.lastName || ''}`.trim()) ||
         'Unknown';
 
+      const sellerPerson = (dc.transaction as any)?.user?.person;
+      const sellerName =
+        (sellerPerson?.businessName ||
+          `${sellerPerson?.firstName || ''} ${sellerPerson?.lastName || ''}`.trim()) ||
+        'Sin vendedor';
+
       return {
         id: dc.id, // Use debt commitment ID as row ID
         customerId,
         customerName,
+        sellerName,
         totalPending: dc.amount || 0,
         nextDue: dc.dueDate ? new Date(dc.dueDate).toISOString().split('T')[0] : undefined,
-        paymentMethod: dc.paymentMethod || 'N/A',
         status: dc.status,
         debtCommitmentId: dc.id, // Include for reference
       };
