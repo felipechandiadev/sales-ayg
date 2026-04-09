@@ -16,6 +16,7 @@ export function SellerHeader({ seller }: SellerHeaderProps) {
   const totalSales = seller.assignedCustomers?.reduce((sum, customer) => sum + (customer.totalSales || 0), 0) || 0;
   const totalCustomers = seller.assignedCustomers?.length || 0;
   const commissionPercentage = typeof seller.commissionPercentage === 'number' ? seller.commissionPercentage : 0;
+  const commissionTypeLabel = seller.commissionType === 'COLLECTION' ? 'Cobranza' : 'Ventas';
 
   return (
     <div className="bg-white border-b border-gray-200 px-6 py-4">
@@ -40,7 +41,10 @@ export function SellerHeader({ seller }: SellerHeaderProps) {
           </div>
           <div>
             <p className="text-neutral-600 text-xs font-medium">Comisión</p>
-            <p className="font-semibold text-primary mt-1">{commissionPercentage.toFixed(1)}%</p>
+            <p className="font-semibold text-primary mt-1">
+              {commissionPercentage.toFixed(1)}%
+              <span className="ml-1.5 text-xs font-normal text-neutral-500">({commissionTypeLabel})</span>
+            </p>
           </div>
         </div>
       </div>

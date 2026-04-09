@@ -128,7 +128,7 @@ export function SalesTable({ sales }: Props) {
           rows={sales}
           enableSearch
           enablePagination
-          height={'90vh'}
+          height={'80vh'}
           pinActionsColumn={true}
           actionsColumnField="actions"
         />

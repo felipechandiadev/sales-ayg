@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { User, DollarSign, CreditCard, MapPin, Users } from 'lucide-react';
+import { User, DollarSign, CreditCard, Users } from 'lucide-react';
 import type { SellerDetail } from '../types/seller-detail.types';
 import { SellerHeader } from './SellerHeader';
 import { SellerInfoSection } from './sections/SellerInfoSection';
 import { CommissionSection } from './sections/CommissionSection';
 import { BankAccountsSection } from './sections/BankAccountsSection';
-import { LocationSection } from './sections/LocationSection';
 import { AssignedCustomersSection } from './sections/AssignedCustomersSection';
 
 interface SellerDetailContentProps {
@@ -16,7 +15,7 @@ interface SellerDetailContentProps {
   onRefresh?: () => Promise<void>;
 }
 
-type SectionId = 'info' | 'commission' | 'bank' | 'location' | 'customers';
+type SectionId = 'info' | 'commission' | 'bank' | 'customers';
 
 interface Section {
   id: SectionId;
@@ -43,12 +42,6 @@ const sections: Section[] = [
     label: 'Datos Bancarios',
     icon: <CreditCard size={20} />,
     component: BankAccountsSection,
-  },
-  {
-    id: 'location',
-    label: 'Ubicación',
-    icon: <MapPin size={20} />,
-    component: LocationSection,
   },
   {
     id: 'customers',
