@@ -1,7 +1,6 @@
 'use client';
 
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import { Card } from '@/shared/components/ui/Card';
 import type { AccountReceivable } from '../types/accounting.types';
 
 interface Props {
@@ -70,9 +69,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
 
   return (
     <div className="w-full">
-      <Card>
-        <div className="p-4">
-          <DataGrid
+      <DataGrid
             columns={columns}
             rows={processedItems}
             loading={loading}
@@ -80,8 +77,6 @@ export function AccountsReceivableTable({ items, loading }: Props) {
             enablePagination
             headerActions={headerActions}
           />
-        </div>
-      </Card>
     </div>
   );
 }

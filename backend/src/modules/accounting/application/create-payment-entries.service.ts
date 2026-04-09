@@ -25,16 +25,16 @@ export class CreatePaymentEntriesService {
     amount: number,
   ): Promise<JournalEntry[]> {
     const arAccount = await this.accountRepository.findByCode('1.1.01');
-    const cashAccount = await this.accountRepository.findByCode('1.1.02');
+    const bankAccount = await this.accountRepository.findByCode('1.1.03');
 
-    if (!arAccount || !cashAccount) {
+    if (!arAccount || !bankAccount) {
       throw new BadRequestException('Plan de cuentas incompleto');
     }
 
     const entries: JournalEntry[] = [];
 
     const entry1 = this.journalEntryRepository.create({
-      account: cashAccount,
+      account: bankAccount,
       debit: amount,
       credit: 0,
       description: `Cobro de cliente ${customerId}`,

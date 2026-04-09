@@ -130,10 +130,8 @@ export class AccountingListener {
       });
 
       // Determinar cuenta según método de pago
-      let debitAccountCode = AccountCodes.SALESPERSON_CASH; // Default: Efectivo
-      if (payload.paymentMethod === PaymentMethod.TRANSFER) {
-        debitAccountCode = AccountCodes.BANK;
-      } else if (payload.paymentMethod === PaymentMethod.CHECK) {
+      let debitAccountCode = AccountCodes.BANK; // Default: Banco
+      if (payload.paymentMethod === PaymentMethod.CHECK) {
         debitAccountCode = AccountCodes.CHECKS_RECEIVABLE;
       }
 

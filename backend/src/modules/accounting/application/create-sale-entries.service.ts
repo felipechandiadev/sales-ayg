@@ -27,7 +27,7 @@ export class CreateSaleEntriesService {
   ): Promise<JournalEntry[]> {
     const arAccount = await this.accountRepository.findByCode('1.1.01');
     const revenueAccount = await this.accountRepository.findByCode('4.1.01');
-    const ivaAccount = await this.accountRepository.findByCode('4.2.01');
+    const ivaAccount = await this.accountRepository.findByCode('2.1.01');
 
     if (!arAccount || !revenueAccount || !ivaAccount) {
       throw new BadRequestException('Plan de cuentas incompleto');

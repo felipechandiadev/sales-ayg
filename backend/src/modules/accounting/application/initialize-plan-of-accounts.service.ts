@@ -23,7 +23,6 @@ export class InitializePlanOfAccountsService {
         type: 'ASSET',
         normalBalance: 'DEBIT',
       },
-      { code: '1.1.02', name: 'Efectivo', type: 'ASSET', normalBalance: 'DEBIT' },
       // Pasivos
       {
         code: '2.1.01',
@@ -42,12 +41,6 @@ export class InitializePlanOfAccountsService {
       {
         code: '4.1.01',
         name: 'Ventas',
-        type: 'REVENUE',
-        normalBalance: 'CREDIT',
-      },
-      {
-        code: '4.2.01',
-        name: 'IVA Débito',
         type: 'REVENUE',
         normalBalance: 'CREDIT',
       },

@@ -582,15 +582,6 @@ async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
       normalBalance: 'CREDIT',
       description: 'Ingresos por ventas (neto de IVA)',
     },
-
-    // V1.0 - Expenses
-    {
-      code: '4.2.01',
-      name: 'Gasto Incobrables',
-      type: 'EXPENSE',
-      normalBalance: 'DEBIT',
-      description: 'Pérdida por deuda incobrable (write-off de clientes morosos)',
-    },
   ];
 
   let created = 0;

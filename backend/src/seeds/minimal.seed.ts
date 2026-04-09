@@ -358,13 +358,6 @@ async function createChartOfAccountsMinimal(dataSource: DataSource): Promise<num
       description: 'Dinero que los clientes deben a la empresa por ventas a crédito',
     },
     {
-      code: '1.1.02',
-      name: 'Caja - Vendedores',
-      type: 'ASSET',
-      normalBalance: 'DEBIT',
-      description: 'Efectivo en poder de vendedores en terreno',
-    },
-    {
       code: '1.1.03',
       name: 'Depósitos en Banco',
       type: 'ASSET',
@@ -405,13 +398,6 @@ async function createChartOfAccountsMinimal(dataSource: DataSource): Promise<num
     },
 
     // MVP - Expenses
-    {
-      code: '4.2.01',
-      name: 'Gasto Incobrables',
-      type: 'EXPENSE',
-      normalBalance: 'DEBIT',
-      description: 'Pérdida por deuda incobrable (write-off de clientes morosos)',
-    },
   ];
 
   let created = 0;
