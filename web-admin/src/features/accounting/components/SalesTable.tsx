@@ -13,16 +13,17 @@ interface Props {
 
 // Mapeo de estados con traducción y colores
 const statusMap: Record<string, { label: string; variant: any }> = {
-  CONFIRMED: { label: 'Procesada', variant: 'success' },
+  CONFIRMED: { label: 'Procesada', variant: 'secondary' },
   PENDING: { label: 'Pendiente', variant: 'warning' },
   PAID: { label: 'Pagada', variant: 'success' },
   VOIDED: { label: 'Anulada', variant: 'error' },
   ARCHIVED: { label: 'Archivada', variant: 'secondary' },
-  confirmed: { label: 'Procesada', variant: 'success' },
+  confirmed: { label: 'Procesada', variant: 'secondary' },
   pending: { label: 'Pendiente', variant: 'warning' },
   paid: { label: 'Pagada', variant: 'success' },
   cancelled: { label: 'Cancelada', variant: 'error' },
   completed: { label: 'Completada', variant: 'success' },
+  partial: { label: 'Pago Parcial', variant: 'warning' },
 };
 
 const getStatusBadge = (status: string) => {
@@ -98,22 +99,15 @@ export function SalesTable({ sales }: Props) {
     {
       field: 'customerName',
       headerName: 'Cliente',
-      flex: 1,
+      width: 300,
       sortable: true,
     },
     {
       field: 'sellerName',
       headerName: 'Vendedor',
-      width: 130,
+      width: 200,
       sortable: true,
       renderCell: ({ value }) => value || '-',
-    },
-    {
-      field: 'itemsCount',
-      headerName: 'N° Items',
-      type: 'number',
-      width: 100,
-      sortable: true,
     },
     {
       field: 'status',
@@ -175,12 +169,13 @@ export function SalesTable({ sales }: Props) {
 
   return (
     <>
-      <div className="h-[80vh]">
+      <div>
         <DataGrid
           columns={columns}
           rows={sales}
           enableSearch
           enablePagination
+          height={'80vh'}
           pinActionsColumn={true}
           actionsColumnField="actions"
         />
