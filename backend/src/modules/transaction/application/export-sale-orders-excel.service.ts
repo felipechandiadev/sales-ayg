@@ -224,8 +224,8 @@ export class ExportSaleOrdersExcelService {
    */
   private translateStatus(status: string): string {
     const statusMap: Record<string, string> = {
-      OPEN: 'Abierta',
-      CONFIRMED: 'Confirmada',
+      OPEN: 'Pendiente',
+      CONFIRMED: 'Procesada',
       PENDING: 'Pendiente',
       PAID: 'Pagada',
       VOIDED: 'Anulada',
