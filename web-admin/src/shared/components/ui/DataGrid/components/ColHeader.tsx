@@ -188,26 +188,9 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
       }}
       data-test-id={`data-grid-column-header-${field}`}
     >
-      <div className="relative flex items-center w-full h-full min-w-0 overflow-visible">
-        {hasSortIcon && (
-          <div className="absolute right-1 top-1/2 -translate-y-1/2 z-20 flex h-6 w-6 items-center justify-center pointer-events-auto">
-            <IconButton
-              icon={iconName}
-              variant="text"
-              size="sm"
-              title={isThisColumnSorted ? 
-                (currentSort === 'asc' ? 'Cambiar a descendente' : 'Cambiar a ascendente') : 
-                'Ordenar por esta columna'
-              }
-              onClick={handleSortClick}
-              className={iconColor}
-              style={{ fontSize: 18, width: 24, height: 24, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-              aria-hidden={false}
-            />
-          </div>
-        )}
+      <div className="relative flex items-center w-full h-full gap-1">
         {filterMode && filterable ? (
-            <div className={`relative flex h-full min-w-0 flex-1 items-center justify-start overflow-hidden ${hasSortIcon ? 'pr-6' : ''}`}>
+            <div className={`relative flex h-full min-w-0 flex-1 items-center justify-start overflow-hidden`}>
               {localFilterValue && (
                 <label
                   className="absolute left-0 text-[10px] text-foreground bg-white px-0 pointer-events-none z-10 transition-all duration-200 text-left"
@@ -227,9 +210,26 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
               />
             </div>
         ) : (
-          <span className={`break-words leading-tight min-w-0 flex-1 h-full flex items-center ${hasSortIcon ? 'pr-6' : ''}`}>
+          <span className={`break-words leading-tight min-w-0 flex-1 h-full flex items-center`}>
             {headerName}
           </span>
+        )}
+        {hasSortIcon && column.sortable && (
+          <div className="flex-shrink-0 flex h-full items-center justify-center" style={{ width: '28px' }}>
+            <IconButton
+              icon={iconName}
+              variant="text"
+              size="sm"
+              title={isThisColumnSorted ? 
+                (currentSort === 'asc' ? 'Cambiar a descendente' : 'Cambiar a ascendente') : 
+                'Ordenar por esta columna'
+              }
+              onClick={handleSortClick}
+              className={iconColor}
+              style={{ fontSize: 18, width: 28, height: 28, padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              aria-hidden={false}
+            />
+          </div>
         )}
       </div>
     </div>
