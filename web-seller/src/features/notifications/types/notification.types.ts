@@ -19,6 +19,7 @@ export type NotificationType =
   | 'CUSTOMER_BLOCKED'
   | 'CUSTOMER_UPDATED'
   | 'ORDER_SHIPPED'
+  | 'COMMISSION_UPDATED'
   | 'LOW_INVENTORY'
   | 'SYSTEM_ERROR'
   | 'SYSTEM_ALERT';

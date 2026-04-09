@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { Seller, CommissionType, CommissionHistoryEntry } from '../domain/seller.entity';
 import { TimestampUtil } from '@shared/utils/date-time.util';
@@ -20,7 +21,10 @@ import { TimestampUtil } from '@shared/utils/date-time.util';
  */
 @Injectable()
 export class UpdateCommissionCompleteService {
-  constructor(private readonly sellerRepository: SellerRepository) {}
+  constructor(
+    private readonly sellerRepository: SellerRepository,
+    private readonly eventEmitter: EventEmitter2,
+  ) {}
 
   async execute(
     sellerId: string,
@@ -44,7 +48,10 @@ export class UpdateCommissionCompleteService {
       }
     }
 
-    const seller = await this.sellerRepository.findOneBy({ id: sellerId });
+    const seller = await this.sellerRepository.findOne({
+      where: { id: sellerId },
+      relations: ['user'],
+    });
     if (!seller) {
       throw new NotFoundException('Seller not found');
     }
@@ -81,6 +88,25 @@ export class UpdateCommissionCompleteService {
       seller.commissionPercentage = commissionPercentage!;
     }
 
-    return this.sellerRepository.save(seller);
+    const saved = await this.sellerRepository.save(seller);
+
+    // Emit event for notification (fire-and-forget)
+    if (seller.user?.id) {
+      const sellerName = seller.user.person
+        ? `${(seller.user.person as any).firstName ?? ''} ${(seller.user.person as any).lastName ?? ''}`.trim()
+        : seller.user.userName ?? 'Vendedor';
+
+      this.eventEmitter.emit('seller.commission-updated', {
+        userId: seller.user.id,
+        sellerId: seller.id,
+        sellerName,
+        oldCommissionType: entry.oldCommissionType,
+        newCommissionType: entry.newCommissionType,
+        oldCommissionPercentage: entry.oldCommission,
+        newCommissionPercentage: entry.newCommission,
+      });
+    }
+
+    return saved;
   }
 }

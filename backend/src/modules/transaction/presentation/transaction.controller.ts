@@ -14,6 +14,8 @@ import {
     InternalServerErrorException,
     Response,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { TransactionService } from '../application/transaction.service';
 import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
@@ -21,6 +23,7 @@ import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order
 import { GetPendingPaymentsSummaryService } from '../application/get-pending-payments-summary.service';
 import { GetPendingCommitmentsByCustomerService } from '../application/get-pending-commitments-by-customer.service';
 import { ExportSaleOrdersExcelService } from '../application/export-sale-orders-excel.service';
+import { Transaction } from '../domain/transaction.entity';
 import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderDto } from '../application/dto/create-sale-order.dto';
@@ -44,6 +47,8 @@ export class TransactionController {
         private readonly getPendingCommitmentsByCustomerService: GetPendingCommitmentsByCustomerService,
         private readonly exportSaleOrdersExcelService: ExportSaleOrdersExcelService,
         private readonly eventEmitter: EventEmitter2,
+        @InjectRepository(Transaction)
+        private readonly transactionRepo: Repository<Transaction>,
     ) {}
 
     /**
@@ -390,7 +395,7 @@ export class TransactionController {
         // Paginate
         const pageSlice = filtered.slice(skip, skip + pageSize);
 
-        // For the paged results, fetch attached media (keeps cost low)
+        // For the paged results, fetch attached media and related invoice folio
         const mapped = await Promise.all(pageSlice.map(async (rec) => {
             let attachedMedia: any[] = [];
             try {
@@ -408,6 +413,19 @@ export class TransactionController {
                 uploadedAt: m.createdAt,
             }));
 
+            // Fetch related sale (invoice) folio if this note has been converted
+            let invoiceFolio: string | null = null;
+            try {
+                const relatedSale = await this.transactionRepo.findOne({
+                    where: { relatedTransactionId: rec.id, type: TransactionType.SALE },
+                });
+                if (relatedSale) {
+                    invoiceFolio = relatedSale.invoiceFolio || null;
+                }
+            } catch (err) {
+                console.warn(`[TransactionController] Failed to get invoice folio for sale order ${rec.id}:`, err);
+            }
+
             return {
                 id: rec.id,
                 documentNumber: rec.documentNumber,
@@ -424,6 +442,7 @@ export class TransactionController {
                 status: rec.status,
                 attachedMedia: attached,
                 mediaCount: attached.length,
+                invoiceFolio,
             };
         }));
 

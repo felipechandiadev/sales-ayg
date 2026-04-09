@@ -15,6 +15,7 @@ export enum NotificationType {
   NEW_CUSTOMER = 'new_customer',
   USER_REGISTERED = 'user_registered',
   SELLER_REGISTERED = 'seller_registered',
+  COMMISSION_UPDATED = 'commission_updated',
   SYSTEM_ALERT = 'system_alert',
 }
 

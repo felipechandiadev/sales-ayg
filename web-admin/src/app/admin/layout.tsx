@@ -49,9 +49,14 @@ const menuItems: SideBarMenuItem[] = [
     url: '/admin/users',
   },
   {
-    id: 'audit',
-    label: 'Auditoría',
-    url: '/admin/audit',
+    id: 'notifications',
+    label: 'Notificaciones',
+    url: 'http://localhost:3021/admin/notifications',
+  },
+  {
+    id: 'company',
+    label: 'Empresa',
+    url: '/admin/company',
   },
   {
     id: 'reports',

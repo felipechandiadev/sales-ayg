@@ -49,6 +49,9 @@ export const salesService = {
         metadata: tx.metadata,
         customer: tx.customer,
         seller: tx.seller, // Add seller object
+        attachedMedia: tx.attachedMedia,
+        mediaCount: tx.mediaCount,
+        invoiceFolio: tx.invoiceFolio || null,
       }));
     } catch (error) {
       console.error('Error fetching sale notes:', error);

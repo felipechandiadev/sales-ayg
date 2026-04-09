@@ -23,6 +23,7 @@ export interface SaleNote {
   createdAt: string;
   attachedMedia?: AttachedMedia[];
   mediaCount?: number;
+  invoiceFolio?: string | null;
   metadata?: {
     items?: Array<{
       productId: string;

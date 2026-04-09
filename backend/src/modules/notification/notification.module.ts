@@ -25,6 +25,8 @@ import { NotificationGateway } from './presentation/notification.gateway';
 import { TransactionConfirmedListener } from './application/listeners/transaction-confirmed.listener';
 import { SaleOrderCreatedListener } from './application/listeners/sale-order-created.listener';
 import { SaleConfirmedListener } from './application/listeners/sale-confirmed.listener';
+import { CommissionUpdatedListener } from './application/listeners/commission-updated.listener';
+import { NotifyCommissionUpdatedService } from './application/notify-commission-updated.service';
 import { UserModule } from '../user/user.module';
 
 @Module({
@@ -58,6 +60,7 @@ import { UserModule } from '../user/user.module';
     NotifyCustomerBlockedService,
     NotifyOrderShippedService,
     NotifySaleOrderCreatedService,
+    NotifyCommissionUpdatedService,
     MarkNotificationReadService,
     MarkAllNotificationsReadService,
     DeleteNotificationService,
@@ -72,6 +75,7 @@ import { UserModule } from '../user/user.module';
     TransactionConfirmedListener,
     SaleOrderCreatedListener,
     SaleConfirmedListener,
+    CommissionUpdatedListener,
   ],
   controllers: [NotificationController],
   exports: [
@@ -84,6 +88,7 @@ import { UserModule } from '../user/user.module';
     NotifyCustomerBlockedService,
     NotifyOrderShippedService,
     NotifySaleOrderCreatedService,
+    NotifyCommissionUpdatedService,
     MarkNotificationReadService,
     MarkAllNotificationsReadService,
     DeleteNotificationService,
