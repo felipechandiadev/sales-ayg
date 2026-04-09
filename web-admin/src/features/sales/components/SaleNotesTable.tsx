@@ -236,7 +236,6 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
       return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
     }},
     { field: 'documentNumber', headerName: 'Folio', width: 120, sortable: true },
-    { field: 'invoiceFolio', headerName: 'Folio Factura', width: 130, sortable: true, renderCell: ({ value }) => value || '-' },
     { field: 'status', headerName: 'Estado', width: 140, renderCell: ({ value }) => {
       const statusConfig = getStatusBadge(value);
       return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;

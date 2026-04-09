@@ -75,6 +75,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
             loading={loading}
             enableSearch
             enablePagination
+            height={'80vh'}
             headerActions={headerActions}
           />
     </div>

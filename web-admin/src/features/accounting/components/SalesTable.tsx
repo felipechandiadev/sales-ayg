@@ -85,22 +85,20 @@ export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
       },
     },
     {
-      field: 'invoiceFolio',
-      headerName: 'Folio Factura',
-      width: 120,
-      sortable: true,
-      renderCell: ({ value }) => {
-        return value || '-';
-      },
-    },
-    {
       field: 'documentNumber',
       headerName: 'Folio Venta',
       width: 120,
       sortable: true,
     },
     {
-      field: 'customerName',
+      field: 'saleOrderDocumentNumber',
+      headerName: 'Folio Nota',
+      width: 120,
+      sortable: true,
+      renderCell: ({ value }) => value || '-',
+    },
+    {
+      field: 'invoiceFolio',
       headerName: 'Cliente',
       width: 300,
       sortable: true,

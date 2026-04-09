@@ -670,10 +670,24 @@ export class TransactionController {
                 uploadedAt: m.createdAt,
             }));
 
+            // Fetch the original sale order document number
+            let saleOrderDocumentNumber: string | null = null;
+            try {
+                const saleOrder = await this.transactionRepo.findOne({
+                    where: { id: (rec as any).__original.relatedTransactionId },
+                });
+                if (saleOrder) {
+                    saleOrderDocumentNumber = saleOrder.documentNumber || null;
+                }
+            } catch (err) {
+                console.warn(`[TransactionController] Failed to get sale order document for sale ${rec.id}:`, err);
+            }
+
             return {
                 id: rec.id,
                 documentNumber: rec.documentNumber,
                 invoiceFolio: rec.invoiceFolio,
+                saleOrderDocumentNumber,
                 amount: rec.amount,
                 netAmount: rec.netAmount,
                 taxAmount: rec.taxAmount,

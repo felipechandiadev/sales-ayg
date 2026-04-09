@@ -60,6 +60,7 @@ export interface Sale {
   id: string;
   documentNumber: string;
   invoiceFolio?: string;
+  saleOrderDocumentNumber?: string | null;
   amount: number;
   netAmount: number;
   taxAmount: number;
