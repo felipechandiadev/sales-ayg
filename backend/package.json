@@ -31,6 +31,7 @@
     "@nestjs/websockets": "^10.4.22",
     "@types/multer": "^2.1.0",
     "@types/passport-jwt": "^4.0.1",
+    "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
     "dotenv": "^17.3.1",
@@ -49,6 +50,7 @@
   },
   "devDependencies": {
     "@nestjs/testing": "^10.0.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/express": "^5.0.6",
     "@types/jest": "^29.5.14",
     "@types/luxon": "^3.7.1",

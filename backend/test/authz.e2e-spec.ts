@@ -284,6 +284,19 @@ describeIfDb('Authorization', () => {
     });
   });
 
+  describe('passwords', () => {
+    it('stores passwords as hashes after the first login', async () => {
+      const row = await app.get(DataSource).getRepository(User).findOne({ where: { userName: 'az-admin' } });
+      expect(row?.pass.startsWith('$2')).toBe(true);
+      expect(row?.pass).not.toBe('az-admin-pass');
+    });
+
+    it('still logs in with the right password and rejects the wrong one', async () => {
+      await request(app.getHttpServer()).post('/auth/login').send({ userName: 'az-admin', pass: 'az-admin-pass' }).expect(201);
+      await request(app.getHttpServer()).post('/auth/login').send({ userName: 'az-admin', pass: 'wrong-password-123' }).expect(401);
+    });
+  });
+
   describe('login brute-force limit', () => {
     it('answers 429 once the per-minute limit is exhausted', async () => {
       // The setup logins already count toward the limit, so the sequence is

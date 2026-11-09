@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/
 import { GetUserByIdService } from '@modules/user/application/get-user-by-id.service';
 import { UpdateUserService } from '@modules/user/application/update-user.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { verifyPassword } from '@shared/utils/password.util';
 
 /**
  * ChangePasswordService
@@ -25,7 +26,8 @@ export class ChangePasswordService {
 
     const user = await this.getUserByIdService.execute(userId);
 
-    if (user.pass !== data.currentPassword) {
+    const { valid } = await verifyPassword(data.currentPassword, user.pass);
+    if (!valid) {
       throw new UnauthorizedException('La contraseña actual es incorrecta');
     }
 

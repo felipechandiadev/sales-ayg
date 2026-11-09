@@ -6,6 +6,7 @@ import { Person } from '../../person/domain/person.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateSellerService } from '../../seller/application/create-seller.service';
+import { hashPassword } from '@shared/utils/password.util';
 
 @Injectable()
 export class UserWriteService {
@@ -42,7 +43,7 @@ export class UserWriteService {
 
     const ent = this.repo.create({
       userName: dto.userName,
-      pass: dto.pass,
+      pass: await hashPassword(dto.pass),
       mail: dto.mail,
       rol: dto.rol,
       person: personEntity,

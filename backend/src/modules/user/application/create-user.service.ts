@@ -9,6 +9,7 @@ import { User, UserRole } from '../domain/user.entity';
 import { Person } from '../../person/domain/person.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateSellerService } from '../../seller/application/create-seller.service';
+import { hashPassword } from '@shared/utils/password.util';
 
 /**
  * CreateUserService
@@ -59,7 +60,7 @@ export class CreateUserService {
 
     const ent = this.userRepo.create({
       userName: dto.userName,
-      pass: dto.pass,
+      pass: await hashPassword(dto.pass),
       mail: dto.mail,
       rol: dto.rol,
       person: personEntity,
