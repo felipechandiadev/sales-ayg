@@ -9,7 +9,13 @@ Este documento describe cómo se autentica y autoriza la API (`backend/`) y qué
   - `POST /auth/login`
   - `GET /media/health` y `GET /media/health/check`
   - `GET /regions` y `GET /regions/:regionKey/communes` (catálogo que el servidor de web-admin pide sin token)
-- El login tiene límite de intentos: 5 por minuto por IP (`@nestjs/throttler`, solo en `POST /auth/login`). Al superarlo responde `429`.
+- El login tiene dos límites (`@nestjs/throttler`, solo en `POST /auth/login`):
+  - 5 intentos por minuto para una cuenta desde una IP: frena adivinar una contraseña.
+  - 30 intentos por minuto desde una IP, entre cuentas: frena el barrido de cuentas.
+  Al superarlo responde `429`. Una cuenta bloqueada no impide entrar a otra desde la misma IP.
+- El token de acceso dura **24 horas** (`expiresIn: '24h'`) y la sesión de NextAuth también. No hay refresh token: al vencer, el usuario vuelve a iniciar sesión. Un usuario dado de baja pierde acceso de inmediato, porque cada petición vuelve a comprobar que el usuario existe.
+- Cabeceras HTTP de seguridad con `helmet`.
+- CORS: los orígenes se leen de `CORS_ORIGINS` (lista separada por comas). En producción, sin esa variable no se permite ningún origen del navegador.
 
 ## Autorización por rol
 
@@ -59,6 +65,12 @@ misDatos(@CurrentUser() user: AuthContext) { ... }   // user.userId, user.role
 ```
 
 Una ruta nueva **queda protegida por defecto**. Si necesita acceso público o por rol, hay que marcarla de forma explícita.
+
+## Subidas de archivos
+
+- Tamaño máximo: 15 MB por archivo (`backend/src/shared/constants/upload.ts`). Mayor tamaño responde `413`.
+- Tipos permitidos: JPEG, PNG, WEBP, GIF y PDF. Otro tipo responde `400`.
+- El contenido real debe coincidir con el tipo declarado, comprobado por los primeros bytes del archivo (`shared/utils/file-signature.util.ts`). Si no coincide, responde `400`.
 
 ## Frontends
 
