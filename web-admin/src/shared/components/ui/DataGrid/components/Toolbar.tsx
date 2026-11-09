@@ -3,8 +3,7 @@ import React from 'react';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { DataGridColumn } from '../DataGrid';
-// TODO: Create shared/hooks/useAlert hook
-// import { useAlert } from '@/shared/hooks/useAlert';
+import { useToast } from '@/providers/ToastProvider';
 
 interface ToolbarProps {
   filterMode?: boolean;
@@ -29,8 +28,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // TODO: Implement useAlert hook
-  // const { showAlert } = useAlert();
+  const { showToast } = useToast();
 
   // Determine active sortField from URL
   const activeSortField = searchParams.get('sortField');
@@ -60,12 +58,10 @@ const Toolbar: React.FC<ToolbarProps> = ({
         await onExportExcel();
       } catch (error) {
         console.error('Error exporting to Excel:', error);
-        // TODO: uncomment when useAlert hook is implemented
-        // showAlert({ message: 'Error al exportar a Excel', type: 'error', duration: 4000 });
+        showToast({ type: 'error', title: 'No se pudo exportar', message: 'Error al exportar a Excel' });
       }
     } else {
-      // TODO: uncomment when useAlert hook is implemented
-      // showAlert({ message: 'Exportación no disponible', type: 'warning', duration: 4000 });
+      showToast({ type: 'warning', title: 'Exportación no disponible', message: '' });
     }
   };
 
