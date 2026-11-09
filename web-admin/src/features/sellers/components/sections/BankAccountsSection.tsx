@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Edit2, Trash2, CreditCard } from 'lucide-react';
 import type { SellerDetail, BankAccount } from '../../types/seller-detail.types';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { BankAccountFormDialog } from '../BankAccountFormDialog';
 import { sellerBankAccountsService } from '../../services/seller-bank-accounts.service';
 
@@ -86,7 +86,7 @@ export function BankAccountsSection({ seller }: BankAccountsSectionProps) {
           </div>
         </div>
         <IconButton
-          icon="add"
+          icon="Plus"
           variant="basic"
           onClick={handleAddClick}
           disabled={isPending}

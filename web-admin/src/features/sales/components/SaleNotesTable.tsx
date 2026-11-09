@@ -7,7 +7,7 @@ import PrintDialog from '@/shared/components/ui/PrintDialog';
 import { Badge } from '@felipechandiadev/ui';
 import { Alert, DeleteDialog } from '@felipechandiadev/ui';
 import SaleNotePrint from './SaleNotePrint';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import { ConvertSaleOrderToSaleDialog } from './ConvertSaleOrderToSaleDialog';
 import { voidSaleNoteAction } from '../actions/void-sale-note.action';
@@ -186,7 +186,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
     return (
       <div className="flex gap-2 items-center">
         <IconButton
-          icon="attachment"
+          icon="Paperclip"
           variant="basicSecondary"
           size="sm"
           disabled={(row?.mediaCount ?? 0) === 0}
@@ -195,14 +195,14 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
           title={`${row?.mediaCount ?? 0} archivo(s) adjunto(s)`}
         />
         <IconButton
-          icon="print"
+          icon="Printer"
           variant="basicSecondary"
           size="sm"
           onClick={() => handleOpenPrint(row)}
           ariaLabel="Imprimir"
         />
         <IconButton
-          icon="check"
+          icon="Check"
           variant="basicSecondary"
           size="sm"
           disabled={isConverted}
@@ -211,7 +211,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
           title={isConverted ? 'Ya convertida' : 'Generar Factura'}
         />
         <IconButton
-          icon="delete"
+          icon="Trash2"
           variant="basicSecondary"
           size="sm"
           disabled={isProcessed}

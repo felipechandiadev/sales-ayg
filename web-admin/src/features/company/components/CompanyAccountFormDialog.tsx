@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { CompanyBankAccount, CreateCompanyBankAccountDTO } from '../types/company-accounts.types';
 import { Button, Dialog } from '@felipechandiadev/ui';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { TextField } from '@felipechandiadev/ui';
 import { Select } from '@felipechandiadev/ui';
 
 interface CompanyAccountFormDialogProps {

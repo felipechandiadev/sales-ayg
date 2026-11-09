@@ -1,8 +1,9 @@
 "use client";
 import React, { useRef, useState } from 'react';
 import { Button } from '@felipechandiadev/ui';
-import IconButton from '../IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { useToast } from '@/providers/ToastProvider';
+import { Image, ImageIcon, User, Video } from 'lucide-react';
 
 interface MultimediaUploaderProps {
   uploadPath: string; // Ruta donde se guardará el archivo (en el backend)
@@ -197,14 +198,12 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
                 className="w-full h-full object-cover rounded-full"
               />
             ) : (
-              <span className="material-symbols-outlined text-secondary" style={{ fontSize: '4rem' }}>
-                person
-              </span>
+              <User size={64} className="text-secondary"/>
             )}
           </div>
 
           <IconButton
-            icon="add"
+            icon="Plus"
             variant="containedSecondary"
             onClick={() => inputRef.current?.click()}
             ariaLabel="Seleccionar avatar"
@@ -224,14 +223,12 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
                 className="w-full h-full object-cover rounded-lg"
               />
             ) : (
-              <span className="material-symbols-outlined text-secondary" style={{ fontSize: '4rem' }}>
-                image
-              </span>
+              <Image size={64} className="text-secondary"/>
             )}
           </div>
 
           <IconButton
-            icon="add"
+            icon="Plus"
             variant="containedSecondary"
             onClick={() => inputRef.current?.click()}
             ariaLabel="Seleccionar imagen"
@@ -247,7 +244,7 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
                   {label}
                 </span>
                 <IconButton
-                  icon="add"
+                  icon="Plus"
                   variant="containedSecondary"
                   onClick={() => inputRef.current?.click()}
                   ariaLabel="Subir multimedia"
@@ -293,7 +290,7 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
                   )}
                   <IconButton
                     aria-label="Eliminar archivo"
-                    icon="close"
+                    icon="X"
                     variant="containedSecondary"
                     onClick={() => handleRemove(idx)}
                     style={{ position: 'absolute', top: 2, right: 2, borderRadius: '50%', minWidth: 24, minHeight: 24, padding: 0, width: 24, height: 24, lineHeight: 1 }}
@@ -301,9 +298,7 @@ export const MultimediaUploader: React.FC<MultimediaUploaderProps> = ({
 
                   {/* Indicador de tipo de archivo */}
                   <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white p-2 rounded-full flex items-center justify-center">
-                    <span className="material-symbols-outlined text-sm leading-none">
-                      {isVideo ? 'videocam' : 'image'}
-                    </span>
+                    {isVideo ? <Video size={14} className="leading-none" /> : <ImageIcon size={14} className="leading-none" />}
                   </div>
                 </div>
               );

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { TextField } from '@felipechandiadev/ui';
 import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 

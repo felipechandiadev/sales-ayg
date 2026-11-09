@@ -2,8 +2,9 @@
 
 import React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import IconButton from '../IconButton/IconButton';
-import { TextField } from '../TextField/TextField';
+import { IconButton } from '@felipechandiadev/ui';
+import { TextField } from '@felipechandiadev/ui';
+import { Search } from 'lucide-react';
 
 type ListCardsLayoutKey = string | number;
 
@@ -129,7 +130,7 @@ function ListCardsLayout<T>({
         <div className="flex min-w-0 items-center">
           <div className="mr-4 flex items-center">
             <IconButton
-              icon="add"
+              icon="Plus"
               variant="ghost"
               size="md"
               onClick={onAddClick}
@@ -150,7 +151,7 @@ function ListCardsLayout<T>({
               value={searchInput}
               onChange={handleSearchChange}
               placeholder={searchPlaceholder}
-              startIcon="search"
+              startAdornment={<Search size={20} />}
               className="w-full sm:w-64"
               data-test-id="list-cards-layout-search-input"
             />

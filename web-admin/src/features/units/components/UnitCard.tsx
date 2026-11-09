@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Badge } from '@felipechandiadev/ui';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { Switch } from '@felipechandiadev/ui';
 import DeleteUnitDialog from './DeleteUnitDialog';
 import EditUnitDialog from './EditUnitDialog';
@@ -85,7 +85,7 @@ export default function UnitCard({
             </div>
             <div className="flex gap-1">
               <IconButton
-                icon="edit"
+                icon="Pencil"
                 variant="basicSecondary"
                 size="sm"
                 onClick={onEdit ? onEdit : () => setOpenEditDialog(true)}
@@ -93,7 +93,7 @@ export default function UnitCard({
                 data-test-id={`unit-card-edit-${unit.id}`}
               />
               <IconButton
-                icon="delete"
+                icon="Trash2"
                 variant="basicSecondary"
                 size="sm"
                 onClick={onDelete ? onDelete : () => setOpenDeleteDialog(true)}

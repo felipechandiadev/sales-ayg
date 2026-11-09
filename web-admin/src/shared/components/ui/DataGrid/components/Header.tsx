@@ -1,14 +1,15 @@
 'use client'
 import React, { useState, useCallback } from 'react';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import Toolbar from './Toolbar';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { TextField } from '@felipechandiadev/ui';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 
 import { calculateColumnStyles } from '../utils/columnStyles';
 import type { DataGridColumn } from '../DataGrid';
 import { Dialog } from '@felipechandiadev/ui';
+import { Search } from 'lucide-react';
 
 interface HeaderProps {
   title: string;
@@ -115,7 +116,7 @@ const Header: React.FC<HeaderProps> = ({
         {(createForm || onAddClick) && (
           <div className="flex items-center mr-4">
             <IconButton 
-              icon="add" 
+              icon="Plus" 
               variant="ghost" 
               size="md"
               onClick={onAddClick || (() => setIsCreateModalOpen(true))}
@@ -164,7 +165,7 @@ const Header: React.FC<HeaderProps> = ({
                 value={searchInput}
                 onChange={handleChange}
                 placeholder="Buscar..."
-                startIcon="search"
+                startAdornment={<Search size={20} />}
                 className="w-full sm:w-64"
                 data-test-id="data-grid-search-input"
               />
@@ -207,7 +208,7 @@ const Header: React.FC<HeaderProps> = ({
               name="datagrid-search-mobile"
               value={searchInput}
               onChange={handleChange}
-              startIcon={"search"}
+              startAdornment={<Search size={20} />}
               className="text-sm w-full"
             />
           </div>

@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@felipechandiadev/ui';
-import IconButton from '../IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
+import { ImageOff, User } from 'lucide-react';
 
 export interface SideBarMenuItem {
   id?: string;
@@ -156,9 +157,7 @@ const SideBar: React.FC<SideBarProps> = ({
             {(!logoLoaded || logoError) && (
               <div className="h-20 w-20 bg-neutral-300 rounded-lg flex items-center justify-center mx-auto mb-2" data-test-id="side-bar-logo-skeleton">
                 {logoError && (
-                  <span className="material-symbols-outlined text-neutral-400" style={{ fontSize: 32 }}>
-                    image_not_supported
-                  </span>
+                  <ImageOff size={32} className="text-neutral-400"/>
                 )}
               </div>
             )}
@@ -191,14 +190,14 @@ const SideBar: React.FC<SideBarProps> = ({
           <div className="w-full px-6 mb-6">
             <div className="flex items-center justify-between gap-3 border border-gray-300 rounded-lg px-3 py-2" style={{ background: 'transparent', borderWidth: '0.3px' }}>
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <span className="material-symbols-outlined text-black text-3xl">person</span>
+                <User size={30} className="text-black text-3xl"/>
                 <div className="flex flex-col min-w-0">
                   <span className="text-base font-bold truncate">{displayName}</span>
                   <span className="text-xs opacity-60 capitalize truncate">{roleKey ? ROLE_LABELS[roleKey] ?? roleKey : ''}</span>
                 </div>
               </div>
               <IconButton
-                icon="key_vertical"
+                icon="KeyRound"
                 variant="basic"
                 size="sm"
                 onClick={onOpenChangePassword}

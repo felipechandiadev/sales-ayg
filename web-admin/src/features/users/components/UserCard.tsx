@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { Badge } from '@felipechandiadev/ui';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import DeleteUserDialog from './DeleteUserDialog';
 import UpdateUserDialog from './UpdateUserDialog';
+import { IdCard, Mail, Phone, User } from 'lucide-react';
 
 export interface UserType {
   id: string;
@@ -92,12 +93,8 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             {/* Avatar */}
           <div className="flex-shrink-0">
             <div className="h-16 w-16  bg-primary/20  flex items-center justify-center">
-              <span
-                className="material-symbols-outlined text-primary"
-                style={{ fontSize: '1.8rem' }}
-              >
-                person
-              </span>
+              <User size={29} className="text-primary"
+              />
             </div>
           </div>
 
@@ -109,27 +106,21 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
         <div className="space-y-2 text-xs mb-4">
           {!isAdmin && user.mail && (
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-neutral-500" style={{ fontSize: '0.875rem' }}>
-                email
-              </span>
+              <Mail size={14} className="text-neutral-500"/>
               <p className="text-neutral-500 truncate">{user.mail}</p>
             </div>
           )}
 
           {user.person?.phone && (
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-neutral-500" style={{ fontSize: '0.875rem' }}>
-                phone
-              </span>
+              <Phone size={14} className="text-neutral-500"/>
               <p className="text-neutral-500 truncate">{user.person.phone}</p>
             </div>
           )}
 
           { (user.person?.documentNumber || user.person?.dni) && (
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-neutral-500" style={{ fontSize: '0.875rem' }}>
-                badge
-              </span>
+              <IdCard size={14} className="text-neutral-500"/>
               <p className="text-neutral-500 truncate">{user.person.documentNumber || user.person.dni}</p>
             </div>
           )}
@@ -138,7 +129,7 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
         {/* Botones de acción */}
         <div className="flex justify-end items-center gap-1 pt-2 border-t border-neutral-100">
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basic"
             size="sm"
             title={`Editar usuario ${fullName}`}
@@ -147,7 +138,7 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             data-test-id={`${dataTestId}-edit`}
           />
           <IconButton
-            icon="delete"
+            icon="Trash2"
             variant="basic"
             size="sm"
             title={`Eliminar usuario ${fullName}`}

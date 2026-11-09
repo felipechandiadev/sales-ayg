@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { TextField } from "@/shared/components/ui/TextField/TextField";
+import { TextField } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 

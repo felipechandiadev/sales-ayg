@@ -1,7 +1,7 @@
 "use client";
 
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 import { formatCommissionPercentage, formatDateTime, getSellerDisplayName } from '../utils/seller.utils';
 
@@ -54,14 +54,14 @@ export function SellersTable({ rows, onSearchChange, onEditCommission, onViewDet
       actionComponent: ({ row }) => (
         <div className="flex gap-2">
           <IconButton
-            icon="more_horiz"
+            icon="Ellipsis"
             variant="basicSecondary"
             size="sm"
             onClick={() => onViewDetail(row)}
             ariaLabel="Ver detalle"
           />
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basicSecondary"
             size="sm"
             onClick={() => onEditCommission(row)}

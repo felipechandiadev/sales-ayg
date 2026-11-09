@@ -4,8 +4,8 @@ import React, { useState, useMemo } from 'react';
 import { FileUp } from 'lucide-react';
 import { Dialog } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { IconButton } from '@felipechandiadev/ui';
+import { TextField } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import type { SaleNote } from '../types/sales.types';
 import { useConvertSaleOrder } from '../hooks/useConvertSaleOrder';
@@ -221,7 +221,7 @@ export function ConvertSaleOrderToSaleDialog({
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-gray-900">Términos de pago</h3>
               <IconButton
-                icon="add"
+                icon="Plus"
                 variant="text"
                 size="sm"
                 onClick={handleAddTerm}
@@ -263,7 +263,7 @@ export function ConvertSaleOrderToSaleDialog({
                 </div>
 
                 <IconButton
-                  icon="delete"
+                  icon="Trash2"
                   variant="outlined"
                   size="sm"
                   onClick={() => handleRemoveTerm(term.id)}

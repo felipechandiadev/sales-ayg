@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { TextField } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import UserCard, { UserType } from './UserCard';
 import CreateUserDialog from './CreateUserDialog';
+import { Search } from 'lucide-react';
 
 interface UserListProps {
   users: UserType[];
@@ -51,7 +52,7 @@ const UserList: React.FC<UserListProps> = ({ users }) => {
       {/* Header con búsqueda y botón agregar */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="add"
+          icon="Plus"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Usuario"
@@ -63,7 +64,7 @@ const UserList: React.FC<UserListProps> = ({ users }) => {
             value={search}
             onChange={handleSearchChange}
             placeholder="Buscar por usuario, nombre o DNI"
-            startIcon="search"
+            startAdornment={<Search size={20} />}
           />
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { ViewPaymentMediaDialog } from './ViewPaymentMediaDialog';
 import type { Payment } from '../types/accounting.types';
 
@@ -30,7 +30,7 @@ export function ReceivedPaymentsTable({ payments }: Props) {
     return (
       <div className="flex gap-2 items-center">
         <IconButton
-          icon="attachment"
+          icon="Paperclip"
           variant="basicSecondary"
           size="sm"
           disabled={!hasMedia}

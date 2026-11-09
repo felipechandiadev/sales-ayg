@@ -4,8 +4,8 @@ import { useMemo, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Alert } from '@felipechandiadev/ui';
 import { DotProgress } from '@felipechandiadev/ui';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { TextField } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import { useSellers } from '../hooks/useSellers';
 import SellerCard from './SellerCard';
 import { SellerDetailDialog } from './SellerDetailDialog';
@@ -13,6 +13,7 @@ import { matchSellerBySearch } from '../utils/seller.utils';
 import type { Seller } from '../types/seller.types';
 import { sellersService } from '../services/sellers.service';
 import UpdateSellerCommissionDialog from './UpdateSellerCommissionDialog';
+import { Search } from 'lucide-react';
 
 export function SellersPage() {
   const { sellers, isLoading, error, refetch } = useSellers();
@@ -84,7 +85,7 @@ export function SellersPage() {
       {/* Header con búsqueda */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="add"
+          icon="Plus"
           variant="ghost"
           title="Crear Vendedor (próximamente)"
           disabled
@@ -96,7 +97,7 @@ export function SellersPage() {
             value={search}
             onChange={handleSearchChange}
             placeholder="Buscar por nombre, email o DNI"
-            startIcon="search"
+            startAdornment={<Search size={20} />}
           />
         </div>
       </div>

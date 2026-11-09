@@ -6,6 +6,7 @@ import { Button } from '@felipechandiadev/ui';
 import { Badge } from '@felipechandiadev/ui';
 import { Notification } from '../types/notification.types';
 import { NotificationItem } from './NotificationItem';
+import { ArrowRight, CheckCheck } from 'lucide-react';
 
 interface NotificationDropdownProps {
   notifications: Notification[];
@@ -69,7 +70,7 @@ export function NotificationDropdown({
         ) : (
           <div className="p-8 text-center">
             <div className="mb-2">
-              <span className="material-symbols-outlined text-4xl text-muted-foreground">done_all</span>
+              <CheckCheck size={36} className="text-4xl text-muted-foreground"/>
             </div>
             <p className="text-sm text-neutral-600 font-medium">
               Todas las notificaciones han sido leídas
@@ -85,7 +86,7 @@ export function NotificationDropdown({
             <Button variant="text" size="sm" className="w-full text-center">
               <span className="flex items-center justify-center gap-1">
                 Ver todas
-                <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                <ArrowRight size={20} className="text-lg"/>
               </span>
             </Button>
           </Link>

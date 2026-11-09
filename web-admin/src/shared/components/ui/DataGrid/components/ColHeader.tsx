@@ -1,7 +1,8 @@
 'use client'
+import type { LucideIconName } from '@felipechandiadev/ui';
 import React, { useCallback, useRef, useState, useEffect } from 'react';
 import type { DataGridColumn } from '../DataGrid';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { useSearchParams, useRouter } from 'next/navigation';
 
 interface ColHeaderProps {
@@ -147,19 +148,19 @@ export const ColHeader: React.FC<ColHeaderProps> = ({
   };
 
   // Determine which icon to show and its color
-  let iconName: string;
+  let iconName: LucideIconName;
   let iconColor: string;
   
   if (!column.sortable) {
-    iconName = 'arrow_upward_alt';
+    iconName = 'ArrowUp';
     iconColor = 'text-gray-300';
   } else if (isThisColumnSorted) {
     // If this column is sorted, show the appropriate direction icon in primary color
-    iconName = currentSort === 'asc' ? 'arrow_upward_alt' : 'arrow_downward_alt';
+    iconName = currentSort === 'asc' ? 'ArrowUp' : 'ArrowDown';
     iconColor = 'text-primary';
   } else {
     // If sortable but not sorted, show upward arrow in secondary color (lighter)
-    iconName = 'arrow_upward_alt';
+    iconName = 'ArrowUp';
     iconColor = 'text-gray-400 hover:text-secondary';
   }
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { useState } from 'react';
 import { calculateColumnStyles } from '../utils/columnStyles';
 import type { DataGridColumn } from '../DataGrid';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 
 interface BodyProps {
   columns?: DataGridColumn[];
@@ -61,7 +61,7 @@ const Body: React.FC<BodyProps> = ({
                   onMouseLeave={() => setHoveredRowId(null)}
                 >
                   <IconButton
-                    icon="expand_more"
+                    icon="ChevronDown"
                     variant="basic"
                     size="sm"
                     onClick={() => onToggleExpand?.(rowId)}

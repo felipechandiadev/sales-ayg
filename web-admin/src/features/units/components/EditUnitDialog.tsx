@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { updateUnitAction } from '../actions/units.action';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { TextField } from '@felipechandiadev/ui';
 import { Select } from '@felipechandiadev/ui';
 import { Button, Alert, Dialog } from '@felipechandiadev/ui';
 import type { Unit, UpdateUnitDTO } from '../types/unit.types';

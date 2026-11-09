@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { TextField } from '@felipechandiadev/ui';
 import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import { Customer } from '../types/customer.types';

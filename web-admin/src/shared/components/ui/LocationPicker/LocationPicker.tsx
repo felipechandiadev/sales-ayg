@@ -12,6 +12,7 @@ const Marker = dynamic(() => import('react-leaflet').then(mod => mod.Marker), { 
 
 // Import local del CSS para garantizar estilos del mapa en cualquier ruta que use el componente.
 import 'leaflet/dist/leaflet.css';
+import { CircleAlert } from 'lucide-react';
 
 // Íconos de marcador inicializados únicamente en cliente.
 let customIcon: L.Icon | null = null;
@@ -364,7 +365,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
         <div className="absolute top-2 right-2 z-[1000] max-w-xs">
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 shadow-sm">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-red-500 text-lg">error</span>
+              <CircleAlert size={20} className="text-red-500 text-lg"/>
               <span className="text-red-700 text-sm font-medium">{locationError}</span>
             </div>
           </div>

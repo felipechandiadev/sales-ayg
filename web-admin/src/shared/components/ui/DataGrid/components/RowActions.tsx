@@ -1,6 +1,6 @@
 'use client'
 import React from 'react';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import type { DataGridColumn } from '../DataGrid';
 import { logger } from '@/shared/utils/logger';
 
@@ -31,7 +31,7 @@ export const RowActions: React.FC<RowActionsProps> = ({ row, column }) => {
   return (
     <div className="flex items-center gap-1 justify-center" data-test-id={`data-grid-row-actions-${row.id ?? row._id ?? row.key ?? row.index}`}>
       <IconButton
-        icon="visibility"
+        icon="Eye"
         variant="text"
         size="sm"
         title="Ver detalles"
@@ -39,7 +39,7 @@ export const RowActions: React.FC<RowActionsProps> = ({ row, column }) => {
         className="text-blue-600 hover:text-blue-800"
       />
       <IconButton
-        icon="edit"
+        icon="Pencil"
         variant="text"
         size="sm"
         title="Editar"
@@ -47,7 +47,7 @@ export const RowActions: React.FC<RowActionsProps> = ({ row, column }) => {
         className="text-green-600 hover:text-green-800"
       />
       <IconButton
-        icon="delete"
+        icon="Trash2"
         variant="text"
         size="sm"
         title="Eliminar"

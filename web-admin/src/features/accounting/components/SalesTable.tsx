@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import { Badge } from '@felipechandiadev/ui';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from '@/features/sales/components/ViewSaleOrderMediaDialog';
 import type { Sale } from '../types/accounting.types';
 
@@ -54,7 +54,7 @@ export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
     return (
       <div className="flex gap-2 items-center">
         <IconButton
-          icon="attachment"
+          icon="Paperclip"
           variant="basicSecondary"
           size="sm"
           disabled={!hasMedia}

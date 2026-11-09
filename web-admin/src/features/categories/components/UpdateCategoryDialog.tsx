@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { updateCategoryAction } from '../actions/categories.action';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
+import { TextField } from '@felipechandiadev/ui';
 import { Select } from '@felipechandiadev/ui';
 import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';

@@ -1,6 +1,6 @@
 'use client'
 import React from 'react';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { DataGridColumn } from '../DataGrid';
 import { useToast } from '@/providers/ToastProvider';
@@ -75,7 +75,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
           variant="text"
           title="Ordenar por primer campo (asc)"
           onClick={handleQuickSort}
-          icon="sort"
+          icon="ArrowUpDown"
           className={isSortActive ? 'text-primary' : 'text-secondary'}
           style={{ fontSize: 20, width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
         />
@@ -100,7 +100,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
             }
             onToggleFilterMode?.();
           }}
-          icon={filterMode ? 'filter_alt_off' : 'filter_alt'}
+          icon={filterMode ? 'FunnelX' : 'Funnel'}
           className="text-secondary"
           style={{ fontSize: 20, width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
         />
@@ -111,7 +111,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
           variant="text"
           title="Exportar a Excel"
           onClick={handleExportExcel}
-          icon="file_download"
+          icon="Download"
           className="text-secondary"
           style={{ fontSize: 20, width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
         />
