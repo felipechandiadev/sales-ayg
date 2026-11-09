@@ -75,7 +75,11 @@ import { SharedModule } from './shared/shared.module';
         Media,
         Notification,
       ],
-      synchronize: true,
+      // Schema comes from migrations. DB_SYNCHRONIZE=true is only for local development
+      // against a database without migration history.
+      synchronize: process.env.DB_SYNCHRONIZE === 'true',
+      migrations: [__dirname + '/database/migrations/*{.ts,.js}'],
+      migrationsRun: process.env.RUN_MIGRATIONS === 'true',
       logging: process.env.NODE_ENV === 'development',
     }),
     EventEmitterModule.forRoot(),

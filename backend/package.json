@@ -11,7 +11,12 @@
     "seed:fresh": "npm run db:reset && npm run seed",
     "seed:minimal": "ts-node-dev --require tsconfig-paths/register src/seeds/index.ts --profile=minimal",
     "test": "jest --runInBand",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "migration:generate": "node -r tsconfig-paths/register ./node_modules/.bin/typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts",
+    "migration:create": "node -r tsconfig-paths/register ./node_modules/.bin/typeorm-ts-node-commonjs migration:create",
+    "migration:run": "node -r tsconfig-paths/register ./node_modules/.bin/typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
+    "migration:revert": "node -r tsconfig-paths/register ./node_modules/.bin/typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts",
+    "migration:show": "node -r tsconfig-paths/register ./node_modules/.bin/typeorm-ts-node-commonjs migration:show -d src/database/data-source.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.994.0",

@@ -57,6 +57,19 @@ jobs:
 
       # Blocking: errors fail the build; warnings are ratcheted to the current
       # baseline, so new debt fails CI. Lower --max-warnings as debt is paid.
+      - name: Migrations apply to an empty database and match the entities
+        if: matrix.app == 'backend'
+        env:
+          DATABASE_HOST: 127.0.0.1
+          DATABASE_PORT: 5432
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+          DATABASE_NAME: migcheck
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE migcheck;"
+          npm run migration:run
+          npm run migration:generate -- src/database/migrations/Drift --check
+
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'web-admin'
         run: npx eslint src --max-warnings=288
