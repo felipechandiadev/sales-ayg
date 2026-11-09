@@ -35,6 +35,8 @@ import { CreatePaymentDto } from '../application/dto/create-payment.dto';
 import { VoidTransactionDto } from '../application/dto/void-transaction.dto';
 import { CreateCreditNoteDto } from '../application/dto/create-credit-note.dto';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 const logger = new Logger('TransactionController');
 
@@ -184,6 +186,7 @@ export class TransactionController {
      * Anula una transacción
      * userId es extraído automáticamente del JWT
      */
+    @Roles(UserRole.ADMIN)
     @Post('void')
     async voidTransaction(@Body() dto: VoidTransactionDto, @Req() req: any) {
         // Extract userId from JWT token (set by JwtAuthGuard)
@@ -199,6 +202,7 @@ export class TransactionController {
      * POST /transactions/credit-note
      * Emite una nota de crédito (devolución)
      */
+    @Roles(UserRole.ADMIN)
     @Post('credit-note')
     async createCreditNote(@Body() dto: CreateCreditNoteDto) {
         return {
@@ -471,6 +475,7 @@ export class TransactionController {
      * BUT sin paginación - devuelve TODOS los registros que coincidan los filtros
      * Query params: mismos que /sale-orders (search, filters, sortField, sort)
      */
+    @Roles(UserRole.ADMIN)
     @Get('sale-orders/export/excel')
     async exportSaleOrdersToExcel(
         @Response() res: any,

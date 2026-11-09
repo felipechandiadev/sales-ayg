@@ -22,6 +22,8 @@ import { CreateProductDto } from '../application/dto/create-product.dto';
 import { UpdateProductDto } from '../application/dto/update-product.dto';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { MediaService } from '../../media/application/media.service';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('products')
 export class ProductController {
@@ -34,6 +36,8 @@ export class ProductController {
         private readonly removeProductService: RemoveProductService,
         private readonly mediaService: MediaService,
     ) {}
+
+    @Roles(UserRole.ADMIN)
 
     @Post()
     @UseGuards(JwtAuthGuard)
@@ -74,6 +78,8 @@ export class ProductController {
         return { data, timestamp: new Date().toISOString() };
     }
 
+    @Roles(UserRole.ADMIN)
+
     @Patch(':id')
     @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
@@ -88,6 +94,8 @@ export class ProductController {
         };
     }
 
+    @Roles(UserRole.ADMIN)
+
     @Delete(':id')
     @UseGuards(JwtAuthGuard)
     async remove(@Param('id') id: string) {
@@ -97,6 +105,8 @@ export class ProductController {
             timestamp: new Date().toISOString(),
         };
     }
+
+    @Roles(UserRole.ADMIN)
 
     @Post('upload/image')
     @UseGuards(JwtAuthGuard)

@@ -6,8 +6,11 @@ import { UpdatePersonService } from '../application/update-person.service';
 import { DeletePersonService } from '../application/delete-person.service';
 import { ListPersonsService } from '../application/list-persons.service';
 import { GetPersonByIdService } from '../application/get-person-by-id.service';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('persons')
+@Roles(UserRole.ADMIN)
 export class PersonController {
   constructor(
     private readonly createPersonService: CreatePersonService,

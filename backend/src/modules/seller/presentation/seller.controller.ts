@@ -1,4 +1,6 @@
-import { Logger, Controller, Get, Post, Body, Param, Patch, Query } from '@nestjs/common';
+import { Logger, Controller, Get, Post, Body, Param, Patch, Query, ForbiddenException } from '@nestjs/common';
+import { CurrentUser } from '@shared/decorators/current-user.decorator';
+import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { getRepository } from 'typeorm';
 import { CreateSellerService } from '../application/create-seller.service';
 import { ListSellersService } from '../application/list-sellers.service';
@@ -12,10 +14,13 @@ import { Seller } from '../domain/seller.entity';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
 import { TransactionType } from '@shared/enums/transaction.enums';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 const logger = new Logger('SellerController');
 
 @Controller('sellers')
+@Roles(UserRole.ADMIN)
 export class SellerController {
   constructor(
     private readonly createSellerService: CreateSellerService,
@@ -37,8 +42,16 @@ export class SellerController {
     return this.listSellersService.execute(limitNum, offsetNum);
   }
 
+  // A seller may read only their own profile; ADMIN may read any.
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<any> {
+  async findOne(@Param('id') id: string, @CurrentUser() user: AuthContext): Promise<any> {
+    if (user.role !== UserRole.ADMIN) {
+      const seller = await getRepository(Seller).findOne({ where: { id }, relations: ['user'] });
+      if (!seller || seller.user?.id !== user.userId) {
+        throw new ForbiddenException('No puedes ver el perfil de otro vendedor');
+      }
+    }
     return this.getSellerByIdService.execute(id);
   }
 

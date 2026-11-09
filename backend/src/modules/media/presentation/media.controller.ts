@@ -21,6 +21,8 @@ import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { MediaService } from '../application/media.service';
 import { CreateMediaDto } from '../application/dto/create-media.dto';
 import { CloudflareR2Service } from '../infrastructure/cloudflare-r2.service';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 const logger = new Logger('MediaController');
 
@@ -259,6 +261,8 @@ export class MediaController {
       timestamp: new Date().toISOString(),
     };
   }
+
+  @Roles(UserRole.ADMIN)
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)

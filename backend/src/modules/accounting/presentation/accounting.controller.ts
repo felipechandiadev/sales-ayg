@@ -16,6 +16,8 @@ import { GetAccountBalanceService } from '../application/get-account-balance.ser
 import { GetEntryByReferenceService } from '../application/get-entry-by-reference.service';
 import { GetLedgerEntriesService } from '../application/get-ledger-entries.service';
 import { CreateJournalEntryDto } from '../application/dto/create-journal-entry.dto';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('accounting')
 @UseGuards(JwtAuthGuard)

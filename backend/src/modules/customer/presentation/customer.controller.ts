@@ -10,6 +10,8 @@ import { GetStatementService } from '../application/get-statement.service';
 import { CheckCreditAvailabilityService } from '../application/check-credit-availability.service';
 import { ListCustomersBySellerService } from '../application/list-customers-by-seller.service';
 import { UpdateCustomerBalanceService } from '../application/update-customer-balance.service';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('customers')
 export class CustomerController {
@@ -50,6 +52,8 @@ export class CustomerController {
   update(@Param('id') id: string, @Body() data: UpdateCustomerDto) {
     return this.updateCustomerService.execute(id, data);
   }
+
+  @Roles(UserRole.ADMIN)
 
   @Delete(':id')
   remove(@Param('id') id: string) {
