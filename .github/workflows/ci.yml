@@ -45,6 +45,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Frontend tests
+        if: matrix.app == 'web-admin' || matrix.app == 'web-seller'
+        run: npm test
+
       - name: Test
         if: matrix.app == 'backend'
         run: npx jest --runInBand

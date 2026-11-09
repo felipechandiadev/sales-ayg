@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3021",
     "lint": "eslint",
-    "generate:icons": "node scripts/generate-icons.js"
+    "generate:icons": "node scripts/generate-icons.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/material-symbols-outlined": "^5.2.35",
@@ -38,6 +39,7 @@
     "postcss": "^8.5.6",
     "sharp": "^0.33.5",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }
