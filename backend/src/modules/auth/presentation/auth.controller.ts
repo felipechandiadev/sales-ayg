@@ -5,6 +5,7 @@ import { LoginDto } from '../application/dto/login.dto';
 import { ChangePasswordDto } from '../application/dto/change-password.dto';
 import { LoginResponse } from '../domain/auth.interface';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
+import { Public } from '@shared/decorators/public.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -13,6 +14,7 @@ export class AuthController {
     private readonly changePasswordService: ChangePasswordService,
   ) {}
 
+  @Public()
   @Post('login')
   async login(@Body() credentials: LoginDto): Promise<LoginResponse> {
     return this.loginService.execute(credentials);

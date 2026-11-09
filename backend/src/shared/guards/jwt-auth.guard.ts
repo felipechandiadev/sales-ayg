@@ -1,30 +1,24 @@
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { Injectable, ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
-import { UserRole } from '@modules/user/domain/user.entity';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 /**
- * JWT Authentication Guard
- * Protects routes by validating JWT tokens from Authorization header
+ * JWT authentication guard. Registered globally in AppModule (default-deny):
+ * every route requires a valid token unless it is marked with @Public().
  */
 @Injectable()
-export class JwtAuthGuard extends AuthGuard('jwt') {}
+export class JwtAuthGuard extends AuthGuard('jwt') {
+  constructor(private readonly reflector: Reflector) {
+    super();
+  }
 
-/**
- * Role-based Authorization Guard
- * Usage: @UseGuards(JwtAuthGuard, new RoleGuard(UserRole.ADMIN))
- */
-@Injectable()
-export class RoleGuard implements CanActivate {
-  constructor(private readonly requiredRole: UserRole) {}
-
-  canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest();
-    const user = request.user;
-
-    if (!user) {
-      return false;
-    }
-
-    return user.role === this.requiredRole || user.role === UserRole.ADMIN;
+  canActivate(context: ExecutionContext) {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) return true;
+    return super.canActivate(context);
   }
 }

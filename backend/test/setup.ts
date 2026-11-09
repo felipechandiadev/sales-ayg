@@ -12,6 +12,9 @@ if (process.env.TEST_DB_HOST) {
   process.env.DATABASE_NAME = process.env.TEST_DB_NAME ?? 'salestest';
 }
 
+// JWT signing secret for tests only (this file is loaded only by Jest).
+process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'test-only-jwt-secret';
+
 // disable logging during tests to keep output clean
 jest.spyOn(console, 'log').mockImplementation(() => {});
 jest.spyOn(console, 'warn').mockImplementation(() => {});

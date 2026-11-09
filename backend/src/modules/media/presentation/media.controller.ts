@@ -1,3 +1,4 @@
+import { Public } from '@shared/decorators/public.decorator';
 import { Logger,
   Controller,
   Post,
@@ -30,6 +31,7 @@ export class MediaController {
     private readonly cloudflareR2Service: CloudflareR2Service,
   ) {}
 
+  @Public()
   @Get('health')
   health() {
     return { status: 'ok', service: 'media', timestamp: new Date().toISOString() };
@@ -86,6 +88,7 @@ export class MediaController {
    * Health check for Cloudflare R2 connection
    * GET /media/health/check
    */
+  @Public()
   @Get('health/check')
   async healthCheck() {
     const isHealthy = await this.cloudflareR2Service.healthCheck();

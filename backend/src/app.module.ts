@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
+import { RolesGuard } from './shared/guards/roles.guard';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -88,6 +91,12 @@ import { SharedModule } from './shared/shared.module';
     AccountingModule,
     MediaModule,
     NotificationModule,
+  ],
+  providers: [
+    // Default-deny: every route needs a valid JWT unless marked @Public().
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    // Then role checks for routes marked @Roles(...).
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}
