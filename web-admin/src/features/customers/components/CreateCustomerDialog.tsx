@@ -7,7 +7,7 @@ import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
-import type { CreateCustomerDTO, PersonType, DocumentType } from '../types/customer.types';
+import type { PersonType, DocumentType } from '../types/customer.types';
 import { logger } from '@/shared/utils/logger';
 
 interface CreateCustomerDialogProps {

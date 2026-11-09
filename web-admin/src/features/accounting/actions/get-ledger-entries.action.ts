@@ -2,7 +2,7 @@
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
-import type { LedgerEntry, LedgerResponse } from '../types/accounting.types';
+import type { LedgerResponse } from '../types/accounting.types';
 import { logger } from '@/shared/utils/logger';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';

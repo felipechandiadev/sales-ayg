@@ -15,13 +15,7 @@ import Alert from '@/shared/components/ui/Alert/Alert';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
-import {
-  transformSalespersonChartData,
-  formatCurrency,
-  formatPercentage,
-  formatGrowthText,
-  formatDateSpanish,
-} from '../utils/reportHelpers';
+import { transformSalespersonChartData, formatCurrency, formatGrowthText, formatDateSpanish } from '../utils/reportHelpers';
 import type { SalespersonAnalyticsResponse, ChartDataPoint } from '../types/report.types';
 
 export function SalespersonAnalytics() {

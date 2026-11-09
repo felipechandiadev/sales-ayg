@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import AutoComplete, { type Option } from '@/shared/components/ui/AutoComplete/AutoComplete';
-import { getAllCustomersAction, type CustomerResult } from '../actions/get-all-customers.action';
+import { getAllCustomersAction } from '../actions/get-all-customers.action';
 import { getCustomerDetailsAction, type CustomerDetails } from '../actions/get-customer-details.action';
 import { assignCustomerAction } from '../actions/assign-customer.action';
 import { logger } from '@/shared/utils/logger';

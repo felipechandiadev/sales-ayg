@@ -1,5 +1,5 @@
 import React from 'react';
-import { DateTimeUtil } from '@/shared/utils/date-time.util';
+
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {

@@ -1,9 +1,5 @@
 import { apiClient } from '@/lib/api/client';
-import type {
-  LedgerEntry,
-  Transaction,
-  AccountMovement,
-} from '../types/accounting.types';
+import type { LedgerEntry, Transaction } from '../types/accounting.types';
 import type { Account } from '../types/account.types';
 
 export const accountingService = {

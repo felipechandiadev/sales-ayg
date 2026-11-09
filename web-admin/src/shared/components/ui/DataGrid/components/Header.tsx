@@ -3,10 +3,10 @@ import React, { useState, useCallback } from 'react';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import Toolbar from './Toolbar';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
-import { ColHeader } from './ColHeader';
-import { calculateColumnStyles, useScreenSize } from '../utils/columnStyles';
+
+import { calculateColumnStyles } from '../utils/columnStyles';
 import type { DataGridColumn } from '../DataGrid';
 import Dialog from '@/shared/components/ui/Dialog/Dialog';
 

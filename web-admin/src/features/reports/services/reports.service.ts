@@ -3,14 +3,7 @@
  * Handles all API calls for report data from backend
  */
 
-import { apiClient } from '@/lib/api/client';
-import type {
-  DailySalesData,
-  PendingPaymentsResponse,
-  CashFlowResponse,
-  SalespersonAnalyticsResponse,
-  ReportFilters,
-} from '../types/report.types';
+import type { DailySalesData, PendingPaymentsResponse, CashFlowResponse, SalespersonAnalyticsResponse, ReportFilters } from '../types/report.types';
 
 const API_BASE = 'http://localhost:3020';
 

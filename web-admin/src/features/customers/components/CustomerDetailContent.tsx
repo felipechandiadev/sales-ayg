@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { User, CreditCard, MapPin, Building2, Phone } from 'lucide-react';
+import { User, CreditCard, MapPin, Phone } from 'lucide-react';
 import type { CustomerDetail } from '../types/customer-detail.types';
 import { CustomerHeader } from '@/features/customers/components/sections/CustomerHeader';
 import { CustomerInfoSection } from '@/features/customers/components/sections/CustomerInfoSection';

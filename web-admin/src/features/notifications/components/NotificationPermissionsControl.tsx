@@ -2,13 +2,8 @@
 
 import { useEffect, useState } from 'react';
 // Icons removed per user request
-import {
-  requestNotificationPermission,
-  getNotificationPermission,
-  showBrowserNotification,
-  playNotificationSound,
-} from '@/lib/notifications/browser-notification.util';
-import { useToast } from '@/providers/ToastProvider';
+import { requestNotificationPermission, getNotificationPermission, showBrowserNotification, playNotificationSound } from '@/lib/notifications/browser-notification.util';
+
 import { logger } from '@/shared/utils/logger';
 
 /**

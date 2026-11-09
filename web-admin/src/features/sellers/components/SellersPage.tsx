@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, Suspense } from 'react';
+import { useMemo, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';

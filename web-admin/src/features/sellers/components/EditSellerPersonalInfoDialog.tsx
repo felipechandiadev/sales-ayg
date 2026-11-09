@@ -5,7 +5,7 @@ import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+
 import type { PersonData, UpdatePersonalInfoDTO } from '../types/seller-detail.types';
 
 interface EditSellerPersonalInfoDialogProps {

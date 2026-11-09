@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useContext, useTransition } from 'react';
+import React, { useState, useContext } from 'react';
 import Image from 'next/image';
 import SideBar, { SideBarMenuItem } from './SideBar';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';

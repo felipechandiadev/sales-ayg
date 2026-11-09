@@ -2,7 +2,6 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSellerAction } from '../actions/getSeller.action';
-import type { SellerDetail } from '../types/seller-detail.types';
 
 export function useSellerDetail(sellerId: string | null) {
   const queryClient = useQueryClient();

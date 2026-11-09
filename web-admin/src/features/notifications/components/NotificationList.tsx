@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { Select } from '@/shared/components/ui/Select';
-import { Button } from '@/shared/components/ui/Button';
-import type { Notification, NotificationType } from '../types/notification.types';
+
+import type { Notification } from '../types/notification.types';
 import { NotificationItem } from './NotificationItem';
 import { getNotificationTypeLabel } from '../utils/notificationHelpers';
 

@@ -1,9 +1,5 @@
 import { apiClient } from '@/lib/api/client';
-import type {
-  Notification,
-  NotificationsResponse,
-  NotificationsQueryParams,
-} from '../types/notification.types';
+import type { Notification, NotificationsResponse, NotificationsQueryParams } from '../types/notification.types';
 
 const API_BASE = 'http://localhost:3020'; // Backend URL
 

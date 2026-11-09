@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getCustomerAction } from '../actions/getCustomer.action';
-import type { CustomerDetail } from '../types/customer-detail.types';
 
 export function useCustomerDetail(customerId: string | null) {
   const { data, isLoading, error } = useQuery({

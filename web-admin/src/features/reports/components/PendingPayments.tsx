@@ -14,15 +14,8 @@ import Alert from '@/shared/components/ui/Alert/Alert';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
-import {
-  formatCurrency,
-  getStatusLabel,
-  getStatusColor,
-  formatDateSpanish,
-  generateCSVContent,
-  downloadCSV,
-} from '../utils/reportHelpers';
-import type { PendingPayment, PendingPaymentsResponse } from '../types/report.types';
+import { formatCurrency, getStatusLabel, getStatusColor, generateCSVContent, downloadCSV } from '../utils/reportHelpers';
+import type { PendingPaymentsResponse } from '../types/report.types';
 
 export function PendingPayments() {
   const [response, setResponse] = useState<PendingPaymentsResponse | null>(null);

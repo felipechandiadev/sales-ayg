@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getCompanyAction } from '../actions/company.action';
-import type { Company } from '../types/company.types';
 
 export function useCompany() {
   const { data, isLoading, error, isError } = useQuery({

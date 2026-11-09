@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import Badge from '@/shared/components/ui/Badge/Badge';
 import type { SaleNote } from '@/features/sales/types/sales.types';

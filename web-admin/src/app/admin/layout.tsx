@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import TopBar from "@/shared/components/ui/TopBar/TopBar";
-import SideBar, { SideBarMenuItem } from "@/shared/components/ui/TopBar/SideBar";
+import { SideBarMenuItem } from "@/shared/components/ui/TopBar/SideBar";
 import ChangePasswordDialog from "@/shared/components/ui/Dialog/ChangePasswordDialog";
 
 interface AdminLayoutProps {
