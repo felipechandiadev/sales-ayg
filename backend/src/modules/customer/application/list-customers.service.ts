@@ -19,7 +19,7 @@ export class ListCustomersService {
   ) {}
 
   /** Forma de arreglo (compatibilidad): limit/offset se aplican tal cual. */
-  async execute(params?: Record<string, any>): Promise<Customer[]> {
+  async execute(params?: Record<string, unknown>): Promise<Customer[]> {
     const qb = this.buildQuery(params);
     if (params?.limit) {
       const l = Number(params.limit);
@@ -33,13 +33,13 @@ export class ListCustomersService {
   }
 
   /** Forma paginada para la tabla de clientes: { data, total, limit, offset }. Solo si paged=1. */
-  async executePaged(params: Record<string, any>): Promise<{ data: Customer[]; total: number; limit: number; offset: number }> {
+  async executePaged(params: Record<string, unknown>): Promise<{ data: Customer[]; total: number; limit: number; offset: number }> {
     const { limit, offset } = resolveCustomerPagination(params);
     const [data, total] = await this.buildQuery(params).skip(offset).take(limit).getManyAndCount();
     return { data, total, limit, offset };
   }
 
-  private buildQuery(params?: Record<string, any>) {
+  private buildQuery(params?: Record<string, unknown>) {
     const qb = this.customerRepo
       .createQueryBuilder('customer')
       .leftJoinAndSelect('customer.person', 'person')
