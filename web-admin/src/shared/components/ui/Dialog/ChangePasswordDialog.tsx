@@ -1,5 +1,6 @@
 'use client';
 
+import { PUBLIC_API_URL } from '@/lib/api/config';
 import { useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { TextField } from '@felipechandiadev/ui';
@@ -25,7 +26,7 @@ export default function ChangePasswordDialog({ isOpen, onClose }: ChangePassword
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:3001/auth/change-password', {
+      const response = await fetch(`${PUBLIC_API_URL}/auth/change-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

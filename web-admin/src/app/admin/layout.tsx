@@ -51,7 +51,7 @@ const menuItems: SideBarMenuItem[] = [
   {
     id: 'notifications',
     label: 'Notificaciones',
-    url: 'http://localhost:3021/admin/notifications',
+    url: '/admin/notifications',
   },
   {
     id: 'company',

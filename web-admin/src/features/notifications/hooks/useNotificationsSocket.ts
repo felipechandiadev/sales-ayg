@@ -1,5 +1,6 @@
 'use client';
 
+import { PUBLIC_API_URL } from '@/lib/api/config';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { io, Socket } from 'socket.io-client';
@@ -15,7 +16,7 @@ import { notificationsService } from '../services/notifications.service';
 import { showBrowserNotification } from '@/lib/notifications/browser-notification.util';
 import { logger } from '@/shared/utils/logger';
 
-const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
+const SOCKET_URL = PUBLIC_API_URL; // Backend WebSocket URL
 const SOCKET_NAMESPACE = '/notifications';
 
 /**
