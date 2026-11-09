@@ -37,6 +37,11 @@ import { CreateCreditNoteDto } from '../application/dto/create-credit-note.dto';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 import { Roles } from '@shared/decorators/roles.decorator';
 import { UserRole } from '@modules/user/domain/user.entity';
+import { CurrentUser } from '@shared/decorators/current-user.decorator';
+import { AuthContext } from '@modules/auth/domain/auth.interface';
+import { Customer } from '../../customer/domain/customer.entity';
+import { getRepository } from 'typeorm';
+import { DebtCommitment } from '../domain/debt-commitment.entity';
 
 const logger = new Logger('TransactionController');
 
@@ -156,6 +161,7 @@ export class TransactionController {
     @Post('payment')
     async createPayment(@Body() dto: CreatePaymentDto, @Req() req: any) {
         // Extract userId from JWT token (set by JwtAuthGuard)
+        await this.assertDebtAccess(dto.debtCommitmentId, req.user as AuthContext);
         dto.userId = req.user.userId;
         
         return {
@@ -173,6 +179,7 @@ export class TransactionController {
     @Post('payments')
     async createPaymentAlias(@Body() dto: CreatePaymentDto, @Req() req: any) {
         // Extract userId from JWT token (set by JwtAuthGuard)
+        await this.assertDebtAccess(dto.debtCommitmentId, req.user as AuthContext);
         dto.userId = req.user.userId;
         
         return {
@@ -271,6 +278,7 @@ export class TransactionController {
      */
     @Get('sale-orders')
     async getSaleOrders(
+        @CurrentUser() user: AuthContext,
         @Query('page') page: string = '1',
         @Query('limit') limit: string = '25',
         @Query('sortField') sortField?: string,
@@ -285,7 +293,9 @@ export class TransactionController {
         const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
         // Load all sale-order transactions (small datasets expected; if large, move filtering to DB)
-        let allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+        let allData = (await this.transactionService.findByType(TransactionType.SALE_ORDER)).filter(
+            (t) => user.role === UserRole.ADMIN || t.userId === user.userId,
+        );
 
         // Build lightweight records (no media yet) to perform search/filter/sort/pagination in-memory
         const lightweight = allData.map((t) => {
@@ -527,6 +537,7 @@ export class TransactionController {
      */
     @Get('sales')
     async getSales(
+        @CurrentUser() user: AuthContext,
         @Query('page') page: string = '1',
         @Query('limit') limit: string = '25',
         @Query('sortField') sortField?: string,
@@ -542,7 +553,7 @@ export class TransactionController {
         const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
         // Load all sale transactions (confirmed invoices)
-        let allData = await this.transactionService.findByType(TransactionType.SALE, userId);
+        let allData = await this.transactionService.findByType(TransactionType.SALE, user.role === UserRole.ADMIN ? userId : user.userId);
 
         // Build lightweight records to perform search/filter/sort/pagination in-memory
         const lightweight = allData.map((t) => {
@@ -732,6 +743,7 @@ export class TransactionController {
      * GET /transactions/credit-notes
      * Lista notas de crédito emitidas
      */
+    @Roles(UserRole.ADMIN)
     @Get('credit-notes')
     async getCreditNotes() {
         const data = await this.transactionService.findByType(TransactionType.CREDIT_NOTE);
@@ -742,6 +754,7 @@ export class TransactionController {
      * GET /transactions/received-payments
      * Lista pagos recibidos de clientes
      */
+    @Roles(UserRole.ADMIN)
     @Get('received-payments')
     async getReceivedPayments() {
         const data = await this.transactionService.findByType(TransactionType.CUSTOMER_PAYMENT);
@@ -837,9 +850,14 @@ export class TransactionController {
      * Optional query param `userId` to filter by vendedor
      */
     @Get('sales-summary')
-    async salesSummary(@Query('from') from: string, @Query('userId') userId?: string) {
+    async salesSummary(
+        @Query('from') from: string,
+        @Query('userId') userId: string | undefined,
+        @CurrentUser() user: AuthContext,
+    ) {
         const date = from ? new Date(from) : new Date();
-        const data = await this.transactionService.getSalesSummary(date, userId);
+        const scopedUserId = user.role === UserRole.ADMIN ? userId : user.userId;
+        const data = await this.transactionService.getSalesSummary(date, scopedUserId);
         return { data, timestamp: new Date().toISOString() };
     }
 
@@ -848,8 +866,9 @@ export class TransactionController {
      * Obtiene movimientos de caja de vendedores (transacciones en efectivo)
      */
     @Get('salesperson-cash')
-    async getSalespersonCash() {
-        const data = await this.transactionService.getSalespersonCash();
+    async getSalespersonCash(@CurrentUser() user: AuthContext) {
+        const all = await this.transactionService.getSalespersonCash();
+        const data = user.role === UserRole.ADMIN ? all : all.filter((item: any) => item.userId === user.userId);
         return { data, timestamp: new Date().toISOString() };
     }
 
@@ -857,10 +876,37 @@ export class TransactionController {
      * GET /transactions/customer/:customerId/statement
      * Obtiene el estado de cuenta de un cliente
      */
+    /** SELLER may only collect debts whose customer is assigned to them. */
+    private async assertDebtAccess(debtCommitmentId: string, user: AuthContext): Promise<void> {
+        if (user.role === UserRole.ADMIN) return;
+        const debt = await getRepository(DebtCommitment).findOne({
+            where: { id: debtCommitmentId },
+            relations: ['transaction', 'transaction.customer', 'transaction.customer.assignedSeller', 'transaction.customer.assignedSeller.user'],
+        });
+        const assignedUserId = debt?.transaction?.customer?.assignedSeller?.user?.id;
+        if (!debt || assignedUserId !== user.userId) {
+            throw new NotFoundException('Deuda no encontrada');
+        }
+    }
+
+    /** SELLER may read statements and debts only for customers assigned to them. */
+    private async assertCustomerAccess(customerId: string, user: AuthContext): Promise<void> {
+        if (user.role === UserRole.ADMIN) return;
+        const customer = await getRepository(Customer).findOne({
+            where: { id: customerId },
+            relations: ['assignedSeller', 'assignedSeller.user'],
+        });
+        if (!customer || customer.assignedSeller?.user?.id !== user.userId) {
+            throw new NotFoundException('Cliente no encontrado');
+        }
+    }
+
     @Get('customer/:customerId/statement')
     async getCustomerStatement(
         @Param('customerId', ParseUUIDPipe) customerId: string,
+        @CurrentUser() user: AuthContext,
     ) {
+        await this.assertCustomerAccess(customerId, user);
         return {
             data: await this.transactionService.getCustomerStatement(customerId),
             timestamp: new Date().toISOString(),
@@ -874,7 +920,9 @@ export class TransactionController {
     @Get('customer/:customerId/pending-debts')
     async getPendingDebts(
         @Param('customerId', ParseUUIDPipe) customerId: string,
+        @CurrentUser() user: AuthContext,
     ) {
+        await this.assertCustomerAccess(customerId, user);
         return {
             data: await this.transactionService.getPendingDebts(customerId),
             timestamp: new Date().toISOString(),
@@ -903,6 +951,7 @@ export class TransactionController {
      * GET /transactions
      * Lista todas las transacciones
      */
+    @Roles(UserRole.ADMIN)
     @Get()
     async findAll() {
         return {
@@ -916,9 +965,13 @@ export class TransactionController {
      * Obtiene una transacción específica con todas sus relaciones
      */
     @Get(':id')
-    async findOne(@Param('id', ParseUUIDPipe) id: string) {
+    async findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthContext) {
+        const data = await this.transactionService.findOne(id);
+        if (user.role !== UserRole.ADMIN && data?.userId !== user.userId) {
+            throw new NotFoundException('Transacción no encontrada');
+        }
         return {
-            data: await this.transactionService.findOne(id),
+            data,
             timestamp: new Date().toISOString(),
         };
     }
