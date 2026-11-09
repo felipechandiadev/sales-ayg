@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { getClienteByIdAction } from '../actions/clientes.actions';
 import { Cliente } from '../types/cliente.types';
+import { logger } from '@/shared/utils/logger';
 
 export function useCliente(id: string | undefined) {
   const { data: session, status } = useSession();
@@ -20,12 +21,12 @@ export function useCliente(id: string | undefined) {
         throw new Error('Usuario no autenticado');
       }
 
-      console.log('[useCliente] Fetching cliente:', id);
+      logger.debug('[useCliente] Fetching cliente:', id);
       
       try {
         // Call Server Action instead of service
         const cliente = await getClienteByIdAction(id);
-        console.log('[useCliente] Successfully fetched cliente');
+        logger.debug('[useCliente] Successfully fetched cliente');
         return cliente;
       } catch (error) {
         console.error('[useCliente] Error fetching cliente:', error);

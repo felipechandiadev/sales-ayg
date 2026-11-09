@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { getClientesAction } from '../actions/clientes.actions';
 import { Cliente } from '../types/cliente.types';
+import { logger } from '@/shared/utils/logger';
 
 export function useClientes() {
   const { data: session, status } = useSession();
@@ -11,7 +12,7 @@ export function useClientes() {
   const result = useQuery<Cliente[], Error>({
     queryKey: ['clientes', session?.user?.id],
     queryFn: async () => {
-      console.log('[useClientes.queryFn] Status:', status, ' | Has session:', !!session);
+      logger.debug('[useClientes.queryFn] Status:', status, ' | Has session:', !!session);
 
       if (!session?.user?.id) {
         const err = new Error('Usuario no autenticado - faltan datos de sesión');
@@ -22,12 +23,12 @@ export function useClientes() {
         throw err;
       }
 
-      console.log('[useClientes.queryFn] Calling server action to fetch clientes');
+      logger.debug('[useClientes.queryFn] Calling server action to fetch clientes');
       
       try {
         // Call Server Action instead of direct fetch
         const clientes = await getClientesAction();
-        console.log('[useClientes.queryFn] Successfully fetched clientes:', clientes.length);
+        logger.debug('[useClientes.queryFn] Successfully fetched clientes:', clientes.length);
         return clientes;
       } catch (error: any) {
         console.error('[useClientes.queryFn] Caught error:', error.message);

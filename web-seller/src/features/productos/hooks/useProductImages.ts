@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { getProductosImagesAction } from '../actions/productos.actions';
+import { logger } from '@/shared/utils/logger';
 
 type ImageMap = Record<string, string>;
 
@@ -30,9 +31,9 @@ export function useProductImages(productIds: string[]) {
     const loadImages = async () => {
       setIsLoading(true);
       try {
-        console.log('[useProductImages] Loading images for', productIds.length, 'products');
+        logger.debug('[useProductImages] Loading images for', productIds.length, 'products');
         const imageMap = await getProductosImagesAction(productIds);
-        console.log('[useProductImages] Loaded images:', Object.keys(imageMap).length);
+        logger.debug('[useProductImages] Loaded images:', Object.keys(imageMap).length);
         setImages(imageMap);
       } catch (error) {
         console.error('[useProductImages] Error loading images:', error);

@@ -2,6 +2,7 @@
 
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 const VAT_RATE = 0.19; // IVA 19%
 
@@ -37,7 +38,7 @@ export async function createNotaVentaAction(
 ): Promise<NotaVentaResponse> {
   const session = await getServerSession(authOptions);
 
-  console.log('[createNotaVentaAction] Session check:', {
+  logger.debug('[createNotaVentaAction] Session check:', {
     hasSession: !!session,
     hasUser: !!session?.user,
     userId: session?.user?.id,
@@ -59,7 +60,7 @@ export async function createNotaVentaAction(
   const { customerId, productos, notas } = payload;
 
   // Log raw input for debugging
-  console.log('[createNotaVentaAction] Raw input:', {
+  logger.debug('[createNotaVentaAction] Raw input:', {
     customerId: customerId || 'UNDEFINED/NULL',
     productosCount: productos?.length || 0,
     mediaIdsCount: mediaIds.length,
@@ -119,7 +120,7 @@ export async function createNotaVentaAction(
     );
   }
 
-  console.log('[createNotaVentaAction] Calculated amounts:', {
+  logger.debug('[createNotaVentaAction] Calculated amounts:', {
     netAmount,
     taxAmount,
     totalAmount,
@@ -132,7 +133,7 @@ export async function createNotaVentaAction(
     throw new Error('BACKEND_API_URL no está configurado');
   }
 
-  console.log('[createNotaVentaAction] Creating note with:', {
+  logger.debug('[createNotaVentaAction] Creating note with:', {
     customerId,
     userId: session.user.id,
     netAmount,
@@ -163,14 +164,14 @@ export async function createNotaVentaAction(
       },
     };
 
-    console.log('[createNotaVentaAction] About to send to backend:', {
+    logger.debug('[createNotaVentaAction] About to send to backend:', {
       ...saleOrderData,
       mediaIds: saleOrderData.mediaIds?.length || 0,
     });
 
     // Create sale order with JSON (no FormData)
     const authHeader = `Bearer ${(session.user as any).accessToken}`;
-    console.log('[createNotaVentaAction] Sending request:', {
+    logger.debug('[createNotaVentaAction] Sending request:', {
       url: `${backendUrl}/transactions/sale-order`,
       authHeaderLength: authHeader.length,
       authHeaderPreview: authHeader.substring(0, 50),
@@ -204,7 +205,7 @@ export async function createNotaVentaAction(
     }
 
     const result = await response.json();
-    console.log('[createNotaVentaAction] Successfully created:', result.data?.id, {
+    logger.debug('[createNotaVentaAction] Successfully created:', result.data?.id, {
       withMedia: mediaIds.length > 0,
     });
 

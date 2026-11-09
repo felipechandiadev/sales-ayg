@@ -1,3 +1,4 @@
+import { logger } from '@/shared/utils/logger';
 export interface User {
   id: string;
   email: string;
@@ -17,7 +18,7 @@ export interface Session {
  */
 export const apiClient = {
   async get<T>(url: string, token?: string): Promise<T> {
-    console.log('[🔐 API Client Seller] GET', url, {
+    logger.debug('[🔐 API Client Seller] GET', url, {
       hasToken: !!token,
       tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
       tokenLength: token ? token.length : 0,
@@ -39,7 +40,7 @@ export const apiClient = {
   },
 
   async post<T>(url: string, data: any, token?: string): Promise<T> {
-    console.log('[🔐 API Client Seller] POST', url, {
+    logger.debug('[🔐 API Client Seller] POST', url, {
       hasToken: !!token,
       tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
     });
@@ -61,7 +62,7 @@ export const apiClient = {
   },
 
   async put<T>(url: string, data: any, token?: string): Promise<T> {
-    console.log('[🔐 API Client Seller] PUT', url, {
+    logger.debug('[🔐 API Client Seller] PUT', url, {
       hasToken: !!token,
       tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
     });
@@ -83,7 +84,7 @@ export const apiClient = {
   },
 
   async delete<T>(url: string, token?: string): Promise<T> {
-    console.log('[🔐 API Client Seller] DELETE', url, {
+    logger.debug('[🔐 API Client Seller] DELETE', url, {
       hasToken: !!token,
       tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
     });

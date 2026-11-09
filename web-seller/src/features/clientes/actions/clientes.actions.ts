@@ -3,6 +3,7 @@
 import { Session, getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
 import { Cliente } from '../types/cliente.types';
+import { logger } from '@/shared/utils/logger';
 
 const getBackendUrl = () => {
   const url = process.env.BACKEND_API_URL;
@@ -55,8 +56,8 @@ export async function getClientesAction(): Promise<Cliente[]> {
     const backendUrl = getBackendUrl();
     // Pass userId (User.id) instead of sellerId - backend will find the Seller.id internally
     const url = `${backendUrl}/customers?userId=${encodeURIComponent(session.user.id)}`;
-    console.log('[getClientesAction] Fetching from backend (server-side)');
-    console.log('[getClientesAction] Token:', session.user.accessToken.substring(0, 20) + '...');
+    logger.debug('[getClientesAction] Fetching from backend (server-side)');
+    logger.debug('[getClientesAction] Token:', session.user.accessToken.substring(0, 20) + '...');
 
     const response = await fetch(url, {
       method: 'GET',
@@ -74,7 +75,7 @@ export async function getClientesAction(): Promise<Cliente[]> {
     }
 
     const data = await response.json();
-    console.log('[getClientesAction] Response received:', Array.isArray(data) ? data.length : 'not-array');
+    logger.debug('[getClientesAction] Response received:', Array.isArray(data) ? data.length : 'not-array');
 
     const clientes = Array.isArray(data) ? data.map(mapCustomerToCliente) : [];
     return clientes;
@@ -106,7 +107,7 @@ export async function createClienteAction(payload: {
 
     const backendUrl = getBackendUrl();
     const url = `${backendUrl}/customers`;
-    console.log('[createClienteAction] Creating cliente (server-side)');
+    logger.debug('[createClienteAction] Creating cliente (server-side)');
 
     const body = {
       businessName: payload.name,
@@ -137,7 +138,7 @@ export async function createClienteAction(payload: {
     }
 
     const data = await response.json();
-    console.log('[createClienteAction] Cliente creado exitosamente:', data.id);
+    logger.debug('[createClienteAction] Cliente creado exitosamente:', data.id);
 
     return mapCustomerToCliente(data);
   } catch (error) {
@@ -157,7 +158,7 @@ export async function getClienteByIdAction(id: string): Promise<Cliente> {
 
     const backendUrl = getBackendUrl();
     const url = `${backendUrl}/customers/${encodeURIComponent(id)}`;
-    console.log('[getClienteByIdAction] Fetching cliente by ID (server-side)');
+    logger.debug('[getClienteByIdAction] Fetching cliente by ID (server-side)');
 
     const response = await fetch(url, {
       method: 'GET',
@@ -175,7 +176,7 @@ export async function getClienteByIdAction(id: string): Promise<Cliente> {
     }
 
     const data = await response.json();
-    console.log('[getClienteByIdAction] Cliente retrieved:', data.id);
+    logger.debug('[getClienteByIdAction] Cliente retrieved:', data.id);
 
     return mapCustomerToCliente(data);
   } catch (error) {

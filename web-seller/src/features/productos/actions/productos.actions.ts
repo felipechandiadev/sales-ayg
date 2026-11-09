@@ -2,6 +2,7 @@
 
 import { Producto } from '../types/producto.types';
 import { authorizationHeaders } from '@/lib/auth/server-auth';
+import { logger } from '@/shared/utils/logger';
 
 const getBackendUrl = () => {
   const url = process.env.BACKEND_API_URL;
@@ -15,7 +16,7 @@ export async function getProductosAction(): Promise<Producto[]> {
   try {
     const backendUrl = getBackendUrl();
     const url = `${backendUrl}/products`;
-    console.log('[getProductosAction] Fetching from backend (server-side)');
+    logger.debug('[getProductosAction] Fetching from backend (server-side)');
 
     const response = await fetch(url, {
       method: 'GET',
@@ -33,7 +34,7 @@ export async function getProductosAction(): Promise<Producto[]> {
     }
 
     const data = await response.json();
-    console.log('[getProductosAction] Response received:', Array.isArray(data) ? data.length : 'not-array');
+    logger.debug('[getProductosAction] Response received:', Array.isArray(data) ? data.length : 'not-array');
 
     // Assuming backend returns { data: [...] } or just [...]
     const productos = Array.isArray(data) ? data : (data.data || []);
@@ -48,7 +49,7 @@ export async function getProductoImageAction(productoId: string): Promise<string
   try {
     const backendUrl = getBackendUrl();
     const url = `${backendUrl}/media/product/${productoId}`;
-    console.log('[getProductoImageAction] Fetching image for product:', productoId);
+    logger.debug('[getProductoImageAction] Fetching image for product:', productoId);
 
     const response = await fetch(url, {
       method: 'GET',
@@ -65,7 +66,7 @@ export async function getProductoImageAction(productoId: string): Promise<string
     }
 
     const data = await response.json();
-    console.log('[getProductoImageAction] Image data received');
+    logger.debug('[getProductoImageAction] Image data received');
 
     // Assuming response has array of media, get the first one
     const media = Array.isArray(data) ? data[0] : data.data?.[0] || data;
@@ -85,7 +86,7 @@ export async function getProductoImageAction(productoId: string): Promise<string
 export async function getProductosImagesAction(productoIds: string[]): Promise<Record<string, string>> {
   try {
     const backendUrl = getBackendUrl();
-    console.log('[getProductosImagesAction] Fetching images for:', productoIds.length, 'productos');
+    logger.debug('[getProductosImagesAction] Fetching images for:', productoIds.length, 'productos');
 
     // Fetch all images in parallel
     const promises = productoIds.map(async (productoId) => {
@@ -132,7 +133,7 @@ export async function getProductosImagesAction(productoIds: string[]): Promise<R
       }
     });
 
-    console.log('[getProductosImagesAction] Loaded', Object.keys(imageMap).length, 'images');
+    logger.debug('[getProductosImagesAction] Loaded', Object.keys(imageMap).length, 'images');
     return imageMap;
   } catch (error) {
     console.error('[getProductosImagesAction] Error:', error);

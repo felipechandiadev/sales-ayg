@@ -1,6 +1,7 @@
 'use server';
 
 import { getSession } from '@/lib/auth/get-session';
+import { logger } from '@/shared/utils/logger';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
 
@@ -41,7 +42,7 @@ export async function getClientesAction(): Promise<ClienteBasico[]> {
     }
 
     const data = await response.json();
-    console.log('[getClientesAction] Raw response:', data);
+    logger.debug('[getClientesAction] Raw response:', data);
 
     // Backend might return { data: [...] } or just [...]
     let customersArray: any[] = [];
@@ -60,7 +61,7 @@ export async function getClientesAction(): Promise<ClienteBasico[]> {
       return [];
     }
 
-    console.log('[getClientesAction] Extracted clientes:', customersArray.length);
+    logger.debug('[getClientesAction] Extracted clientes:', customersArray.length);
 
     // Mapear la estructura del backend al formato esperado por el frontend
     return customersArray.map((customer: any) => ({

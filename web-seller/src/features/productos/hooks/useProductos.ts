@@ -3,15 +3,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { getProductosAction, getProductoImageAction } from '../actions/productos.actions';
 import { Producto } from '../types/producto.types';
+import { logger } from '@/shared/utils/logger';
 
 export function useProductos() {
   const result = useQuery<Producto[], Error>({
     queryKey: ['productos'],
     queryFn: async () => {
-      console.log('[useProductos.queryFn] Calling server action to fetch productos');
+      logger.debug('[useProductos.queryFn] Calling server action to fetch productos');
       try {
         const productos = await getProductosAction();
-        console.log('[useProductos.queryFn] Successfully fetched productos:', productos.length);
+        logger.debug('[useProductos.queryFn] Successfully fetched productos:', productos.length);
         return productos;
       } catch (error: any) {
         console.error('[useProductos.queryFn] Error:', error.message);
@@ -37,10 +38,10 @@ export function useProductoImage(productoId: string) {
   const result = useQuery<string | null, Error>({
     queryKey: ['productoImage', productoId],
     queryFn: async () => {
-      console.log('[useProductoImage.queryFn] Fetching image for product:', productoId);
+      logger.debug('[useProductoImage.queryFn] Fetching image for product:', productoId);
       try {
         const imageUrl = await getProductoImageAction(productoId);
-        console.log('[useProductoImage.queryFn] Image URL:', imageUrl);
+        logger.debug('[useProductoImage.queryFn] Image URL:', imageUrl);
         return imageUrl;
       } catch (error: any) {
         console.warn('[useProductoImage.queryFn] Error:', error.message);

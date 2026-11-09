@@ -3,6 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { createNotaVentaAction } from '../actions/crear-nota-venta.action';
+import { logger } from '@/shared/utils/logger';
 
 interface CreateNotaVentaPayload {
   customerId: string;
@@ -48,7 +49,7 @@ export function useCreateNotaVenta() {
         throw new Error('BACKEND_API_URL not configured');
       }
 
-      console.log('[useCreateNotaVenta] Creating nota venta for:', payload.customerId);
+      logger.debug('[useCreateNotaVenta] Creating nota venta for:', payload.customerId);
 
       // Step 0: Verify backend is accessible
       try {
@@ -56,7 +57,7 @@ export function useCreateNotaVenta() {
         if (!healthCheck.ok) {
           throw new Error(`Backend health check failed: ${healthCheck.status}`);
         }
-        console.log('[useCreateNotaVenta] Backend is accessible ✓');
+        logger.debug('[useCreateNotaVenta] Backend is accessible ✓');
       } catch (error) {
         console.error('[useCreateNotaVenta] Backend is NOT accessible:', error);
         throw new Error(`Cannot reach backend at ${backendUrl}. Make sure backend server is running.`);
@@ -65,7 +66,7 @@ export function useCreateNotaVenta() {
       // Step 1: Upload media files client-side if present
       let mediaIds: string[] = [];
       if (payload.mediaFiles && payload.mediaFiles.length > 0) {
-        console.log('[useCreateNotaVenta] Uploading', payload.mediaFiles.length, 'files client-side...');
+        logger.debug('[useCreateNotaVenta] Uploading', payload.mediaFiles.length, 'files client-side...');
 
         try {
           const uploadPromises = payload.mediaFiles.map(async (file) => {
@@ -74,7 +75,7 @@ export function useCreateNotaVenta() {
             formData.append('entityType', 'sale-order');
             formData.append('entityId', payload.customerId); // Temporary; will be updated after sale order creation
 
-            console.log('[useCreateNotaVenta] Uploading:', {
+            logger.debug('[useCreateNotaVenta] Uploading:', {
               file: file.name,
               size: file.size,
               type: file.type,
@@ -90,7 +91,7 @@ export function useCreateNotaVenta() {
               body: formData,
             });
 
-            console.log('[useCreateNotaVenta] Upload response:', {
+            logger.debug('[useCreateNotaVenta] Upload response:', {
               status: uploadResponse.status,
               statusText: uploadResponse.statusText,
               contentType: uploadResponse.headers.get('content-type'),
@@ -120,7 +121,7 @@ export function useCreateNotaVenta() {
 
             try {
               const uploadedMedia = (await uploadResponse.json()) as MediaUploadResponse;
-              console.log('[useCreateNotaVenta] File uploaded successfully:', {
+              logger.debug('[useCreateNotaVenta] File uploaded successfully:', {
                 file: file.name,
                 mediaId: uploadedMedia.id,
               });
@@ -135,7 +136,7 @@ export function useCreateNotaVenta() {
           });
 
           mediaIds = await Promise.all(uploadPromises);
-          console.log('[useCreateNotaVenta] All files uploaded successfully:', mediaIds.length, 'files');
+          logger.debug('[useCreateNotaVenta] All files uploaded successfully:', mediaIds.length, 'files');
         } catch (error) {
           console.error('[useCreateNotaVenta] Media upload error:', error);
           throw error instanceof Error 
@@ -150,7 +151,7 @@ export function useCreateNotaVenta() {
         mediaFiles: undefined, // Don't send File objects to server action
       }, mediaIds);
 
-      console.log('[useCreateNotaVenta] Success:', result.documentNumber);
+      logger.debug('[useCreateNotaVenta] Success:', result.documentNumber);
       return result as NotaVentaResponse;
     },
   });

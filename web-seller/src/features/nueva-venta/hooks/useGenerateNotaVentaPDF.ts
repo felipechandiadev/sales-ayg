@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { getBackendApiUrl } from '@/lib/config';
+import { logger } from '@/shared/utils/logger';
 
 interface NotaVentaData {
   id: string;
@@ -146,7 +147,7 @@ export function useGenerateNotaVentaPDF() {
           }
         } catch (err) {
           // Si canShare falla o es cancelado por usuario, continuar con fallback
-          console.log('Web Share API Level 2 no disponible o cancelado:', err);
+          logger.debug('Web Share API Level 2 no disponible o cancelado:', err);
         }
       }
 
@@ -162,7 +163,7 @@ export function useGenerateNotaVentaPDF() {
           setIsGenerating(false);
           return;
         } catch (err) {
-          console.log('Web Share API Level 1 no disponible o cancelado:', err);
+          logger.debug('Web Share API Level 1 no disponible o cancelado:', err);
         }
       }
 

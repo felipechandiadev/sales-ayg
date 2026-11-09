@@ -7,6 +7,7 @@ import { Step2AttachMedia } from '@/features/nueva-venta/components/Step2AttachM
 import { Step2SelectProducts } from '@/features/nueva-venta/components/Step2SelectProducts';
 import { Step3Review } from '@/features/nueva-venta/components/Step3Review';
 import { SuccessModal } from '@/shared/components/SuccessModal';
+import { logger } from '@/shared/utils/logger';
 
 export interface VentaWizardState {
   clienteId: string | null;
@@ -50,7 +51,7 @@ export default function NuevaVentaPage() {
 
   const handleSubmitVenta = async (notaVentaId: string) => {
     // Note has been successfully created by Step3Review
-    console.log('[NuevaVentaPage] Nota de venta creada:', notaVentaId);
+    logger.debug('[NuevaVentaPage] Nota de venta creada:', notaVentaId);
     // Simulate a small delay before showing success
     await new Promise(resolve => setTimeout(resolve, 500));
     setShowSuccess(true);
@@ -65,7 +66,7 @@ export default function NuevaVentaPage() {
           url: window.location.href,
         });
       } catch (err) {
-        console.log('Share cancelled');
+        logger.debug('Share cancelled');
       }
     }
   };
