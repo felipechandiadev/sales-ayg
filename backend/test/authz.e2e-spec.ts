@@ -228,6 +228,50 @@ describeIfDb('Authorization', () => {
     });
   });
 
+  describe('sale orders belong to their creator', () => {
+    let saleOrderOfB: string;
+
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer())
+        .post('/transactions/sale-order')
+        .set(auth(sellerBToken))
+        .send({ customerId: customerOfB, amount: 119, metadata: { netAmount: 100, taxAmount: 19 } })
+        .expect(201);
+      saleOrderOfB = res.body.data?.id ?? res.body.id;
+    });
+
+    it('a seller cannot convert another seller\'s sale order', async () => {
+      await request(app.getHttpServer())
+        .post(`/transactions/sale-orders/${saleOrderOfB}/convert-to-sale`)
+        .set(auth(sellerAToken))
+        .send({
+          saleOrderId: saleOrderOfB,
+          invoiceFolio: 'AJENO-1',
+          paymentTerms: [{ dueDate: new Date().toISOString(), amount: 119, paymentMethod: 'CASH' }],
+        })
+        .expect(404);
+    });
+
+    it('a seller cannot attach or list media on another seller\'s sale order', async () => {
+      await request(app.getHttpServer())
+        .get(`/transactions/sale-orders/${saleOrderOfB}/media`)
+        .set(auth(sellerAToken))
+        .expect(404);
+      await request(app.getHttpServer())
+        .post(`/transactions/sale-orders/${saleOrderOfB}/media`)
+        .set(auth(sellerAToken))
+        .send({ saleOrderId: saleOrderOfB, mediaId: DUMMY_UUID })
+        .expect(404);
+    });
+
+    it('the creator can read their own sale order media list', async () => {
+      await request(app.getHttpServer())
+        .get(`/transactions/sale-orders/${saleOrderOfB}/media`)
+        .set(auth(sellerBToken))
+        .expect(200);
+    });
+  });
+
   describe('notifications are personal', () => {
     it('a seller cannot read, mark or delete another user\'s notification', async () => {
       await request(app.getHttpServer()).get(`/notifications/${notificationOfB}`).set(auth(sellerAToken)).expect(404);

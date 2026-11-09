@@ -92,6 +92,17 @@ export class TransactionController {
         };
     }
 
+    /** SELLER may act only on sale orders they created; ADMIN unrestricted. */
+    private async assertCanManageSaleOrder(saleOrderId: string, user: AuthContext): Promise<void> {
+        if (user.role === UserRole.ADMIN) return;
+        const order = await this.dataSource.getRepository(Transaction).findOne({
+            where: { id: saleOrderId, type: TransactionType.SALE_ORDER },
+        });
+        if (!order || order.userId !== user.userId) {
+            throw new NotFoundException('Nota de venta no encontrada');
+        }
+    }
+
     /**
      * POST /transactions/sale-orders/:id/convert-to-sale
      * Convierte una nota de venta (SALE_ORDER) a una venta confirmada (SALE)
@@ -106,6 +117,7 @@ export class TransactionController {
         @Req() req: any,
     ) {
         const sellerId = req.user?.userId;
+        await this.assertCanManageSaleOrder(id, req.user);
         logger.log('[TransactionController] POST sale-orders/:id/convert-to-sale', {
             saleOrderId: id,
             paymentTermsCount: dto.paymentTerms.length,
@@ -228,7 +240,9 @@ export class TransactionController {
     async attachMediaToSaleOrder(
         @Param('saleOrderId', ParseUUIDPipe) saleOrderId: string,
         @Body() body: AttachMediaToSaleOrderDto,
+        @CurrentUser() user: AuthContext,
     ) {
+        await this.assertCanManageSaleOrder(saleOrderId, user);
         const attachedMedia = await this.transactionService.attachMediaToSaleOrder({
             ...body,
             saleOrderId,
@@ -249,7 +263,9 @@ export class TransactionController {
     async deleteSaleOrderMedia(
         @Param('saleOrderId', ParseUUIDPipe) saleOrderId: string,
         @Param('mediaId', ParseUUIDPipe) mediaId: string,
+        @CurrentUser() user: AuthContext,
     ) {
+        await this.assertCanManageSaleOrder(saleOrderId, user);
         await this.transactionService.deleteSaleOrderMedia(mediaId);
         
         return {
@@ -939,7 +955,9 @@ export class TransactionController {
     @Get('sale-orders/:saleOrderId/media')
     async getSaleOrderMedia(
         @Param('saleOrderId', ParseUUIDPipe) saleOrderId: string,
+        @CurrentUser() user: AuthContext,
     ) {
+        await this.assertCanManageSaleOrder(saleOrderId, user);
         const media = await this.transactionService.getSaleOrderMedia(saleOrderId);
         return {
             data: media,
