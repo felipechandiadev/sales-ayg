@@ -12,6 +12,8 @@ export async function getCustomers(params: Record<string, any> = {}) {
 
   // URLSearchParams throws if non-string/symbol values are passed (e.g. Symbols).
   const qp = new URLSearchParams();
+  // paged=1: el backend responde { data, total, limit, offset } para la tabla con paginación real
+  qp.append('paged', '1');
   Object.entries(params || {}).forEach(([k, v]) => {
     if (v === undefined || v === null) return;
     if (typeof v === 'symbol') return; // skip

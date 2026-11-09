@@ -9,9 +9,14 @@ export const metadata = {
   description: 'Administra las categorías del sistema',
 };
 
-export default async function CategoriesPage({ searchParams }: { searchParams: { search?: string } }) {
+export default async function CategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>;
+}) {
   try {
-    const response = await getCategories(searchParams.search);
+    const { search } = await searchParams;
+    const response = await getCategories(search);
 
     return (
 

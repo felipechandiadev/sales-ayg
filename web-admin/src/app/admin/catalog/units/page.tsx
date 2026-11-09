@@ -9,9 +9,14 @@ export const metadata = {
   description: 'Administra las unidades del sistema',
 };
 
-export default async function UnitsPage({ searchParams }: { searchParams: { search?: string } }) {
+export default async function UnitsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>;
+}) {
   try {
-    const response = await getUnits(searchParams.search);
+    const { search } = await searchParams;
+    const response = await getUnits(search);
 
     return (
    
