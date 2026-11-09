@@ -2,6 +2,7 @@
 
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 interface SaleItem {
   id: string;
@@ -26,10 +27,7 @@ export async function getSellerSalesAction(
     throw new Error('Usuario no autenticado');
   }
 
-  const backendUrl = process.env.BACKEND_API_URL;
-  if (!backendUrl) {
-    throw new Error('BACKEND_API_URL no está configurado');
-  }
+  const backendUrl = SERVER_API_URL;
 
   try {
     // Build query params

@@ -129,7 +129,7 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
         {/* Botones de acción */}
         <div className="flex justify-end items-center gap-1 pt-2 border-t border-neutral-100">
           <IconButton
-            icon="Pencil"
+            icon="Pencil" ariaLabel="Editar usuario"
             variant="basic"
             size="sm"
             title={`Editar usuario ${fullName}`}
@@ -138,7 +138,7 @@ const UserCard: React.FC<UserCardProps> = ({ user, dataTestId }) => {
             data-test-id={`${dataTestId}-edit`}
           />
           <IconButton
-            icon="Trash2"
+            icon="Trash2" ariaLabel="Eliminar usuario"
             variant="basic"
             size="sm"
             title={`Eliminar usuario ${fullName}`}

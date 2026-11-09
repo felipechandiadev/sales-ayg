@@ -94,13 +94,13 @@ export default function ProductCard({ product, categories = [], units = [], data
         {/* Actions */}
         <div className="flex gap-2 justify-end pt-2 border-t border-gray-200">
           <IconButton
-            icon="Pencil"
+            icon="Pencil" ariaLabel="Editar producto"
             variant="basicSecondary"
             onClick={() => setOpenUpdateDialog(true)}
             title="Editar producto"
           />
           <IconButton
-            icon="Trash2"
+            icon="Trash2" ariaLabel="Eliminar producto"
             variant="basicSecondary"
             onClick={() => setOpenDeleteDialog(true)}
             title="Eliminar producto"

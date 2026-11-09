@@ -62,7 +62,7 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-foreground">Comisión Actual</h3>
           <IconButton
-            icon="Pencil"
+            icon="Pencil" ariaLabel="Editar comisión"
             variant="basic"
             onClick={() => setIsDialogOpen(true)}
             disabled={isPending}

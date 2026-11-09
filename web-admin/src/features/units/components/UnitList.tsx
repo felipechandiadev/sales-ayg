@@ -66,7 +66,7 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
       {/* Header with search and add button */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="Plus"
+          icon="Plus" ariaLabel="Agregar unidad"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Unidad"

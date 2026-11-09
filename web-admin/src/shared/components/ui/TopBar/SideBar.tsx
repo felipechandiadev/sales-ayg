@@ -197,7 +197,7 @@ const SideBar: React.FC<SideBarProps> = ({
                 </div>
               </div>
               <IconButton
-                icon="KeyRound"
+                icon="KeyRound" ariaLabel="Cambiar contraseña"
                 variant="basic"
                 size="sm"
                 onClick={onOpenChangePassword}

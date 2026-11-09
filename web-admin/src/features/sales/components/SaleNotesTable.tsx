@@ -14,6 +14,7 @@ import { useExportSalesNotesExcel } from '../hooks/useExportSalesNotesExcel';
 import type { SaleNote } from '../types/sales.types';
 import { logger } from '@/shared/utils/logger';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import { DateTimeUtil } from '@/shared/utils/date-time.util';
 
 interface Props {
   notes: SaleNote[];
@@ -226,17 +227,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
   };
 
   const columns: DataGridColumn[] = [
-    { field: 'createdAt', headerName: 'Fecha', width: 180, sortable: true, renderCell: ({ value }) => {
-      if (!value) return '-';
-      const date = new Date(value);
-      const day = String(date.getDate()).padStart(2, '0');
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const year = date.getFullYear();
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const seconds = String(date.getSeconds()).padStart(2, '0');
-      return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
-    }},
+    { field: 'createdAt', headerName: 'Fecha', width: 180, sortable: true, renderCell: ({ value }) => (value ? DateTimeUtil.format(value, 'dd-MM-yyyy') : '-')},
     { field: 'documentNumber', headerName: 'Folio', width: 120, sortable: true },
     { field: 'status', headerName: 'Estado', width: 140, renderCell: ({ value }) => {
       const statusConfig = getStatusBadge(value);

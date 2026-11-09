@@ -52,7 +52,7 @@ const UserList: React.FC<UserListProps> = ({ users }) => {
       {/* Header con búsqueda y botón agregar */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="Plus"
+          icon="Plus" ariaLabel="Agregar usuario"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Usuario"

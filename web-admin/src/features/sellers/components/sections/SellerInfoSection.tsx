@@ -62,7 +62,7 @@ export function SellerInfoSection({ seller, onUpdate }: SellerInfoSectionProps) 
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-foreground">Información Personal</h3>
           <IconButton
-            icon="Pencil"
+            icon="Pencil" ariaLabel="Editar datos del vendedor"
             variant="basic"
             onClick={() => setIsEditDialogOpen(true)}
             disabled={isPending}

@@ -22,6 +22,7 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
   const columns: DataGridColumn[] = [
     {
       field: 'name',
+      sortable: true,
       headerName: 'Cliente',
       flex: 1.5,
       valueGetter: (params) => {
@@ -35,24 +36,28 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
     },
     {
       field: 'documentNumber',
+      sortable: true,
       headerName: 'RUT/DNI',
       width: 140,
       valueGetter: (params) => params.row.person?.documentNumber || '',
     },
     {
       field: 'email',
+      sortable: true,
       headerName: 'Email',
       flex: 1.2,
       valueGetter: (params) => params.row.person?.email || '',
     },
     {
       field: 'phone',
+      sortable: true,
       headerName: 'Teléfono',
       width: 130,
       valueGetter: (params) => params.row.person?.phone || '',
     },
     {
       field: 'currentBalance',
+      sortable: true,
       headerName: 'Deuda',
       width: 120,
       type: 'number',
@@ -61,6 +66,7 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
     },
     {
       field: 'creditLimit',
+      sortable: true,
       headerName: 'Límite Crédito',
       width: 150,
       type: 'number',
@@ -69,6 +75,7 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
     },
     {
       field: 'paymentTermsDays',
+      sortable: true,
       headerName: 'Plazo (días)',
       width: 120,
       valueGetter: (params) => params.row.paymentTermsDays || 0,
@@ -89,13 +96,13 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
             ariaLabel="Ver detalle"
           />
           <IconButton
-            icon="Pencil"
+            icon="Pencil" ariaLabel="Editar cliente"
             variant="basicSecondary"
             size="sm"
             onClick={() => onEdit?.(row)}
           />
           <IconButton
-            icon="Trash2"
+            icon="Trash2" ariaLabel="Eliminar cliente"
             variant="basicSecondary"
             size="sm"
             onClick={() => onDelete?.(row)}

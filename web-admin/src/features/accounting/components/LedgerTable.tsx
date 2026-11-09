@@ -4,6 +4,7 @@ import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { Card } from '@felipechandiadev/ui';
 import type { LedgerEntry, LedgerTotals } from '../types/accounting.types';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
 
 interface Props {
   entries: LedgerEntry[];
@@ -15,9 +16,9 @@ const MOBILE_PRIORITY = ['createdAt', 'description', 'runningBalance'] as const;
 
 export function LedgerTable({ entries, totals, loading }: Props) {
   const columns: DataGridColumn[] = [
-    { field: 'createdAt', headerName: 'Fecha', type: 'date', width: 120 },
+    { field: 'createdAt', sortable: true, headerName: 'Fecha', type: 'date', width: 120 },
     {
-      field: 'accountCode',
+      field: 'accountCode', sortable: true,
       headerName: 'Cuenta',
       width: 220,
       renderCell: ({ row }) => (
@@ -27,10 +28,10 @@ export function LedgerTable({ entries, totals, loading }: Props) {
         </div>
       ),
     },
-    { field: 'description', headerName: 'Descripción', flex: 1 },
-    { field: 'debit', headerName: 'Débito', type: 'number', width: 120 },
-    { field: 'credit', headerName: 'Crédito', type: 'number', width: 120 },
-    { field: 'runningBalance', headerName: 'Saldo', type: 'number', width: 120 },
+    { field: 'description', sortable: true, headerName: 'Descripción', flex: 1 },
+    { field: 'debit', sortable: true, headerName: 'Débito', type: 'number', width: 120 },
+    { field: 'credit', sortable: true, headerName: 'Crédito', type: 'number', width: 120 },
+    { field: 'runningBalance', sortable: true, headerName: 'Saldo', type: 'number', width: 120 },
   ];
   const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
@@ -40,6 +41,8 @@ export function LedgerTable({ entries, totals, loading }: Props) {
     id: entry.id,
     createdAt: entry.createdAt || entry.date || new Date().toISOString(),
   }));
+
+  const sortedRows = useUrlSortedRows(processedEntries, columns);
 
   return (
     <div className="w-full space-y-4">
@@ -74,7 +77,7 @@ export function LedgerTable({ entries, totals, loading }: Props) {
         <div className="p-4">
           <DataGrid
             columns={responsiveColumns}
-            rows={processedEntries}
+            rows={sortedRows}
             loading={loading}
             enableSearch
             enablePagination

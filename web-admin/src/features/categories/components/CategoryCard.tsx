@@ -51,7 +51,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
         {/* Acción */}
         <div className="flex justify-end items-center gap-1 pt-2 border-t border-neutral-100">
           <IconButton
-            icon="Pencil"
+            icon="Pencil" ariaLabel="Editar categoría"
             variant="basicSecondary"
             size="sm"
             title="Editar categoría"
@@ -59,7 +59,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
             data-test-id={`${dataTestId}-edit`}
           />
           <IconButton
-            icon="Trash2"
+            icon="Trash2" ariaLabel="Eliminar categoría"
             variant="basicSecondary"
             size="sm"
             title="Eliminar categoría"
