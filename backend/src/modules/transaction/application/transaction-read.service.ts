@@ -43,8 +43,8 @@ export class TransactionReadService {
     return this.getCustomerStatementService.execute(customerId);
   }
 
-  async findAll() {
-    return this.listAllTransactionsService.execute();
+  async findAll(limit?: number, offset?: number) {
+    return this.listAllTransactionsService.execute(limit, offset);
   }
 
   async findByType(type: TransactionType, userId?: string) {

@@ -1,4 +1,4 @@
-import { Controller, Get, Param, UseGuards, ParseUUIDPipe, BadRequestException, NotFoundException, Response } from '@nestjs/common';
+import { Controller, Get, Param, UseGuards, ParseUUIDPipe, BadRequestException, NotFoundException, Response, Query } from '@nestjs/common';
 import { TransactionService } from '../application/transaction.service';
 import { Transaction } from '../domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
@@ -9,6 +9,7 @@ import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { DataSource } from 'typeorm';
 import type { Response as ExpressResponse } from 'express';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../application/list-all-transactions.service';
 import { GenerateTransactionPdfService } from '../application/generate-transaction-pdf.service';
 
 
@@ -31,9 +32,12 @@ export class TransactionController {
      */
     @Roles(UserRole.ADMIN)
     @Get()
-    async findAll() {
+    async findAll(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+        const pageSize = Math.min(Math.max(parseInt(limit ?? '', 10) || DEFAULT_PAGE_SIZE, 1), MAX_PAGE_SIZE);
+        const start = Math.max(parseInt(offset ?? '', 10) || 0, 0);
+        const page = await this.transactionService.findAll(pageSize, start);
         return {
-            data: await this.transactionService.findAll(),
+            ...page,
             timestamp: new Date().toISOString(),
         };
     }

@@ -192,6 +192,16 @@ describeIfDb('Money flows keep the books balanced', () => {
     expect(second.body.message).toContain(folio);
   });
 
+  it('the transaction list is paginated and capped', async () => {
+    const page = (await api().get('/transactions?limit=2&offset=0').expect(200)).body;
+    expect(page.data.length).toBe(2);
+    expect(page.limit).toBe(2);
+    expect(page.total).toBeGreaterThan(2);
+
+    const capped = (await api().get('/transactions?limit=100000').expect(200)).body;
+    expect(capped.limit).toBe(500);
+  });
+
   it('the customer balance is never negative after the operations above', async () => {
     const customer = await ds.getRepository(Customer).findOne({ where: { id: customerId } });
     expect(Number(customer?.currentBalance ?? 0)).toBeGreaterThanOrEqual(0);

@@ -3,9 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
 
+export const DEFAULT_PAGE_SIZE = 100;
+export const MAX_PAGE_SIZE = 500;
+
 /**
- * Use Case: List all transactions
- * Responsible for retrieving all transactions with their related data
+ * Use Case: List transactions, newest first, one page at a time.
+ * Returns the page and the total count so clients can paginate.
  */
 @Injectable()
 export class ListAllTransactionsService {
@@ -14,10 +17,13 @@ export class ListAllTransactionsService {
     private readonly transactionRepo: Repository<Transaction>,
   ) {}
 
-  async execute() {
-    return await this.transactionRepo.find({
+  async execute(limit = DEFAULT_PAGE_SIZE, offset = 0) {
+    const [data, total] = await this.transactionRepo.findAndCount({
       relations: ['customer', 'user'],
       order: { createdAt: 'DESC' },
+      take: limit,
+      skip: offset,
     });
+    return { data, total, limit, offset };
   }
 }

@@ -141,8 +141,8 @@ export class TransactionService {
      * Retrieve all transactions with customer and user relations
      * @returns Promise<Transaction[]> ordered by creation date descending
      */
-    async findAll(): Promise<Transaction[]> {
-        return this.read.findAll();
+    async findAll(limit?: number, offset?: number) {
+        return this.read.findAll(limit, offset);
     }
 
     /**
