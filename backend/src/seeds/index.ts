@@ -1,10 +1,18 @@
 /**
- * Seed Phase 1 Orchestrator
- * 
- * Modern seed system with modular phases
- * 
+ * Seed orchestrator: one entry point for every seed profile.
+ *
+ * Profiles:
+ *   base     (default) Full base data: companies, users, sellers, customers,
+ *            catalog, chart of accounts and sample transactions.
+ *   minimal  Small set of base records, for quick local setup.
+ *
  * Usage:
- *   npm run seed:phase1
+ *   npm run seed                       # base profile
+ *   npm run seed:minimal               # minimal profile
+ *   npm run seed -- --profile=minimal  # equivalent
+ *
+ * Connects with synchronize: false. Run `npm run db:reset` first for a clean
+ * database; the seed never changes the schema.
  */
 
 import 'reflect-metadata';
@@ -12,11 +20,20 @@ import 'dotenv/config';
 import { DataSource } from 'typeorm';
 import { ReportGenerator } from './report';
 import { seedPhase1 } from './base-data.seed';
+import { seedMinimal } from './minimal.seed';
 import { logWithTime } from './utils';
 
-/**
- * Initialize TypeORM DataSource
- */
+type Profile = 'base' | 'minimal';
+
+function parseProfile(argv: string[]): Profile {
+  const arg = argv.find((a) => a.startsWith('--profile='));
+  const value = arg ? arg.split('=')[1] : 'base';
+  if (value !== 'base' && value !== 'minimal') {
+    throw new Error(`Unknown seed profile "${value}". Use base or minimal.`);
+  }
+  return value;
+}
+
 async function initializeDatabase(): Promise<DataSource> {
   const dataSource = new DataSource({
     type: 'postgres',
@@ -25,9 +42,7 @@ async function initializeDatabase(): Promise<DataSource> {
     username: process.env.DATABASE_USER || 'postgres',
     password: process.env.DATABASE_PASSWORD || 'postgres',
     database: process.env.DATABASE_NAME || 'sales-ayg',
-    entities: [
-      'src/modules/**/domain/*.entity.ts',
-    ],
+    entities: ['src/modules/**/domain/*.entity.ts'],
     synchronize: false,
     logging: false,
   });
@@ -36,67 +51,67 @@ async function initializeDatabase(): Promise<DataSource> {
   return dataSource;
 }
 
-/**
- * Main seed orchestrator
- */
+async function runProfile(profile: Profile, dataSource: DataSource, reportGenerator: ReportGenerator): Promise<void> {
+  const phaseStartTime = Date.now();
+  try {
+    if (profile === 'minimal') {
+      const result = await seedMinimal(dataSource);
+      reportGenerator.recordPhaseCompletion('Minimal Seed: Base Data', {
+        Company: 1,
+        'Admin Users': result.admins.length,
+        Sellers: result.sellers.length,
+        Customers: result.customers.length,
+        Products: result.products.length,
+        Units: result.units.length,
+        Categories: result.categories.length,
+        'Chart of Accounts': result.accountsCount,
+      }, Date.now() - phaseStartTime);
+    } else {
+      const result = await seedPhase1(dataSource);
+      reportGenerator.recordPhaseCompletion('Phase 1: Base Data', {
+        Companies: 1,
+        'Admin Users': result.admins.length,
+        'Sellers with Users': result.sellers.length,
+        Customers: result.customers.length,
+        Products: result.products.length,
+        Units: result.units.length,
+        Categories: result.categories.length,
+        'Chart of Accounts': 40,
+      }, Date.now() - phaseStartTime);
+    }
+  } catch (error: unknown) {
+    reportGenerator.recordPhaseFailure(
+      profile === 'minimal' ? 'Minimal Seed: Base Data' : 'Phase 1: Base Data',
+      error instanceof Error ? error : new Error(String(error)),
+      Date.now() - phaseStartTime,
+    );
+    throw error;
+  }
+}
+
 async function orchestrateSeed(): Promise<void> {
-  console.log('\n🌱 SEED ORCHESTRATOR - PHASE 1\n');
+  const profile = parseProfile(process.argv);
+  console.log(`\n🌱 SEED ORCHESTRATOR - ${profile.toUpperCase()} PROFILE\n`);
 
   const reportGenerator = new ReportGenerator();
   let dataSource: DataSource | null = null;
 
   try {
-    // Initialize database
     logWithTime('Initializing database connection...');
     dataSource = await initializeDatabase();
     console.log('✅ Database connection established\n');
 
-    // Execute Phase 1
-    console.log('═'.repeat(60));
-    console.log('PHASE 1: BASE DATA GENERATION');
-    console.log('═'.repeat(60));
-    console.log('');
+    await runProfile(profile, dataSource, reportGenerator);
 
-    const phaseStartTime = Date.now();
-
-    try {
-      const phase1Result = await seedPhase1(dataSource);
-
-      const phaseDuration = Date.now() - phaseStartTime;
-
-      reportGenerator.recordPhaseCompletion('Phase 1: Base Data', {
-        Companies: 1,
-        'Admin Users': phase1Result.admins.length,
-        'Sellers with Users': phase1Result.sellers.length,
-        'Customers': phase1Result.customers.length,
-        'Products': phase1Result.products.length,
-        'Units': phase1Result.units.length,
-        'Categories': phase1Result.categories.length,
-        'Chart of Accounts': 40,
-      }, phaseDuration);
-
-    } catch (error: any) {
-      const phaseDuration = Date.now() - phaseStartTime;
-      reportGenerator.recordPhaseFailure(
-        'Phase 1: Base Data',
-        error instanceof Error ? error : new Error(String(error)),
-        phaseDuration,
-      );
-      throw error;
-    }
-
-    // Generate report
     const report = reportGenerator.generateReport();
     reportGenerator.printReport(report);
 
-    // Save report
-    if (dataSource && dataSource.isInitialized) {
+    if (dataSource.isInitialized) {
       const fs = await import('fs');
       const reportPath = `./seed-report-${Date.now()}.json`;
       fs.writeFileSync(reportPath, reportGenerator.exportJSON(report));
       console.log(`📄 Report saved to: ${reportPath}\n`);
     }
-
   } catch (error) {
     console.error('\n❌ Seed execution failed:', error);
     process.exit(1);
@@ -108,7 +123,6 @@ async function orchestrateSeed(): Promise<void> {
   }
 }
 
-// Run orchestrator
 orchestrateSeed().catch((error) => {
   console.error('Fatal error:', error);
   process.exit(1);
