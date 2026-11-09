@@ -15,7 +15,7 @@ export function ContactSection({ customer }: ContactSectionProps) {
     <div className="space-y-6">
       <div>
         <h3 className="font-semibold text-neutral-900 mb-4">Información de Contacto</h3>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs font-medium text-neutral-500 uppercase">Email</label>
             <p className="text-sm text-neutral-900 mt-1">

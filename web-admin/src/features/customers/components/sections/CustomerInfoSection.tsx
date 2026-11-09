@@ -19,7 +19,7 @@ export function CustomerInfoSection({ customer }: CustomerInfoSectionProps) {
     <div className="space-y-6">
       <div>
         <h3 className="font-semibold text-neutral-900 mb-4">Información General</h3>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs font-medium text-neutral-500 uppercase">Nombre / Razón Social</label>
             <p className="text-sm text-neutral-900 mt-1">{personName}</p>
@@ -44,11 +44,13 @@ export function CustomerInfoSection({ customer }: CustomerInfoSectionProps) {
       {customer.assignedSeller && (
         <div>
           <h3 className="font-semibold text-neutral-900 mb-4">Vendedor Asignado</h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-medium text-neutral-500 uppercase">Nombre</label>
               <p className="text-sm text-neutral-900 mt-1">
-                {`${customer.assignedSeller.person?.firstName} ${customer.assignedSeller.person?.lastName}`}
+                {customer.assignedSeller.person
+                  ? `${customer.assignedSeller.person.firstName} ${customer.assignedSeller.person.lastName}`
+                  : customer.assignedSeller.userName}
               </p>
             </div>
             <div>

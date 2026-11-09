@@ -74,7 +74,9 @@ export default function UnitCard({
               <p className="mt-2 text-sm text-neutral-600">{conversionInfo}</p>
               {!unit.isBase && (
                 <p className="mt-1 text-xs text-neutral-500">
-                  Unidad base: {baseUnit?.name} ({baseUnit?.symbol})
+                  {baseUnit
+                    ? `Unidad base: ${baseUnit.name}${baseUnit.symbol ? ` (${baseUnit.symbol})` : ''}`
+                    : 'Sin unidad base asignada'}
                 </p>
               )}
               {unit.isBase && (

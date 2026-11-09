@@ -3,9 +3,8 @@
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
-import PrintDialog from '@/shared/components/ui/PrintDialog';
 import { Badge } from '@felipechandiadev/ui';
-import { Alert, DeleteDialog } from '@felipechandiadev/ui';
+import { Alert, DeleteDialog, PrintDialog } from '@felipechandiadev/ui';
 import SaleNotePrint from './SaleNotePrint';
 import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';

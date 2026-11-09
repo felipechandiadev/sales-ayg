@@ -78,19 +78,19 @@ export function CustomerDetailContent({ customer, isLoading }: CustomerDetailCon
       <CustomerHeader customer={customer} />
 
       {/* Main content: Sidebar + Content */}
-      <div className="flex flex-1 overflow-hidden bg-white">
+      <div className="flex flex-col sm:flex-row flex-1 min-h-0 overflow-hidden bg-white">
         {/* Sidebar minimalista */}
-        <nav className="w-56 border-r border-gray-200 bg-white flex flex-col">
+        <nav className="w-full sm:w-56 border-b sm:border-b-0 sm:border-r border-gray-200 bg-white flex flex-col">
           {/* Sidebar menu */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex overflow-x-auto sm:flex-col sm:overflow-y-auto sm:flex-1">
             {sections.map((section) => (
               <button
                 key={section.id}
                 onClick={() => setActiveSection(section.id)}
-                className={`w-full text-left px-4 py-3 text-sm font-medium border-l-2 transition-colors ${
+                className={`shrink-0 sm:w-full text-left px-4 py-3 text-sm font-medium border-b-2 sm:border-b-0 sm:border-l-2 transition-colors ${
                   activeSection === section.id
-                    ? 'bg-white border-l-primary text-primary'
-                    : 'border-l-transparent text-neutral-700 hover:bg-neutral/50'
+                    ? 'bg-white border-b-primary sm:border-b-transparent sm:border-l-primary text-primary'
+                    : 'border-b-transparent sm:border-l-transparent text-neutral-700 hover:bg-neutral/50'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -103,7 +103,7 @@ export function CustomerDetailContent({ customer, isLoading }: CustomerDetailCon
         </nav>
 
         {/* Content area */}
-        <div className="flex-1 overflow-y-auto p-6 bg-neutral">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-neutral">
           {ActiveComponent && (
             <div className="max-w-4xl">
               <ActiveComponent customer={customer} />
