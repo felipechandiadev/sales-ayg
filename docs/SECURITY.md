@@ -75,8 +75,13 @@ Una ruta nueva **queda protegida por defecto**. Si necesita acceso público o po
 
 Requiere PostgreSQL: `TEST_DB_HOST=... TEST_DB_NAME=<base con "test" en el nombre> npx jest --runInBand`.
 
+## Contraseñas
+
+- Se guardan con bcrypt (`shared/utils/password.util.ts`). Alta, actualización y cambio de contraseña siempre guardan un hash.
+- Las cuentas creadas antes del cambio tenían texto plano. Se aceptan una vez; en ese mismo login se reemplazan por un hash. No hace falta migración.
+
 ## Pendientes conocidos
 
-- **Contraseñas en texto plano.** El login compara `foundUser.pass !== credentials.pass` y no hay hash. Es el riesgo de seguridad más grave que queda; requiere migración de contraseñas existentes.
-- **Login carga todos los usuarios** para buscar uno (`listUsersService.execute()`).
-- **Folio de factura:** es obligatorio y se valida el formato, pero aún falta el índice único en la base (hay que revisar duplicados existentes primero).
+- **Folio de factura:** es obligatorio, único entre ventas (el servidor responde 409 si ya existe) y con formato validado. Falta el índice único en la base: antes hay que revisar y resolver folios duplicados que ya existan.
+- **Límite de login por IP:** 5 intentos por minuto. Una oficina detrás de una sola IP puede alcanzarlo; revisar el valor con el uso real.
+- **Auditoría:** las acciones sensibles aún no quedan registradas (módulo previsto, no implementado).
