@@ -1,7 +1,7 @@
 'use client';
 
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import Badge, { BadgeVariant } from '@/shared/components/ui/Badge/Badge';
+import { Badge, BadgeVariant } from '@felipechandiadev/ui';
 import type { AccountReceivable } from '../types/accounting.types';
 import { logger } from '@/shared/utils/logger';
 

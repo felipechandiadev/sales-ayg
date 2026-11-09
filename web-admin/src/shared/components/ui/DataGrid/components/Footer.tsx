@@ -2,7 +2,7 @@
 import React from 'react';
 import Pagination from './Pagination';
 import { useScreenSize } from '../utils/columnStyles';
-import Select, { Option } from '@/shared/components/ui/Select/Select';
+import { Select, Option } from '@felipechandiadev/ui';
 import { useSearchParams, useRouter } from 'next/navigation';
 
 interface FooterProps {

@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Alert } from '@felipechandiadev/ui';
-import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
+import { DotProgress } from '@felipechandiadev/ui';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { useSellers } from '../hooks/useSellers';

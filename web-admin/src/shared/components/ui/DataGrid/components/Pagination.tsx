@@ -2,7 +2,7 @@
 import React from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import IconButton from '@/shared/components/ui/IconButton/IconButton'
-import Select, { Option } from '@/shared/components/ui/Select/Select'
+import { Select, Option } from '@felipechandiadev/ui';
 
 interface PaginationProps {
   total: number

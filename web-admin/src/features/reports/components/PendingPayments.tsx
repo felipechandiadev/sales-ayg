@@ -11,7 +11,7 @@ import React, { useState, useEffect } from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
 import { formatCurrency, getStatusLabel, getStatusColor, generateCSVContent, downloadCSV } from '../utils/reportHelpers';

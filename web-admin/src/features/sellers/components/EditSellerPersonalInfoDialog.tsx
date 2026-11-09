@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Dialog } from '@felipechandiadev/ui';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
+import { Select } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
 
 import type { PersonData, UpdatePersonalInfoDTO } from '../types/seller-detail.types';

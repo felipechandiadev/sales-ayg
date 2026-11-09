@@ -5,8 +5,13 @@ import AuthProvider from "@/providers/AuthProvider";
 import { ErrorHandlerProvider } from "@/providers/ErrorHandlerProvider";
 import { NotificationsInitializer } from "@/providers/NotificationsInitializer";
 import { ToastProvider } from "@/providers/ToastProvider";
+import { NextNavProvider } from "@felipechandiadev/ui";
 import "./globals.css";
 import { logger } from '@/shared/utils/logger';
+
+// Panel detrás de login: se renderiza por petición. El prerender estático no puede
+// resolver useSearchParams del proveedor de navegación de @felipechandiadev/ui.
+export const dynamic = 'force-dynamic';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -100,14 +105,16 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ToastProvider>
-          <ErrorHandlerProvider>
-            <AuthProvider>
-              <NotificationsInitializer />
-              {children}
-            </AuthProvider>
-          </ErrorHandlerProvider>
-        </ToastProvider>
+        <NextNavProvider>
+          <ToastProvider>
+            <ErrorHandlerProvider>
+              <AuthProvider>
+                <NotificationsInitializer />
+                {children}
+              </AuthProvider>
+            </ErrorHandlerProvider>
+          </ToastProvider>
+        </NextNavProvider>
         
         {/* Service Worker Registration */}
         <Script

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { CompanyBankAccount, CreateCompanyBankAccountDTO } from '../types/company-accounts.types';
 import { Button, Dialog } from '@felipechandiadev/ui';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
+import { Select } from '@felipechandiadev/ui';
 
 interface CompanyAccountFormDialogProps {
   isOpen: boolean;

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createCategoryAction } from '../actions/categories.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
+import { Select } from '@felipechandiadev/ui';
 import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import { Category } from '../types/category.types';

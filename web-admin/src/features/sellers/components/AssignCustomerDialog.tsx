@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
-import AutoComplete, { type Option } from '@/shared/components/ui/AutoComplete/AutoComplete';
+import { AutoComplete, type SelectOption as Option } from '@felipechandiadev/ui';
 import { getAllCustomersAction } from '../actions/get-all-customers.action';
 import { getCustomerDetailsAction, type CustomerDetails } from '../actions/get-customer-details.action';
 import { assignCustomerAction } from '../actions/assign-customer.action';

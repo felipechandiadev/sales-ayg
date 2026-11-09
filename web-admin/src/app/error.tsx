@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card } from '@/shared/components/ui/Card/Card';
+import { Card } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
 
 interface ErrorProps {

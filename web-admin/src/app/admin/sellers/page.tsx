@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
+import { DotProgress } from '@felipechandiadev/ui';
 import SellersPage from '@/features/sellers/components/SellersPage';
 
 export default function SellersAdminPage() {

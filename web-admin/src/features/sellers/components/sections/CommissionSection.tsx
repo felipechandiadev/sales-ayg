@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import type { SellerDetail } from '../../types/seller-detail.types';
 import UpdateSellerCommissionDialog from '../UpdateSellerCommissionDialog';

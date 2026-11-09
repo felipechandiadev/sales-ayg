@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
-import Switch from '@/shared/components/ui/Switch/Switch';
+import { Switch } from '@felipechandiadev/ui';
 import DeleteUnitDialog from './DeleteUnitDialog';
 import EditUnitDialog from './EditUnitDialog';
 import { Unit } from '../types/unit.types';

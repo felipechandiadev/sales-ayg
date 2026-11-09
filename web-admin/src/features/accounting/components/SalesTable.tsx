@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { ViewSaleOrderMediaDialog } from '@/features/sales/components/ViewSaleOrderMediaDialog';
 import type { Sale } from '../types/accounting.types';

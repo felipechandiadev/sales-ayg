@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createUnitAction } from '../actions/units.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
+import { Select } from '@felipechandiadev/ui';
 import { Button, Alert, Dialog } from '@felipechandiadev/ui';
 import type { CreateUnitDTO, Unit } from '../types/unit.types';
 

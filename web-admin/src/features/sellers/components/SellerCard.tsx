@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import type { Seller } from '../types/seller.types';
 

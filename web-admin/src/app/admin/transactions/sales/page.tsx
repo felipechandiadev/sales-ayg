@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
-import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
+import { DotProgress } from '@felipechandiadev/ui';
 import { getSalesAction, type GetSalesResponse } from '@/features/accounting/actions/get-sales.action';
 import { SalesTableClient } from './ui/SalesTableClient';
 import { Card } from '@/shared/components/ui/Card';

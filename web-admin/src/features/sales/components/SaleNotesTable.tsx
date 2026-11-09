@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import { Alert, DeleteDialog } from '@felipechandiadev/ui';
 import SaleNotePrint from './SaleNotePrint';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
