@@ -2,6 +2,9 @@
 @import '@fontsource/material-symbols-rounded';
 @import '@fontsource/material-symbols-sharp';
 @import 'leaflet/dist/leaflet.css';
+/* Design system compartido. Va antes de :root para que la paleta de marca de sales prevalezca. */
+@import '@felipechandiadev/ui/theme/tokens.css';
+@import '@felipechandiadev/ui/theme/components.css';
 
 @tailwind base;
 @tailwind components;

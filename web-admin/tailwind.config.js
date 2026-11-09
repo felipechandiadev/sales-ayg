@@ -6,6 +6,8 @@ module.exports = {
     './src/shared/**/*.{js,ts,jsx,tsx,mdx}',
     './src/providers/**/*.{js,ts,jsx,tsx,mdx}',
     './src/lib/**/*.{js,ts,jsx,tsx,mdx}',
+    // Clases Tailwind que usan los componentes de @felipechandiadev/ui
+    './node_modules/@felipechandiadev/ui/dist/**/*.{js,jsx}',
   ],
   theme: {
     extend: {
