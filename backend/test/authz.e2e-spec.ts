@@ -200,6 +200,26 @@ describeIfDb('Authorization', () => {
       await request(app.getHttpServer()).get(`/sellers/${sellerBId}`).set(auth(sellerAToken)).expect(403);
     });
 
+    it('pending debts list only the requested customer\'s debts', async () => {
+      await request(app.getHttpServer())
+        .post('/transactions/sale')
+        .set(auth(adminToken))
+        .send({
+          customerId: customerOfA,
+          amount: 119,
+          paymentTerms: [{ dueDate: new Date().toISOString(), amount: 119, paymentMethod: 'CASH' }],
+          metadata: { netAmount: 100, taxAmount: 19 },
+        })
+        .expect(201);
+      const res = await request(app.getHttpServer())
+        .get(`/transactions/customer/${customerOfA}/pending-debts`)
+        .set(auth(sellerAToken))
+        .expect(200);
+      const debts = res.body.data ?? res.body;
+      expect(debts.length).toBeGreaterThan(0);
+      expect(debts.every((d: any) => d.transaction?.customerId === customerOfA)).toBe(true);
+    });
+
     it('a seller\'s new customer is assigned to that seller, whatever assignedSellerId was sent', async () => {
       const created = await request(app.getHttpServer())
         .post('/customers')
