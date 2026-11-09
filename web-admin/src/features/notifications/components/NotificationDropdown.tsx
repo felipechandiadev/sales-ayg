@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Card } from '@/shared/components/ui/Card';
-import { Button } from '@/shared/components/ui/Button';
+import { Button } from '@felipechandiadev/ui';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Notification } from '../types/notification.types';
 import { NotificationItem } from './NotificationItem';

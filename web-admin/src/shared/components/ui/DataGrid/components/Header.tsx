@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 
 import { calculateColumnStyles } from '../utils/columnStyles';
 import type { DataGridColumn } from '../DataGrid';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
+import { Dialog } from '@felipechandiadev/ui';
 
 interface HeaderProps {
   title: string;

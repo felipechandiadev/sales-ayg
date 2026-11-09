@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
+import { Dialog } from '@felipechandiadev/ui';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Button } from '@felipechandiadev/ui';
 
 import type { PersonData, UpdatePersonalInfoDTO } from '../types/seller-detail.types';
 

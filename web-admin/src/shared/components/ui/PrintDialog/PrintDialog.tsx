@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Dialog } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
 import { usePrint } from './usePrint';
 import { PrintDialogProps } from './PrintDialog.types';
 import styles from './PrintDialog.module.css';

@@ -4,8 +4,8 @@ import { useState, useEffect } from 'react';
 import { createCategoryAction } from '../actions/categories.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import { Category } from '../types/category.types';
 
 interface CreateCategoryDialogProps {

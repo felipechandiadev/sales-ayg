@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Dialog } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Button } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 
 interface UpdateSellerCommissionDialogProps {

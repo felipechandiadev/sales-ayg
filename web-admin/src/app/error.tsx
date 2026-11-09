@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Card } from '@/shared/components/ui/Card/Card';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Button } from '@felipechandiadev/ui';
 
 interface ErrorProps {
   error: Error & { digest?: string };

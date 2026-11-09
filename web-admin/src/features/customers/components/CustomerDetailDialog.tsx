@@ -1,6 +1,6 @@
 'use client';
 
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
+import { Dialog } from '@felipechandiadev/ui';
 import type { Customer } from '../types/customer.types';
 import { useCustomerDetail } from '../hooks/useCustomerDetail';
 import { CustomerDetailContent } from './CustomerDetailContent';

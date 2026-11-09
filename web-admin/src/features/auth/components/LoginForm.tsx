@@ -5,8 +5,8 @@ import Image from "next/image";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { TextField } from "@/shared/components/ui/TextField/TextField";
-import { Button } from "@/shared/components/ui/Button/Button";
-import Alert from "@/shared/components/ui/Alert/Alert";
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 
 interface LoginValues {
   userName: string;

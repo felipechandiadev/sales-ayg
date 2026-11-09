@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { deleteUnitAction } from '../actions/units.action';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import { Unit } from '../types/unit.types';
 
 interface DeleteUnitDialogProps {

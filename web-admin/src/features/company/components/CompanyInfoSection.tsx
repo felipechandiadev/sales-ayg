@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Mail, Phone, Globe, MapPin, Building, Edit2, Save, X } from 'lucide-react';
 import type { Company, UpdateCompanyDTO } from '../types/company.types';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Button } from '@felipechandiadev/ui';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import { updateCompanyAction } from '../actions/company.action';
 import { companyService } from '../services/company.service';

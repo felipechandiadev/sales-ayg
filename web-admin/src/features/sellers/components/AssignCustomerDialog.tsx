@@ -2,8 +2,8 @@
 
 import { useCallback, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import AutoComplete, { type Option } from '@/shared/components/ui/AutoComplete/AutoComplete';
 import { getAllCustomersAction } from '../actions/get-all-customers.action';
 import { getCustomerDetailsAction, type CustomerDetails } from '../actions/get-customer-details.action';

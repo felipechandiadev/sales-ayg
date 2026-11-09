@@ -2,11 +2,11 @@
 
 import React, { useState, useMemo } from 'react';
 import { FileUp } from 'lucide-react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Dialog } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Alert } from '@felipechandiadev/ui';
 import type { SaleNote } from '../types/sales.types';
 import { useConvertSaleOrder } from '../hooks/useConvertSaleOrder';
 

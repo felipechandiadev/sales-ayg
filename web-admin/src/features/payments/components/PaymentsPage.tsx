@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Alert } from '@felipechandiadev/ui';
 import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
 import { usePayments } from '../hooks/usePayments';
 import PaymentsTable from './PaymentsTable';

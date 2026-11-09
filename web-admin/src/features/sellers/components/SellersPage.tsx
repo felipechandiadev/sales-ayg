@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { Alert } from '@felipechandiadev/ui';
 import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
