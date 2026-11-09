@@ -1,7 +1,8 @@
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { AccountsReceivableTable } from '@/features/accounting/components/AccountsReceivableTable';
 import { getAccountsReceivableAction } from '@/features/accounting/actions/get-accounts-receivable.action';
 import type { AccountReceivable } from '@/features/accounting/types/accounting.types';
+import { logger } from '@/shared/utils/logger';
 
 export const metadata = {
   title: 'Cuentas por Cobrar',
@@ -17,7 +18,7 @@ export default async function AccountsReceivablePage() {
 
   try {
     const result = await getAccountsReceivableAction();
-    console.log('[Page] Got result:', {
+    logger.debug('[Page] Got result:', {
       resultKeys: Object.keys(result),
       dataLength: result.data?.length,
       fullResult: result,

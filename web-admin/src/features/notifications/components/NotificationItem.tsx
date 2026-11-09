@@ -1,6 +1,7 @@
 'use client';
 
-import { Card } from '@/shared/components/ui/Card';
+import { Bell, CircleAlert, CircleCheck, CircleX, FileText, Package, TriangleAlert, Truck, UserPen, UserPlus, UserX } from 'lucide-react';
+import { Card } from '@felipechandiadev/ui';
 import { Notification } from '../types/notification.types';
 import {
   getRelativeTime,
@@ -13,6 +14,20 @@ interface NotificationItemProps {
   onDelete?: (id: string) => void;
 }
 
+const NOTIFICATION_ICON_COMPONENTS = {
+  circlecheck: CircleCheck,
+  circlex: CircleX,
+  filetext: FileText,
+  userplus: UserPlus,
+  userx: UserX,
+  userpen: UserPen,
+  truck: Truck,
+  package: Package,
+  circlealert: CircleAlert,
+  trianglealert: TriangleAlert,
+  bell: Bell,
+} as const;
+
 export function NotificationItem({
   notification,
   onMarkAsRead,
@@ -23,6 +38,7 @@ export function NotificationItem({
       onMarkAsRead(notification.id);
     }
   };
+  const NotificationIcon = NOTIFICATION_ICON_COMPONENTS[getNotificationIcon(notification.type)];
 
   return (
     <Card
@@ -36,9 +52,7 @@ export function NotificationItem({
       <div className="flex gap-3">
         {/* Icono */}
         <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-primary/10 text-primary">
-          <span className="material-symbols-outlined text-lg">
-            {getNotificationIcon(notification.type)}
-          </span>
+          <NotificationIcon size={18} />
         </div>
 
         {/* Contenido */}

@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { updateCategoryAction } from '../actions/categories.action';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { TextField } from '@felipechandiadev/ui';
+import { Select } from '@felipechandiadev/ui';
+import { Button, Dialog } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import { Category } from '../types/category.types';
 
 interface UpdateCategoryDialogProps {
@@ -85,7 +85,6 @@ export default function UpdateCategoryDialog({
     }
   };
 
-  if (!open) return null;
 
   // Filter parent options to exclude current category
   const parentOptions = allCategories
@@ -96,13 +95,8 @@ export default function UpdateCategoryDialog({
     }));
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-foreground">Editar Categoría</h2>
-        </div>
-
-        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
+    <Dialog open={open} onClose={onClose} title="Editar Categoría" size="xs" hideActions>
+        <form onSubmit={handleSubmit} className="space-y-4">
 
           <TextField
             label="Nombre de la Categoría"
@@ -152,7 +146,6 @@ export default function UpdateCategoryDialog({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

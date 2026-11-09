@@ -1,8 +1,9 @@
 'use client';
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import { Card } from '@/shared/components/ui/Card';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
+import { Card } from '@felipechandiadev/ui';
 import type { LedgerEntry, LedgerTotals } from '../types/accounting.types';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   entries: LedgerEntry[];
@@ -10,15 +11,28 @@ interface Props {
   loading?: boolean;
 }
 
+const MOBILE_PRIORITY = ['createdAt', 'description', 'runningBalance'] as const;
+
 export function LedgerTable({ entries, totals, loading }: Props) {
   const columns: DataGridColumn[] = [
     { field: 'createdAt', headerName: 'Fecha', type: 'date', width: 120 },
-    { field: 'accountCode', headerName: 'Cuenta', width: 120 },
+    {
+      field: 'accountCode',
+      headerName: 'Cuenta',
+      width: 220,
+      renderCell: ({ row }) => (
+        <div className="flex flex-col leading-tight py-1">
+          <span className="font-medium text-xs text-gray-500">{row.accountCode}</span>
+          <span className="text-sm text-gray-900">{row.accountName ?? row.accountCode}</span>
+        </div>
+      ),
+    },
     { field: 'description', headerName: 'Descripción', flex: 1 },
     { field: 'debit', headerName: 'Débito', type: 'number', width: 120 },
     { field: 'credit', headerName: 'Crédito', type: 'number', width: 120 },
     { field: 'runningBalance', headerName: 'Saldo', type: 'number', width: 120 },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   // Ensure entries have proper field names for the DataGrid
   const processedEntries = entries.map(entry => ({
@@ -59,7 +73,7 @@ export function LedgerTable({ entries, totals, loading }: Props) {
       <Card>
         <div className="p-4">
           <DataGrid
-            columns={columns}
+            columns={responsiveColumns}
             rows={processedEntries}
             loading={loading}
             enableSearch

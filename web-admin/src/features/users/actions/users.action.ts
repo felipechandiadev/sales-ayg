@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 export interface PersonInfo {
   firstName: string;
@@ -37,7 +38,7 @@ export async function getUsers() {
   try {
     const session = await getServerSession(authOptions);
     
-    console.log('[getUsers] Session:', { userId: session?.user?.id, hasToken: !!session?.user?.accessToken });
+    logger.debug('[getUsers] Session:', { userId: session?.user?.id, hasToken: !!session?.user?.accessToken });
 
     if (!session?.user?.accessToken) {
       throw new Error('No autenticado - Token no disponible');
@@ -51,7 +52,7 @@ export async function getUsers() {
       next: { revalidate: 300 },
     });
 
-    console.log('[getUsers] Response status:', response.status);
+    logger.debug('[getUsers] Response status:', response.status);
 
     if (!response.ok) {
       const errorText = await response.text();

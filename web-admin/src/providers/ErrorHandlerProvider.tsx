@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { logger } from '@/shared/utils/logger';
 
 /**
  * ErrorHandlerProvider
@@ -23,7 +24,7 @@ export function ErrorHandlerProvider({ children }: { children: React.ReactNode }
       ) {
         // Prevenir que el error se propague
         event.preventDefault();
-        console.debug('Conexión con servidor perdida (error capturado)');
+        logger.debug('Conexión con servidor perdida (error capturado)');
         return true;
       }
     };
@@ -42,7 +43,7 @@ export function ErrorHandlerProvider({ children }: { children: React.ReactNode }
       ) {
         // Prevenir que el rechazo se propague
         event.preventDefault();
-        console.debug('Promesa rechazada por conexión (error capturado)');
+        logger.debug('Promesa rechazada por conexión (error capturado)');
         return true;
       }
     };
@@ -63,7 +64,7 @@ export function ErrorHandlerProvider({ children }: { children: React.ReactNode }
         message?.includes('[object Object]') ||
         message?.includes('network request')
       ) {
-        console.debug('Error de conexión (silenciado):', message);
+        logger.debug('Error de conexión (silenciado):', message);
         return;
       }
       

@@ -5,6 +5,9 @@ import { LoginDto } from '../application/dto/login.dto';
 import { ChangePasswordDto } from '../application/dto/change-password.dto';
 import { LoginResponse } from '../domain/auth.interface';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
+import { Public } from '@shared/decorators/public.decorator';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { AuthenticatedRequest } from '@shared/types/authenticated-request';
 
 @Controller('auth')
 export class AuthController {
@@ -13,6 +16,9 @@ export class AuthController {
     private readonly changePasswordService: ChangePasswordService,
   ) {}
 
+  @Public()
+  // Brute-force protection: 5 attempts per minute per IP
+  @UseGuards(ThrottlerGuard)
   @Post('login')
   async login(@Body() credentials: LoginDto): Promise<LoginResponse> {
     return this.loginService.execute(credentials);
@@ -21,9 +27,9 @@ export class AuthController {
   @Post('change-password')
   @UseGuards(JwtAuthGuard)
   async changePassword(
-    @Request() req: any,
+    @Request() req: AuthenticatedRequest,
     @Body() data: ChangePasswordDto,
   ) {
-    return this.changePasswordService.execute(req.user.sub, data);
+    return this.changePasswordService.execute(req.user.userId, data);
   }
 }

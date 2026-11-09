@@ -1,15 +1,27 @@
 'use client';
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
+import { Badge, BadgeVariant } from '@felipechandiadev/ui';
 import type { AccountReceivable } from '../types/accounting.types';
+import { logger } from '@/shared/utils/logger';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   items: AccountReceivable[];
   loading?: boolean;
 }
 
+const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
+  PENDING: { label: 'Pendiente', variant: 'warning' },
+  PARTIALLY_PAID: { label: 'Parcial', variant: 'info' },
+  PAID: { label: 'Pagado', variant: 'success' },
+  VOIDED: { label: 'Anulado', variant: 'error' },
+};
+
+const MOBILE_PRIORITY = ['customerName', 'totalPending', 'status'] as const;
+
 export function AccountsReceivableTable({ items, loading }: Props) {
-  console.log('[AccountsReceivableTable] Received items:', {
+  logger.debug('[AccountsReceivableTable] Received items:', {
     itemCount: items?.length || 0,
     items: items,
     firstItem: items?.[0],
@@ -18,12 +30,37 @@ export function AccountsReceivableTable({ items, loading }: Props) {
   });
 
   const columns: DataGridColumn[] = [
-    { field: 'customerName', headerName: 'Cliente', flex: 1 },
+    { 
+      field: 'documentNumber', 
+      headerName: 'Folio', 
+      width: 140,
+      renderCell: (params) => {
+        const docNum = params.value as string;
+        if (!docNum) {
+          // Fallback al ID corto si no hay documentNumber (datos antiguos)
+          const id = params.row?.id as string;
+          return <span className="font-mono text-xs text-info font-bold">{id?.slice(-8).toUpperCase()}</span>;
+        }
+        return <span className="font-mono text-xs text-info font-bold">{docNum}</span>;
+      }
+    },
+    { field: 'saleFolio', headerName: 'Folio Venta', width: 130 },
+    { field: 'customerName', headerName: 'Cliente', width: 250 },
+    { field: 'sellerName', headerName: 'Vendedor', width: 160 },
     { field: 'totalPending', headerName: 'Monto', type: 'number', width: 120 },
     { field: 'nextDue', headerName: 'Vence', type: 'date', width: 120 },
-    { field: 'paymentMethod', headerName: 'Método', width: 100 },
-    { field: 'status', headerName: 'Estado', width: 100 },
+    {
+      field: 'status',
+      headerName: 'Estado',
+      width: 120,
+      renderCell: (params) => {
+        const val = params.value as string;
+        const config = statusMap[val] || { label: val, variant: 'secondary' };
+        return <Badge variant={config.variant}>{config.label}</Badge>;
+      },
+    },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   // Calculate totals - sum all individual commitments
   const totalPending = items.reduce((sum, item) => sum + (item.totalPending || 0), 0);
@@ -38,7 +75,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
     // DataGrid expects 'id' field - already provided by backend
   }));
 
-  console.log('[AccountsReceivableTable] Processed items for DataGrid:', {
+  logger.debug('[AccountsReceivableTable] Processed items for DataGrid:', {
     count: processedItems.length,
     firstProcessed: processedItems[0],
     columns: columns.map(c => c.field),
@@ -70,7 +107,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
   return (
     <div className="w-full">
       <DataGrid
-            columns={columns}
+            columns={responsiveColumns}
             rows={processedItems}
             loading={loading}
             enableSearch

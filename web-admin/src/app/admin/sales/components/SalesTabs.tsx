@@ -1,6 +1,6 @@
 "use client";
 
-import Tabs, { TabItem } from '@/shared/components/ui/Tabs/Tabs';
+import { Tabs, TabItem } from '@felipechandiadev/ui';
 
 const tabs: TabItem[] = [
   { label: 'Notas de venta', url: '/admin/sales/sale-notes?tab=sale-notes' },

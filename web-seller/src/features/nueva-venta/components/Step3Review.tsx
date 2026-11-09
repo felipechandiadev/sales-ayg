@@ -7,6 +7,7 @@ import { useProductos } from '@/features/productos/hooks/useProductos';
 import { useCreateNotaVenta } from '@/features/nueva-venta/hooks/useCreateNotaVenta';
 import { VentaWizardState } from '@/app/(main)/nueva-venta/page';
 import { ChevronLeft, AlertCircle, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
+import { logger } from '@/shared/utils/logger';
 
 interface Step3Props {
   venta: VentaWizardState;
@@ -55,7 +56,7 @@ export function Step3Review({
     // Use ref for immediate, synchronous blocking of multiple clicks
     // This prevents race conditions with React state updates
     if (isSubmittingRef.current) {
-      console.log('[Step3Review] Already submitting, ignoring click');
+      logger.debug('[Step3Review] Already submitting, ignoring click');
       return;
     }
 
@@ -92,7 +93,7 @@ export function Step3Review({
     }
 
     // Log what we're about to send
-    console.log('[Step3Review] handleConfirm - sending:', {
+    logger.debug('[Step3Review] handleConfirm - sending:', {
       clienteId: venta.clienteId,
       productosCount: productosConNombre.length,
       mediaCount: venta.mediaFiles?.length || 0,
@@ -119,7 +120,7 @@ export function Step3Review({
       },
       {
         onSuccess: result => {
-          console.log('[Step3Review] Nota de venta creada:', result.documentNumber);
+          logger.debug('[Step3Review] Nota de venta creada:', result.documentNumber);
           // Note: ref is NOT reset because we're navigating away
           onSubmit(result.id);
         },

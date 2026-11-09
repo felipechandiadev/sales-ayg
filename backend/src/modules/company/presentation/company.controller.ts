@@ -5,8 +5,11 @@ import { UpdateCompanyService } from '../application/update-company.service';
 import { DeleteCompanyService } from '../application/delete-company.service';
 import { ListCompaniesService } from '../application/list-companies.service';
 import { GetCompanyByIdService } from '../application/get-company-by-id.service';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('companies')
+@Roles(UserRole.ADMIN)
 export class CompanyController {
   constructor(
     private readonly createCompanyService: CreateCompanyService,

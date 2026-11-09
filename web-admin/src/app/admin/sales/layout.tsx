@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import Tabs from "@/shared/components/ui/Tabs/Tabs";
+
 import { ActiveTabProvider } from "@/shared/providers/ActiveTabProvider";
 import SalesTabs from "./components/SalesTabs";
 

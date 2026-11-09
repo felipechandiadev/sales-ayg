@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
+import { Dialog } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 import { useSellerDetail } from '../hooks/useSellerDetail';
 import { SellerDetailContent } from './SellerDetailContent';

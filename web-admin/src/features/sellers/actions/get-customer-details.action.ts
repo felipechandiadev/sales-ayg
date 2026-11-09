@@ -1,4 +1,7 @@
 'use server';
+import { logger } from '@/shared/utils/logger';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
+
 
 export interface CustomerDetails {
   id: string;
@@ -33,6 +36,7 @@ export async function getCustomerDetailsAction(customerId: string): Promise<Cust
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });
@@ -42,7 +46,7 @@ export async function getCustomerDetailsAction(customerId: string): Promise<Cust
     }
 
     const data = await response.json();
-    console.log(`[DEBUG] Customer ${customerId} details:`, JSON.stringify(data, null, 2));
+    logger.debug(`[DEBUG] Customer ${customerId} details:`, JSON.stringify(data, null, 2));
     
     return data;
   } catch (error) {

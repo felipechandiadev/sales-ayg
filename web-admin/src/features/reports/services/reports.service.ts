@@ -3,16 +3,11 @@
  * Handles all API calls for report data from backend
  */
 
-import { apiClient } from '@/lib/api/client';
-import type {
-  DailySalesData,
-  PendingPaymentsResponse,
-  CashFlowResponse,
-  SalespersonAnalyticsResponse,
-  ReportFilters,
-} from '../types/report.types';
+import { resolveAccessToken } from '@/lib/api/access-token';
+import { PUBLIC_API_URL } from '@/lib/api/config';
+import type { DailySalesData, PendingPaymentsResponse, CashFlowResponse, SalespersonAnalyticsResponse, ReportFilters } from '../types/report.types';
 
-const API_BASE = 'http://localhost:3020';
+
 
 /**
  * Format date for API query params
@@ -32,11 +27,11 @@ export const reportsService = {
       to: formatDateParam(filters.endDate),
     });
 
-    const response = await fetch(`${API_BASE}/transactions/sales-summary?${params}`, {
+    const response = await fetch(`${PUBLIC_API_URL}/transactions/sales-summary?${params}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getAuthToken()}`,
+        'Authorization': `Bearer ${(await resolveAccessToken()) ?? ''}`,
       },
       credentials: 'include',
     });
@@ -62,11 +57,11 @@ export const reportsService = {
       params.append('to', formatDateParam(filters.endDate || today));
     }
 
-    const response = await fetch(`${API_BASE}/transactions/pending-payments-summary?${params}`, {
+    const response = await fetch(`${PUBLIC_API_URL}/transactions/pending-payments-summary?${params}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getAuthToken()}`,
+        'Authorization': `Bearer ${(await resolveAccessToken()) ?? ''}`,
       },
       credentials: 'include',
     });
@@ -89,11 +84,11 @@ export const reportsService = {
       to: formatDateParam(filters.endDate),
     });
 
-    const response = await fetch(`${API_BASE}/transactions/cash-flow?${params}`, {
+    const response = await fetch(`${PUBLIC_API_URL}/transactions/cash-flow?${params}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getAuthToken()}`,
+        'Authorization': `Bearer ${(await resolveAccessToken()) ?? ''}`,
       },
       credentials: 'include',
     });
@@ -116,11 +111,11 @@ export const reportsService = {
       to: formatDateParam(filters.endDate),
     });
 
-    const response = await fetch(`${API_BASE}/analytics/salesperson?${params}`, {
+    const response = await fetch(`${PUBLIC_API_URL}/analytics/salesperson?${params}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getAuthToken()}`,
+        'Authorization': `Bearer ${(await resolveAccessToken()) ?? ''}`,
       },
       credentials: 'include',
     });
@@ -147,11 +142,11 @@ export const reportsService = {
     });
 
     const response = await fetch(
-      `${API_BASE}/reports/export/${reportType}?${params}`,
+      `${PUBLIC_API_URL}/reports/export/${reportType}?${params}`,
       {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${getAuthToken()}`,
+          'Authorization': `Bearer ${(await resolveAccessToken()) ?? ''}`,
         },
         credentials: 'include',
       },
@@ -164,15 +159,3 @@ export const reportsService = {
     return response.blob();
   },
 };
-
-/**
- * Helper to get auth token from storage or session
- * This will be populated by NextAuth session in hooks
- */
-function getAuthToken(): string {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token');
-    return token || '';
-  }
-  return '';
-}

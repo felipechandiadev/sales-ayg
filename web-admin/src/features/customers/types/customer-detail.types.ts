@@ -1,4 +1,4 @@
-import type { Customer, DocumentType } from './customer.types';
+import type { Customer } from './customer.types';
 
 export interface CustomerDetail extends Customer {
   assignedSeller?: {

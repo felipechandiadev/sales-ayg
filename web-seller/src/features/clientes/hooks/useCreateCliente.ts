@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Cliente } from '../types/cliente.types';
 import { createClienteAction } from '../actions/clientes.actions';
+import { logger } from '@/shared/utils/logger';
 
 interface CreateClienteInput {
   name: string;
@@ -31,7 +32,7 @@ export function useCreateCliente() {
         throw new Error('Usuario no autenticado');
       }
 
-      console.log('[useCreateCliente] Creating cliente');
+      logger.debug('[useCreateCliente] Creating cliente');
 
       try {
         // Call Server Action instead of service

@@ -7,7 +7,7 @@ import CreateCustomerDialog from './CreateCustomerDialog';
 import UpdateCustomerDialog from './UpdateCustomerDialog';
 import { CustomerDetailDialog } from './CustomerDetailDialog';
 import { Customer } from '../types/customer.types';
-import { deleteCustomer, updateCustomer } from '../actions/customers.action';
+import { deleteCustomer } from '../actions/customers.action';
 
 interface CustomersPageProps {
   initialRows: Customer[];
@@ -46,6 +46,8 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
       const params = new URLSearchParams(searchParams);
       if (value) params.set('search', value);
       else params.delete('search');
+      // una búsqueda nueva empieza en la página 1
+      params.delete('page');
       router.replace(`/admin/customers?${params.toString()}`);
     });
   };

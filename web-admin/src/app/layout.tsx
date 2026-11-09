@@ -5,7 +5,12 @@ import AuthProvider from "@/providers/AuthProvider";
 import { ErrorHandlerProvider } from "@/providers/ErrorHandlerProvider";
 import { NotificationsInitializer } from "@/providers/NotificationsInitializer";
 import { ToastProvider } from "@/providers/ToastProvider";
+import { NavigationProvider } from "@/providers/NavigationProvider";
 import "./globals.css";
+
+// Panel detrás de login: se renderiza por petición. El prerender estático no puede
+// resolver useSearchParams del proveedor de navegación de @felipechandiadev/ui.
+export const dynamic = 'force-dynamic';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -99,14 +104,16 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ToastProvider>
-          <ErrorHandlerProvider>
-            <AuthProvider>
-              <NotificationsInitializer />
-              {children}
-            </AuthProvider>
-          </ErrorHandlerProvider>
-        </ToastProvider>
+        <NavigationProvider>
+          <ToastProvider>
+            <ErrorHandlerProvider>
+              <AuthProvider>
+                <NotificationsInitializer />
+                {children}
+              </AuthProvider>
+            </ErrorHandlerProvider>
+          </ToastProvider>
+        </NavigationProvider>
         
         {/* Service Worker Registration */}
         <Script
@@ -120,7 +127,6 @@ export default function RootLayout({
                     const registration = await navigator.serviceWorker.register('/sw.js', {
                       scope: '/',
                     });
-                    console.log('[PWA] Service Worker registered:', registration);
                   } catch (error) {
                     console.error('[PWA] Service Worker registration failed:', error);
                   }

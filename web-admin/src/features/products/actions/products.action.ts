@@ -123,7 +123,7 @@ export async function createProductAction(
     return { success: true, data: data.data };
   } catch (error) {
     console.error('Error in createProductAction:', error);
-    let msg = error instanceof Error ? error.message : 'Error desconocido';
+    const msg = error instanceof Error ? error.message : 'Error desconocido';
     // previously we detected body-limit errors from Next.js; now we allow large uploads
     // and simply surface whatever message the backend returns
     return {
@@ -169,7 +169,7 @@ export async function updateProductAction(
 
     // debug log in case we need to inspect the outgoing request during
     // development
-    // console.log('updateProductAction sending formData', Object.fromEntries(formData.entries()));
+    // logger.debug('updateProductAction sending formData', Object.fromEntries(formData.entries()));
 
     const response = await fetch(`${API_URL}/products/${id}`, {
       method: 'PATCH',

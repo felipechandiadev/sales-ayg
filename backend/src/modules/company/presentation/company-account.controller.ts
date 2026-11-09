@@ -14,8 +14,11 @@ import { CompanyAccountService } from '../application/company-account.service';
 import { CreateCompanyAccountDTO } from '../application/dto/create-company-account.dto';
 import { UpdateCompanyAccountDTO } from '../application/dto/update-company-account.dto';
 import { CompanyAccount } from '../domain/company-account.entity';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('companies/:companyId/accounts')
+@Roles(UserRole.ADMIN)
 export class CompanyAccountController {
     constructor(private readonly accountService: CompanyAccountService) {}
 

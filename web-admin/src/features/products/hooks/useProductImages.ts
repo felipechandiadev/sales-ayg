@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getProductImagesAction } from '../actions/products.action';
+import { logger } from '@/shared/utils/logger';
 
 interface Media {
   id: string;
@@ -58,14 +59,14 @@ export function useProductImages(productId: string, refreshKey?: string | number
 
       const mediaArray = result.data || [];
 
-      console.log(`[useProductImages] Fetched ${mediaArray.length} images for product ${productId}`);
+      logger.debug(`[useProductImages] Fetched ${mediaArray.length} images for product ${productId}`);
       setImages(mediaArray);
 
       // Set primary image (first one if available)
       if (mediaArray.length > 0) {
         const firstImage = mediaArray[0];
         const imageUrl = firstImage.cloudflareUrl || firstImage.localPath || null;
-        console.log(`[useProductImages] Primary image URL:`, imageUrl);
+        logger.debug(`[useProductImages] Primary image URL:`, imageUrl);
         setPrimaryImageUrl(imageUrl);
       } else {
         setPrimaryImageUrl(null);

@@ -1,8 +1,9 @@
 'use client';
 
+import { PUBLIC_API_URL } from '@/lib/api/config';
 import { useEffect, useState } from 'react';
-import { Card } from '@/shared/components/ui/Card/Card';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Card } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -24,7 +25,7 @@ export default function Error({ error, reset }: ErrorProps) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
       
-      const response = await fetch('http://localhost:3020/health', {
+      const response = await fetch(`${PUBLIC_API_URL}/media/health`, {
         method: 'GET',
         signal: controller.signal,
       }).catch(() => null);
@@ -67,7 +68,7 @@ export default function Error({ error, reset }: ErrorProps) {
                 <span className="block font-semibold mb-2">No se puede conectar al backend</span>
                 <span className="text-xs">
                   El servidor no está ejecutándose o es inaccesible en{' '}
-                  <code className="bg-gray-100 px-2 py-1 rounded text-red-600">http://localhost:3020</code>
+                  <code className="bg-gray-100 px-2 py-1 rounded text-red-600">{PUBLIC_API_URL}</code>
                 </span>
               </>
             ) : (
@@ -98,7 +99,7 @@ export default function Error({ error, reset }: ErrorProps) {
               <div className="flex items-start gap-2">
                 <span className="text-blue-600">2️⃣</span>
                 <div className="text-xs text-blue-800">
-                  <p className="font-bold">Espera que la terminal muestre "Listening on"</p>
+                  <p className="font-bold">Espera que la terminal muestre &quot;Listening on&quot;</p>
                 </div>
               </div>
 
@@ -114,7 +115,7 @@ export default function Error({ error, reset }: ErrorProps) {
             <div className="pt-2 border-t border-blue-200">
               <p className="text-xs text-blue-800 font-bold">🔗 Servicio debe correr en:</p>
               <code className="text-xs bg-white px-2 py-1 rounded text-red-600 block mt-1">
-                http://localhost:3020
+                {PUBLIC_API_URL}
               </code>
             </div>
           </div>

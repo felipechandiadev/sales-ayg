@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Customer } from '../domain/customer.entity';
+import { resolveCustomerPagination } from './customer-list-pagination';
 
 /**
  * ListCustomersService
@@ -17,7 +18,28 @@ export class ListCustomersService {
     private readonly customerRepo: Repository<Customer>,
   ) {}
 
-  async execute(params?: Record<string, any>): Promise<Customer[]> {
+  /** Forma de arreglo (compatibilidad): limit/offset se aplican tal cual. */
+  async execute(params?: Record<string, unknown>): Promise<Customer[]> {
+    const qb = this.buildQuery(params);
+    if (params?.limit) {
+      const l = Number(params.limit);
+      if (!isNaN(l)) qb.limit(l);
+    }
+    if (params?.offset) {
+      const o = Number(params.offset);
+      if (!isNaN(o)) qb.offset(o);
+    }
+    return qb.getMany();
+  }
+
+  /** Forma paginada para la tabla de clientes: { data, total, limit, offset }. Solo si paged=1. */
+  async executePaged(params: Record<string, unknown>): Promise<{ data: Customer[]; total: number; limit: number; offset: number }> {
+    const { limit, offset } = resolveCustomerPagination(params);
+    const [data, total] = await this.buildQuery(params).skip(offset).take(limit).getManyAndCount();
+    return { data, total, limit, offset };
+  }
+
+  private buildQuery(params?: Record<string, unknown>) {
     const qb = this.customerRepo
       .createQueryBuilder('customer')
       .leftJoinAndSelect('customer.person', 'person')
@@ -45,16 +67,8 @@ export class ListCustomersService {
           userId: String(params.userId),
         });
       }
-      if (params.limit) {
-        const l = Number(params.limit);
-        if (!isNaN(l)) qb.limit(l);
-      }
-      if (params.offset) {
-        const o = Number(params.offset);
-        if (!isNaN(o)) qb.offset(o);
-      }
     }
 
-    return qb.getMany();
+    return qb;
   }
 }

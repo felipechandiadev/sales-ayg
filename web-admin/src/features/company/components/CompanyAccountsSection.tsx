@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, DollarSign } from 'lucide-react';
 import type { CompanyBankAccount } from '../types/company-accounts.types';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Button } from '@felipechandiadev/ui';
 import {
   useCompanyAccounts,
   useCreateCompanyAccount,

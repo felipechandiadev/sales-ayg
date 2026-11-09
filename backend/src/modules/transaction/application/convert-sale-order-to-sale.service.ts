@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Logger, Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -11,6 +11,9 @@ import { ConvertSaleOrderToSaleDto } from './dto/convert-sale-order-to-sale.dto'
 import { AccountCodes, VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType, TransactionStatus, DebtStatus, DebtStatus as TransactionDebtStatus } from '@shared/enums/transaction.enums';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
+import { DocumentNumberService } from './document-number.service';
+
+const logger = new Logger('ConvertSaleOrderToSaleService');
 
 /**
  * Use Case: Convert a Sale Order (Nota de Venta) to a confirmed Sale (Factura)
@@ -35,6 +38,7 @@ export class ConvertSaleOrderToSaleService {
     @InjectRepository(Media)
     private readonly mediaRepo: Repository<Media>,
     private readonly dataSource: DataSource,
+    private readonly documentNumbers: DocumentNumberService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -72,10 +76,16 @@ export class ConvertSaleOrderToSaleService {
       }
 
       // 3. Generate invoice number (VTA prefix)
-      const invoiceNumber = await this.generateInvoiceNumber('VTA', manager);
+      const invoiceNumber = await this.documentNumbers.next('VTA', manager);
       
-      // 4. Use provided invoice folio or generate one if not provided
-      const invoiceFolio = dto.invoiceFolio || Math.floor(Math.random() * 90000) + 10000; // Random 5-digit if not provided
+      // 4. Invoice folio comes from the user (validated by the DTO). It must be unique among sales.
+      const invoiceFolio = dto.invoiceFolio.trim().toUpperCase();
+      const folioTaken = await manager.getRepository(Transaction).exist({
+        where: { invoiceFolio, type: TransactionType.SALE },
+      });
+      if (folioTaken) {
+        throw new ConflictException(`El folio de factura ${invoiceFolio} ya fue utilizado`);
+      }
 
       // 5. Create NEW SALE transaction (not updating the original SALE_ORDER)
       // This creates a separate SALE transaction linked to the original note
@@ -113,7 +123,7 @@ export class ConvertSaleOrderToSaleService {
 
       // 6. Create debt commitments for each payment term (linked to SALE, not SALE_ORDER)
       const debts: DebtCommitment[] = [];
-      console.log('[ConvertSaleOrderToSaleService] Creating debt commitments', {
+      logger.log('[ConvertSaleOrderToSaleService] Creating debt commitments', {
         paymentTermsCount: dto.paymentTerms.length,
         newSaleTransactionId: newSaleTransaction.id,
       });
@@ -121,6 +131,7 @@ export class ConvertSaleOrderToSaleService {
       for (const term of dto.paymentTerms) {
         const commitment = manager.getRepository(DebtCommitment).create({
           transactionId: newSaleTransaction.id, // Link to new SALE transaction
+          documentNumber: await this.documentNumbers.next('CP', manager, DebtCommitment),
           dueDate: new Date(term.dueDate),
           amount: term.amount,
           status: DebtStatus.PENDING,
@@ -128,19 +139,20 @@ export class ConvertSaleOrderToSaleService {
           referenceNumber: term.metadata?.checkNumber,
         });
         const savedCommitment = await manager.getRepository(DebtCommitment).save(commitment);
-        console.log('[ConvertSaleOrderToSaleService] Created debt commitment', {
+        logger.log('[ConvertSaleOrderToSaleService] Created debt commitment', {
           commitmentId: savedCommitment.id,
           transactionId: savedCommitment.transactionId,
           amount: savedCommitment.amount,
           status: savedCommitment.status,
+          documentNumber: savedCommitment.documentNumber,
         });
         debts.push(savedCommitment);
       }
 
-      console.log('[ConvertSaleOrderToSaleService] Total debt commitments created:', debts.length);
+      logger.log('[ConvertSaleOrderToSaleService] Total debt commitments created:', debts.length);
 
       // 7. Create accounting ledger entries (linked to new SALE)
-      const netAmount = newSaleTransaction.metadata?.netAmount ?? newSaleTransaction.amount / (1 + VAT_RATE);
+      const netAmount = newSaleTransaction.metadata?.netAmount ?? Math.round(newSaleTransaction.amount / (1 + VAT_RATE));
       const taxAmount = newSaleTransaction.metadata?.taxAmount ?? newSaleTransaction.amount - netAmount;
 
       const ledgerEntries = [];
@@ -226,18 +238,4 @@ export class ConvertSaleOrderToSaleService {
     });
   }
 
-  /**
-   * Generate VTA (Venta/Sale) invoice number
-   */
-  private async generateInvoiceNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t').where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` }).orderBy('t.createdAt', 'DESC').getOne();
-
-    let sequence = 1;
-    if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
-    }
-
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
-  }
 }

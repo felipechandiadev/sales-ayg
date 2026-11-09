@@ -46,7 +46,7 @@ export class AccountingListener {
       });
 
       // Calcular neto e IVA
-      const netAmount = payload.amount / (1 + VAT_RATE);
+      const netAmount = Math.round(payload.amount / (1 + VAT_RATE));
       const vatAmount = payload.amount - netAmount;
 
       // 1. Débito: Cuentas por cobrar

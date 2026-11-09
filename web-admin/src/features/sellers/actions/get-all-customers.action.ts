@@ -1,4 +1,7 @@
 'use server';
+import { logger } from '@/shared/utils/logger';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
+
 
 export interface CustomerResult {
   id: string;
@@ -19,6 +22,7 @@ export async function getAllCustomersAction(): Promise<CustomerResult[]> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });
@@ -29,7 +33,7 @@ export async function getAllCustomersAction(): Promise<CustomerResult[]> {
     }
 
     const data = await response.json();
-    console.log('Raw customers from API:', JSON.stringify(data, null, 2));
+    logger.debug('Raw customers from API:', JSON.stringify(data, null, 2));
     const customers = Array.isArray(data) ? data : data.data || [];
     
     // Mapear correctamente: Backend devuelve person.firstName, person.lastName, person.businessName
@@ -42,7 +46,7 @@ export async function getAllCustomersAction(): Promise<CustomerResult[]> {
       // El assignedSeller es un Seller que tiene relación con User y Person
       let assignedSellerName = '';
       if (customer.assignedSeller) {
-        console.log('assignedSeller raw:', JSON.stringify(customer.assignedSeller, null, 2));
+        logger.debug('assignedSeller raw:', JSON.stringify(customer.assignedSeller, null, 2));
         // Seller tiene: user { person { firstName, lastName, businessName } }
         const sellerUser = customer.assignedSeller.user;
         const sellerPerson = sellerUser?.person;
@@ -56,7 +60,7 @@ export async function getAllCustomersAction(): Promise<CustomerResult[]> {
         }
       }
       
-      console.log('Mapped customer:', {
+      logger.debug('Mapped customer:', {
         id: customer.id,
         name: fullName,
         assignedSeller: {

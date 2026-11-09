@@ -1,14 +1,17 @@
 "use client";
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import type { Payment } from '../types/payment.types';
 import { formatCurrency, formatDateTime } from '../utils/payment.utils';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface PaymentsTableProps {
   rows: Payment[];
   onSearchChange: (value: string) => void;
   onCreate: () => void;
 }
+
+const MOBILE_PRIORITY = ['supplier', 'amount'] as const;
 
 export function PaymentsTable({ rows, onSearchChange, onCreate }: PaymentsTableProps) {
   const columns: DataGridColumn[] = [
@@ -37,11 +40,12 @@ export function PaymentsTable({ rows, onSearchChange, onCreate }: PaymentsTableP
       valueGetter: ({ row }) => formatDateTime(row.createdAt),
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <DataGrid
       title="Pagos a Proveedores"
-      columns={columns}
+      columns={responsiveColumns}
       rows={rows}
       onSearchChange={onSearchChange}
       onAddClick={onCreate}

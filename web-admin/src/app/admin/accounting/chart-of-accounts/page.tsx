@@ -1,4 +1,4 @@
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { ChartOfAccountsTable } from '@/features/accounting/components/ChartOfAccountsTable';
 import { getChartOfAccountsAction } from '@/features/accounting/actions/chart-of-accounts.action';
 import type { Account } from '@/features/accounting/types/account.types';

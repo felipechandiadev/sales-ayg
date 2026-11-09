@@ -1,4 +1,7 @@
 'use server';
+import { logger } from '@/shared/utils/logger';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
+
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -7,12 +10,13 @@ export async function assignCustomerAction(
   sellerId: string
 ): Promise<{ success: boolean; message: string }> {
   try {
-    console.log('[assign-customer] sellerId (Seller ID):', sellerId);
-    console.log('[assign-customer] customerId:', customerId);
+    logger.debug('[assign-customer] sellerId (Seller ID):', sellerId);
+    logger.debug('[assign-customer] customerId:', customerId);
     const response = await fetch(`${BACKEND_API_URL}/customers/${customerId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       body: JSON.stringify({
         assignedSellerId: sellerId,

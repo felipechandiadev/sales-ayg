@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { getReceivedPaymentsAction } from '@/features/accounting/actions/get-received-payments.action';
 import { ReceivedPaymentsTable } from '@/features/accounting/components/ReceivedPaymentsTable';
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import type { Payment } from '@/features/accounting/types/accounting.types';
 
 export const dynamic = 'force-dynamic';
@@ -28,13 +28,6 @@ export default async function ReceivedPaymentsPage() {
 
   return (
     <div className="w-full space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-primary mb-2">Pagos Recibidos</h1>
-        <p className="text-sm text-neutral-600">
-          Total de pagos: {payments.length} | Monto total: ${totalAmount.toLocaleString('es-CL')}
-        </p>
-      </div>
-
       {error ? (
         <Card className="border-red-200 bg-red-50 p-4">
           <p className="text-red-700">Error: {error}</p>

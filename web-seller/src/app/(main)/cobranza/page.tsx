@@ -19,6 +19,7 @@ import type {
   DebtCommitment,
   SuccessPaymentState,
 } from '@/features/cobranza/types/cobranza.types';
+import { logger } from '@/shared/utils/logger';
 
 export default function CobranzaPage() {
   const [currentStep, setCurrentStep] = useState<CobranzaStep>(1);
@@ -161,7 +162,7 @@ export default function CobranzaPage() {
         onClose={handleReset}
         onDownloadReceipt={() => {
           // TODO: Implement receipt download
-          console.log('Download receipt');
+          logger.debug('Download receipt');
         }}
       />
     );

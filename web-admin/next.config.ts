@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // El design system (@felipechandiadev/ui) entrega CSS Modules sin compilar
+  transpilePackages: ['@felipechandiadev/ui'],
   turbopack: {
     root: __dirname,
   },

@@ -1,10 +1,11 @@
 'use client';
 
+import { PUBLIC_API_URL } from '@/lib/api/config';
 import { useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { TextField } from '@felipechandiadev/ui';
+import { Button, Dialog } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 
 interface ChangePasswordDialogProps {
   isOpen: boolean;
@@ -25,7 +26,7 @@ export default function ChangePasswordDialog({ isOpen, onClose }: ChangePassword
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:3001/auth/change-password', {
+      const response = await fetch(`${PUBLIC_API_URL}/auth/change-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -53,16 +54,9 @@ export default function ChangePasswordDialog({ isOpen, onClose }: ChangePassword
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-foreground">Cambiar Contraseña</h2>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-4">
+    <Dialog open={isOpen} onClose={onClose} title="Cambiar Contraseña" size="xs" hideActions>
+        <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <Alert variant="error">
               {error}
@@ -114,7 +108,6 @@ export default function ChangePasswordDialog({ isOpen, onClose }: ChangePassword
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

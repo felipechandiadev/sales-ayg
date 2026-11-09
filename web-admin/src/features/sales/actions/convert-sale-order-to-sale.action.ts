@@ -2,6 +2,7 @@
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 interface ConvertPayload {
   saleOrderId: string;
@@ -29,7 +30,7 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
     let invoiceMediaId: string | undefined;
     
     if (payload.file) {
-      console.log('[convertSaleOrderToSaleAction] Uploading invoice file:', {
+      logger.debug('[convertSaleOrderToSaleAction] Uploading invoice file:', {
         fileName: payload.file.name,
         size: payload.file.size,
       });
@@ -54,13 +55,13 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
       const uploadData = await uploadResponse.json();
       invoiceMediaId = uploadData.id;
       
-      console.log('[convertSaleOrderToSaleAction] File uploaded:', {
+      logger.debug('[convertSaleOrderToSaleAction] File uploaded:', {
         mediaId: invoiceMediaId,
       });
     }
 
     // Step 2: Call backend convert endpoint
-    console.log('[convertSaleOrderToSaleAction] Converting sale order:', {
+    logger.debug('[convertSaleOrderToSaleAction] Converting sale order:', {
       saleOrderId: payload.saleOrderId,
       invoiceNumber: payload.invoiceNumber,
       paymentTermsCount: payload.paymentTerms.length,
@@ -98,7 +99,7 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
 
     const result = await convertResponse.json();
     
-    console.log('[convertSaleOrderToSaleAction] Conversion successful:', {
+    logger.debug('[convertSaleOrderToSaleAction] Conversion successful:', {
       transactionId: result.transactionId,
       invoiceNumber: result.invoiceNumber,
     });

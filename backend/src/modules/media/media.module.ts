@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { Media } from './domain/media.entity';
 import { MediaService } from './application/media.service';
+import { MediaAccessService } from './application/media-access.service';
 import { MediaReadService } from './application/media-read.service';
 import { MediaWriteService } from './application/media-write.service';
 import { MediaRepository } from './infrastructure/media.repository';
@@ -14,6 +15,7 @@ import { MediaController } from './presentation/media.controller';
   imports: [TypeOrmModule.forFeature([Media]), ConfigModule],
   providers: [
     MediaService,
+    MediaAccessService,
     MediaReadService,
     MediaWriteService,
     MediaRepository,

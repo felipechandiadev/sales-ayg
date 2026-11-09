@@ -1,5 +1,6 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import { logger } from '@/shared/utils/logger';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -74,7 +75,7 @@ export const authOptions: NextAuthOptions = {
         // ✅ ESTO ES CRÍTICO: Guardar accessToken del backend
         token.accessToken = (user as any).accessToken;
         
-        console.log('[✅ NextAuth JWT Callback] Token updated:', {
+        logger.debug('[✅ NextAuth JWT Callback] Token updated:', {
           userId: token.id,
           hasAccessToken: !!token.accessToken,
           accessTokenLength: String(token.accessToken || '').length,
@@ -90,7 +91,7 @@ export const authOptions: NextAuthOptions = {
         // ✅ Pasar accessToken del token JWT a la sesión
         (session.user as any).accessToken = token.accessToken;
         
-        console.log('[✅ NextAuth Session Callback] Session populated:', {
+        logger.debug('[✅ NextAuth Session Callback] Session populated:', {
           userId: session.user?.id,
           hasAccessToken: !!(session.user as any).accessToken,
         });
@@ -103,17 +104,17 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
+    maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn
   },
   jwt: {
     /**
      * CRITICAL: NEXTAUTH_SECRET must be configured in .env.local
      * Never use fallback defaults in production!
      *
-     * Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     * Generate with: node -e "logger.debug(require('crypto').randomBytes(32).toString('hex'))"
      */
     secret: process.env.NEXTAUTH_SECRET,
-    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
+    maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn
   },
   secret: process.env.NEXTAUTH_SECRET,
 };

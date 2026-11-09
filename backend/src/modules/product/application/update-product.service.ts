@@ -1,10 +1,12 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Logger, Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError } from 'typeorm';
 import { Product } from '../domain/product.entity';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Unit } from '../../unit/domain/unit.entity';
 import { MediaService } from '../../media/application/media.service';
+
+const logger = new Logger('UpdateProductService');
 
 /**
  * UpdateProductService
@@ -44,7 +46,7 @@ export class UpdateProductService {
           await this.mediaService.delete(image.id);
         }
       } catch (error) {
-        console.error('Error al eliminar imágenes anteriores:', error);
+        logger.error('Error al eliminar imágenes anteriores:', error);
       }
 
       try {

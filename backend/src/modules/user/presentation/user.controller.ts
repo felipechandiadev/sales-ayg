@@ -6,8 +6,11 @@ import { GetUserByIdService } from '../application/get-user-by-id.service';
 import { DeleteUserService } from '../application/delete-user.service';
 import { CreateUserDto } from '../application/dto/create-user.dto';
 import { UpdateUserDto } from '../application/dto/update-user.dto';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('users')
+@Roles(UserRole.ADMIN)
 export class UserController {
   constructor(
     private readonly createUserService: CreateUserService,

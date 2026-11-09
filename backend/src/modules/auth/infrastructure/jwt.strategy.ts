@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ValidateJwtPayloadService } from '../application/validate-jwt-payload.service';
 import { JwtPayload, AuthContext } from '../domain/auth.interface';
+
+const logger = new Logger('JwtStrategy');
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -11,7 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!jwtSecret) {
       throw new Error('JWT_SECRET is not configured in environment variables');
     }
-    console.log('[JwtStrategy] Initialized with JWT_SECRET (first 20 chars):', jwtSecret.substring(0, 20) + '...');
+    logger.log('[JwtStrategy] Initialized');
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,

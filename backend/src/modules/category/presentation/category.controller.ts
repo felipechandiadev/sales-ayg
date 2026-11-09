@@ -17,6 +17,8 @@ import { GetCategoryByIdService } from '../application/get-category-by-id.servic
 import { CreateCategoryDto } from '../application/dto/create-category.dto';
 import { UpdateCategoryDto } from '../application/dto/update-category.dto';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('categories')
 export class CategoryController {
@@ -27,6 +29,8 @@ export class CategoryController {
     private readonly listCategoriesService: ListCategoriesService,
     private readonly getCategoryByIdService: GetCategoryByIdService,
   ) {}
+
+  @Roles(UserRole.ADMIN)
 
   @Post()
   @UseGuards(JwtAuthGuard)
@@ -53,6 +57,8 @@ export class CategoryController {
     };
   }
 
+  @Roles(UserRole.ADMIN)
+
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
   async update(
@@ -64,6 +70,8 @@ export class CategoryController {
       timestamp: new Date().toISOString(),
     };
   }
+
+  @Roles(UserRole.ADMIN)
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)

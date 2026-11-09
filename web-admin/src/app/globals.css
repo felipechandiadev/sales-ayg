@@ -1,7 +1,7 @@
-@import '@fontsource/material-symbols-outlined';
-@import '@fontsource/material-symbols-rounded';
-@import '@fontsource/material-symbols-sharp';
 @import 'leaflet/dist/leaflet.css';
+/* Design system compartido. Va antes de :root para que la paleta de marca de sales prevalezca. */
+@import '@felipechandiadev/ui/theme/tokens.css';
+@import '@felipechandiadev/ui/theme/components.css';
 
 @tailwind base;
 @tailwind components;
@@ -48,49 +48,6 @@
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
-}
-
-/* Material Symbols Classes */
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  display: inline-flex;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-}
-
-.material-symbols-rounded {
-  font-family: 'Material Symbols Rounded';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  display: inline-flex;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-}
-
-.material-symbols-sharp {
-  font-family: 'Material Symbols Sharp';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  display: inline-flex;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
 }
 
 /* LocationPicker - Custom cursor styles for map interactions */

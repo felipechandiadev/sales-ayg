@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { getBackendApiUrl } from '@/lib/config';
+import { logger } from '@/shared/utils/logger';
 
 interface NotaVentaData {
   id: string;
@@ -30,6 +32,7 @@ interface NotaVentaData {
 }
 
 export function useGenerateNotaVentaPDF() {
+  const { data: session } = useSession();
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,8 +42,11 @@ export function useGenerateNotaVentaPDF() {
   const getPDFBlob = async (transactionId: string): Promise<Blob | null> => {
     try {
       const backendUrl = getBackendApiUrl();
+      const token = session?.user?.accessToken;
+      if (!token) throw new Error('No autenticado');
       const response = await fetch(`${backendUrl}/transactions/${transactionId}/pdf`, {
         method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!response.ok) {
@@ -141,7 +147,7 @@ export function useGenerateNotaVentaPDF() {
           }
         } catch (err) {
           // Si canShare falla o es cancelado por usuario, continuar con fallback
-          console.log('Web Share API Level 2 no disponible o cancelado:', err);
+          logger.debug('Web Share API Level 2 no disponible o cancelado:', err);
         }
       }
 
@@ -157,7 +163,7 @@ export function useGenerateNotaVentaPDF() {
           setIsGenerating(false);
           return;
         } catch (err) {
-          console.log('Web Share API Level 1 no disponible o cancelado:', err);
+          logger.debug('Web Share API Level 1 no disponible o cancelado:', err);
         }
       }
 

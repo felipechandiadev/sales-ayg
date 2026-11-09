@@ -3,15 +3,16 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { AccountsReceivableResponse } from '../types/accounting.types';
+import { logger } from '@/shared/utils/logger';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
 
 export async function getAccountsReceivableAction(): Promise<AccountsReceivableResponse> {
   try {
-    console.log('[getAccountsReceivableAction] Starting...');
+    logger.debug('[getAccountsReceivableAction] Starting...');
     const session = await getServerSession(authOptions);
 
-    console.log('[getAccountsReceivableAction] Session:', {
+    logger.debug('[getAccountsReceivableAction] Session:', {
       hasSession: !!session,
       hasUser: !!session?.user,
       userName: (session?.user as any)?.name,
@@ -36,8 +37,8 @@ export async function getAccountsReceivableAction(): Promise<AccountsReceivableR
     }
 
     const url = `${BACKEND_API_URL}/transactions/pending-payments-summary`;
-    console.log(`[getAccountsReceivableAction] Fetching from: ${url}`);
-    console.log(`[getAccountsReceivableAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
+    logger.debug(`[getAccountsReceivableAction] Fetching from: ${url}`);
+    logger.debug(`[getAccountsReceivableAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
 
     const response = await fetch(url, {
       method: 'GET',
@@ -71,7 +72,7 @@ export async function getAccountsReceivableAction(): Promise<AccountsReceivableR
     }
 
     const data = await response.json();
-    console.log('[getAccountsReceivableAction] Success:', {
+    logger.debug('[getAccountsReceivableAction] Success:', {
       itemCount: data.data?.length || 0,
       timestamp: data.timestamp,
     });

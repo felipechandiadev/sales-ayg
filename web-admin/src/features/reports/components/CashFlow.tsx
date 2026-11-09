@@ -8,29 +8,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
-import { Card } from '@/shared/components/ui/Card';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Card } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
-import {
-  transformCashFlowChartData,
-  formatCurrency,
-  getValueColor,
-  formatDateSpanish,
-} from '../utils/reportHelpers';
+import { transformCashFlowChartData, formatCurrency, formatDateSpanish } from '../utils/reportHelpers';
 import type { CashFlowResponse, ChartDataPoint } from '../types/report.types';
 
 export function CashFlow() {

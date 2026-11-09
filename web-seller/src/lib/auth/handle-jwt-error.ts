@@ -1,3 +1,4 @@
+import { logger } from '@/shared/utils/logger';
 /**
  * JWT Error Handler
  * Provides detailed error handling and recovery for NextAuth JWT errors
@@ -39,7 +40,7 @@ export function handleJWTError(error: unknown) {
 
   // Token Expired
   if (errorMessage.includes('token expired')) {
-    console.info('[JWT_EXPIRED] Session token has expired. User needs to login again.');
+    logger.debug('[JWT_EXPIRED] Session token has expired. User needs to login again.');
     return null;
   }
 

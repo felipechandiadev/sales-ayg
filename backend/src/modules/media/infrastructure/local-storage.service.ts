@@ -1,7 +1,9 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Logger, Injectable, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+
+const logger = new Logger('LocalStorageService');
 
 @Injectable()
 export class LocalStorageService {
@@ -37,7 +39,7 @@ export class LocalStorageService {
       const fullPath = path.join(this.basePath, filePath);
       await fs.unlink(fullPath);
     } catch (error) {
-      console.error('Local delete failed:', error);
+      logger.error('Local delete failed:', error);
     }
   }
 }

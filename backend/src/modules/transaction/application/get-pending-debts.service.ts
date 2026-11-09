@@ -16,8 +16,9 @@ export class GetPendingDebtsService {
   ) {}
 
   async execute(customerId: string) {
+    // Only this customer's debts. Filtering by status alone returned every customer's debts.
     return await this.debtRepo.find({
-      where: { status: DebtStatus.PENDING },
+      where: { status: DebtStatus.PENDING, transaction: { customerId } },
       relations: ['transaction', 'transaction.customer'],
       order: { dueDate: 'ASC' },
     });

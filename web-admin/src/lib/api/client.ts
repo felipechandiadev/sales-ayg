@@ -1,3 +1,5 @@
+import { logger } from '@/shared/utils/logger';
+import { resolveAccessToken } from './access-token';
 /**
  * API Client centralizado para comunicación con el backend NestJS
  */
@@ -22,22 +24,25 @@ class ApiClient {
     endpoint: string,
     options: RequestOptions = {}
   ): Promise<T> {
-    const { token, ...fetchOptions } = options;
+    const { token: explicitToken, ...fetchOptions } = options;
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...(fetchOptions.headers as Record<string, string>),
     };
 
+    // Sin token explícito ni cabecera propia, usa la sesión actual (servidor o navegador).
+    const token = headers['Authorization'] ? undefined : (explicitToken ?? (await resolveAccessToken()));
+
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
-      console.log(`[🔐 API Client] ${fetchOptions.method || 'GET'} ${endpoint}:`, {
+      logger.debug(`[🔐 API Client] ${fetchOptions.method || 'GET'} ${endpoint}:`, {
         hasToken: !!token,
         tokenPreview: token.substring(0, 50) + '...',
         authHeader: headers['Authorization'].substring(0, 50) + '...',
       });
-    } else {
-      console.warn(`[⚠️  API Client] ${fetchOptions.method || 'GET'} ${endpoint}: NO TOKEN PROVIDED`);
+    } else if (!headers['Authorization']) {
+      logger.debug(`[API Client] ${fetchOptions.method || 'GET'} ${endpoint}: sin sesión (endpoint público)`);
     }
 
     const response = await fetch(`${this.baseUrl}${endpoint}`, {

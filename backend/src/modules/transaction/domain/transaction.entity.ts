@@ -13,7 +13,6 @@ import { Customer } from '../../customer/domain/customer.entity';
 import { User } from '../../user/domain/user.entity';
 import { DebtCommitment } from './debt-commitment.entity';
 import { Ledger } from './ledger.entity';
-import { Media } from '../../media/domain/media.entity';
 import { TransactionType, TransactionStatus, PaymentMethod } from '@shared/enums/transaction.enums';
 
 // Transformer para manejar decimales con precisión
@@ -110,9 +109,6 @@ export class Transaction {
 
     @OneToMany(() => Ledger, (ledger) => ledger.transaction, { cascade: true })
     ledgerEntries?: Ledger[];
-
-    @OneToMany(() => Media, (media) => media.entityId, { lazy: true })
-    attachedMedia?: Media[];
 
     @CreateDateColumn()
     createdAt!: Date;

@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import Image from "next/image";
+import { LayoutDashboard, Users } from 'lucide-react';
 
 export default function AdminPage() {
   const { data: session } = useSession();
@@ -60,9 +61,7 @@ export default function AdminPage() {
               className="block p-4 bg-primary/5 hover:bg-primary/10 rounded-lg transition-colors border border-primary/20"
             >
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary" style={{ fontSize: 32 }}>
-                  group
-                </span>
+                <Users size={32} className="text-primary"/>
                 <div>
                   <h3 className="font-bold text-foreground">Usuarios</h3>
                   <p className="text-sm text-foreground/70">Gestionar cuentas</p>
@@ -72,9 +71,7 @@ export default function AdminPage() {
 
             <div className="block p-4 bg-muted/20 rounded-lg border border-border opacity-50 cursor-not-allowed">
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-muted" style={{ fontSize: 32 }}>
-                  dashboard
-                </span>
+                <LayoutDashboard size={32} className="text-muted"/>
                 <div>
                   <h3 className="font-bold text-foreground/50">Próximamente</h3>
                   <p className="text-sm text-foreground/50">Más funciones</p>

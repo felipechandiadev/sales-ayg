@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { Badge } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 
 interface SellerCardProps {
@@ -115,13 +115,13 @@ const SellerCard: React.FC<SellerCardProps> = ({
           href={`/admin/reports/sellers/${seller.id}/sales?name=${encodeURIComponent(fullName)}`}
         >
           <IconButton
-            icon="trending_up"
+            icon="TrendingUp"
             variant="ghost"
             title="Ver ventas del vendedor"
           />
         </Link>
         <IconButton
-          icon="more_horiz"
+          icon="Ellipsis"
           variant="ghost"
           onClick={() => onViewDetail(seller)}
           title="Ver detalles del vendedor"

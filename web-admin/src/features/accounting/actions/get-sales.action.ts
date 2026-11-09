@@ -1,6 +1,6 @@
 'use server';
 
-import { getServerSession } from 'next-auth';
+import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { Sale, SalesResponse } from '../types/accounting.types';
 
@@ -48,7 +48,12 @@ export async function getSalesAction(
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      const errorText = await response.text();
+      console.error('[getSalesAction] Backend error:', response.status, errorText);
+      if (response.status === 401) {
+        throw new Error('UNAUTHORIZED');
+      }
+      throw new Error(`API Error: ${response.status} ${errorText}`);
     }
 
     const result = (await response.json()) as SalesResponse;

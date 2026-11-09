@@ -9,19 +9,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Card } from '@/shared/components/ui/Card';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Card } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
+import { Badge } from '@felipechandiadev/ui';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
-import {
-  transformSalespersonChartData,
-  formatCurrency,
-  formatPercentage,
-  formatGrowthText,
-  formatDateSpanish,
-} from '../utils/reportHelpers';
+import { transformSalespersonChartData, formatCurrency, formatGrowthText, formatDateSpanish } from '../utils/reportHelpers';
 import type { SalespersonAnalyticsResponse, ChartDataPoint } from '../types/report.types';
 
 export function SalespersonAnalytics() {

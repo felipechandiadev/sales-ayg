@@ -1,4 +1,7 @@
 import { DateTime, Settings } from 'luxon';
+import { Logger } from '@nestjs/common';
+
+const logger = new Logger('DateTimeUtil');
 
 /**
  * DateTimeUtil
@@ -14,12 +17,12 @@ import { DateTime, Settings } from 'luxon';
  * @example
  * // Get current time in Santiago
  * const now = DateTimeUtil.now();
- * console.log(now.toString()); // 2026-03-27T23:30:45.123-03:00
+ * logger.log(now.toString()); // 2026-03-27T23:30:45.123-03:00
  * 
  * @example
  * // Create a date in Santiago timezone
  * const date = DateTimeUtil.fromISO('2026-03-27T12:00:00Z');
- * console.log(date.toLocaleString()); // 3/27/2026, 9:00 AM
+ * logger.log(date.toLocaleString()); // 3/27/2026, 9:00 AM
  * 
  * @example
  * // Get ISO string for database storage (always UTC)

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { Badge } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import type { SellerDetail } from '../../types/seller-detail.types';
 import UpdateSellerCommissionDialog from '../UpdateSellerCommissionDialog';
 import { sellersService } from '../../services/sellers.service';
@@ -62,7 +62,7 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-foreground">Comisión Actual</h3>
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basic"
             onClick={() => setIsDialogOpen(true)}
             disabled={isPending}

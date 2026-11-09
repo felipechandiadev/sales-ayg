@@ -1,9 +1,10 @@
 'use client'
-import React, { useState, useContext, useTransition } from 'react';
+import React, { useState, useContext } from 'react';
 import Image from 'next/image';
 import SideBar, { SideBarMenuItem } from './SideBar';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { useNotificationsSocket } from '@/features/notifications/hooks/useNotificationsSocket';
+import { ImageIcon, ImageOff, Menu } from 'lucide-react';
 // TODO: Create UserProfileDropdown component
 // import UserProfileDropdown from '@/shared/components/ui/TopBar/UserProfileDropdown';
 
@@ -76,9 +77,7 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
                 {(!logoLoaded || logoError) && (
                   <div className="h-10 w-10 bg-neutral-300 rounded-lg flex items-center justify-center" data-test-id="top-bar-logo-skeleton">
                     {logoError && (
-                      <span className="material-symbols-outlined text-neutral-400" style={{ fontSize: 20 }}>
-                        image_not_supported
-                      </span>
+                      <ImageOff size={20} className="text-neutral-400"/>
                     )}
                   </div>
                 )}
@@ -97,9 +96,7 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
               </>
             ) : (
               <div className="h-10 w-10 bg-neutral-300 rounded-lg flex items-center justify-center" data-test-id="top-bar-logo-placeholder">
-                <span className="material-symbols-outlined text-neutral-400" style={{ fontSize: 20 }}>
-                  image
-                </span>
+                <ImageIcon size={20} className="text-neutral-400"/>
               </div>
             )}
             {title && title.trim() && (
@@ -143,9 +140,7 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
               data-test-id="top-bar-menu-button"
               aria-label="Abrir menú"
             >
-              <span className="material-symbols-outlined text-2xl" aria-hidden>
-                menu
-              </span>
+              <Menu size={28} className="text-2xl" aria-hidden/>
             </button>
           </div>
         </header>

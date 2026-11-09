@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -8,7 +9,7 @@ export async function GET(request: Request, { params }: { params: any }) {
   try {
     const session = await getServerSession(authOptions as any);
     const s: any = session;
-    console.log('[api/transactions/[id]] session present:', !!s);
+    logger.debug('[api/transactions/[id]] session present:', !!s);
 
     // Prefer user session token, but allow a server-side service token for dev/test.
     const serviceToken = process.env.BACKEND_SERVICE_TOKEN;

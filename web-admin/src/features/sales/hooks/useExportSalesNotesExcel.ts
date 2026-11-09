@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
+import { logger } from '@/shared/utils/logger';
 
 /**
  * Hook to export sale orders to Excel
@@ -24,7 +25,7 @@ export function useExportSalesNotesExcel() {
       const search = searchParams.get('search') || undefined;
       const filters = searchParams.get('filters') || undefined;
 
-      console.log('[useExportSalesNotesExcel] Exporting with params:', {
+      logger.debug('[useExportSalesNotesExcel] Exporting with params:', {
         sortField,
         sort,
         search,
@@ -39,7 +40,7 @@ export function useExportSalesNotesExcel() {
         filters,
       );
 
-      console.log('[useExportSalesNotesExcel] Received Excel buffer:', arrayBuffer.byteLength, 'bytes');
+      logger.debug('[useExportSalesNotesExcel] Received Excel buffer:', arrayBuffer.byteLength, 'bytes');
 
       // Handle the download on the client side
       const blob = new Blob([arrayBuffer], {
@@ -54,7 +55,7 @@ export function useExportSalesNotesExcel() {
       document.body.removeChild(link);
       URL.revokeObjectURL(downloadUrl);
 
-      console.log('[useExportSalesNotesExcel] Export completed successfully');
+      logger.debug('[useExportSalesNotesExcel] Export completed successfully');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconocido';
       console.error('[useExportSalesNotesExcel] Export failed:', message);

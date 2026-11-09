@@ -1,4 +1,5 @@
 import React from 'react';
+
 import type { SaleNote } from '../types/sales.types';
 
 interface Props {

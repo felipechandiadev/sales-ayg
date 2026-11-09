@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { TextField } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import CategoryCard from './CategoryCard';
 import CreateCategoryDialog from './CreateCategoryDialog';
 import { Category } from '../types/category.types';
+import { Search } from 'lucide-react';
 
 interface CategoryListProps {
   categories: Category[];
@@ -51,7 +52,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
       {/* Header with search and add button */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="add"
+          icon="Plus"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Categoría"
@@ -63,7 +64,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
             value={search}
             onChange={handleSearchChange}
             placeholder="Buscar"
-            startIcon="search"
+            startAdornment={<Search size={20} />}
           />
         </div>
       </div>

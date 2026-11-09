@@ -1,6 +1,6 @@
 "use client";
 
-import Tabs, { TabItem } from '@/shared/components/ui/Tabs/Tabs';
+import { Tabs, TabItem } from '@felipechandiadev/ui';
 
 const accountingTabs: TabItem[] = [
   { label: 'Cuentas por cobrar', url: '/admin/accounting/accounts-receivable' },

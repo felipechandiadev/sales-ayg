@@ -2,18 +2,18 @@
 
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import PrintDialog from '@/shared/components/ui/PrintDialog';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import Alert from '@/shared/components/ui/Alert/Alert';
-import DeleteBaseForm from '@/shared/components/ui/BaseForm/DeleteBaseForm';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
+import { Badge } from '@felipechandiadev/ui';
+import { Alert, DeleteDialog, PrintDialog } from '@felipechandiadev/ui';
 import SaleNotePrint from './SaleNotePrint';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import { ConvertSaleOrderToSaleDialog } from './ConvertSaleOrderToSaleDialog';
 import { voidSaleNoteAction } from '../actions/void-sale-note.action';
 import { useExportSalesNotesExcel } from '../hooks/useExportSalesNotesExcel';
 import type { SaleNote } from '../types/sales.types';
+import { logger } from '@/shared/utils/logger';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   notes: SaleNote[];
@@ -38,6 +38,8 @@ const getStatusBadge = (status: string) => {
   const config = statusMap[status] || { label: status, variant: 'secondary' };
   return config;
 };
+
+const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
 export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBorder = false, onConvertSuccess }: Props) {
   const queryClient = useQueryClient();
@@ -158,7 +160,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
   };
 
   const handleConvertSuccess = (invoiceNumber: string) => {
-    console.log('[SaleNotesTable] Conversion successful:', invoiceNumber);
+    logger.debug('[SaleNotesTable] Conversion successful:', invoiceNumber);
     // Refetch the sale notes table
     queryClient.invalidateQueries({ queryKey: ['sale-notes'] });
     // Call parent callback if provided
@@ -167,9 +169,9 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
 
   const handleExportExcel = async () => {
     try {
-      console.log('[SaleNotesTable] Starting Excel export...');
+      logger.debug('[SaleNotesTable] Starting Excel export...');
       await exportToExcel();
-      console.log('[SaleNotesTable] Excel export completed');
+      logger.debug('[SaleNotesTable] Excel export completed');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconocido';
       console.error('[SaleNotesTable] Excel export failed:', message);
@@ -186,7 +188,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
     return (
       <div className="flex gap-2 items-center">
         <IconButton
-          icon="attachment"
+          icon="Paperclip"
           variant="basicSecondary"
           size="sm"
           disabled={(row?.mediaCount ?? 0) === 0}
@@ -195,14 +197,14 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
           title={`${row?.mediaCount ?? 0} archivo(s) adjunto(s)`}
         />
         <IconButton
-          icon="print"
+          icon="Printer"
           variant="basicSecondary"
           size="sm"
           onClick={() => handleOpenPrint(row)}
           ariaLabel="Imprimir"
         />
         <IconButton
-          icon="check"
+          icon="Check"
           variant="basicSecondary"
           size="sm"
           disabled={isConverted}
@@ -211,7 +213,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
           title={isConverted ? 'Ya convertida' : 'Generar Factura'}
         />
         <IconButton
-          icon="delete"
+          icon="Trash2"
           variant="basicSecondary"
           size="sm"
           disabled={isProcessed}
@@ -256,6 +258,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
     } },
     { field: 'actions', headerName: '', width: 220, sticky: true, actionComponent: (PrintAction as any) },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <>
@@ -263,7 +266,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
         {voidSuccess && <Alert variant="success">{voidSuccess}</Alert>}
         
         <DataGrid
-          columns={columns}
+          columns={responsiveColumns}
           rows={notes}
           totalRows={total}
           enableSearch
@@ -299,24 +302,21 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
       )}
 
       {/* Diálogo de confirmación para anular nota de venta */}
-      {voidDialogOpen && selectedForVoid && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <DeleteBaseForm
-              title="Anular Nota de Venta"
-              subtitle={`Folio: ${selectedForVoid.documentNumber}`}
-              message={`¿Estás seguro que deseas anular la nota de venta ${selectedForVoid.documentNumber}? Esta acción no se puede deshacer.`}
-              onSubmit={handleConfirmVoid}
-              onCancel={handleCloseVoidDialog}
-              isSubmitting={voidLoading}
-              submitLabel="Anular"
-              cancelButton={true}
-              cancelButtonText="Cancelar"
-              errors={voidErrors}
-            />
-          </div>
-        </div>
-      )}
+      <DeleteDialog
+        open={voidDialogOpen && !!selectedForVoid}
+        onClose={handleCloseVoidDialog}
+        onConfirm={handleConfirmVoid}
+        title="Anular Nota de Venta"
+        subtitle={selectedForVoid ? `Folio: ${selectedForVoid.documentNumber}` : undefined}
+        message={
+          selectedForVoid
+            ? `¿Estás seguro que deseas anular la nota de venta ${selectedForVoid.documentNumber}? Esta acción no se puede deshacer.`
+            : ''
+        }
+        isSubmitting={voidLoading}
+        confirmLabel="Anular"
+        errors={voidErrors}
+      />
     </>
   );
 }

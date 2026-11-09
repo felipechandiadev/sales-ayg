@@ -1,9 +1,10 @@
 "use client";
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 import { formatCommissionPercentage, formatDateTime, getSellerDisplayName } from '../utils/seller.utils';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface SellersTableProps {
   rows: Seller[];
@@ -11,6 +12,8 @@ interface SellersTableProps {
   onEditCommission: (seller: Seller) => void;
   onViewDetail: (seller: Seller) => void;
 }
+
+const MOBILE_PRIORITY = ['name', 'commissionPercentage'] as const;
 
 export function SellersTable({ rows, onSearchChange, onEditCommission, onViewDetail }: SellersTableProps) {
   const columns: DataGridColumn[] = [
@@ -54,14 +57,14 @@ export function SellersTable({ rows, onSearchChange, onEditCommission, onViewDet
       actionComponent: ({ row }) => (
         <div className="flex gap-2">
           <IconButton
-            icon="more_horiz"
+            icon="Ellipsis"
             variant="basicSecondary"
             size="sm"
             onClick={() => onViewDetail(row)}
             ariaLabel="Ver detalle"
           />
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basicSecondary"
             size="sm"
             onClick={() => onEditCommission(row)}
@@ -71,11 +74,14 @@ export function SellersTable({ rows, onSearchChange, onEditCommission, onViewDet
       ),
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <DataGrid
       title="Vendedores"
-      columns={columns}
+      columns={responsiveColumns}
+          pinActionsColumn={true}
+          actionsColumnField="actions"
       rows={rows}
       onSearchChange={onSearchChange}
     />

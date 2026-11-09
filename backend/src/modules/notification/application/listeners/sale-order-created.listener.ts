@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { NotifySaleOrderCreatedService } from '../notify-sale-order-created.service';
+
+const logger = new Logger('SaleOrderCreatedListener');
 
 @Injectable()
 export class SaleOrderCreatedListener {
@@ -17,7 +19,7 @@ export class SaleOrderCreatedListener {
     sellerName: string;
   }) {
     try {
-      console.log('[SaleOrderCreatedListener] Handling sale-order.created event');
+      logger.log('[SaleOrderCreatedListener] Handling sale-order.created event');
       await this.notifySaleOrderCreatedService.execute(
         payload.transactionId,
         payload.customerId,
@@ -26,7 +28,7 @@ export class SaleOrderCreatedListener {
         payload.sellerName,
       );
     } catch (error) {
-      console.error('[SaleOrderCreatedListener] Error handling sale-order.created:', error);
+      logger.error('[SaleOrderCreatedListener] Error handling sale-order.created:', error);
     }
   }
 }

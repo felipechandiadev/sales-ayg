@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@/shared/components/ui/Button/Button';
+
+import { Dialog } from '@felipechandiadev/ui';
+import { TextField } from '@felipechandiadev/ui';
+import { Select } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
 import type { BankAccount } from '../types/seller-detail.types';
 
 interface BankAccountFormDialogProps {

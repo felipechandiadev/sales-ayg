@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { TextField } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import ProductCard from './ProductCard';
 import CreateProductDialog from './CreateProductDialog';
 import { Product } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
+import { logger } from '@/shared/utils/logger';
+import { Search } from 'lucide-react';
 
 interface ProductListProps {
   products: Product[];
@@ -31,10 +33,10 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   };
 
   const handleUpdated = (prod: Product) => {
-    console.log('ProductList.handleUpdated called with', prod);
+    logger.debug('ProductList.handleUpdated called with', prod);
     setLocalProducts((prev) => {
       const updated = prev.map((p) => (p.id === prod.id ? prod : p));
-      console.log('ProductList.localProducts after update', updated);
+      logger.debug('ProductList.localProducts after update', updated);
       return updated;
     });
   };
@@ -76,7 +78,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
       {/* Header with search and add button */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="add"
+          icon="Plus"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Producto"
@@ -88,7 +90,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
             value={search}
             onChange={handleSearchChange}
             placeholder="Buscar"
-            startIcon="search"
+            startAdornment={<Search size={20} />}
           />
         </div>
       </div>

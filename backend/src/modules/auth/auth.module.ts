@@ -6,8 +6,6 @@ import { LoginService } from './application/login.service';
 import { ChangePasswordService } from './application/change-password.service';
 import { ValidateJwtPayloadService } from './application/validate-jwt-payload.service';
 import { AuthReadService } from './application/auth-read.service';
-import { AuthWriteService } from './application/auth-write.service';
-import { AuthService } from './application/auth.service';
 import { AuthController } from './presentation/auth.controller';
 import { JwtStrategy } from './infrastructure/jwt.strategy';
 import { UserModule } from '../user/user.module';
@@ -23,8 +21,6 @@ import { UserModule } from '../user/user.module';
  * - ChangePasswordService (User password change)
  * - ValidateJwtPayloadService (JWT token validation)
  * - AuthReadService (Read operations aggregator)
- * - AuthWriteService (Write operations aggregator)
- * - AuthService (Root aggregator for Auth operations)
  */
 @Module({
   imports: [
@@ -38,7 +34,7 @@ import { UserModule } from '../user/user.module';
         }
         return {
           secret: jwtSecret,
-          signOptions: { expiresIn: '2h' },
+          signOptions: { expiresIn: '24h' },
         };
       },
       inject: [ConfigService],
@@ -50,11 +46,9 @@ import { UserModule } from '../user/user.module';
     ChangePasswordService,
     ValidateJwtPayloadService,
     AuthReadService,
-    AuthWriteService,
-    AuthService,
     JwtStrategy,
   ],
   controllers: [AuthController],
-  exports: [LoginService, ChangePasswordService, ValidateJwtPayloadService, AuthService],
+  exports: [LoginService, ChangePasswordService, ValidateJwtPayloadService],
 })
 export class AuthModule {}

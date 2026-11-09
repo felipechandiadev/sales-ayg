@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { Badge } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import DeleteProductDialog from './DeleteProductDialog';
 import UpdateProductDialog from './UpdateProductDialog';
 import { Product } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
 import { useProductImages } from '../hooks/useProductImages';
+import { Package } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -39,9 +40,7 @@ export default function ProductCard({ product, categories = [], units = [], data
               className="w-full h-full object-cover"
             />
           ) : (
-            <span className="material-symbols-outlined text-primary" style={{ fontSize: '3rem' }}>
-              inventory_2
-            </span>
+            <Package size={48} className="text-primary" />
           )}
         </div>
 
@@ -95,13 +94,13 @@ export default function ProductCard({ product, categories = [], units = [], data
         {/* Actions */}
         <div className="flex gap-2 justify-end pt-2 border-t border-gray-200">
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basicSecondary"
             onClick={() => setOpenUpdateDialog(true)}
             title="Editar producto"
           />
           <IconButton
-            icon="delete"
+            icon="Trash2"
             variant="basicSecondary"
             onClick={() => setOpenDeleteDialog(true)}
             title="Eliminar producto"

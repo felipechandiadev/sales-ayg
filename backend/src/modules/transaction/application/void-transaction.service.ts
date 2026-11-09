@@ -7,6 +7,7 @@ import { Ledger } from '../domain/ledger.entity';
 import { Customer } from '../../customer/domain/customer.entity';
 import { VoidTransactionDto } from './dto/void-transaction.dto';
 import { TransactionType, DebtStatus } from '@shared/enums/transaction.enums';
+import { DocumentNumberService } from './document-number.service';
 
 /**
  * Use Case: Void/annul a transaction
@@ -24,22 +25,8 @@ export class VoidTransactionService {
     @InjectRepository(Customer)
     private readonly customerRepo: Repository<Customer>,
     private readonly dataSource: DataSource,
+    private readonly documentNumbers: DocumentNumberService,
   ) {}
-
-  private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t')
-      .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .orderBy('t.createdAt', 'DESC')
-      .getOne();
-
-    let sequence = 1;
-    if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
-    }
-
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
-  }
 
   async execute(dto: VoidTransactionDto): Promise<Transaction> {
     return this.dataSource.transaction(async (manager) => {
@@ -57,7 +44,7 @@ export class VoidTransactionService {
         }
       }
 
-      const documentNumber = await this.generateDocumentNumber('ANU', manager);
+      const documentNumber = await this.documentNumbers.next('ANU', manager);
 
       const voidTransaction = manager.getRepository(Transaction).create({
         documentNumber,

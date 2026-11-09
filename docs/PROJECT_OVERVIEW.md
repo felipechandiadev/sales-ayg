@@ -1,3 +1,5 @@
+> **Nota (actualizada):** la app de vendedor es hoy `web-seller` (Next.js). Las menciones a "Mobile Seller" / Expo describen una versión anterior y deben leerse como historia. La seguridad y los permisos por rol están en [SECURITY.md](SECURITY.md).
+
 # Sales AYG - Documentación del Proyecto
 
 ## 📋 Tabla de Contenidos
@@ -47,7 +49,7 @@ sales-ayg/
 │         Backend API (NestJS)                │
 │  - REST Endpoints                           │
 │  - JWT Authentication                       │
-│  - Persistent Database (Prisma)             │
+│  - Persistent Database (TypeORM)             │
 └───────────────────┬───────────────────────┘
           │                      │
           │                      │
@@ -84,7 +86,7 @@ sales-ayg/
 | Responsabilidad | Tecnología |
 |---|---|
 | **Framework Web** | NestJS |
-| **Database ORM** | Prisma |
+| **Database ORM** | TypeORM |
 | **Database** | PostgreSQL |
 | **Authentication** | JWT |
 | **Validation** | class-validator |
@@ -294,7 +296,7 @@ Page (en /app) → Hook → Action → Service → Backend API
 
 **Características:**
 - ✅ REST API con validación
-- ✅ Base de datos relacional (PostgreSQL/Prisma)
+- ✅ Base de datos relacional (PostgreSQL/TypeORM)
 - ✅ Autenticación JWT
 - ✅ Soft Delete en entidades críticas
 - ✅ Tests unitarios y E2E
@@ -520,7 +522,7 @@ npm install
 # cp .env.example .env
 # Actualizar DATABASE_URL
 
-# Ejecutar migraciones Prisma
+# Ejecutar migraciones TypeORM
 npx prisma migrate dev
 
 # (Opcional) Seed inicial

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import TopBar from "@/shared/components/ui/TopBar/TopBar";
-import SideBar, { SideBarMenuItem } from "@/shared/components/ui/TopBar/SideBar";
+import { SideBarMenuItem } from "@/shared/components/ui/TopBar/SideBar";
 import ChangePasswordDialog from "@/shared/components/ui/Dialog/ChangePasswordDialog";
 
 interface AdminLayoutProps {
@@ -51,7 +51,7 @@ const menuItems: SideBarMenuItem[] = [
   {
     id: 'notifications',
     label: 'Notificaciones',
-    url: 'http://localhost:3021/admin/notifications',
+    url: '/admin/notifications',
   },
   {
     id: 'company',
@@ -168,7 +168,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       />
       
       {/* Main content with top padding to account for fixed TopBar */}
-      <main className="pt-20 px-8">
+      <main className="pt-20 px-4 sm:px-8 overflow-x-auto">
         {children}
       </main>
 

@@ -1,4 +1,9 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { LOGIN_THROTTLERS } from './modules/auth/infrastructure/login-throttle';
+import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
+import { RolesGuard } from './shared/guards/roles.guard';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -41,6 +46,8 @@ import { SharedModule } from './shared/shared.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
+    // Login limits. Applied only where a route opts in with @UseGuards(ThrottlerGuard).
+    ThrottlerModule.forRoot(LOGIN_THROTTLERS),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DATABASE_HOST || 'localhost',
@@ -68,7 +75,11 @@ import { SharedModule } from './shared/shared.module';
         Media,
         Notification,
       ],
-      synchronize: true,
+      // Schema comes from migrations. DB_SYNCHRONIZE=true is only for local development
+      // against a database without migration history.
+      synchronize: process.env.DB_SYNCHRONIZE === 'true',
+      migrations: [__dirname + '/database/migrations/*{.ts,.js}'],
+      migrationsRun: process.env.RUN_MIGRATIONS === 'true',
       logging: process.env.NODE_ENV === 'development',
     }),
     EventEmitterModule.forRoot(),
@@ -88,6 +99,12 @@ import { SharedModule } from './shared/shared.module';
     AccountingModule,
     MediaModule,
     NotificationModule,
+  ],
+  providers: [
+    // Default-deny: every route needs a valid JWT unless marked @Public().
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    // Then role checks for routes marked @Roles(...).
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}

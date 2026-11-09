@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { User } from '../domain/user.entity';
 import { Person } from '../../person/domain/person.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { hashPassword } from '@shared/utils/password.util';
 
 /**
  * UpdateUserService
@@ -43,7 +44,8 @@ export class UpdateUserService {
       delete (data as any).person;
     }
 
-    Object.assign(existing, data);
+    const newPassword = (data as { pass?: string }).pass;
+    Object.assign(existing, data, newPassword ? { pass: await hashPassword(newPassword) } : {});
     return this.userRepo.save(existing);
   }
 }

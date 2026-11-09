@@ -2,13 +2,9 @@
 
 import { useEffect, useState } from 'react';
 // Icons removed per user request
-import {
-  requestNotificationPermission,
-  getNotificationPermission,
-  showBrowserNotification,
-  playNotificationSound,
-} from '@/lib/notifications/browser-notification.util';
-import { useToast } from '@/providers/ToastProvider';
+import { requestNotificationPermission, getNotificationPermission, showBrowserNotification, playNotificationSound } from '@/lib/notifications/browser-notification.util';
+
+import { logger } from '@/shared/utils/logger';
 
 /**
  * Componente: Control de permisos de notificaciones del navegador
@@ -28,7 +24,7 @@ export function NotificationPermissionsControl() {
     }
 
     const currentPermission = getNotificationPermission();
-    console.log('[NotificationPermissions] Current permission on mount:', currentPermission, {
+    logger.debug('[NotificationPermissions] Current permission on mount:', currentPermission, {
       timestamp: new Date().toISOString(),
       userAgent: navigator.userAgent,
       platform: navigator.platform,
@@ -41,15 +37,15 @@ export function NotificationPermissionsControl() {
   const handleRequestPermission = async () => {
     try {
       setIsCheckingPermission(true);
-      console.log('[NotificationPermissions] Requesting permission...');
+      logger.debug('[NotificationPermissions] Requesting permission...');
 
       const result = await requestNotificationPermission();
-      console.log('[NotificationPermissions] Permission result:', result);
+      logger.debug('[NotificationPermissions] Permission result:', result);
 
       setPermission(result);
 
       if (result === 'granted') {
-        console.log('[NotificationPermissions] Permission granted, showing test notification');
+        logger.debug('[NotificationPermissions] Permission granted, showing test notification');
 
         // Mostrar notificación de prueba mediante utilidad
         await showBrowserNotification({
@@ -71,7 +67,7 @@ export function NotificationPermissionsControl() {
 
   // Enviar notificación de prueba
   const handleTestNotification = async () => {
-    console.log('[NotificationPermissions] handleTestNotification called', {
+    logger.debug('[NotificationPermissions] handleTestNotification called', {
       permission,
       notificationSupported: 'Notification' in window,
       timestamp: new Date().toISOString(),
@@ -84,11 +80,11 @@ export function NotificationPermissionsControl() {
     }
 
     try {
-      console.log('[NotificationPermissions] Playing notification sound...');
+      logger.debug('[NotificationPermissions] Playing notification sound...');
       // Reproducir sonido primero
       await playNotificationSound();
 
-      console.log('[NotificationPermissions] Creating test notification...');
+      logger.debug('[NotificationPermissions] Creating test notification...');
 
       const notification = await showBrowserNotification({
         title: 'Notificación de Prueba',
@@ -109,7 +105,7 @@ export function NotificationPermissionsControl() {
         return;
       }
 
-      console.log('[NotificationPermissions] Test notification created and displayed successfully');
+      logger.debug('[NotificationPermissions] Test notification created and displayed successfully');
     } catch (error) {
       console.error('[NotificationPermissions] Error creating notification:', error);
       alert('Error al mostrar notificación: ' + (error instanceof Error ? error.message : String(error)));

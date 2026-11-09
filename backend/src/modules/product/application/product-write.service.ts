@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Logger, Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError } from 'typeorm';
 import { Product } from '../domain/product.entity';
@@ -6,6 +6,8 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { MediaService } from '../../media/application/media.service';
 import { Unit } from '../../unit/domain/unit.entity';
+
+const logger = new Logger('ProductWriteService');
 
 @Injectable()
 export class ProductWriteService {
@@ -94,7 +96,7 @@ export class ProductWriteService {
                     await this.mediaService.delete(image.id);
                 }
             } catch (error) {
-                console.error('Error al eliminar imágenes anteriores:', error);
+                logger.error('Error al eliminar imágenes anteriores:', error);
             }
 
             try {
@@ -151,7 +153,7 @@ export class ProductWriteService {
                 await this.mediaService.delete(image.id);
             }
         } catch (error) {
-            console.error('Error al eliminar imágenes del producto:', error);
+            logger.error('Error al eliminar imágenes del producto:', error);
         }
 
         await this.productRepo.softDelete(id);
@@ -166,7 +168,7 @@ export class ProductWriteService {
                 await this.mediaService.delete(image.id);
             }
         } catch (error) {
-            console.error('Error al eliminar imágenes del producto:', error);
+            logger.error('Error al eliminar imágenes del producto:', error);
         }
 
         await this.productRepo.remove(product);

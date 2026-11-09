@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
+
+const logger = new Logger('UploadService');
 
 @Injectable()
 export class UploadService {
@@ -54,7 +56,7 @@ export class UploadService {
       // Return public URL
       return `${this.publicUrl}/${key}`;
     } catch (error) {
-      console.error('Error uploading file to R2:', error);
+      logger.error('Error uploading file to R2:', error);
       throw new Error('Failed to upload file');
     }
   }

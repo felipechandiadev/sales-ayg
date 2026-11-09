@@ -1,3 +1,4 @@
+export type NotificationIconKey = 'circlecheck' | 'circlex' | 'filetext' | 'userplus' | 'userx' | 'userpen' | 'truck' | 'package' | 'circlealert' | 'trianglealert' | 'bell';
 import { NotificationType, NotificationPriority } from '../types/notification.types';
 
 /**
@@ -103,24 +104,24 @@ export function getFormattedDateTime(dateString: string): string {
 /**
  * Obtener icono por tipo de notificación (Material Symbols)
  */
-const NOTIFICATION_ICONS: Record<string, string> = {
-  [NotificationType.TRANSACTION_CONFIRMED]: 'check_circle',
-  [NotificationType.TRANSACTION_CANCELLED]: 'cancel',
-  [NotificationType.SALE_ORDER_CREATED]: 'description',
-  [NotificationType.PAYMENT_APPROVED]: 'check_circle',
-  [NotificationType.PAYMENT_REJECTED]: 'cancel',
-  [NotificationType.CUSTOMER_CREATED]: 'person_add',
-  [NotificationType.CUSTOMER_BLOCKED]: 'person_off',
-  [NotificationType.CUSTOMER_UPDATED]: 'person_edit',
-  [NotificationType.ORDER_SHIPPED]: 'local_shipping',
-  [NotificationType.LOW_INVENTORY]: 'inventory_2',
-  [NotificationType.SYSTEM_ERROR]: 'error',
-  [NotificationType.SYSTEM_ALERT]: 'warning',
+const NOTIFICATION_ICONS: Record<string, NotificationIconKey> = {
+  [NotificationType.TRANSACTION_CONFIRMED]: 'circlecheck',
+  [NotificationType.TRANSACTION_CANCELLED]: 'circlex',
+  [NotificationType.SALE_ORDER_CREATED]: 'filetext',
+  [NotificationType.PAYMENT_APPROVED]: 'circlecheck',
+  [NotificationType.PAYMENT_REJECTED]: 'circlex',
+  [NotificationType.CUSTOMER_CREATED]: 'userplus',
+  [NotificationType.CUSTOMER_BLOCKED]: 'userx',
+  [NotificationType.CUSTOMER_UPDATED]: 'userpen',
+  [NotificationType.ORDER_SHIPPED]: 'truck',
+  [NotificationType.LOW_INVENTORY]: 'package',
+  [NotificationType.SYSTEM_ERROR]: 'circlealert',
+  [NotificationType.SYSTEM_ALERT]: 'trianglealert',
 };
 
 /**
- * Obtener icono Material Symbols por tipo de notificación
+ * Obtener el icono Lucide por tipo de notificación
  */
-export function getNotificationIcon(type: string): string {
-  return NOTIFICATION_ICONS[type] || 'notifications';
+export function getNotificationIcon(type: string): NotificationIconKey {
+  return NOTIFICATION_ICONS[type] || 'bell';
 }

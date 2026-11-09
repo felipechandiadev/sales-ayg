@@ -8,6 +8,8 @@ import { UpdateUnitService } from '../application/update-unit.service';
 import { DeleteUnitService } from '../application/delete-unit.service';
 import { CreateUnitDto } from '../application/dto/create-unit.dto';
 import { UpdateUnitDto } from '../application/dto/update-unit.dto';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('units')
 export class UnitController {
@@ -20,6 +22,8 @@ export class UnitController {
     private readonly updateUnitService: UpdateUnitService,
     private readonly deleteUnitService: DeleteUnitService,
   ) {}
+
+  @Roles(UserRole.ADMIN)
 
   @Post()
   async create(@Body() data: CreateUnitDto) {
@@ -61,6 +65,8 @@ export class UnitController {
     };
   }
 
+  @Roles(UserRole.ADMIN)
+
   @Patch(':id')
   async update(@Param('id') id: string, @Body() data: UpdateUnitDto) {
     return {
@@ -68,6 +74,8 @@ export class UnitController {
       timestamp: new Date().toISOString(),
     };
   }
+
+  @Roles(UserRole.ADMIN)
 
   @Delete(':id')
   async remove(@Param('id') id: string) {

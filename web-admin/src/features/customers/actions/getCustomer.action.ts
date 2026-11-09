@@ -1,6 +1,7 @@
 'use server';
 
 import type { CustomerDetail } from '../types/customer-detail.types';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -10,6 +11,7 @@ export async function getCustomerAction(customerId: string): Promise<CustomerDet
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });

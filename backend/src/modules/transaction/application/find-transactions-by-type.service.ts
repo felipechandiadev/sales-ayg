@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
+
+const logger = new Logger('FindTransactionsByTypeService');
 
 /**
  * Use Case: Find transactions by type
@@ -33,7 +35,7 @@ export class FindTransactionsByTypeService {
 
     const result = await query.getMany();
     
-    console.log('[FindTransactionsByTypeService] Found transactions:', {
+    logger.log('[FindTransactionsByTypeService] Found transactions:', {
       type,
       userId,
       count: result.length,

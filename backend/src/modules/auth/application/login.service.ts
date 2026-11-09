@@ -1,48 +1,59 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Logger, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { ListUsersService } from '@modules/user/application/list-users.service';
+import { DataSource } from 'typeorm';
+import { User } from '@modules/user/domain/user.entity';
+import { hashPassword, verifyPassword } from '@shared/utils/password.util';
 import { LoginDto } from './dto/login.dto';
 import { LoginResponse, JwtPayload } from '../domain/auth.interface';
+
+const logger = new Logger('LoginService');
 
 /**
  * LoginService
  *
- * Use case: Authenticate user credentials and return JWT token.
- * Validates userName and password, generates access_token.
+ * Use case: Authenticate user credentials and return a JWT.
  *
- * @implements execute
+ * - Looks the user up by name (no full user scan).
+ * - Verifies the password against its bcrypt hash. A legacy plaintext value
+ *   is accepted once and replaced by a hash.
+ * - Returns the same error for an unknown user and a wrong password, so the
+ *   response does not reveal which accounts exist.
  */
 @Injectable()
 export class LoginService {
   constructor(
-    private readonly listUsersService: ListUsersService,
+    private readonly dataSource: DataSource,
     private readonly jwtService: JwtService,
   ) {}
 
   async execute(credentials: LoginDto): Promise<LoginResponse> {
-    console.log('[Auth] login - Attempting login for user:', credentials.userName);
+    const user = await this.dataSource.getRepository(User).findOne({
+      where: { userName: credentials.userName },
+    });
 
-    const users = await this.listUsersService.execute();
-    console.log('[Auth] login - Available users:', users.map(u => u.userName));
-    
-    const foundUser = users.find((u) => u && u.userName === credentials.userName);
-
-    if (!foundUser) {
-      console.error('[Auth] login - User not found:', credentials.userName);
-      console.error('[Auth] login - Available usernames:', users.map(u => u.userName).join(', '));
+    if (!user) {
+      logger.warn(`Login rejected for unknown user "${credentials.userName}"`);
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (foundUser.pass !== credentials.pass) {
-      console.error('[Auth] login - Invalid password for user:', foundUser.userName);
+    const { valid, needsRehash } = await verifyPassword(credentials.pass, user.pass);
+    if (!valid) {
+      logger.warn(`Login rejected: wrong password for user "${user.userName}"`);
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (needsRehash) {
+      await this.dataSource.getRepository(User).update(user.id, {
+        pass: await hashPassword(credentials.pass),
+      });
+      logger.log(`Password upgraded to a hash for user "${user.userName}"`);
     }
 
     const payload: JwtPayload = {
-      sub: foundUser.id,
-      userName: foundUser.userName,
-      email: foundUser.mail,
-      role: foundUser.rol,
+      sub: user.id,
+      userName: user.userName,
+      email: user.mail,
+      role: user.rol,
     };
 
     const access_token = this.jwtService.sign(payload);
@@ -50,10 +61,10 @@ export class LoginService {
     return {
       access_token,
       user: {
-        id: foundUser.id,
-        userName: foundUser.userName,
-        mail: foundUser.mail,
-        rol: foundUser.rol,
+        id: user.id,
+        userName: user.userName,
+        mail: user.mail,
+        rol: user.rol,
       },
     };
   }

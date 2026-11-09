@@ -10,6 +10,7 @@ import type {
 } from '../types/notification.types';
 import { getUnreadNotificationsAction } from '../actions/get-unread-notifications.action';
 import { notificationsService } from '../services/notifications.service';
+import { logger } from '@/shared/utils/logger';
 
 const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
 const SOCKET_NAMESPACE = '/notifications';
@@ -33,13 +34,13 @@ export function useNotificationsSocket() {
   // Cargar notificaciones iniciales desde server action
   const loadInitialNotifications = async () => {
     try {
-      console.log('[🔔 Notifications Seller] Loading initial notifications via server action');
+      logger.debug('[🔔 Notifications Seller] Loading initial notifications via server action');
       
       setState(prev => ({ ...prev, isLoading: true }));
       const unreadNotifications = await getUnreadNotificationsAction();
       const unreadCount = unreadNotifications.filter(n => !n.isRead).length;
       
-      console.log('[✅ Notifications Seller] Loaded', unreadNotifications.length, 'unread notifications');
+      logger.debug('[✅ Notifications Seller] Loaded', unreadNotifications.length, 'unread notifications');
       
       setState(prev => ({
         ...prev,
@@ -62,7 +63,7 @@ export function useNotificationsSocket() {
   // Conectar a WebSocket
   useEffect(() => {
     const token = session?.user?.accessToken;
-    console.log('[🔔 Notifications Seller] useEffect hook triggered:', {
+    logger.debug('[🔔 Notifications Seller] useEffect hook triggered:', {
       sessionExists: !!session,
       userExists: !!session?.user,
       tokenExists: !!token,
@@ -77,7 +78,7 @@ export function useNotificationsSocket() {
     loadInitialNotifications();
 
     // Conectar a WebSocket
-    console.log('[🔔 Notifications Seller] Conectando a WebSocket...');
+    logger.debug('[🔔 Notifications Seller] Conectando a WebSocket...');
     socketRef.current = io(`${SOCKET_URL}${SOCKET_NAMESPACE}`, {
       path: '/socket.io',
       transports: ['websocket', 'polling'],
@@ -91,18 +92,18 @@ export function useNotificationsSocket() {
     });
 
     socketRef.current.on('connect', () => {
-      console.log('[Notifications WebSocket] Conectado al servidor');
+      logger.debug('[Notifications WebSocket] Conectado al servidor');
       setState(prev => ({ ...prev, isConnected: true, error: null }));
     });
 
     socketRef.current.on('disconnect', () => {
-      console.log('[Notifications WebSocket] Desconectado del servidor');
+      logger.debug('[Notifications WebSocket] Desconectado del servidor');
       setState(prev => ({ ...prev, isConnected: false }));
     });
 
     // Escuchar nuevas notificaciones
     socketRef.current.on('notification:new', (payload: WebSocketNotificationPayload) => {
-      console.log('[Notifications WebSocket] Nueva notificación:', payload);
+      logger.debug('[Notifications WebSocket] Nueva notificación:', payload);
       setState(prev => ({
         ...prev,
         notifications: [payload.notification, ...prev.notifications],
@@ -112,7 +113,7 @@ export function useNotificationsSocket() {
 
     // Escuchar cambios en count de no leídas
     socketRef.current.on('notification:unread-count', (payload: { count: number }) => {
-      console.log('[Notifications WebSocket] Actualizar count no leídas:', payload.count);
+      logger.debug('[Notifications WebSocket] Actualizar count no leídas:', payload.count);
       setState(prev => ({
         ...prev,
         unreadCount: payload.count,

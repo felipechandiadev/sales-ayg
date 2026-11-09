@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Body, Param, Patch, Query } from '@nestjs/common';
-import { getRepository } from 'typeorm';
+import { Logger, Controller, Get, Post, Body, Param, Patch, Query, ForbiddenException } from '@nestjs/common';
+import { CurrentUser } from '@shared/decorators/current-user.decorator';
+import { AuthContext } from '@modules/auth/domain/auth.interface';
+import { DataSource } from 'typeorm';
 import { CreateSellerService } from '../application/create-seller.service';
 import { ListSellersService } from '../application/list-sellers.service';
 import { GetSellerByIdService } from '../application/get-seller-by-id.service';
@@ -12,10 +14,16 @@ import { Seller } from '../domain/seller.entity';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
 import { TransactionType } from '@shared/enums/transaction.enums';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
+
+const logger = new Logger('SellerController');
 
 @Controller('sellers')
+@Roles(UserRole.ADMIN)
 export class SellerController {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly createSellerService: CreateSellerService,
     private readonly listSellersService: ListSellersService,
     private readonly getSellerByIdService: GetSellerByIdService,
@@ -35,8 +43,16 @@ export class SellerController {
     return this.listSellersService.execute(limitNum, offsetNum);
   }
 
+  // A seller may read only their own profile; ADMIN may read any.
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<any> {
+  async findOne(@Param('id') id: string, @CurrentUser() user: AuthContext): Promise<any> {
+    if (user.role !== UserRole.ADMIN) {
+      const seller = await this.dataSource.getRepository(Seller).findOne({ where: { id }, relations: ['user'] });
+      if (!seller || seller.user?.id !== user.userId) {
+        throw new ForbiddenException('No puedes ver el perfil de otro vendedor');
+      }
+    }
     return this.getSellerByIdService.execute(id);
   }
 
@@ -87,9 +103,9 @@ export class SellerController {
       const seller = await this.getSellerByIdService.execute(sellerId);
       const userId = seller.id; // El seller.id es el user.id del vendedor
       
-      console.log(`[SellerController DEBUG] Getting transactions for seller user: ${userId}`);
+      logger.log(`[SellerController DEBUG] Getting transactions for seller user: ${userId}`);
 
-      const transactionRepo = getRepository(Transaction);
+      const transactionRepo = this.dataSource.getRepository(Transaction);
       
       // Obtener TODAS las transacciones del vendedor (sin filtro de mes)
       const allTransactions = await transactionRepo
@@ -98,7 +114,7 @@ export class SellerController {
         .orderBy('t.createdAt', 'DESC')
         .getMany();
 
-      console.log(`[SellerController DEBUG] Total transactions found: ${allTransactions.length}`);
+      logger.log(`[SellerController DEBUG] Total transactions found: ${allTransactions.length}`);
 
       // Obtener transacciones del mes actual
       const now = DateTimeUtil.now();
@@ -113,7 +129,7 @@ export class SellerController {
         .andWhere('t.isVoided = false')
         .getMany();
 
-      console.log(`[SellerController DEBUG] Month transactions: ${monthTransactions.length}`);
+      logger.log(`[SellerController DEBUG] Month transactions: ${monthTransactions.length}`);
 
       // Calcular métricas
       const salesCount = monthTransactions.filter(t => t.type === TransactionType.SALE).length;
@@ -155,7 +171,7 @@ export class SellerController {
         },
       };
     } catch (error) {
-      console.error('[SellerController DEBUG] Error:', error);
+      logger.error('[SellerController DEBUG] Error:', error);
       return {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,

@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  app:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, web-admin, web-seller]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    # PostgreSQL for the backend test suite (services do not support `if`).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: salestest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+      - name: Frontend tests
+        if: matrix.app == 'web-admin' || matrix.app == 'web-seller'
+        run: npm test
+
+      - name: Test
+        if: matrix.app == 'backend'
+        run: npx jest --runInBand
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: 5432
+          TEST_DB_USER: postgres
+          TEST_DB_PASSWORD: postgres
+          TEST_DB_NAME: salestest
+
+      # Blocking: errors fail the build; warnings are ratcheted to the current
+      # baseline, so new debt fails CI. Lower --max-warnings as debt is paid.
+      - name: Migrations apply to an empty database and match the entities
+        if: matrix.app == 'backend'
+        env:
+          DATABASE_HOST: 127.0.0.1
+          DATABASE_PORT: 5432
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+          DATABASE_NAME: migcheck
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE migcheck;"
+          npm run migration:run
+          npm run migration:generate -- src/database/migrations/Drift --check
+
+      - name: Lint (blocking, ratcheted)
+        if: matrix.app == 'web-admin'
+        run: npx eslint src --max-warnings=206
+
+      - name: Lint (blocking, ratcheted)
+        if: matrix.app == 'backend'
+        run: npx eslint src test --max-warnings=271
+
+      - name: Lint (blocking, ratcheted)
+        if: matrix.app == 'web-seller'
+        run: npx eslint src --max-warnings=72

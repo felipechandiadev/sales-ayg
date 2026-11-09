@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
+import { DotProgress } from '@felipechandiadev/ui';
 import { getSalesNotes, type GetSalesNotesResponse } from '@/features/sales/actions/get-sales-notes.action';
 import { SaleNotesTableClient } from './ui/SaleNotesTableClient';
 

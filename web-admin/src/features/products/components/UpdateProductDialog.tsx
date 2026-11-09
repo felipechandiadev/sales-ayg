@@ -2,15 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import { updateProductAction } from '../actions/products.action';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
+import { TextField } from '@felipechandiadev/ui';
+import { Select } from '@felipechandiadev/ui';
+import { Button, Dialog } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import MultimediaUpdater from '@/shared/components/ui/FileUploader/MultimediaUpdater';
 import { Product, UpdateProductDTO } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
 import { useProductImages } from '../hooks/useProductImages';
+import { logger } from '@/shared/utils/logger';
 
 interface UpdateProductDialogProps {
   open: boolean;
@@ -92,12 +93,12 @@ export default function UpdateProductDialog({ open, onClose, product, categories
         unitId: unitId || undefined, // unit can't be removed
       };
 
-      console.log('UpdateProductDialog submitting data', data, imageFile);
+      logger.debug('UpdateProductDialog submitting data', data, imageFile);
       const result = await updateProductAction(data, imageFile || undefined);
-      console.log('UpdateProductDialog result', result);
+      logger.debug('UpdateProductDialog result', result);
       // also log the updated product reference for clarity
       if (result.data) {
-        console.log('Updated product from API', JSON.stringify(result.data));
+        logger.debug('Updated product from API', JSON.stringify(result.data));
       }
 
       if (!result.success) {
@@ -107,7 +108,7 @@ export default function UpdateProductDialog({ open, onClose, product, categories
 
       // Refetch images if image was changed
       if (imageFile) {
-        console.log('Image was updated, refetching...');
+        logger.debug('Image was updated, refetching...');
         await refetch();
         onImageUpdated?.();
       }
@@ -125,16 +126,9 @@ export default function UpdateProductDialog({ open, onClose, product, categories
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-foreground">Editar Producto</h2>
-        </div>
-
-        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
+    <Dialog open={open} onClose={onClose} title="Editar Producto" size="xs" hideActions>
+        <form onSubmit={handleSubmit} className="space-y-4">
 
           <TextField
             label="Nombre del Producto"
@@ -220,7 +214,6 @@ export default function UpdateProductDialog({ open, onClose, product, categories
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { PUBLIC_API_URL } from '@/lib/api/config';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { io, Socket } from 'socket.io-client';
@@ -13,8 +14,9 @@ import { NotificationType } from '../types/notification.types';
 import { getUnreadNotificationsAction } from '../actions/get-unread-notifications.action';
 import { notificationsService } from '../services/notifications.service';
 import { showBrowserNotification } from '@/lib/notifications/browser-notification.util';
+import { logger } from '@/shared/utils/logger';
 
-const SOCKET_URL = 'http://localhost:3020'; // Backend WebSocket URL
+const SOCKET_URL = PUBLIC_API_URL; // Backend WebSocket URL
 const SOCKET_NAMESPACE = '/notifications';
 
 /**
@@ -124,7 +126,7 @@ export function useNotificationsSocket() {
    */
   const connect = useCallback(() => {
     const accessToken = (session?.user as any)?.accessToken;
-    console.log('[🔔 Notifications] Connect attempt:', {
+    logger.debug('[🔔 Notifications] Connect attempt:', {
       sessionExists: !!session,
       userExists: !!session?.user,
       tokenExists: !!accessToken,
@@ -143,14 +145,14 @@ export function useNotificationsSocket() {
 
     // Evitar múltiples conexiones
     if (socketRef.current?.connected) {
-      console.log('[🔔 Notifications] Already connected, skipping');
+      logger.debug('[🔔 Notifications] Already connected, skipping');
       return;
     }
 
     // Cargar notificaciones iniciales desde server action
     (async () => {
       try {
-        console.log('[🔔 Notifications] Loading initial unread notifications via server action...');
+        logger.debug('[🔔 Notifications] Loading initial unread notifications via server action...');
         const unreadNotifications = await getUnreadNotificationsAction();
         const unreadCount = unreadNotifications.filter((n) => !n.isRead).length;
         
@@ -160,7 +162,7 @@ export function useNotificationsSocket() {
           unreadCount,
         }));
         
-        console.log('[✅ Notifications] Loaded', unreadNotifications.length, 'unread notifications');
+        logger.debug('[✅ Notifications] Loaded', unreadNotifications.length, 'unread notifications');
       } catch (error) {
         console.error('[❌ Notifications] Error loading initial notifications:', error);
       }
@@ -182,7 +184,7 @@ export function useNotificationsSocket() {
        * Evento: Conexión establecida
        */
       socketRef.current.on('connect', () => {
-        console.log('[Notifications WebSocket] Connected');
+        logger.debug('[Notifications WebSocket] Connected');
         setState((prev) => ({
           ...prev,
           isConnected: true,
@@ -194,7 +196,7 @@ export function useNotificationsSocket() {
        * Evento: Nueva notificación recibida
        */
       socketRef.current.on('notification:new', (payload: WebSocketNotificationPayload) => {
-        console.log('[Notifications WebSocket] New notification:', payload.notification);
+        logger.debug('[Notifications WebSocket] New notification:', payload.notification);
 
         if (payload.notification.type === NotificationType.SALE_ORDER_CREATED) {
           playNotificationSound();
@@ -218,7 +220,7 @@ export function useNotificationsSocket() {
           );
 
           if (notificationExists) {
-            console.log('[Notifications WebSocket] Notification already exists, skipping duplicate');
+            logger.debug('[Notifications WebSocket] Notification already exists, skipping duplicate');
             return prev;
           }
 
@@ -236,7 +238,7 @@ export function useNotificationsSocket() {
       socketRef.current.on(
         'notifications:unread-count',
         (payload: WebSocketUnreadCountPayload) => {
-          console.log('[Notifications WebSocket] Unread count:', payload.unreadCount);
+          logger.debug('[Notifications WebSocket] Unread count:', payload.unreadCount);
           setState((prev) => ({
             ...prev,
             unreadCount: payload.unreadCount,
@@ -248,7 +250,7 @@ export function useNotificationsSocket() {
        * Evento: Notificación marcada como leída
        */
       socketRef.current.on('notification:marked-read', (notificationId: string) => {
-        console.log('[Notifications WebSocket] Marked as read:', notificationId);
+        logger.debug('[Notifications WebSocket] Marked as read:', notificationId);
         setState((prev) => {
           const updated = prev.notifications.map((n) =>
             n.id === notificationId ? { ...n, isRead: true, readAt: new Date().toISOString() } : n
@@ -274,7 +276,7 @@ export function useNotificationsSocket() {
       });
 
       socketRef.current.on('reconnect_attempt', (attempt: number) => {
-        console.log('[Notifications WebSocket] Reconnect attempt', attempt);
+        logger.debug('[Notifications WebSocket] Reconnect attempt', attempt);
       });
 
       socketRef.current.on('reconnect_failed', () => {
@@ -303,7 +305,7 @@ export function useNotificationsSocket() {
        * Evento: Desconexión
        */
       socketRef.current.on('disconnect', (reason: string) => {
-        console.log('[Notifications WebSocket] Disconnected', reason);
+        logger.debug('[Notifications WebSocket] Disconnected', reason);
         setState((prev) => ({
           ...prev,
           isConnected: false,

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { Badge } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import DeleteCategoryDialog from './DeleteCategoryDialog';
 import UpdateCategoryDialog from './UpdateCategoryDialog';
 import { Category } from '../types/category.types';
@@ -51,7 +51,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
         {/* Acción */}
         <div className="flex justify-end items-center gap-1 pt-2 border-t border-neutral-100">
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basicSecondary"
             size="sm"
             title="Editar categoría"
@@ -59,7 +59,7 @@ export default function CategoryCard({ category, allCategories, dataTestId }: Ca
             data-test-id={`${dataTestId}-edit`}
           />
           <IconButton
-            icon="delete"
+            icon="Trash2"
             variant="basicSecondary"
             size="sm"
             title="Eliminar categoría"

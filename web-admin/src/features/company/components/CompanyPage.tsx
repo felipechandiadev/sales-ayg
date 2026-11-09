@@ -4,7 +4,7 @@ import { useCompany } from '../hooks/useCompany';
 import { CompanyHeader } from './CompanyHeader';
 import { CompanyInfoSection } from './CompanyInfoSection';
 import { CompanyAccountsSection } from './CompanyAccountsSection';
-import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
+import { DotProgress } from '@felipechandiadev/ui';
 
 export default function CompanyPage() {
   const { company, isLoading, isError } = useCompany();

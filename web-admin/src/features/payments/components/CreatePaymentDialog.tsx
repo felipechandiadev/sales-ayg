@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import Dialog from '@/shared/components/ui/Dialog/Dialog';
-import Alert from '@/shared/components/ui/Alert/Alert';
-import { TextField } from '@/shared/components/ui/TextField/TextField';
-import { Button } from '@/shared/components/ui/Button/Button';
+import { Dialog } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
+import { TextField } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
 import type { CreatePaymentDTO } from '../types/payment.types';
 
 interface CreatePaymentDialogProps {

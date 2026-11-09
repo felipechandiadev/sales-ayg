@@ -45,15 +45,34 @@ export async function seedMinimal(dataSource: DataSource) {
       // Disable all foreign key constraints temporarily
       await queryRunner.query('SET session_replication_role = REPLICA;');
       
-      // Delete all data from tables
+      // Delete in dependency order (children before parents)
       const tables = [
-        'transactions', 'accounts', 'products', 'sellers',
-        'customers', 'users', 'persons', 'people', 'categories', 'units', 'companies'
+        'notifications',
+        'payments',
+        'journal_entries',
+        'ledger',
+        'debt_commitments',
+        'media',
+        'transactions',
+        'document_number_sequences',
+        'quotation_transformations',
+        'company_accounts',
+        'accounts',
+        'products',
+        'sellers',
+        'customers',
+        'users',
+        'persons',
+        'people',
+        'categories',
+        'units',
+        'companies',
       ];
       
       for (const table of tables) {
         try {
           await queryRunner.query(`DELETE FROM "${table}";`);
+          console.log(`  🗑️  Cleared: ${table}`);
         } catch (e) {
           // Table might not exist yet, that's ok
         }

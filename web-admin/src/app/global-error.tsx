@@ -1,5 +1,6 @@
 'use client';
 
+import { PUBLIC_API_URL } from '@/lib/api/config';
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
@@ -138,7 +139,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 color: '#0c4a6e'
               }}>
                 <strong>✔️ Verifica que el backend corre en:</strong><br />
-                <code style={{ color: '#dc2626' }}>http://localhost:3020</code>
+                <code style={{ color: '#dc2626' }}>{PUBLIC_API_URL}</code>
               </div>
             </div>
 

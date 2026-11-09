@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
+import { Badge } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import type { Sale } from '../types/sales.types';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   sales: Sale[];
@@ -25,6 +26,8 @@ const getStatusBadge = (status: string) => {
   const config = statusMap[status] || { label: status, variant: 'secondary' };
   return config;
 };
+
+const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
 export function SalesTable({ sales }: Props) {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
@@ -46,7 +49,7 @@ export function SalesTable({ sales }: Props) {
     return (
       <div className="flex gap-2 items-center">
         <IconButton
-          icon="attachment"
+          icon="Paperclip"
           variant="basicSecondary"
           size="sm"
           disabled={!hasMedia}
@@ -119,12 +122,13 @@ export function SalesTable({ sales }: Props) {
       actionComponent: (ActionsCell as any),
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <>
       <div>
         <DataGrid
-          columns={columns}
+          columns={responsiveColumns}
           rows={sales}
           enableSearch
           enablePagination

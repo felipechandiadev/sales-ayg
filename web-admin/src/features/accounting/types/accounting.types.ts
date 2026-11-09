@@ -3,6 +3,7 @@
 export interface LedgerEntry {
   id: string;
   accountCode: string;
+  accountName?: string | null;
   description: string;
   debit: number;
   credit: number;
@@ -28,9 +29,11 @@ export interface AccountReceivable {
   id: string; // Debt commitment ID
   customerId: string;
   customerName: string;
+  sellerName?: string;
+  saleFolio?: string;
+  documentNumber?: string; // CP-XXXXXX
   totalPending: number;
   nextDue?: string;
-  paymentMethod?: string;
   status?: string;
   debtCommitmentId?: string;
 }
@@ -97,6 +100,16 @@ export interface Payment {
   customerName: string;
   createdAt: string;
   status: string;
+  mediaCount?: number;
+  attachedMedia?: AttachedMedia[];
+}
+
+export interface AttachedMedia {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  uploadedAt: string;
 }
 
 export interface ReceivedPaymentsResponse {

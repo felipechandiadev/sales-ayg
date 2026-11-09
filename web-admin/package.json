@@ -7,15 +7,15 @@
     "build": "next build",
     "start": "next start -p 3021",
     "lint": "eslint",
-    "generate:icons": "node scripts/generate-icons.js"
+    "generate:icons": "node scripts/generate-icons.js",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource/material-symbols-outlined": "^5.2.35",
-    "@fontsource/material-symbols-rounded": "^5.2.35",
-    "@fontsource/material-symbols-sharp": "^5.2.35",
+    "@felipechandiadev/ui": "file:vendor/felipechandiadev-ui-1.4.3.tgz",
     "@tanstack/react-query": "^5.90.21",
     "leaflet": "^1.9.4",
-    "lucide-react": "^0.575.0",
+    "lucide-react": "^1.70.0",
+    "luxon": "^3.7.2",
     "next": "16.1.6",
     "next-auth": "^4.24.13",
     "react": "19.2.3",
@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.21",
+    "@types/luxon": "^3.7.6",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -36,6 +37,7 @@
     "postcss": "^8.5.6",
     "sharp": "^0.33.5",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }

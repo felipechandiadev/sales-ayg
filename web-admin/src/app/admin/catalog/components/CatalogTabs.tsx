@@ -1,6 +1,6 @@
 'use client';
 
-import Tabs from '@/shared/components/ui/Tabs/Tabs';
+import { Tabs } from '@felipechandiadev/ui';
 
 const catalogTabs = [
   { label: 'Productos', url: '/admin/catalog/products' },

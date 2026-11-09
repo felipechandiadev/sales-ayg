@@ -12,6 +12,8 @@ import {
     BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { uploadOptions } from '@shared/constants/upload';
+import { assertUploadedContent } from '@shared/utils/file-signature.util';
 import { CreateProductService } from '../application/create-product.service';
 import { ListProductsService } from '../application/list-products.service';
 import { GetProductByIdService } from '../application/get-product-by-id.service';
@@ -22,6 +24,8 @@ import { CreateProductDto } from '../application/dto/create-product.dto';
 import { UpdateProductDto } from '../application/dto/update-product.dto';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { MediaService } from '../../media/application/media.service';
+import { Roles } from '@shared/decorators/roles.decorator';
+import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('products')
 export class ProductController {
@@ -35,13 +39,16 @@ export class ProductController {
         private readonly mediaService: MediaService,
     ) {}
 
+    @Roles(UserRole.ADMIN)
+
     @Post()
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
+    @UseInterceptors(FileInterceptor('image', uploadOptions))
     async create(
         @Body() createProductDto: CreateProductDto,
         @UploadedFile() file?: any,
     ) {
+        assertUploadedContent(file);
         return {
             data: await this.createProductService.execute(createProductDto, file),
             timestamp: new Date().toISOString(),
@@ -74,19 +81,24 @@ export class ProductController {
         return { data, timestamp: new Date().toISOString() };
     }
 
+    @Roles(UserRole.ADMIN)
+
     @Patch(':id')
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
+    @UseInterceptors(FileInterceptor('image', uploadOptions))
     async update(
         @Param('id') id: string,
         @Body() updateProductDto: UpdateProductDto,
         @UploadedFile() file?: any,
     ) {
+        assertUploadedContent(file);
         return {
             data: await this.updateProductService.execute(id, updateProductDto, file),
             timestamp: new Date().toISOString(),
         };
     }
+
+    @Roles(UserRole.ADMIN)
 
     @Delete(':id')
     @UseGuards(JwtAuthGuard)
@@ -98,10 +110,13 @@ export class ProductController {
         };
     }
 
+    @Roles(UserRole.ADMIN)
+
     @Post('upload/image')
     @UseGuards(JwtAuthGuard)
-    @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 100 * 1024 * 1024 } }))
+    @UseInterceptors(FileInterceptor('image', uploadOptions))
     async uploadImage(@UploadedFile() file: any) {
+        assertUploadedContent(file);
         if (!file) {
             throw new BadRequestException('No image file provided');
         }

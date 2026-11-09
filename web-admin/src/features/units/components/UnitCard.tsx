@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Badge from '@/shared/components/ui/Badge/Badge';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
-import Switch from '@/shared/components/ui/Switch/Switch';
+import { Badge } from '@felipechandiadev/ui';
+import { IconButton } from '@felipechandiadev/ui';
+import { Switch } from '@felipechandiadev/ui';
 import DeleteUnitDialog from './DeleteUnitDialog';
 import EditUnitDialog from './EditUnitDialog';
 import { Unit } from '../types/unit.types';
@@ -74,7 +74,9 @@ export default function UnitCard({
               <p className="mt-2 text-sm text-neutral-600">{conversionInfo}</p>
               {!unit.isBase && (
                 <p className="mt-1 text-xs text-neutral-500">
-                  Unidad base: {baseUnit?.name} ({baseUnit?.symbol})
+                  {baseUnit
+                    ? `Unidad base: ${baseUnit.name}${baseUnit.symbol ? ` (${baseUnit.symbol})` : ''}`
+                    : 'Sin unidad base asignada'}
                 </p>
               )}
               {unit.isBase && (
@@ -85,7 +87,7 @@ export default function UnitCard({
             </div>
             <div className="flex gap-1">
               <IconButton
-                icon="edit"
+                icon="Pencil"
                 variant="basicSecondary"
                 size="sm"
                 onClick={onEdit ? onEdit : () => setOpenEditDialog(true)}
@@ -93,7 +95,7 @@ export default function UnitCard({
                 data-test-id={`unit-card-edit-${unit.id}`}
               />
               <IconButton
-                icon="delete"
+                icon="Trash2"
                 variant="basicSecondary"
                 size="sm"
                 onClick={onDelete ? onDelete : () => setOpenDeleteDialog(true)}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { IconButton } from '@felipechandiadev/ui';
 import type { SellerDetail, UpdatePersonalInfoDTO } from '../../types/seller-detail.types';
 import { sellersService } from '../../services/sellers.service';
 import { EditSellerPersonalInfoDialog } from '../EditSellerPersonalInfoDialog';
@@ -62,7 +62,7 @@ export function SellerInfoSection({ seller, onUpdate }: SellerInfoSectionProps) 
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-foreground">Información Personal</h3>
           <IconButton
-            icon="edit"
+            icon="Pencil"
             variant="basic"
             onClick={() => setIsEditDialogOpen(true)}
             disabled={isPending}

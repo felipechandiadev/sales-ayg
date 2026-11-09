@@ -8,21 +8,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Card } from '@/shared/components/ui/Card';
-import { Button } from '@/shared/components/ui/Button/Button';
-import Alert from '@/shared/components/ui/Alert/Alert';
-import Badge from '@/shared/components/ui/Badge/Badge';
+import { Card } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
+import { Badge } from '@felipechandiadev/ui';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
-import {
-  formatCurrency,
-  getStatusLabel,
-  getStatusColor,
-  formatDateSpanish,
-  generateCSVContent,
-  downloadCSV,
-} from '../utils/reportHelpers';
-import type { PendingPayment, PendingPaymentsResponse } from '../types/report.types';
+import { formatCurrency, getStatusLabel, getStatusColor, generateCSVContent, downloadCSV } from '../utils/reportHelpers';
+import type { PendingPaymentsResponse } from '../types/report.types';
 
 export function PendingPayments() {
   const [response, setResponse] = useState<PendingPaymentsResponse | null>(null);

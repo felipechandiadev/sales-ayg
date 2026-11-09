@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Logger, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Product } from '../domain/product.entity';
 import { MediaService } from '../../media/application/media.service';
+
+const logger = new Logger('DeleteProductService');
 
 /**
  * DeleteProductService
@@ -32,7 +34,7 @@ export class DeleteProductService {
         await this.mediaService.delete(image.id);
       }
     } catch (error) {
-      console.error('Error al eliminar imágenes del producto:', error);
+      logger.error('Error al eliminar imágenes del producto:', error);
     }
 
     await this.productRepo.remove(product);
