@@ -144,7 +144,7 @@ export class ConvertSaleOrderToSaleService {
       console.log('[ConvertSaleOrderToSaleService] Total debt commitments created:', debts.length);
 
       // 7. Create accounting ledger entries (linked to new SALE)
-      const netAmount = newSaleTransaction.metadata?.netAmount ?? newSaleTransaction.amount / (1 + VAT_RATE);
+      const netAmount = newSaleTransaction.metadata?.netAmount ?? Math.round(newSaleTransaction.amount / (1 + VAT_RATE));
       const taxAmount = newSaleTransaction.metadata?.taxAmount ?? newSaleTransaction.amount - netAmount;
 
       const ledgerEntries = [];

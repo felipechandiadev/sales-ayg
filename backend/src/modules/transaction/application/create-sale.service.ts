@@ -67,7 +67,7 @@ export class CreateSaleService {
         await manager.getRepository(DebtCommitment).save(commitment);
       }
 
-      const netAmount = dto.metadata?.netAmount ?? dto.amount / (1 + VAT_RATE);
+      const netAmount = dto.metadata?.netAmount ?? Math.round(dto.amount / (1 + VAT_RATE));
       const taxAmount = dto.metadata?.taxAmount ?? dto.amount - netAmount;
 
       const ledgerEntries = [];

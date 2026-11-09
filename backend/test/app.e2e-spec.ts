@@ -5,12 +5,12 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 // supertest exports a default function; using default import avoids namespace
 // callability issues in TS
 import request from 'supertest';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { JwtAuthGuard } from '../src/shared/guards/jwt-auth.guard';
 
 import { AppModule } from '../src/app.module';
 import { Person } from '../src/modules/person/domain/person.entity';
-import { User } from '../src/modules/user/domain/user.entity';
+import { User, UserRole } from '../src/modules/user/domain/user.entity';
 import { Company } from '../src/modules/company/domain/company.entity';
 import { Unit } from '../src/modules/unit/domain/unit.entity';
 import { Customer } from '../src/modules/customer/domain/customer.entity';
@@ -22,44 +22,57 @@ import { Ledger } from '../src/modules/transaction/domain/ledger.entity';
 import { TransactionService } from '../src/modules/transaction/application/transaction.service';
 
 // this e2e file exercises each controller endpoint lightly to ensure they are
-// wired correctly. the tests run against a transient sqlite database so they
-// do not require any external dependencies and can be executed in CI.
+// wired correctly. It runs against PostgreSQL and is skipped unless TEST_DB_HOST
+// is set (see test/setup.ts). The database is synchronized from the entities
+// and is expected to be dedicated to tests.
 
-describe('Backend API (e2e)', () => {
+const describeIfDb = process.env.TEST_DB_HOST ? describe : describe.skip;
+
+describeIfDb('Backend API (e2e)', () => {
   let app: INestApplication;
+  // the authenticated seller; controllers read req.user.userId set by the JWT guard
+  let testUser: { userId: string; userName: string };
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
-        // override TypeORM configuration to use in-memory sqlite for tests
-        TypeOrmModule.forRoot({
-          type: 'sqlite',
-          database: ':memory:',
-          entities: [
-            Person,
-            User,
-            Company,
-            Unit,
-            Customer,
-            Product,
-            Category,
-            Transaction,
-            DebtCommitment,
-            Ledger,
-          ],
-          synchronize: true,
-        }),
-        AppModule, // rest of application modules
+        AppModule, // uses DATABASE_* (set from TEST_DB_* in test/setup.ts)
       ],
     })
-      .overrideGuard(JwtAuthGuard) // bypass auth guards in tests
-      .useValue({ canActivate: () => true })
+      // bypass the JWT check but attach a real user, as the guard would
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: (ctx: any) => {
+          ctx.switchToHttp().getRequest().user = testUser;
+          return true;
+        },
+      })
       .compile();
 
     app = moduleFixture.createNestApplication();
     // global pipes replicate production behavior
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     await app.init();
+
+    // Start from an empty schema so reruns are deterministic (unique symbols, sequences).
+    // Destructive: refuse to run unless the database name clearly says it is a test database.
+    const ds = app.get(DataSource);
+    if (!/test/i.test(ds.options.database as string)) {
+      throw new Error(`Refusing to reset non-test database "${ds.options.database}"`);
+    }
+    await ds.dropDatabase();
+    await ds.synchronize();
+
+    // transactions.userId is a foreign key to users, so the seller must be a real row
+    const seller = await ds.getRepository(User).save(
+      ds.getRepository(User).create({
+        userName: `e2e-seller-${Date.now()}`,
+        mail: `e2e-${Date.now()}@test.local`,
+        pass: 'not-used-in-e2e',
+        rol: UserRole.SELLER,
+      }),
+    );
+    testUser = { userId: seller.id, userName: seller.userName };
   });
 
   afterAll(async () => {
@@ -176,12 +189,11 @@ describe('Backend API (e2e)', () => {
       .post('/transactions/sale')
       .send({
         customerId,
-        userId: customerId,
         amount: 119,
         paymentTerms: [{ dueDate: new Date().toISOString(), amount: 119, paymentMethod: 'CASH' }],
         metadata: { netAmount: 100, taxAmount: 19 },
       });
-    expect(saleRes.status).toBe(201);
+    expect({ status: saleRes.status, body: saleRes.body }).toMatchObject({ status: 201 });
     saleId = saleRes.body.data.id;
   });
 

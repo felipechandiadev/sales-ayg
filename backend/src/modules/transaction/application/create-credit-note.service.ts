@@ -46,7 +46,8 @@ export class CreateCreditNoteService {
       });
       const saved = await manager.getRepository(Transaction).save(credit);
 
-      const net = dto.amount / (1 + VAT_RATE);
+      // Money is stored as integer pesos: round the net so ledger columns stay integral
+      const net = Math.round(dto.amount / (1 + VAT_RATE));
       const tax = dto.amount - net;
       const entries = [];
       entries.push(manager.getRepository(Ledger).create({
