@@ -9,6 +9,7 @@ import { AppModule } from '../src/app.module';
 import { User, UserRole } from '../src/modules/user/domain/user.entity';
 import { Seller } from '../src/modules/seller/domain/seller.entity';
 import { Notification } from '../src/modules/notification/domain/notification.entity';
+import { Media } from '../src/modules/media/domain/media.entity';
 
 /**
  * Authorization tests. They run against PostgreSQL (see test/setup.ts) and are
@@ -269,6 +270,64 @@ describeIfDb('Authorization', () => {
         .get(`/transactions/sale-orders/${saleOrderOfB}/media`)
         .set(auth(sellerBToken))
         .expect(200);
+    });
+  });
+
+  describe('media follows the attached entity', () => {
+    let saleOrderId: string;
+    let mediaOfSaleOrder: string;
+
+    beforeAll(async () => {
+      const order = await request(app.getHttpServer())
+        .post('/transactions/sale-order')
+        .set(auth(sellerBToken))
+        .send({ customerId: customerOfB, amount: 119, metadata: { netAmount: 100, taxAmount: 19 } })
+        .expect(201);
+      saleOrderId = order.body.data.id;
+
+      const media = app.get(DataSource).getRepository(Media);
+      mediaOfSaleOrder = (
+        await media.save(
+          media.create({
+            originalName: 'comprobante.pdf',
+            fileName: 'comprobante.pdf',
+            mimeType: 'application/pdf',
+            size: 10,
+            storageType: 'LOCAL',
+            entityType: 'sale_order',
+            entityId: saleOrderId,
+          }),
+        )
+      ).id;
+    });
+
+    it('only the note creator (and ADMIN) can read a note\'s file', async () => {
+      await request(app.getHttpServer()).get(`/media/file/${mediaOfSaleOrder}`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).get(`/media/download/${mediaOfSaleOrder}`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).get(`/media/sale_order/${saleOrderId}`).set(auth(sellerAToken)).expect(404);
+
+      await request(app.getHttpServer()).get(`/media/file/${mediaOfSaleOrder}`).set(auth(sellerBToken)).expect(200);
+      await request(app.getHttpServer()).get(`/media/sale_order/${saleOrderId}`).set(auth(sellerBToken)).expect(200);
+      await request(app.getHttpServer()).get(`/media/file/${mediaOfSaleOrder}`).set(auth(adminToken)).expect(200);
+    });
+
+    it('product images stay readable to any seller, but only ADMIN can upload them', async () => {
+      await request(app.getHttpServer()).get(`/media/product/${DUMMY_UUID}`).set(auth(sellerAToken)).expect(200);
+      await request(app.getHttpServer())
+        .post('/media/upload')
+        .set(auth(sellerAToken))
+        .field('entityType', 'product')
+        .field('entityId', DUMMY_UUID)
+        .expect(404);
+    });
+
+    it('a seller cannot attach uploads to another seller\'s note', async () => {
+      await request(app.getHttpServer())
+        .post('/media/upload')
+        .set(auth(sellerAToken))
+        .field('entityType', 'sale_order')
+        .field('entityId', saleOrderId)
+        .expect(404);
     });
   });
 

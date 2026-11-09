@@ -23,6 +23,9 @@ import { CreateMediaDto } from '../application/dto/create-media.dto';
 import { CloudflareR2Service } from '../infrastructure/cloudflare-r2.service';
 import { Roles } from '@shared/decorators/roles.decorator';
 import { UserRole } from '@modules/user/domain/user.entity';
+import { MediaAccessService } from '../application/media-access.service';
+import { CurrentUser } from '@shared/decorators/current-user.decorator';
+import { AuthContext } from '@modules/auth/domain/auth.interface';
 
 const logger = new Logger('MediaController');
 
@@ -31,6 +34,7 @@ export class MediaController {
   constructor(
     private readonly mediaService: MediaService,
     private readonly cloudflareR2Service: CloudflareR2Service,
+    private readonly access: MediaAccessService,
   ) {}
 
   @Public()
@@ -44,9 +48,11 @@ export class MediaController {
   @UseInterceptors(FileInterceptor('file'))
   async uploadFile(
     @UploadedFile() file: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string },
-    @Body('entityType') entityType?: string,
-    @Body('entityId') entityId?: string,
+    @Body('entityType') entityType: string | undefined,
+    @Body('entityId') entityId: string | undefined,
+    @CurrentUser() user: AuthContext,
   ) {
+    await this.access.assertCanUpload(entityType ?? '', entityId ?? '', user);
     logger.log('[MediaController] POST /upload', {
       fileName: file?.originalname,
       mimeType: file?.mimetype,
@@ -111,11 +117,13 @@ export class MediaController {
   async downloadMedia(
     @Param('id') id: string,
     @Res() res: Response,
+    @CurrentUser() user: AuthContext,
   ) {
     logger.log('[MediaController] GET /download/:id', { id });
 
     try {
       const media = await this.mediaService.findById(id);
+      await this.access.assertCanRead(media.entityType, media.entityId, user);
 
       if (!media) {
         logger.error('[MediaController] Media not found:', id);
@@ -240,8 +248,9 @@ export class MediaController {
   }
 
   @Get('file/:id')
-  async getMediaById(@Param('id') id: string) {
+  async getMediaById(@Param('id') id: string, @CurrentUser() user: AuthContext) {
     const media = await this.mediaService.findById(id);
+    await this.access.assertCanRead(media.entityType, media.entityId, user);
     return {
       id: media.id,
       url: this.mediaService.getMediaUrl(media),
@@ -254,7 +263,9 @@ export class MediaController {
   async getMediaByEntity(
     @Param('entityType') entityType: string,
     @Param('entityId') entityId: string,
+    @CurrentUser() user: AuthContext,
   ) {
+    await this.access.assertCanRead(entityType, entityId, user);
     const media = await this.mediaService.findByEntity(entityType, entityId);
     return {
       data: media,
