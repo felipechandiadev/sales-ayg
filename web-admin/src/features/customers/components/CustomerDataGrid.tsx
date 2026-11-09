@@ -1,5 +1,5 @@
 import React from 'react';
-import DataGrid, { DataGridColumn, DataGridProps } from '@/shared/components/ui/DataGrid';
+import { DataGrid, type DataGridColumn, type DataGridProps } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 
 export interface CustomerDataGridProps extends Omit<DataGridProps, 'columns'> {

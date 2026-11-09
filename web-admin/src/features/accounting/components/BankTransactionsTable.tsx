@@ -1,6 +1,6 @@
 'use client';
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import type { LedgerEntry } from '../types/accounting.types';
 
 interface Props {

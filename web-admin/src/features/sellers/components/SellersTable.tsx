@@ -1,6 +1,6 @@
 "use client";
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 import { formatCommissionPercentage, formatDateTime, getSellerDisplayName } from '../utils/seller.utils';

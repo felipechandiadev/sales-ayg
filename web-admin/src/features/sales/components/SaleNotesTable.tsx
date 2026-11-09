@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
 import { Badge } from '@felipechandiadev/ui';
 import { Alert, DeleteDialog } from '@felipechandiadev/ui';

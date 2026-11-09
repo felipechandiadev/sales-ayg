@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { Badge } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';

@@ -1,6 +1,6 @@
 "use client";
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import type { Payment } from '../types/payment.types';
 import { formatCurrency, formatDateTime } from '../utils/payment.utils';
 

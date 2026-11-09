@@ -1,6 +1,6 @@
 'use client';
 
-import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import type { CreditNote } from '../types/sales.types';
 
 interface Props {
