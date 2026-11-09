@@ -3,6 +3,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 interface ConvertPayload {
   saleOrderId: string;
@@ -23,7 +24,7 @@ export async function convertSaleOrderToSaleAction(payload: ConvertPayload): Pro
   transactionId: string;
   success: boolean;
 }> {
-  const backendUrl = process.env.BACKEND_API_URL || 'http://localhost:3020';
+  const backendUrl = SERVER_API_URL;
   
   try {
     // Step 1: Upload invoice file if provided

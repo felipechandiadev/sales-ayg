@@ -2,8 +2,9 @@
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { SERVER_API_URL } from '@/lib/api/config';
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const BACKEND_API_URL = SERVER_API_URL;
 
 export async function initializeChartOfAccountsAction() {
   try {

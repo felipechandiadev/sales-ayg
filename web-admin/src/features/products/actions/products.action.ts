@@ -5,8 +5,9 @@ import { authOptions } from '@/lib/auth/auth-options';
 import { revalidatePath } from 'next/cache';
 import type { Product, CreateProductDTO, UpdateProductDTO } from '../types/product.types';
 import { productsMediaService, type ProductMedia } from '../services/products-media.service';
+import { SERVER_API_URL } from '@/lib/api/config';
 
-const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_URL = SERVER_API_URL;
 
 /**
  * Get all products

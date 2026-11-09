@@ -8,6 +8,7 @@ import { Button } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import type { AttachedMedia } from '../types/sales.types';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 interface ViewSaleOrderMediaDialogProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export function ViewSaleOrderMediaDialog({
 
     try {
       // Use the backend download endpoint for secure file serving
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+      const backendUrl = SERVER_API_URL;
       const downloadUrl = `${backendUrl}/media/download/${item.id}`;
 
       logger.debug('[ViewSaleOrderMediaDialog] ⬇️ Downloading file:', {

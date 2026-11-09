@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@felipechandiadev/ui": "file:vendor/felipechandiadev-ui-1.4.3.tgz",
+    "@felipechandiadev/ui": "file:vendor/felipechandiadev-ui-1.4.4.tgz",
     "@tanstack/react-query": "^5.90.21",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.70.0",

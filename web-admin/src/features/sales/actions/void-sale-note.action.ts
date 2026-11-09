@@ -3,6 +3,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 /**
  * Server Action to void/cancel a sale note (soft delete)
@@ -13,7 +14,7 @@ export async function voidSaleNoteAction(saleNoteId: string): Promise<{
   message?: string;
   error?: string;
 }> {
-  const backendUrl = process.env.BACKEND_API_URL || 'http://localhost:3020';
+  const backendUrl = SERVER_API_URL;
   
   try {
     const session = await getServerSession(authOptions);

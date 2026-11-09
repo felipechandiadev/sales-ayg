@@ -1,6 +1,7 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -18,9 +19,7 @@ export const authOptions: NextAuthOptions = {
         try {
           // Call backend API
           const backendUrl =
-            process.env.BACKEND_API_URL ||
-            process.env.NEXT_PUBLIC_API_URL ||
-            'http://localhost:3020';
+            SERVER_API_URL;
 
           const password = credentials.password || (credentials as any).pass || '';
 

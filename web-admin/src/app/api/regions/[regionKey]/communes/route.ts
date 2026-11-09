@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 export async function GET(
   request: Request,
@@ -8,9 +9,7 @@ export async function GET(
 
   try {
     const backendUrl =
-      process.env.BACKEND_API_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      'http://localhost:3020';
+      SERVER_API_URL;
     const response = await fetch(`${backendUrl}/regions/${regionKey}/communes`, {
       method: 'GET',
     });

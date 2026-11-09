@@ -4,8 +4,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
 import { revalidatePath } from 'next/cache';
 import type { Category, CreateCategoryDTO, UpdateCategoryDTO } from '../types/category.types';
+import { SERVER_API_URL } from '@/lib/api/config';
 
-const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_URL = SERVER_API_URL;
 
 /**
  * Get all categories

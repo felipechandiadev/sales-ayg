@@ -1,6 +1,7 @@
 'use server';
 import { logger } from '@/shared/utils/logger';
 import { authorizationHeaders } from '@/lib/auth/server-auth';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 
 export interface CustomerDetails {
@@ -28,7 +29,7 @@ export interface CustomerDetails {
   };
 }
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const BACKEND_API_URL = SERVER_API_URL;
 
 export async function getCustomerDetailsAction(customerId: string): Promise<CustomerDetails> {
   try {
