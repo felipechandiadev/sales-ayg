@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Notification } from '../domain/notification.entity';
 import { NotificationGateway } from '../presentation/notification.gateway';
 import { NotificationType } from './dto/create-notification.dto';
+
+const logger = new Logger('NotifyCommissionUpdatedService');
 
 export interface CommissionUpdatePayload {
   /** User ID of the seller to notify */
@@ -79,9 +81,9 @@ export class NotifyCommissionUpdatedService {
       await this.notificationGateway.sendNotificationToUser(userId, saved);
       await this.notificationGateway.broadcastNotificationCount(userId);
 
-      console.log(`[NotifyCommissionUpdatedService] Notified seller user ${userId}`);
+      logger.log(`[NotifyCommissionUpdatedService] Notified seller user ${userId}`);
     } catch (error) {
-      console.error('[NotifyCommissionUpdatedService] Error saving/broadcasting notification:', error);
+      logger.error('[NotifyCommissionUpdatedService] Error saving/broadcasting notification:', error);
     }
   }
 }

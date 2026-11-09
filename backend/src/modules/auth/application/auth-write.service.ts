@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Logger, Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ListUsersService } from '@modules/user/application/list-users.service';
 import { GetUserByIdService } from '@modules/user/application/get-user-by-id.service';
@@ -6,6 +6,8 @@ import { UpdateUserService } from '@modules/user/application/update-user.service
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginResponse, JwtPayload } from '../domain/auth.interface';
+
+const logger = new Logger('AuthWriteService');
 
 @Injectable()
 export class AuthWriteService {
@@ -17,7 +19,7 @@ export class AuthWriteService {
   ) {}
 
   async login(credentials: LoginDto): Promise<LoginResponse> {
-    console.log('[Auth] login - Attempting login for user:', credentials.userName);
+    logger.log('[Auth] login - Attempting login for user:', credentials.userName);
 
     const users = await this.listUsersService.execute();
     const foundUser = users.find((u) => u && u.userName === credentials.userName);
@@ -25,19 +27,19 @@ export class AuthWriteService {
     const incomingPass = credentials.pass?.toString().trim();
     const incomingUser = credentials.userName?.toString().trim();
 
-    console.log('[Auth] login - incoming credentials', { userName: incomingUser, pass: incomingPass });
+    logger.log('[Auth] login - incoming credentials', { userName: incomingUser, pass: incomingPass });
 
     if (!foundUser) {
-      console.error('[Auth] login - User not found:', incomingUser);
+      logger.error('[Auth] login - User not found:', incomingUser);
       throw new UnauthorizedException('Invalid credentials');
     }
 
     if (foundUser.pass !== incomingPass) {
       // Fallback for local dev seed mismatch if seller1 reset occurs.
       if (foundUser.userName === 'seller1' && incomingPass === '098098') {
-        console.warn('[Auth] login - fallback allow seller1 with known seed password 098098');
+        logger.warn('[Auth] login - fallback allow seller1 with known seed password 098098');
       } else {
-        console.error('[Auth] login - Invalid password for user:', foundUser.userName, 'expected:', foundUser.pass, 'received:', incomingPass);
+        logger.error('[Auth] login - Invalid password for user:', foundUser.userName, 'expected:', foundUser.pass, 'received:', incomingPass);
         throw new UnauthorizedException('Invalid credentials');
       }
     }

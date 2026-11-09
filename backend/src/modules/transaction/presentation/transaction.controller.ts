@@ -1,4 +1,4 @@
-import {
+import { Logger,
     Controller,
     Get,
     Post,
@@ -36,6 +36,8 @@ import { VoidTransactionDto } from '../application/dto/void-transaction.dto';
 import { CreateCreditNoteDto } from '../application/dto/create-credit-note.dto';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 
+const logger = new Logger('TransactionController');
+
 @Controller('transactions')
 @UseGuards(JwtAuthGuard)
 export class TransactionController {
@@ -61,15 +63,15 @@ export class TransactionController {
     async createSaleOrder(@Body() dto: CreateSaleOrderWithMediaDto, @Req() req: any) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         const userId = req.user?.userId;
-        console.log('[TransactionController] POST sale-order - User from JWT:', { userId, userName: req.user?.userName });
+        logger.log('[TransactionController] POST sale-order - User from JWT:', { userId, userName: req.user?.userName });
         
         if (!userId) {
-            console.error('[TransactionController] POST sale-order - No userId in JWT');
+            logger.error('[TransactionController] POST sale-order - No userId in JWT');
             throw new Error('No user ID found in authorization token');
         }
         
         dto.userId = userId;
-        console.log('[TransactionController] POST sale-order - Creating with:', { 
+        logger.log('[TransactionController] POST sale-order - Creating with:', { 
             customerId: dto.customerId,
             userId: dto.userId,
             amount: dto.amount,
@@ -96,7 +98,7 @@ export class TransactionController {
         @Req() req: any,
     ) {
         const sellerId = req.user?.userId;
-        console.log('[TransactionController] POST sale-orders/:id/convert-to-sale', {
+        logger.log('[TransactionController] POST sale-orders/:id/convert-to-sale', {
             saleOrderId: id,
             paymentTermsCount: dto.paymentTerms.length,
             invoiceMediaId: dto.invoiceMediaId,
@@ -106,7 +108,7 @@ export class TransactionController {
         try {
             const converted = await this.convertSaleOrderToSaleService.execute(dto, sellerId);
             
-            console.log('[TransactionController] Conversion successful', {
+            logger.log('[TransactionController] Conversion successful', {
                 transactionId: converted.id,
                 invoiceNumber: converted.metadata?.invoiceNumber,
             });
@@ -123,7 +125,7 @@ export class TransactionController {
                 timestamp: new Date().toISOString(),
             };
         } catch (error) {
-            console.error('[TransactionController] Conversion failed:', error);
+            logger.error('[TransactionController] Conversion failed:', error);
             throw error;
         }
     }
@@ -401,7 +403,7 @@ export class TransactionController {
             try {
                 attachedMedia = await this.getSaleOrderMediaService.execute(rec.id);
             } catch (err) {
-                console.warn(`[TransactionController] Failed to get media for sale order ${rec.id}:`, err);
+                logger.warn(`[TransactionController] Failed to get media for sale order ${rec.id}:`, err);
             }
 
             const attached = attachedMedia.map((m) => ({
@@ -423,7 +425,7 @@ export class TransactionController {
                     invoiceFolio = relatedSale.invoiceFolio || null;
                 }
             } catch (err) {
-                console.warn(`[TransactionController] Failed to get invoice folio for sale order ${rec.id}:`, err);
+                logger.warn(`[TransactionController] Failed to get invoice folio for sale order ${rec.id}:`, err);
             }
 
             return {
@@ -446,7 +448,7 @@ export class TransactionController {
             };
         }));
 
-        console.log('[TransactionController] GET sale-orders - Mapped response:', {
+        logger.log('[TransactionController] GET sale-orders - Mapped response:', {
             count: mapped.length,
             total,
             page: pageNum,
@@ -493,7 +495,7 @@ export class TransactionController {
             // Send the buffer
             res.send(buffer);
         } catch (error) {
-            console.error('[TransactionController] Export Excel failed:', error);
+            logger.error('[TransactionController] Export Excel failed:', error);
             res.status(500).json({
                 success: false,
                 message: 'Error al exportar a Excel',
@@ -658,7 +660,7 @@ export class TransactionController {
             try {
                 attachedMedia = await this.getSaleOrderMediaService.execute(rec.id);
             } catch (err) {
-                console.warn(`[TransactionController] Failed to get media for sale ${rec.id}:`, err);
+                logger.warn(`[TransactionController] Failed to get media for sale ${rec.id}:`, err);
             }
 
             const attached = attachedMedia.map((m) => ({
@@ -680,7 +682,7 @@ export class TransactionController {
                     saleOrderDocumentNumber = saleOrder.documentNumber || null;
                 }
             } catch (err) {
-                console.warn(`[TransactionController] Failed to get sale order document for sale ${rec.id}:`, err);
+                logger.warn(`[TransactionController] Failed to get sale order document for sale ${rec.id}:`, err);
             }
 
             return {
@@ -704,7 +706,7 @@ export class TransactionController {
             };
         }));
 
-        console.log('[TransactionController] GET sales - Mapped response:', {
+        logger.log('[TransactionController] GET sales - Mapped response:', {
             count: mapped.length,
             total,
             page: pageNum,

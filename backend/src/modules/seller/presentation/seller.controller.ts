@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Query } from '@nestjs/common';
+import { Logger, Controller, Get, Post, Body, Param, Patch, Query } from '@nestjs/common';
 import { getRepository } from 'typeorm';
 import { CreateSellerService } from '../application/create-seller.service';
 import { ListSellersService } from '../application/list-sellers.service';
@@ -12,6 +12,8 @@ import { Seller } from '../domain/seller.entity';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
 import { TransactionType } from '@shared/enums/transaction.enums';
+
+const logger = new Logger('SellerController');
 
 @Controller('sellers')
 export class SellerController {
@@ -87,7 +89,7 @@ export class SellerController {
       const seller = await this.getSellerByIdService.execute(sellerId);
       const userId = seller.id; // El seller.id es el user.id del vendedor
       
-      console.log(`[SellerController DEBUG] Getting transactions for seller user: ${userId}`);
+      logger.log(`[SellerController DEBUG] Getting transactions for seller user: ${userId}`);
 
       const transactionRepo = getRepository(Transaction);
       
@@ -98,7 +100,7 @@ export class SellerController {
         .orderBy('t.createdAt', 'DESC')
         .getMany();
 
-      console.log(`[SellerController DEBUG] Total transactions found: ${allTransactions.length}`);
+      logger.log(`[SellerController DEBUG] Total transactions found: ${allTransactions.length}`);
 
       // Obtener transacciones del mes actual
       const now = DateTimeUtil.now();
@@ -113,7 +115,7 @@ export class SellerController {
         .andWhere('t.isVoided = false')
         .getMany();
 
-      console.log(`[SellerController DEBUG] Month transactions: ${monthTransactions.length}`);
+      logger.log(`[SellerController DEBUG] Month transactions: ${monthTransactions.length}`);
 
       // Calcular métricas
       const salesCount = monthTransactions.filter(t => t.type === TransactionType.SALE).length;
@@ -155,7 +157,7 @@ export class SellerController {
         },
       };
     } catch (error) {
-      console.error('[SellerController DEBUG] Error:', error);
+      logger.error('[SellerController DEBUG] Error:', error);
       return {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,

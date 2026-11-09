@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Notification } from '../domain/notification.entity';
@@ -6,6 +6,8 @@ import { User } from '../../user/domain/user.entity';
 import { UserRepository } from '../../user/infrastructure/user.repository';
 import { NotificationGateway } from '../presentation/notification.gateway';
 import { CreateNotificationDto } from './dto/create-notification.dto';
+
+const logger = new Logger('NotifySaleOrderCreatedService');
 
 /**
  * Use Case: Notify all admins when a sale order is created
@@ -31,11 +33,11 @@ export class NotifySaleOrderCreatedService {
     const admins = await this.userRepository.findAllAdmins();
     
     if (!admins || admins.length === 0) {
-      console.warn('[NotifySaleOrderCreatedService] No admins found to notify');
+      logger.warn('[NotifySaleOrderCreatedService] No admins found to notify');
       return [];
     }
 
-    console.log(`[NotifySaleOrderCreatedService] Notifying ${admins.length} admins about new sale order`);
+    logger.log(`[NotifySaleOrderCreatedService] Notifying ${admins.length} admins about new sale order`);
 
     // Create notification for each admin
     const notifications: Notification[] = [];
@@ -62,19 +64,19 @@ export class NotifySaleOrderCreatedService {
       try {
         const savedNotification = await this.notificationRepo.save(notification);
         notifications.push(savedNotification);
-        console.log(`[NotifySaleOrderCreatedService] Notified admin ${admin.id}`);
+        logger.log(`[NotifySaleOrderCreatedService] Notified admin ${admin.id}`);
 
         try {
           await this.notificationGateway.sendNotificationToUser(admin.id, savedNotification);
           await this.notificationGateway.broadcastNotificationCount(admin.id);
         } catch (emitError) {
-          console.error(
+          logger.error(
             `[NotifySaleOrderCreatedService] Error broadcasting notification to admin ${admin.id}:`,
             emitError,
           );
         }
       } catch (error) {
-        console.error(
+        logger.error(
           `[NotifySaleOrderCreatedService] Error notifying admin ${admin.id}:`,
           error,
         );

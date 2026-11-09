@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import 'reflect-metadata';
@@ -7,6 +7,8 @@ import { IoAdapter } from '@nestjs/platform-socket.io';
 import { join } from 'path';
 import * as dotenv from 'dotenv';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+const logger = new Logger('Main');
 
 // Load environment variables from .env file
 dotenv.config();
@@ -42,8 +44,8 @@ async function bootstrap() {
   
   const port = process.env.PORT || 3020;
   await app.listen(port);
-  console.log(`Server listening on http://localhost:${port}`);
-  console.log(`WebSocket server available at ws://localhost:${port}`);
+  logger.log(`Server listening on http://localhost:${port}`);
+  logger.log(`WebSocket server available at ws://localhost:${port}`);
 }
 
 bootstrap();

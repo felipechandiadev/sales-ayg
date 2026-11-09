@@ -1,7 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { User } from '../domain/user.entity';
+
+const logger = new Logger('ListUsersService');
 
 /**
  * ListUsersService
@@ -23,7 +25,7 @@ export class ListUsersService {
       .where('u.deletedAt IS NULL')
       .getMany();
     
-    console.log('[ListUsersService] Found users:', users.map(u => ({ id: u.id, userName: u.userName, deleted: u.deletedAt })));
+    logger.log('[ListUsersService] Found users:', users.map(u => ({ id: u.id, userName: u.userName, deleted: u.deletedAt })));
     
     return users;
   }

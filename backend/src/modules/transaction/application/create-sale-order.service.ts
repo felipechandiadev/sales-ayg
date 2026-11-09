@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Logger, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -10,6 +10,8 @@ import { CreateSaleOrderWithMediaDto } from './dto/create-sale-order-with-media.
 import { TransactionType, TransactionStatus } from '@shared/enums/transaction.enums';
 import { MediaRepository } from '../../media/infrastructure/media.repository';
 import { DocumentNumberService } from './document-number.service';
+
+const logger = new Logger('CreateSaleOrderService');
 
 /**
  * Use Case: Create a sale order (quotation/estimate)
@@ -109,7 +111,7 @@ export class CreateSaleOrderService {
             sellerName,
           });
 
-          console.log('[CreateSaleOrderService] Emitted sale-order.created event:', {
+          logger.log('[CreateSaleOrderService] Emitted sale-order.created event:', {
             transactionId: savedTransaction.id,
             documentNumber,
             customerId: dto.customerId,
@@ -129,14 +131,14 @@ export class CreateSaleOrderService {
         ) {
           if (attempt < maxRetries) {
             const backoffMs = Math.pow(2, attempt) * 100; // 200ms, 400ms, 800ms, 1600ms, 3200ms
-            console.warn(
+            logger.warn(
               `[CreateSaleOrderService] Duplicate key on attempt ${attempt}/${maxRetries}. Retrying in ${backoffMs}ms...`,
               { documentNumber: (error as any).detail }
             );
             await new Promise(resolve => setTimeout(resolve, backoffMs));
             continue;
           } else {
-            console.error(
+            logger.error(
               `[CreateSaleOrderService] Failed after ${maxRetries} attempts due to duplicate key`,
               error.message
             );

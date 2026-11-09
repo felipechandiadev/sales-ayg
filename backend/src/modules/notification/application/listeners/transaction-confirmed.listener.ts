@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { NotificationService } from '../notification.service';
+
+const logger = new Logger('TransactionConfirmedListener');
 
 @Injectable()
 export class TransactionConfirmedListener {
@@ -19,7 +21,7 @@ export class TransactionConfirmedListener {
         payload.amount,
       );
     } catch (error) {
-      console.error('Error sending transaction confirmation notification:', error);
+      logger.error('Error sending transaction confirmation notification:', error);
     }
   }
 
@@ -36,7 +38,7 @@ export class TransactionConfirmedListener {
         payload.amount,
       );
     } catch (error) {
-      console.error('Error sending payment approval notification:', error);
+      logger.error('Error sending payment approval notification:', error);
     }
   }
 
@@ -53,7 +55,7 @@ export class TransactionConfirmedListener {
         payload.trackingNumber,
       );
     } catch (error) {
-      console.error('Error sending order shipped notification:', error);
+      logger.error('Error sending order shipped notification:', error);
     }
   }
 }

@@ -1,9 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Logger, Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { DataSource, getRepository } from 'typeorm';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+const logger = new Logger('GetSellerByIdService');
 
 /**
  * GetSellerByIdService
@@ -91,8 +93,8 @@ export class GetSellerByIdService {
       const startOfMonth = now.startOf('month');
       const endOfMonth = now.endOf('month');
 
-      console.log(`[GetSellerByIdService] Calculating metrics for user ${userId}`);
-      console.log(`[GetSellerByIdService] Month range: ${startOfMonth.toISO()} to ${endOfMonth.toISO()}`);
+      logger.log(`[GetSellerByIdService] Calculating metrics for user ${userId}`);
+      logger.log(`[GetSellerByIdService] Month range: ${startOfMonth.toISO()} to ${endOfMonth.toISO()}`);
 
       // Obtener todas las transacciones del vendedor en el mes
       const transactions = await transactionRepo
@@ -103,7 +105,7 @@ export class GetSellerByIdService {
         .andWhere('t.isVoided = false')
         .getMany();
 
-      console.log(`[GetSellerByIdService] Found ${transactions.length} transactions for user ${userId}`);
+      logger.log(`[GetSellerByIdService] Found ${transactions.length} transactions for user ${userId}`);
 
       // Calcular métricas
       const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
@@ -113,7 +115,7 @@ export class GetSellerByIdService {
       const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlySalesCount = saleTransactions.length;
 
-      console.log(`[GetSellerByIdService] Metrics: sales=${saleTransactions.length}, ventas=$${monthlyVentas}, collected=$${monthlyCollected}`);
+      logger.log(`[GetSellerByIdService] Metrics: sales=${saleTransactions.length}, ventas=$${monthlyVentas}, collected=$${monthlyCollected}`);
 
       return {
         monthlyVentas,
@@ -121,7 +123,7 @@ export class GetSellerByIdService {
         monthlySalesCount,
       };
     } catch (error) {
-      console.error(`Error calculating monthly metrics for user ${userId}:`, error);
+      logger.error(`Error calculating monthly metrics for user ${userId}:`, error);
       return {
         monthlyVentas: 0,
         monthlyCollected: 0,

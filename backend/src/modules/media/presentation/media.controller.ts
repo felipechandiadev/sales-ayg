@@ -1,4 +1,4 @@
-import {
+import { Logger,
   Controller,
   Post,
   Get,
@@ -21,6 +21,8 @@ import { MediaService } from '../application/media.service';
 import { CreateMediaDto } from '../application/dto/create-media.dto';
 import { CloudflareR2Service } from '../infrastructure/cloudflare-r2.service';
 
+const logger = new Logger('MediaController');
+
 @Controller('media')
 export class MediaController {
   constructor(
@@ -41,7 +43,7 @@ export class MediaController {
     @Body('entityType') entityType?: string,
     @Body('entityId') entityId?: string,
   ) {
-    console.log('[MediaController] POST /upload', {
+    logger.log('[MediaController] POST /upload', {
       fileName: file?.originalname,
       mimeType: file?.mimetype,
       size: file?.size,
@@ -50,12 +52,12 @@ export class MediaController {
     });
 
     if (!file) {
-      console.error('[MediaController] No file provided');
+      logger.error('[MediaController] No file provided');
       throw new Error('No file provided');
     }
 
     if (!entityType || !entityId) {
-      console.error('[MediaController] Missing required fields:', { entityType, entityId });
+      logger.error('[MediaController] Missing required fields:', { entityType, entityId });
       throw new Error('entityType and entityId are required');
     }
 
@@ -65,7 +67,7 @@ export class MediaController {
       createMediaDto.entityId = entityId;
 
       const media = await this.mediaService.uploadFile(file, createMediaDto);
-      console.log('[MediaController] File uploaded successfully:', media.id);
+      logger.log('[MediaController] File uploaded successfully:', media.id);
       return {
         id: media.id,
         fileName: media.fileName,
@@ -75,7 +77,7 @@ export class MediaController {
         uploadedAt: media.metadata?.uploadedAt,
       };
     } catch (error) {
-      console.error('[MediaController] Upload error:', error);
+      logger.error('[MediaController] Upload error:', error);
       throw error;
     }
   }
@@ -105,17 +107,17 @@ export class MediaController {
     @Param('id') id: string,
     @Res() res: Response,
   ) {
-    console.log('[MediaController] GET /download/:id', { id });
+    logger.log('[MediaController] GET /download/:id', { id });
 
     try {
       const media = await this.mediaService.findById(id);
 
       if (!media) {
-        console.error('[MediaController] Media not found:', id);
+        logger.error('[MediaController] Media not found:', id);
         throw new NotFoundException(`Media with id ${id} not found`);
       }
 
-      console.log('[MediaController] Media found:', {
+      logger.log('[MediaController] Media found:', {
         id: media.id,
         storageType: media.storageType,
         cloudflareUrl: media.cloudflareUrl ? 'yes' : 'no',
@@ -124,14 +126,14 @@ export class MediaController {
 
       // For Cloudflare R2 files - fetch from R2 and stream to client
       if (media.storageType === 'CLOUDFLARE' && media.cloudflareUrl) {
-        console.log('[MediaController] Downloading from Cloudflare R2:', media.cloudflareUrl);
+        logger.log('[MediaController] Downloading from Cloudflare R2:', media.cloudflareUrl);
         
         try {
           // Fetch the file from Cloudflare R2
           const cloudflareResponse = await fetch(media.cloudflareUrl);
           
           if (!cloudflareResponse.ok) {
-            console.error('[MediaController] Cloudflare fetch failed:', {
+            logger.error('[MediaController] Cloudflare fetch failed:', {
               status: cloudflareResponse.status,
               statusText: cloudflareResponse.statusText,
             });
@@ -145,7 +147,7 @@ export class MediaController {
           res.setHeader('Content-Disposition', `attachment; filename="${media.originalName}"`);
           res.setHeader('Content-Length', fileBuffer.byteLength);
           
-          console.log('[MediaController] Sending Cloudflare file:', {
+          logger.log('[MediaController] Sending Cloudflare file:', {
             fileName: media.originalName,
             size: fileBuffer.byteLength,
             mimeType: media.mimeType,
@@ -153,7 +155,7 @@ export class MediaController {
           
           return res.send(Buffer.from(fileBuffer));
         } catch (cloudflareError) {
-          console.error('[MediaController] Error fetching from Cloudflare:', cloudflareError);
+          logger.error('[MediaController] Error fetching from Cloudflare:', cloudflareError);
           throw new NotFoundException('Failed to download file from Cloudflare');
         }
       }
@@ -163,7 +165,7 @@ export class MediaController {
         const basePath = process.env.LOCAL_STORAGE_PATH || './public/uploads';
         const fullPath = path.join(basePath, media.localPath.replace(/^\/.*?uploads\//, '').replace(/^\//,''));
 
-        console.log('[MediaController] Serving local file:', {
+        logger.log('[MediaController] Serving local file:', {
           localPath: media.localPath,
           basePath,
           fullPath,
@@ -178,14 +180,14 @@ export class MediaController {
           res.setHeader('Content-Disposition', `attachment; filename="${media.originalName}"`);
           res.setHeader('Content-Length', fileContent.length);
           
-          console.log('[MediaController] Sending local file:', {
+          logger.log('[MediaController] Sending local file:', {
             fileName: media.originalName,
             size: fileContent.length,
           });
 
           return res.send(fileContent);
         } catch (fsError) {
-          console.error('[MediaController] Error reading local file:', {
+          logger.error('[MediaController] Error reading local file:', {
             path: fullPath,
             error: fsError,
           });
@@ -193,14 +195,14 @@ export class MediaController {
         }
       }
 
-      console.error('[MediaController] No valid storage for media:', {
+      logger.error('[MediaController] No valid storage for media:', {
         storageType: media.storageType,
         hasCloudflare: !!media.cloudflareUrl,
         hasLocal: !!media.localPath,
       });
       throw new BadRequestException('No valid storage URL for media');
     } catch (error) {
-      console.error('[MediaController] Download error:', error);
+      logger.error('[MediaController] Download error:', error);
       throw error;
     }
   }
@@ -223,9 +225,9 @@ export class MediaController {
    */
   @Get('product/:productId')
   async getProductMedia(@Param('productId') productId: string) {
-    console.log(`[MediaController] GET /product/${productId}`);
+    logger.log(`[MediaController] GET /product/${productId}`);
     const media = await this.mediaService.findByEntity('product', productId);
-    console.log(`[MediaController] Found ${media.length} images for product ${productId}`);
+    logger.log(`[MediaController] Found ${media.length} images for product ${productId}`);
     return {
       data: media,
       timestamp: new Date().toISOString(),

@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Logger, Injectable } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { Seller } from '../domain/seller.entity';
 import { getRepository } from 'typeorm';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
+
+const logger = new Logger('ListSellersService');
 
 /**
  * ListSellersService
@@ -45,8 +47,8 @@ export class ListSellersService {
       const startOfMonth = now.startOf('month');
       const endOfMonth = now.endOf('month');
 
-      console.log(`[ListSellersService] Calculating metrics for seller ${seller.id} (${seller.user?.userName})`);
-      console.log(`[ListSellersService] Month range: ${startOfMonth.toISO()} to ${endOfMonth.toISO()}`);
+      logger.log(`[ListSellersService] Calculating metrics for seller ${seller.id} (${seller.user?.userName})`);
+      logger.log(`[ListSellersService] Month range: ${startOfMonth.toISO()} to ${endOfMonth.toISO()}`);
 
       // Obtener todas las transacciones del vendedor en el mes
       const transactions = await transactionRepo
@@ -57,7 +59,7 @@ export class ListSellersService {
         .andWhere('t.isVoided = false')
         .getMany();
 
-      console.log(`[ListSellersService] Found ${transactions.length} transactions for seller ${seller.user?.userName}`);
+      logger.log(`[ListSellersService] Found ${transactions.length} transactions for seller ${seller.user?.userName}`);
 
       // Calcular métricas
       const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
@@ -67,7 +69,7 @@ const paymentTransactions = transactions.filter(t => t.type === TransactionType.
       const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
       const monthlySalesCount = saleTransactions.length;
 
-      console.log(`[ListSellersService] Metrics: sales=${saleTransactions.length}, ventas=$${monthlyVentas}, collected=$${monthlyCollected}`);
+      logger.log(`[ListSellersService] Metrics: sales=${saleTransactions.length}, ventas=$${monthlyVentas}, collected=$${monthlyCollected}`);
 
       return {
         ...seller,
@@ -82,7 +84,7 @@ const paymentTransactions = transactions.filter(t => t.type === TransactionType.
         monthlySalesCount,
       } as any;
     } catch (error) {
-      console.error(`Error calculating monthly metrics for seller ${seller.id}:`, error);
+      logger.error(`Error calculating monthly metrics for seller ${seller.id}:`, error);
       // Retornar vendedor sin métricas en caso de error
       return {
         ...seller,

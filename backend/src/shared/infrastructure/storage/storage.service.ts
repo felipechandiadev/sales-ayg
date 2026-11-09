@@ -1,7 +1,9 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Logger, Injectable, BadRequestException } from '@nestjs/common';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import * as fs from 'fs';
 import * as path from 'path';
+
+const logger = new Logger('StorageService');
 
 @Injectable()
 export class StorageService {
@@ -16,7 +18,7 @@ export class StorageService {
         const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
         if (!endpoint || !accessKeyId || !secretAccessKey || !this.bucketName || !this.publicUrl) {
-            console.warn(
+            logger.warn(
                 '⚠️  Cloudflare R2 environment variables are not configured. Storage features will be disabled.',
             );
             this.isConfigured = false;
@@ -32,7 +34,7 @@ export class StorageService {
             },
         });
         this.isConfigured = true;
-        console.log('✅ Cloudflare R2 storage configured successfully');
+        logger.log('✅ Cloudflare R2 storage configured successfully');
     }
 
     async uploadFile(
@@ -40,7 +42,7 @@ export class StorageService {
         folder: string,
     ): Promise<{ url: string; key: string }> {
         if (!this.isConfigured || !this.s3Client) {
-            console.warn('⚠️  R2 storage not configured, skipping file upload');
+            logger.warn('⚠️  R2 storage not configured, skipping file upload');
             // fallback: save locally to public folder if R2 not available
         try {
             const timestamp = Date.now();
@@ -56,7 +58,7 @@ export class StorageService {
             const publicUrl = `${baseUrl}/uploads/${fileKey}`;
             return { url: publicUrl, key: fileKey };
         } catch (err) {
-            console.error('Error saving file locally:', err);
+            logger.error('Error saving file locally:', err);
             return { url: '', key: '' };
         }
         }
@@ -104,7 +106,7 @@ export class StorageService {
                     fs.unlinkSync(fullPath);
                 }
             } catch (err) {
-                console.error('Error deleting local file:', err);
+                logger.error('Error deleting local file:', err);
             }
             return;
         }
@@ -117,7 +119,7 @@ export class StorageService {
                 }),
             );
         } catch (error) {
-            console.error(
+            logger.error(
                 'Error deleting file from Cloudflare R2:',
                 (error as Error).message,
             );
