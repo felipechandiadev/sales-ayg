@@ -1,6 +1,7 @@
 'use server';
 
 import { Producto } from '../types/producto.types';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 const getBackendUrl = () => {
   const url = process.env.BACKEND_API_URL;
@@ -20,6 +21,7 @@ export async function getProductosAction(): Promise<Producto[]> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       cache: 'no-store',
     });
@@ -52,6 +54,7 @@ export async function getProductoImageAction(productoId: string): Promise<string
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       cache: 'no-store',
     });
@@ -92,6 +95,7 @@ export async function getProductosImagesAction(productoIds: string[]): Promise<R
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
+            ...(await authorizationHeaders()),
           },
           cache: 'no-store',
         });
