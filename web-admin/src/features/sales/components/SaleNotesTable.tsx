@@ -5,8 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import PrintDialog from '@/shared/components/ui/PrintDialog';
 import Badge from '@/shared/components/ui/Badge/Badge';
-import { Alert } from '@felipechandiadev/ui';
-import DeleteBaseForm from '@/shared/components/ui/BaseForm/DeleteBaseForm';
+import { Alert, DeleteDialog } from '@felipechandiadev/ui';
 import SaleNotePrint from './SaleNotePrint';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
@@ -300,24 +299,21 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
       )}
 
       {/* Diálogo de confirmación para anular nota de venta */}
-      {voidDialogOpen && selectedForVoid && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <DeleteBaseForm
-              title="Anular Nota de Venta"
-              subtitle={`Folio: ${selectedForVoid.documentNumber}`}
-              message={`¿Estás seguro que deseas anular la nota de venta ${selectedForVoid.documentNumber}? Esta acción no se puede deshacer.`}
-              onSubmit={handleConfirmVoid}
-              onCancel={handleCloseVoidDialog}
-              isSubmitting={voidLoading}
-              submitLabel="Anular"
-              cancelButton={true}
-              cancelButtonText="Cancelar"
-              errors={voidErrors}
-            />
-          </div>
-        </div>
-      )}
+      <DeleteDialog
+        open={voidDialogOpen && !!selectedForVoid}
+        onClose={handleCloseVoidDialog}
+        onConfirm={handleConfirmVoid}
+        title="Anular Nota de Venta"
+        subtitle={selectedForVoid ? `Folio: ${selectedForVoid.documentNumber}` : undefined}
+        message={
+          selectedForVoid
+            ? `¿Estás seguro que deseas anular la nota de venta ${selectedForVoid.documentNumber}? Esta acción no se puede deshacer.`
+            : ''
+        }
+        isSubmitting={voidLoading}
+        confirmLabel="Anular"
+        errors={voidErrors}
+      />
     </>
   );
 }

@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useState, useEffect } from 'react';
-import { X } from 'lucide-react';
-import { Button } from '@felipechandiadev/ui';
+import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import AutoComplete, { type Option } from '@/shared/components/ui/AutoComplete/AutoComplete';
 import { getAllCustomersAction } from '../actions/get-all-customers.action';
@@ -164,25 +163,8 @@ export function AssignCustomerDialog({
     customerDetails.assignedSeller.id !== sellerId;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 p-4 pt-[10vh]">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-          <div>
-            <h2 className="text-lg font-bold text-foreground">Asignar Cliente</h2>
-            <p className="text-sm text-muted mt-0.5">{sellerName}</p>
-          </div>
-          <button
-            onClick={handleClose}
-            disabled={isAssigning}
-            className="p-1 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
-          >
-            <X className="w-5 h-5 text-muted" />
-          </button>
-        </div>
-
-        {/* Form Content */}
-        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
+    <Dialog open onClose={handleClose} title="Asignar Cliente" description={sellerName} size="xs" hideActions>
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* AutoComplete - Carga todos los clientes y filtra localmente */}
           <AutoComplete
             label="Buscar Cliente"
@@ -259,7 +241,6 @@ export function AssignCustomerDialog({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

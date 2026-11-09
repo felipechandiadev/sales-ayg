@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { createUserAction } from '../actions/users.action';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@felipechandiadev/ui';
+import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 
 interface CreateUserDialogProps {
@@ -84,16 +84,9 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-foreground">Crear Usuario</h2>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-4">
+    <Dialog open={open} onClose={onClose} title="Crear Usuario" size="xs" hideActions>
+        <form onSubmit={handleSubmit} className="space-y-4">
 
           <TextField
             label="Nombre de usuario"
@@ -196,7 +189,6 @@ export default function CreateUserDialog({ open, onClose }: CreateUserDialogProp
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

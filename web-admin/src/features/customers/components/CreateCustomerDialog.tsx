@@ -5,7 +5,7 @@ import { createCustomer } from '../actions/customers.action';
 import { useCommunes } from '../hooks/useCommunes';
 import { TextField } from '@/shared/components/ui/TextField/TextField';
 import Select from '@/shared/components/ui/Select/Select';
-import { Button } from '@felipechandiadev/ui';
+import { Button, Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import type { PersonType, DocumentType } from '../types/customer.types';
 import { logger } from '@/shared/utils/logger';
@@ -208,16 +208,9 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-foreground">Crear Cliente</h2>
-        </div>
-
-        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-6">
+    <Dialog open={open} onClose={onClose} title="Crear Cliente" size="sm" hideActions>
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Tipo de persona */}
           <div className="border-b pb-4">
             <label className="block text-sm font-medium text-foreground mb-2">Tipo de Cliente</label>
@@ -246,7 +239,7 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
           </div>
 
           {/* Datos específicos según tipo */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {personType === 'NATURAL' ? (
               <>
                 <TextField
@@ -275,7 +268,7 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
           </div>
 
           {/* Documento */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
               label="Tipo de Documento"
               value={documentType}
@@ -305,7 +298,7 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
           {/* Datos de contacto */}
           <div className="border-t pt-4">
             <h3 className="text-sm font-medium text-foreground mb-4">Información de Contacto</h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <TextField
                 label="Email"
                 type="email"
@@ -325,7 +318,7 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
                 onChange={(e) => setAddress(e.target.value)}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               <Select
                 label="Región"
                 value={region}
@@ -347,7 +340,7 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
           {/* Datos de cliente */}
           <div className="border-t pt-4">
             <h3 className="text-sm font-medium text-foreground mb-4">Datos de Crédito</h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <TextField
                 label="Límite de Crédito"
                 type="number"
@@ -376,7 +369,6 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }
