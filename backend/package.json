@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node dist/main.js",
     "start:dev": "ts-node-dev --require tsconfig-paths/register --respawn --transpile-only src/main.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "db:reset": "ts-node-dev --require tsconfig-paths/register src/seeds/db-reset.ts",
     "seed": "ts-node-dev --require tsconfig-paths/register src/seeds/index.ts",
     "seed:fresh": "npm run db:reset && npm run seed",
@@ -62,6 +62,7 @@
     "supertest": "^6.3.0",
     "ts-jest": "^29.0.0",
     "ts-node-dev": "^2.0.0",
+    "tsc-alias": "^1.9.10",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.1.6",
     "typescript-eslint": "^8.72.2"
