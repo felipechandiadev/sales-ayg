@@ -1,4 +1,6 @@
 import { Public } from '@shared/decorators/public.decorator';
+import { uploadOptions } from '@shared/constants/upload';
+import { assertUploadedContent } from '@shared/utils/file-signature.util';
 import { Logger,
   Controller,
   Post,
@@ -45,7 +47,7 @@ export class MediaController {
 
   @Post('upload')
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', uploadOptions))
   async uploadFile(
     @UploadedFile() file: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string },
     @Body('entityType') entityType: string | undefined,
@@ -53,6 +55,8 @@ export class MediaController {
     @CurrentUser() user: AuthContext,
   ) {
     await this.access.assertCanUpload(entityType ?? '', entityId ?? '', user);
+    if (!file) throw new BadRequestException('Falta el archivo');
+    assertUploadedContent(file);
     logger.log('[MediaController] POST /upload', {
       fileName: file?.originalname,
       mimeType: file?.mimetype,
