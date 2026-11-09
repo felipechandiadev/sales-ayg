@@ -8,6 +8,8 @@ import {
   IsDateString,
   ValidateNested,
   IsString,
+  IsNotEmpty,
+  Matches,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -35,9 +37,13 @@ export class ConvertSaleOrderToSaleDto {
   @IsUUID()
   saleOrderId!: string; // ID of the SALE_ORDER transaction to convert
 
+  // Invoice folio is mandatory and entered by the user. It is never generated.
   @IsString()
-  @IsOptional()
-  invoiceFolio?: string; // Invoice folio number entered by user
+  @IsNotEmpty({ message: 'El folio de factura es obligatorio' })
+  @Matches(/^[A-Za-z0-9-]{1,20}$/, {
+    message: 'El folio debe tener hasta 20 caracteres alfanuméricos o guiones',
+  })
+  invoiceFolio!: string;
 
   @IsArray()
   @ValidateNested({ each: true })

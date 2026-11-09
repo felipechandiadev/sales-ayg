@@ -78,8 +78,14 @@ export class ConvertSaleOrderToSaleService {
       // 3. Generate invoice number (VTA prefix)
       const invoiceNumber = await this.documentNumbers.next('VTA', manager);
       
-      // 4. Use provided invoice folio or generate one if not provided
-      const invoiceFolio = dto.invoiceFolio || Math.floor(Math.random() * 90000) + 10000; // Random 5-digit if not provided
+      // 4. Invoice folio comes from the user (validated by the DTO). It must be unique among sales.
+      const invoiceFolio = dto.invoiceFolio.trim().toUpperCase();
+      const folioTaken = await manager.getRepository(Transaction).exist({
+        where: { invoiceFolio, type: TransactionType.SALE },
+      });
+      if (folioTaken) {
+        throw new ConflictException(`El folio de factura ${invoiceFolio} ya fue utilizado`);
+      }
 
       // 5. Create NEW SALE transaction (not updating the original SALE_ORDER)
       // This creates a separate SALE transaction linked to the original note
