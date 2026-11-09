@@ -261,3 +261,24 @@ export function createProgressBar(current: number, total: number, width: number 
   const bar = '█'.repeat(filled) + '░'.repeat(empty);
   return `[${bar}] ${percentage}%`;
 }
+
+/**
+ * Fecha de creación de una venta de demo, determinista por índice.
+ * - Mes anterior: días 1–25, siempre en el pasado.
+ * - Mes actual: nunca después de hoy; si cae hoy, la hora tampoco es posterior a la actual.
+ * - Hora entre 9:00 y 17:00 (no medianoche), minutos variables.
+ */
+export function demoSaleDate(now: Date, isPreviousMonth: boolean, index: number): Date {
+  const baseDay = (index % 25) + 1;
+  const year = now.getFullYear();
+  const month = isPreviousMonth ? now.getMonth() - 1 : now.getMonth();
+  let day = baseDay;
+  let hour = 9 + (index % 9);
+  const minute = (index * 7) % 60;
+
+  if (!isPreviousMonth) {
+    day = Math.min(baseDay, now.getDate());
+    if (day === now.getDate() && hour > now.getHours()) hour = now.getHours();
+  }
+  return new Date(year, month, day, hour, minute, 0, 0);
+}

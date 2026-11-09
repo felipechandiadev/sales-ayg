@@ -33,6 +33,7 @@ import {
   generateProductPrice,
   generateUUID,
   logWithTime,
+  demoSaleDate,
 } from './utils';
 
 export async function seedPhase1(dataSource: DataSource) {
@@ -473,7 +474,6 @@ async function createSalesNotes(
   if (!products.length || !customers.length || !sellers.length) return created;
 
   const now = new Date();
-  const prevMonthBase = new Date(now.getFullYear(), now.getMonth() - 1, 15);
 
   const total = 20;
   for (let i = 0; i < total; i++) {
@@ -498,8 +498,7 @@ async function createSalesNotes(
     const amount = netAmount + tax;
 
     // date: day distributes across month
-    const day = (i % 25) + 1;
-    const createdAt = new Date(isPrev ? new Date(prevMonthBase.getFullYear(), prevMonthBase.getMonth(), day) : new Date(now.getFullYear(), now.getMonth(), day));
+    const createdAt = demoSaleDate(now, isPrev, i);
 
     const docNumber = `NV-${String(i + 1).padStart(5, '0')}`;
 
@@ -615,7 +614,6 @@ async function createConfirmedSales(
   if (!products.length || !customers.length || !sellers.length) return created;
 
   const now = new Date();
-  const prevMonthBase = new Date(now.getFullYear(), now.getMonth() - 1, 15);
   const VAT_RATE = 0.19;
 
   const total = 20;
@@ -648,8 +646,7 @@ async function createConfirmedSales(
     const amount = netAmount + tax;
 
     // date: day distributes across month
-    const day = (i % 25) + 1;
-    const createdAt = new Date(isPrev ? new Date(prevMonthBase.getFullYear(), prevMonthBase.getMonth(), day) : new Date(now.getFullYear(), now.getMonth(), day));
+    const createdAt = demoSaleDate(now, isPrev, i);
 
     const docNumber = `VTA-${String(i + 1).padStart(5, '0')}`;
 
