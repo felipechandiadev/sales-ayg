@@ -14,6 +14,7 @@ import { VoidTransactionDto } from '../application/dto/void-transaction.dto';
 import { CreateCreditNoteDto } from '../application/dto/create-credit-note.dto';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 import { Roles } from '@shared/decorators/roles.decorator';
+import { CashFlowService } from '../application/reports/cash-flow.service';
 import { UserRole } from '@modules/user/domain/user.entity';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
@@ -33,6 +34,7 @@ export class SalesController {
         @InjectRepository(Transaction)
         private readonly transactionRepo: Repository<Transaction>,
         private readonly access: TransactionAccessService,
+        private readonly cashFlowService: CashFlowService,
     ) {}
 
     /**
@@ -446,6 +448,16 @@ export class SalesController {
      * Ventas por día desde la fecha indicada (query param `from`).
      * Optional query param `userId` to filter by vendedor
      */
+    /**
+     * GET /transactions/cash-flow?from=YYYY-MM-DD&to=YYYY-MM-DD
+     * Flujo de caja diario (solo admin): cobros a clientes vs pagos a proveedores.
+     */
+    @Get('cash-flow')
+    @Roles(UserRole.ADMIN)
+    async cashFlow(@Query('from') from: string, @Query('to') to: string) {
+        return this.cashFlowService.execute(from, to);
+    }
+
     @Get('sales-summary')
     async salesSummary(
         @Query('from') from: string,
