@@ -171,7 +171,7 @@ ${inlinePrintStyles}
           try {
             iframeWindow.focus();
             iframeWindow.print();
-          } catch (error) {
+          } catch {
             cleanup();
           }
         });

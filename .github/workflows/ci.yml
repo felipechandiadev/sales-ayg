@@ -59,7 +59,7 @@ jobs:
       # baseline, so new debt fails CI. Lower --max-warnings as debt is paid.
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'web-admin'
-        run: npx eslint src --max-warnings=293
+        run: npx eslint src --max-warnings=288
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'backend'

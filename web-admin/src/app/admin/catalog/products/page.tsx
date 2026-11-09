@@ -29,7 +29,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: any
           <ProductList products={products} categories={categories} units={units} />
         </Suspense>
     );
-  } catch (error) {
+  } catch {
     return (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
           Error al cargar los productos. Intenta recargar la página.
