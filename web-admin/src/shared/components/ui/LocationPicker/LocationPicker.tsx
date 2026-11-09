@@ -172,6 +172,7 @@ const MapController = ({
   zoom: number;
   hasCenteredRef: React.MutableRefObject<boolean>;
 }) => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- react-leaflet touches window on import; these hooks only run inside ssr:false children
   const map = (require('react-leaflet') as any).useMap();
 
   useEffect(() => {
@@ -323,6 +324,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
    * - drag/mouse: actualiza estado del cursor para feedback UX
    */
   const MapEvents = () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- react-leaflet touches window on import; these hooks only run inside ssr:false children
     const map = (require('react-leaflet') as any).useMapEvents({
       click: (e: L.LeafletMouseEvent) => {
         if (isEditable) handleMapClick(e);

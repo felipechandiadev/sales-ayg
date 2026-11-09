@@ -98,7 +98,7 @@ export default function Error({ error, reset }: ErrorProps) {
               <div className="flex items-start gap-2">
                 <span className="text-blue-600">2️⃣</span>
                 <div className="text-xs text-blue-800">
-                  <p className="font-bold">Espera que la terminal muestre "Listening on"</p>
+                  <p className="font-bold">Espera que la terminal muestre &quot;Listening on&quot;</p>
                 </div>
               </div>
 

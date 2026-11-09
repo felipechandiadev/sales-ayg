@@ -170,7 +170,7 @@ export function ConvertSaleOrderToSaleDialog({
         {/* Status validation alert */}
         {!canConvert && (
           <Alert variant="error">
-            Esta nota de venta no puede ser convertida. Solo se pueden convertir notas en estado "Pendiente" (OPEN).
+            Esta nota de venta no puede ser convertida. Solo se pueden convertir notas en estado &quot;Pendiente&quot; (OPEN).
           </Alert>
         )}
 
