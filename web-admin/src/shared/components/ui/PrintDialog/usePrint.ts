@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import type { PageSize, PageOrientation } from './PrintDialog.types';
+import { logger } from '@/shared/utils/logger';
 
 const generatePageStyle = (pageSize: PageSize = 'A4', pageOrientation: PageOrientation = 'portrait'): string => {
   return `
@@ -60,7 +61,7 @@ export const usePrint = (
       try {
         printWindow.print();
         printWindow.close();
-        console.log(`Printed: ${fileName}`);
+        logger.debug(`Printed: ${fileName}`);
       } catch (e) {
         console.error('Print failed', e);
       }

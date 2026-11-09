@@ -9,6 +9,7 @@ import CreateProductDialog from './CreateProductDialog';
 import { Product } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
+import { logger } from '@/shared/utils/logger';
 
 interface ProductListProps {
   products: Product[];
@@ -31,10 +32,10 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   };
 
   const handleUpdated = (prod: Product) => {
-    console.log('ProductList.handleUpdated called with', prod);
+    logger.debug('ProductList.handleUpdated called with', prod);
     setLocalProducts((prev) => {
       const updated = prev.map((p) => (p.id === prod.id ? prod : p));
-      console.log('ProductList.localProducts after update', updated);
+      logger.debug('ProductList.localProducts after update', updated);
       return updated;
     });
   };

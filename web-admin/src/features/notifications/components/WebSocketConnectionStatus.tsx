@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Wifi, WifiOff, Loader } from 'lucide-react';
 import type { Socket } from 'socket.io-client';
+import { logger } from '@/shared/utils/logger';
 
 interface WebSocketStatusProps {
   isConnected: boolean;
@@ -28,7 +29,7 @@ export function WebSocketConnectionStatus({
     if (isConnected && !lastConnectedAt) {
       const now = new Date().toLocaleTimeString('es-CL');
       setLastConnectedAt(now);
-      console.log('[WebSocketStatus] Connected at:', now);
+      logger.debug('[WebSocketStatus] Connected at:', now);
     }
   }, [isConnected, lastConnectedAt]);
 
@@ -37,7 +38,7 @@ export function WebSocketConnectionStatus({
     if (!socket) return;
 
     const handleReconnectAttempt = (attemptNumber: number) => {
-      console.log('[WebSocketStatus] Reconnect attempt:', attemptNumber);
+      logger.debug('[WebSocketStatus] Reconnect attempt:', attemptNumber);
       setReconnectAttempts(attemptNumber);
     };
 

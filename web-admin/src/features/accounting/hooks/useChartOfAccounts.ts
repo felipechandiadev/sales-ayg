@@ -2,15 +2,16 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getChartOfAccountsAction, getAccountBalanceAction } from '../actions/chart-of-accounts.action';
+import { logger } from '@/shared/utils/logger';
 
 export function useChartOfAccounts() {
   return useQuery({
     queryKey: ['chart-of-accounts'],
     queryFn: async () => {
-      console.log('[useChartOfAccounts] Starting fetch...');
+      logger.debug('[useChartOfAccounts] Starting fetch...');
       try {
         const result = await getChartOfAccountsAction();
-        console.log('[useChartOfAccounts] Success! Received', result?.length || 0, 'accounts');
+        logger.debug('[useChartOfAccounts] Success! Received', result?.length || 0, 'accounts');
         return result;
       } catch (error) {
         console.error('[useChartOfAccounts] Error:', error);
@@ -26,7 +27,7 @@ export function useAccountBalance(accountId: string) {
   return useQuery({
     queryKey: ['account-balance', accountId],
     queryFn: () => {
-      console.log('[useAccountBalance] Fetching balance for', accountId);
+      logger.debug('[useAccountBalance] Fetching balance for', accountId);
       return getAccountBalanceAction(accountId);
     },
     staleTime: 1 * 60 * 1000, // 1 minute

@@ -3,6 +3,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { LedgerEntry, LedgerResponse } from '../types/accounting.types';
+import { logger } from '@/shared/utils/logger';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
 
@@ -14,10 +15,10 @@ export async function getLedgerEntriesAction(
   },
 ): Promise<LedgerResponse> {
   try {
-    console.log('[getLedgerEntriesAction] Starting...');
+    logger.debug('[getLedgerEntriesAction] Starting...');
     const session = await getServerSession(authOptions);
 
-    console.log('[getLedgerEntriesAction] Session:', {
+    logger.debug('[getLedgerEntriesAction] Session:', {
       hasSession: !!session,
       hasUser: !!session?.user,
       userName: (session?.user as any)?.name,
@@ -50,8 +51,8 @@ export async function getLedgerEntriesAction(
     const queryString = params.toString();
     const url = `${BACKEND_API_URL}/accounting/ledger-entries${queryString ? `?${queryString}` : ''}`;
     
-    console.log(`[getLedgerEntriesAction] Fetching from: ${url}`);
-    console.log(`[getLedgerEntriesAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
+    logger.debug(`[getLedgerEntriesAction] Fetching from: ${url}`);
+    logger.debug(`[getLedgerEntriesAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
 
     const response = await fetch(url, {
       method: 'GET',
@@ -85,7 +86,7 @@ export async function getLedgerEntriesAction(
     }
 
     const data = await response.json();
-    console.log('[getLedgerEntriesAction] Success:', {
+    logger.debug('[getLedgerEntriesAction] Success:', {
       entryCount: data.entries?.length || 0,
       hasTotals: !!data.totals,
     });

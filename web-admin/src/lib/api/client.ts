@@ -1,3 +1,4 @@
+import { logger } from '@/shared/utils/logger';
 /**
  * API Client centralizado para comunicación con el backend NestJS
  */
@@ -31,7 +32,7 @@ class ApiClient {
 
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
-      console.log(`[🔐 API Client] ${fetchOptions.method || 'GET'} ${endpoint}:`, {
+      logger.debug(`[🔐 API Client] ${fetchOptions.method || 'GET'} ${endpoint}:`, {
         hasToken: !!token,
         tokenPreview: token.substring(0, 50) + '...',
         authHeader: headers['Authorization'].substring(0, 50) + '...',

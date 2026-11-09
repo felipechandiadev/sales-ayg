@@ -3,15 +3,16 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { Account } from '../types/account.types';
+import { logger } from '@/shared/utils/logger';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
 
 export async function getChartOfAccountsAction(): Promise<Account[]> {
   try {
-    console.log('[getChartOfAccountsAction] Starting...');
+    logger.debug('[getChartOfAccountsAction] Starting...');
     const session = await getServerSession(authOptions);
 
-    console.log('[getChartOfAccountsAction] Session:', {
+    logger.debug('[getChartOfAccountsAction] Session:', {
       hasSession: !!session,
       hasUser: !!session?.user,
       userName: (session?.user as any)?.name,
@@ -36,10 +37,10 @@ export async function getChartOfAccountsAction(): Promise<Account[]> {
     }
 
     const url = `${BACKEND_API_URL}/accounting/accounts`;
-    console.log(`[getChartOfAccountsAction] Fetching from: ${url}`);
-    console.log(`[getChartOfAccountsAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
-    console.log(`[getChartOfAccountsAction] Token present: yes (length: ${token.length})`);
-    console.log(`[getChartOfAccountsAction] Token first 20 chars: ${token.substring(0, 20)}...`);
+    logger.debug(`[getChartOfAccountsAction] Fetching from: ${url}`);
+    logger.debug(`[getChartOfAccountsAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
+    logger.debug(`[getChartOfAccountsAction] Token present: yes (length: ${token.length})`);
+    logger.debug(`[getChartOfAccountsAction] Token first 20 chars: ${token.substring(0, 20)}...`);
 
     const response = await fetch(url, {
       method: 'GET',
@@ -50,7 +51,7 @@ export async function getChartOfAccountsAction(): Promise<Account[]> {
       next: { revalidate: 5 * 60 }, // Cache for 5 minutes
     });
 
-    console.log(`[getChartOfAccountsAction] Response status: ${response.status} ${response.statusText}`);
+    logger.debug(`[getChartOfAccountsAction] Response status: ${response.status} ${response.statusText}`);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -59,7 +60,7 @@ export async function getChartOfAccountsAction(): Promise<Account[]> {
     }
 
     const data = await response.json();
-    console.log(`[getChartOfAccountsAction] Success! Got ${Array.isArray(data) ? data.length : 1} accounts`);
+    logger.debug(`[getChartOfAccountsAction] Success! Got ${Array.isArray(data) ? data.length : 1} accounts`);
     return Array.isArray(data) ? data : [data];
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Error desconocido';

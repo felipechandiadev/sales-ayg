@@ -1,3 +1,4 @@
+import { logger } from '@/shared/utils/logger';
 /**
  * Utilidad para mostrar notificaciones del navegador
  * Maneja permisosología y proporciona fallback si falla
@@ -26,7 +27,7 @@ export async function showBrowserNotification(options: NotificationOptions): Pro
 
     const { title, body = '', icon, badge, tag, requireInteraction = false } = options;
 
-    console.log('[NotificationUtil] Showing notification:', {
+    logger.debug('[NotificationUtil] Showing notification:', {
       title,
       body,
       permission: Notification.permission,
@@ -50,7 +51,7 @@ export async function showBrowserNotification(options: NotificationOptions): Pro
 
     const notification = new Notification(title, notificationInit);
 
-    console.log('[NotificationUtil] Notification created:', {
+    logger.debug('[NotificationUtil] Notification created:', {
       title: notification.title,
       tag: notification.tag,
       timestamp: new Date().toISOString(),
@@ -65,14 +66,14 @@ export async function showBrowserNotification(options: NotificationOptions): Pro
 
     // Eventos
     notification.addEventListener('click', () => {
-      console.log('[NotificationUtil] Notification clicked');
+      logger.debug('[NotificationUtil] Notification clicked');
       if (typeof window !== 'undefined' && 'focus' in window) {
         window.focus();
       }
     });
 
     notification.addEventListener('close', () => {
-      console.log('[NotificationUtil] Notification closed');
+      logger.debug('[NotificationUtil] Notification closed');
     });
 
     notification.addEventListener('error', (error) => {
@@ -80,7 +81,7 @@ export async function showBrowserNotification(options: NotificationOptions): Pro
     });
 
     notification.addEventListener('show', () => {
-      console.log('[NotificationUtil] Notification shown to user');
+      logger.debug('[NotificationUtil] Notification shown to user');
     });
 
     return notification;
@@ -101,19 +102,19 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
     }
 
     if (Notification.permission === 'granted') {
-      console.log('[NotificationUtil] Permission already granted');
+      logger.debug('[NotificationUtil] Permission already granted');
       return 'granted';
     }
 
     if (Notification.permission === 'denied') {
-      console.log('[NotificationUtil] Permission already denied');
+      logger.debug('[NotificationUtil] Permission already denied');
       return 'denied';
     }
 
-    console.log('[NotificationUtil] Requesting permission...');
+    logger.debug('[NotificationUtil] Requesting permission...');
     const permission = await Notification.requestPermission();
 
-    console.log('[NotificationUtil] Permission result:', permission, {
+    logger.debug('[NotificationUtil] Permission result:', permission, {
       timestamp: new Date().toISOString(),
     });
 
@@ -193,7 +194,7 @@ export async function playNotificationSound(): Promise<void> {
       oscillator2.disconnect();
     };
 
-    console.log('[NotificationUtil] Notification sound played');
+    logger.debug('[NotificationUtil] Notification sound played');
   } catch (error) {
     console.warn('[NotificationUtil] Error playing notification sound:', error);
   }

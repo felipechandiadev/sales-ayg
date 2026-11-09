@@ -3,6 +3,7 @@
 import { getSession } from '@/lib/auth/get-session';
 import { notificationsService } from '../services/notifications.service';
 import type { Notification } from '../types/notification.types';
+import { logger } from '@/shared/utils/logger';
 
 /**
  * Server Action: Obtener notificaciones no leídas
@@ -19,7 +20,7 @@ export async function getUnreadNotificationsAction(): Promise<Notification[]> {
       return [];
     }
 
-    console.log('[getUnreadNotificationsAction] Loading unread notifications for user:', {
+    logger.debug('[getUnreadNotificationsAction] Loading unread notifications for user:', {
       userId: session.user.id,
       hasToken: !!session.user.accessToken,
     });
@@ -27,7 +28,7 @@ export async function getUnreadNotificationsAction(): Promise<Notification[]> {
     // Call service with server-side token
     const notifications = await notificationsService.getUnread(session.user.accessToken);
     
-    console.log('[getUnreadNotificationsAction] Loaded', notifications.length, 'unread notifications');
+    logger.debug('[getUnreadNotificationsAction] Loaded', notifications.length, 'unread notifications');
     return notifications;
   } catch (error) {
     console.error('[getUnreadNotificationsAction] Error loading unread notifications:', error);

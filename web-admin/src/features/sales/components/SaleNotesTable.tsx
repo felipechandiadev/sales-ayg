@@ -14,6 +14,7 @@ import { ConvertSaleOrderToSaleDialog } from './ConvertSaleOrderToSaleDialog';
 import { voidSaleNoteAction } from '../actions/void-sale-note.action';
 import { useExportSalesNotesExcel } from '../hooks/useExportSalesNotesExcel';
 import type { SaleNote } from '../types/sales.types';
+import { logger } from '@/shared/utils/logger';
 
 interface Props {
   notes: SaleNote[];
@@ -158,7 +159,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
   };
 
   const handleConvertSuccess = (invoiceNumber: string) => {
-    console.log('[SaleNotesTable] Conversion successful:', invoiceNumber);
+    logger.debug('[SaleNotesTable] Conversion successful:', invoiceNumber);
     // Refetch the sale notes table
     queryClient.invalidateQueries({ queryKey: ['sale-notes'] });
     // Call parent callback if provided
@@ -167,9 +168,9 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
 
   const handleExportExcel = async () => {
     try {
-      console.log('[SaleNotesTable] Starting Excel export...');
+      logger.debug('[SaleNotesTable] Starting Excel export...');
       await exportToExcel();
-      console.log('[SaleNotesTable] Excel export completed');
+      logger.debug('[SaleNotesTable] Excel export completed');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconocido';
       console.error('[SaleNotesTable] Excel export failed:', message);

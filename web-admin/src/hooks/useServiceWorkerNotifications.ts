@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { logger } from '@/shared/utils/logger';
 
 /**
  * Hook que registra el Service Worker y prepara el sistema de notificaciones
@@ -29,7 +30,7 @@ export function useServiceWorkerNotifications() {
           scope: '/',
         });
 
-        console.log('[SW-Hook] Service Worker registrado:', {
+        logger.debug('[SW-Hook] Service Worker registrado:', {
           scope: registration.scope,
           active: !!registration.active,
           installing: !!registration.installing,
@@ -38,7 +39,7 @@ export function useServiceWorkerNotifications() {
 
         // Verificar permisos de notificaciones
         const permission = Notification.permission;
-        console.log('[SW-Hook] Notification permission:', permission);
+        logger.debug('[SW-Hook] Notification permission:', permission);
 
         // Escuchar mensajes desde el SW
         if (navigator.serviceWorker.controller) {
@@ -54,7 +55,7 @@ export function useServiceWorkerNotifications() {
           if (newWorker) {
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'activated') {
-                console.log('[SW-Hook] New Service Worker activated');
+                logger.debug('[SW-Hook] New Service Worker activated');
               }
             });
           }

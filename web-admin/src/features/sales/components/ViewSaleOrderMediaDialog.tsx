@@ -7,6 +7,7 @@ import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import type { AttachedMedia } from '../types/sales.types';
+import { logger } from '@/shared/utils/logger';
 
 interface ViewSaleOrderMediaDialogProps {
   isOpen: boolean;
@@ -56,7 +57,7 @@ export function ViewSaleOrderMediaDialog({
       const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
       const downloadUrl = `${backendUrl}/media/download/${item.id}`;
 
-      console.log('[ViewSaleOrderMediaDialog] ⬇️ Downloading file:', {
+      logger.debug('[ViewSaleOrderMediaDialog] ⬇️ Downloading file:', {
         id: item.id,
         fileName: item.fileName,
         url: downloadUrl,
@@ -79,7 +80,7 @@ export function ViewSaleOrderMediaDialog({
         throw new Error(`No se pudo conectar al servidor: ${fetchErr instanceof Error ? fetchErr.message : String(fetchErr)}`);
       }
 
-      console.log('[ViewSaleOrderMediaDialog] 📡 Download response:', {
+      logger.debug('[ViewSaleOrderMediaDialog] 📡 Download response:', {
         status: response.status,
         statusText: response.statusText,
         contentType: response.headers.get('content-type'),
@@ -125,7 +126,7 @@ export function ViewSaleOrderMediaDialog({
       const contentType = response.headers.get('content-type') || '';
       
       // Response is always binary - download directly
-      console.log('[ViewSaleOrderMediaDialog] 💾 Downloading file:', {
+      logger.debug('[ViewSaleOrderMediaDialog] 💾 Downloading file:', {
         fileName: item.fileName,
         contentType,
         size: response.headers.get('content-length'),
@@ -133,7 +134,7 @@ export function ViewSaleOrderMediaDialog({
       
       try {
         const blob = await response.blob();
-        console.log('[ViewSaleOrderMediaDialog] 📦 Blob created:', { size: blob.size, type: blob.type });
+        logger.debug('[ViewSaleOrderMediaDialog] 📦 Blob created:', { size: blob.size, type: blob.type });
         
         // Create download link for the blob
         const blobUrl = window.URL.createObjectURL(blob);
@@ -145,7 +146,7 @@ export function ViewSaleOrderMediaDialog({
         document.body.removeChild(link);
         window.URL.revokeObjectURL(blobUrl);
         
-        console.log('[ViewSaleOrderMediaDialog] ✅ File downloaded successfully');
+        logger.debug('[ViewSaleOrderMediaDialog] ✅ File downloaded successfully');
       } catch (blobErr) {
         console.error('[ViewSaleOrderMediaDialog] ❌ Failed to download blob:', blobErr);
         throw new Error(`Error creando descarga: ${blobErr instanceof Error ? blobErr.message : String(blobErr)}`);

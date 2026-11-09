@@ -2,6 +2,7 @@
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -35,7 +36,7 @@ export async function exportSaleOrdersToExcelAction(
       cache: 'no-store',
     });
 
-    console.log('[exportSaleOrdersToExcel] Response status:', response.status);
+    logger.debug('[exportSaleOrdersToExcel] Response status:', response.status);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -45,7 +46,7 @@ export async function exportSaleOrdersToExcelAction(
 
     // Return ArrayBuffer (can be serialized over the wire)
     const arrayBuffer = await response.arrayBuffer();
-    console.log('[exportSaleOrdersToExcel] Fetched Excel file, bytes:', arrayBuffer.byteLength);
+    logger.debug('[exportSaleOrdersToExcel] Fetched Excel file, bytes:', arrayBuffer.byteLength);
     return arrayBuffer;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Error desconocido';

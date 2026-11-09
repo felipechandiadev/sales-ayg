@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth-options';
 import { revalidatePath } from 'next/cache';
 import type { Product, CreateProductDTO, UpdateProductDTO } from '../types/product.types';
 import { productsMediaService, type ProductMedia } from '../services/products-media.service';
+import { logger } from '@/shared/utils/logger';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -169,7 +170,7 @@ export async function updateProductAction(
 
     // debug log in case we need to inspect the outgoing request during
     // development
-    // console.log('updateProductAction sending formData', Object.fromEntries(formData.entries()));
+    // logger.debug('updateProductAction sending formData', Object.fromEntries(formData.entries()));
 
     const response = await fetch(`${API_URL}/products/${id}`, {
       method: 'PATCH',

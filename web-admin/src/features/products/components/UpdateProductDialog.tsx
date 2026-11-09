@@ -11,6 +11,7 @@ import { Product, UpdateProductDTO } from '../types/product.types';
 import { Category } from '@/features/categories/types/category.types';
 import { Unit } from '@/features/units/types/unit.types';
 import { useProductImages } from '../hooks/useProductImages';
+import { logger } from '@/shared/utils/logger';
 
 interface UpdateProductDialogProps {
   open: boolean;
@@ -92,12 +93,12 @@ export default function UpdateProductDialog({ open, onClose, product, categories
         unitId: unitId || undefined, // unit can't be removed
       };
 
-      console.log('UpdateProductDialog submitting data', data, imageFile);
+      logger.debug('UpdateProductDialog submitting data', data, imageFile);
       const result = await updateProductAction(data, imageFile || undefined);
-      console.log('UpdateProductDialog result', result);
+      logger.debug('UpdateProductDialog result', result);
       // also log the updated product reference for clarity
       if (result.data) {
-        console.log('Updated product from API', JSON.stringify(result.data));
+        logger.debug('Updated product from API', JSON.stringify(result.data));
       }
 
       if (!result.success) {
@@ -107,7 +108,7 @@ export default function UpdateProductDialog({ open, onClose, product, categories
 
       // Refetch images if image was changed
       if (imageFile) {
-        console.log('Image was updated, refetching...');
+        logger.debug('Image was updated, refetching...');
         await refetch();
         onImageUpdated?.();
       }

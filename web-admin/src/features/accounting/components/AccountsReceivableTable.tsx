@@ -3,6 +3,7 @@
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
 import Badge, { BadgeVariant } from '@/shared/components/ui/Badge/Badge';
 import type { AccountReceivable } from '../types/accounting.types';
+import { logger } from '@/shared/utils/logger';
 
 interface Props {
   items: AccountReceivable[];
@@ -17,7 +18,7 @@ const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
 };
 
 export function AccountsReceivableTable({ items, loading }: Props) {
-  console.log('[AccountsReceivableTable] Received items:', {
+  logger.debug('[AccountsReceivableTable] Received items:', {
     itemCount: items?.length || 0,
     items: items,
     firstItem: items?.[0],
@@ -70,7 +71,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
     // DataGrid expects 'id' field - already provided by backend
   }));
 
-  console.log('[AccountsReceivableTable] Processed items for DataGrid:', {
+  logger.debug('[AccountsReceivableTable] Processed items for DataGrid:', {
     count: processedItems.length,
     firstProcessed: processedItems[0],
     columns: columns.map(c => c.field),

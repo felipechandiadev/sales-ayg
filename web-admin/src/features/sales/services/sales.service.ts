@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api/client';
 import type { SaleNote, Sale, CreditNote } from '../types/sales.types';
+import { logger } from '@/shared/utils/logger';
 
 // Helper function to extract customer name from various possible structures
 function getCustomerName(transaction: any): string {
@@ -31,7 +32,7 @@ export const salesService = {
   async getSaleNotes(token?: string): Promise<SaleNote[]> {
     try {
       const response = await apiClient.get<{ data: any[] }>('/transactions/sale-orders', token);
-      console.log('Sale notes response:', response); // Debug log
+      logger.debug('Sale notes response:', response); // Debug log
       
       // Transform backend Transaction objects to SaleNote format
       return (response.data || []).map((tx: any) => ({

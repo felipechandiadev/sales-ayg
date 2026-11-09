@@ -7,6 +7,7 @@ import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import type { AttachedMedia } from '../types/accounting.types';
+import { logger } from '@/shared/utils/logger';
 
 interface ViewPaymentMediaDialogProps {
   isOpen: boolean;
@@ -52,7 +53,7 @@ export function ViewPaymentMediaDialog({
     }
 
     try {
-      console.log('[ViewPaymentMediaDialog] ⬇️ Downloading file:', {
+      logger.debug('[ViewPaymentMediaDialog] ⬇️ Downloading file:', {
         id: item.id,
         fileName: item.fileName,
         url: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${item.id}`,
@@ -68,7 +69,7 @@ export function ViewPaymentMediaDialog({
         }
       );
 
-      console.log('[ViewPaymentMediaDialog] 📡 Download response:', {
+      logger.debug('[ViewPaymentMediaDialog] 📡 Download response:', {
         status: response.status,
         statusText: response.statusText,
         contentType: response.headers.get('content-type'),
@@ -101,7 +102,7 @@ export function ViewPaymentMediaDialog({
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
-      console.log('[ViewPaymentMediaDialog] ✅ File downloaded successfully');
+      logger.debug('[ViewPaymentMediaDialog] ✅ File downloaded successfully');
     } catch (error) {
       console.error('[ViewPaymentMediaDialog] ❌ Download error caught:', error);
       setPreviewError('No se pudo conectar al servidor. Verifica tu conexión a internet.');

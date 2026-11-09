@@ -2,6 +2,7 @@
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -19,7 +20,7 @@ export async function getCustomers(params: Record<string, any> = {}) {
   const qs = qp.toString();
   const url = `${API_URL}/customers${qs ? `?${qs}` : ''}`;
   if (process.env.NODE_ENV === 'development') {
-    console.log('[getCustomers] fetching', url);
+    logger.debug('[getCustomers] fetching', url);
   }
   const resp = await fetch(url, {
     headers: {
@@ -32,7 +33,7 @@ export async function getCustomers(params: Record<string, any> = {}) {
   if (!resp.ok) throw new Error('Error al cargar clientes');
   const json = await resp.json();
   if (process.env.NODE_ENV === 'development') {
-    console.log('[getCustomers] response', JSON.stringify(json, null, 2));
+    logger.debug('[getCustomers] response', JSON.stringify(json, null, 2));
   }
   // backend currently returns plain array; wrap to {data,total}
   if (Array.isArray(json)) {
@@ -51,14 +52,14 @@ export async function createCustomer(data: any) {
     Object.entries(data).filter(([key, v]) => {
       const isValid = v !== undefined && v !== null && v !== '';
       if (!isValid) {
-        console.log(`[createCustomer] Removing field "${key}" (value: ${JSON.stringify(v)})`);
+        logger.debug(`[createCustomer] Removing field "${key}" (value: ${JSON.stringify(v)})`);
       }
       return isValid;
     })
   );
 
-  console.log('[createCustomer] Final payload:', JSON.stringify(cleanData, null, 2));
-  console.log('[createCustomer] Payload fields:', Object.keys(cleanData));
+  logger.debug('[createCustomer] Final payload:', JSON.stringify(cleanData, null, 2));
+  logger.debug('[createCustomer] Payload fields:', Object.keys(cleanData));
 
   const resp = await fetch(`${API_URL}/customers`, {
     method: 'POST',

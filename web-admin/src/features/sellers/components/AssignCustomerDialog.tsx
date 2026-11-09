@@ -8,6 +8,7 @@ import AutoComplete, { type Option } from '@/shared/components/ui/AutoComplete/A
 import { getAllCustomersAction, type CustomerResult } from '../actions/get-all-customers.action';
 import { getCustomerDetailsAction, type CustomerDetails } from '../actions/get-customer-details.action';
 import { assignCustomerAction } from '../actions/assign-customer.action';
+import { logger } from '@/shared/utils/logger';
 
 interface CustomerOption extends Option {
   email?: string;
@@ -81,11 +82,11 @@ export function AssignCustomerDialog({
       setIsLoadingDetails(true);
       const details = await getCustomerDetailsAction(String(option.id));
       setCustomerDetails(details);
-      console.log('[Dialog] Full Customer details:', JSON.stringify(details, null, 2));
-      console.log('[Dialog] assignedSeller:', details.assignedSeller);
-      console.log('[Dialog] Has assignedSeller:', !!details.assignedSeller);
+      logger.debug('[Dialog] Full Customer details:', JSON.stringify(details, null, 2));
+      logger.debug('[Dialog] assignedSeller:', details.assignedSeller);
+      logger.debug('[Dialog] Has assignedSeller:', !!details.assignedSeller);
       if (details.assignedSeller) {
-        console.log('[Dialog] assignedSeller.id (Seller ID):', details.assignedSeller.id);
+        logger.debug('[Dialog] assignedSeller.id (Seller ID):', details.assignedSeller.id);
       }
     } catch (err) {
       console.error('Error loading customer details:', err);

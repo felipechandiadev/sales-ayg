@@ -2,6 +2,7 @@
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
+import { logger } from '@/shared/utils/logger';
 
 /**
  * Server Action to void/cancel a sale note (soft delete)
@@ -32,7 +33,7 @@ export async function voidSaleNoteAction(saleNoteId: string): Promise<{
       };
     }
 
-    console.log('[voidSaleNoteAction] Voiding sale note:', {
+    logger.debug('[voidSaleNoteAction] Voiding sale note:', {
       saleNoteId,
       backendUrl,
     });
@@ -63,7 +64,7 @@ export async function voidSaleNoteAction(saleNoteId: string): Promise<{
     }
 
     const data = await response.json();
-    console.log('[voidSaleNoteAction] Success:', data);
+    logger.debug('[voidSaleNoteAction] Success:', data);
 
     return {
       success: true,

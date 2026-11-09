@@ -8,6 +8,7 @@ import Select from '@/shared/components/ui/Select/Select';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import type { CreateCustomerDTO, PersonType, DocumentType } from '../types/customer.types';
+import { logger } from '@/shared/utils/logger';
 
 interface CreateCustomerDialogProps {
   open: boolean;
@@ -195,7 +196,7 @@ export default function CreateCustomerDialog({ open, onClose, onCreated }: Creat
         delete customerData.lastName;
       }
 
-      console.log('[CreateCustomerDialog] Final payload:', JSON.stringify(customerData, null, 2));
+      logger.debug('[CreateCustomerDialog] Final payload:', JSON.stringify(customerData, null, 2));
 
       const newCustomer = await createCustomer(customerData);
       onCreated?.(newCustomer);

@@ -6,6 +6,7 @@ import { ErrorHandlerProvider } from "@/providers/ErrorHandlerProvider";
 import { NotificationsInitializer } from "@/providers/NotificationsInitializer";
 import { ToastProvider } from "@/providers/ToastProvider";
 import "./globals.css";
+import { logger } from '@/shared/utils/logger';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -120,7 +121,7 @@ export default function RootLayout({
                     const registration = await navigator.serviceWorker.register('/sw.js', {
                       scope: '/',
                     });
-                    console.log('[PWA] Service Worker registered:', registration);
+                    logger.debug('[PWA] Service Worker registered:', registration);
                   } catch (error) {
                     console.error('[PWA] Service Worker registration failed:', error);
                   }

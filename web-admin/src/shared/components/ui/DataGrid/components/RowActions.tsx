@@ -2,6 +2,7 @@
 import React from 'react';
 import IconButton from '@/shared/components/ui/IconButton/IconButton';
 import type { DataGridColumn } from '../DataGrid';
+import { logger } from '@/shared/utils/logger';
 
 interface RowActionsProps {
   row: any;
@@ -11,19 +12,19 @@ interface RowActionsProps {
 // Componente de ejemplo para acciones de fila
 export const RowActions: React.FC<RowActionsProps> = ({ row, column }) => {
   const handleEdit = () => {
-    console.log('Editar fila:', row);
+    logger.debug('Editar fila:', row);
     // Aquí puedes implementar la lógica de edición
     // Por ejemplo: abrir un modal, navegar a una página de edición, etc.
   };
 
   const handleDelete = () => {
-    console.log('Eliminar fila:', row);
+    logger.debug('Eliminar fila:', row);
     // Aquí puedes implementar la lógica de eliminación
     // Por ejemplo: mostrar confirmación, llamar a una API, etc.
   };
 
   const handleView = () => {
-    console.log('Ver detalles de fila:', row);
+    logger.debug('Ver detalles de fila:', row);
     // Aquí puedes implementar la lógica de vista de detalles
   };
 

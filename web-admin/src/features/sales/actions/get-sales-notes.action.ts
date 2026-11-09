@@ -3,6 +3,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { SaleNote } from '../types/sales.types';
+import { logger } from '@/shared/utils/logger';
 
 const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -50,7 +51,7 @@ export async function getSalesNotes(
       cache: 'no-store',
     });
 
-    console.log('[getSalesNotes] Response status:', response.status);
+    logger.debug('[getSalesNotes] Response status:', response.status);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -60,7 +61,7 @@ export async function getSalesNotes(
 
     const data = await response.json();
 
-    console.log('[getSalesNotes] Response received:', { 
+    logger.debug('[getSalesNotes] Response received:', { 
       total: data.total, 
       page: data.page, 
       limit: data.limit,
@@ -105,7 +106,7 @@ export async function getSalesNotes(
       };
     });
 
-    console.log('[getSalesNotes] Final notes count:', notes.length);
+    logger.debug('[getSalesNotes] Final notes count:', notes.length);
     
     return {
       data: notes,
