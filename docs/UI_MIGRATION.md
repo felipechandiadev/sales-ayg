@@ -52,13 +52,19 @@ Revisa el diff de `package.json`, `package-lock.json` y el nuevo `.tgz`, y haz c
 - **Listado de clientes en el backend.** No paginaba y devolvía el tamaño de página como total. Ahora acepta `paged=1` y devuelve `{ data, total, limit, offset }`.
 - **Columnas en teléfono.** `useScreenSize` de kai calcula `isMobile` solo en el primer evento `resize`; por eso la página nunca ocultaba columnas en un teléfono recién cargado. El hook de sales usa `matchMedia`.
 
+## Resuelto en la última tanda
+
+- **Orden de listados.** Clientes ordena en el servidor (lista blanca de campos, desempate por id). Las tablas en memoria ordenan desde la cabecera con `sort-rows.ts`. Verificado en navegador en cuentas por cobrar, ventas por vendedor y clientes.
+- **Categoría principal por vendedor.** La analítica la calcula desde las líneas de venta; coincide con una agregación SQL independiente.
+- **Reporte de caja y analítica.** Ambos endpoints existen, son solo para admin y están probados contra la base (`reports.e2e-spec.ts`).
+- **Fechas de documentos** en `dd-MM-yyyy` con hora de Santiago, sin hora cruda.
+- **Etiquetas accesibles** en todos los botones de solo icono (barrido de 29 rutas).
+- **Reporte de ventas por vendedor vacío.** El enlace usaba el id del vendedor y el backend filtra por usuario.
+- **URLs del backend.** Un solo lugar (`lib/api/config.ts`).
+- **Columnas en teléfono y pie de paginación.** Corregidos en kai 1.4.4.
+
 ## Pendientes conocidos
 
-- **Orden de los listados.** La URL cambia (`sort=asc&sortField=…`), pero el backend de clientes no ordena y el grid no reordena en el cliente. Hace falta orden en el backend de cada listado.
-- **Reportes de caja y de analítica por vendedor.** `/transactions/cash-flow` y `/analytics/salesperson` no existen en el backend (400 y 404). Hay que implementarlos o retirar esas páginas.
-- **Pie de paginación del grid de kai.** Su fila no hace `flex-wrap`: en teléfono las flechas quedan fuera de pantalla y hay que desplazar el área. Corregirlo es un cambio en `kai-ui-web`.
-- **`useScreenSize` de kai.** No calcula `isMobile` al montar. Corregirlo es un cambio en `kai-ui-web`.
-- **Columnas de fecha** muestran la hora cruda (`20-11-2026 00:00:00`).
-- **Botones de editar y eliminar** de las tablas no tienen etiqueta accesible.
-- **`sitemap.ts`** apunta a `localhost:3001`: plantilla heredada, no afecta a la app.
+- **Orden en memoria.** Solo es correcto mientras la tabla tenga la lista completa. Si una tabla pasa a paginarse en el servidor, debe ordenar en el backend.
 - **`web-seller`** no migra en este plan.
+- **Seed.** Las ventas de demo se reparten entre el día 1 y hoy; no se crean ventas futuras.
