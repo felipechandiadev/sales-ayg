@@ -1,0 +1,234 @@
+/// <reference types="jest" />
+import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import request from 'supertest';
+import { DataSource } from 'typeorm';
+
+import { AppModule } from '../src/app.module';
+import { User, UserRole } from '../src/modules/user/domain/user.entity';
+import { Seller } from '../src/modules/seller/domain/seller.entity';
+
+/**
+ * Authorization tests. They run against PostgreSQL (see test/setup.ts) and are
+ * skipped when TEST_DB_HOST is not set.
+ */
+const describeIfDb = process.env.TEST_DB_HOST ? describe : describe.skip;
+
+// Routes that must be reachable without a token. Keep this list short and explicit.
+const PUBLIC_ROUTES = new Set([
+  'POST /auth/login',
+  'GET /media/health',
+  'GET /media/health/check',
+  'GET /regions',
+  'GET /regions/:regionKey/communes',
+]);
+
+const DUMMY_UUID = '00000000-0000-4000-8000-000000000000';
+
+/** Lists every method + path Express has registered for the Nest controllers. */
+function listRoutes(app: INestApplication): Array<{ method: string; path: string }> {
+  const express = app.getHttpAdapter().getInstance();
+  const stack: any[] = express._router?.stack ?? [];
+  const routes: Array<{ method: string; path: string }> = [];
+  for (const layer of stack) {
+    if (!layer.route) continue;
+    for (const method of Object.keys(layer.route.methods)) {
+      routes.push({ method: method.toUpperCase(), path: layer.route.path });
+    }
+  }
+  return routes;
+}
+
+describeIfDb('Authorization', () => {
+  let app: INestApplication;
+  let adminToken: string;
+  let sellerAToken: string;
+  let sellerBToken: string;
+  let sellerAId: string; // Seller.id of seller A
+  let sellerBId: string;
+  let customerOfA: string;
+  let customerOfB: string;
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    await app.init();
+
+    // Start from an empty schema, as the other e2e suite does.
+    const ds = app.get(DataSource);
+    if (!/test/i.test(ds.options.database as string)) {
+      throw new Error(`Refusing to reset non-test database "${ds.options.database}"`);
+    }
+    await ds.dropDatabase();
+    await ds.synchronize();
+
+    const users = ds.getRepository(User);
+    const sellers = ds.getRepository(Seller);
+    await users.save(users.create({ userName: 'az-admin', mail: 'az-admin@test.local', pass: 'az-admin-pass', rol: UserRole.ADMIN }));
+    const userA = await users.save(users.create({ userName: 'az-seller-a', mail: 'a@test.local', pass: 'pass-a', rol: UserRole.SELLER }));
+    const userB = await users.save(users.create({ userName: 'az-seller-b', mail: 'b@test.local', pass: 'pass-b', rol: UserRole.SELLER }));
+    sellerAId = (await sellers.save(sellers.create({ user: userA }))).id;
+    sellerBId = (await sellers.save(sellers.create({ user: userB }))).id;
+
+    adminToken = await login('az-admin', 'az-admin-pass');
+    sellerAToken = await login('az-seller-a', 'pass-a');
+    sellerBToken = await login('az-seller-b', 'pass-b');
+
+    // One customer assigned to each seller, created through the API as ADMIN.
+    customerOfA = (
+      await request(app.getHttpServer())
+        .post('/customers')
+        .set(auth(adminToken))
+        .send({ firstName: 'Cliente', lastName: 'A', creditLimit: 500, assignedSellerId: sellerAId })
+        .expect(201)
+    ).body.id;
+    customerOfB = (
+      await request(app.getHttpServer())
+        .post('/customers')
+        .set(auth(adminToken))
+        .send({ firstName: 'Cliente', lastName: 'B', creditLimit: 500, assignedSellerId: sellerBId })
+        .expect(201)
+    ).body.id;
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  function auth(token: string) {
+    return { Authorization: `Bearer ${token}` };
+  }
+
+  async function login(userName: string, pass: string): Promise<string> {
+    const res = await request(app.getHttpServer()).post('/auth/login').send({ userName, pass }).expect(201);
+    return res.body.access_token;
+  }
+
+  describe('default-deny', () => {
+    it('every registered route requires a token unless it is explicitly public', async () => {
+      const routes = listRoutes(app);
+      expect(routes.length).toBeGreaterThan(50);
+
+      const unprotected: string[] = [];
+      for (const { method, path } of routes) {
+        const key = `${method} ${path}`;
+        if (PUBLIC_ROUTES.has(key)) continue;
+
+        const url = path.replace(/:[A-Za-z]+/g, DUMMY_UUID);
+        const res = await (request(app.getHttpServer()) as any)[method.toLowerCase()](url);
+        if (res.status !== 401) unprotected.push(`${key} -> ${res.status}`);
+      }
+
+      expect(unprotected).toEqual([]);
+    });
+
+    it('public routes stay reachable without a token', async () => {
+      await request(app.getHttpServer()).get('/media/health').expect(200);
+      await request(app.getHttpServer()).get('/regions').expect(200);
+    });
+  });
+
+  describe('roles', () => {
+    it('a seller cannot list users, accounting or void transactions', async () => {
+      await request(app.getHttpServer()).get('/users').set(auth(sellerAToken)).expect(403);
+      await request(app.getHttpServer()).get('/accounting/accounts').set(auth(sellerAToken)).expect(403);
+      await request(app.getHttpServer()).post('/transactions/void').set(auth(sellerAToken)).send({}).expect(403);
+    });
+
+    it('a seller cannot list all transactions', async () => {
+      await request(app.getHttpServer()).get('/transactions').set(auth(sellerAToken)).expect(403);
+    });
+
+    it('an admin still reaches admin-only routes', async () => {
+      await request(app.getHttpServer()).get('/users').set(auth(adminToken)).expect(200);
+    });
+  });
+
+  describe('seller data scope', () => {
+    it('a seller sees only their own customers in the list', async () => {
+      const res = await request(app.getHttpServer()).get('/customers').set(auth(sellerAToken)).expect(200);
+      const ids = (res.body.data ?? res.body).map((c: any) => c.id);
+      expect(ids).toContain(customerOfA);
+      expect(ids).not.toContain(customerOfB);
+    });
+
+    it('a seller gets 404 for another seller\'s customer', async () => {
+      await request(app.getHttpServer()).get(`/customers/${customerOfB}`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).get(`/customers/${customerOfB}/statement`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer())
+        .patch(`/customers/${customerOfB}`)
+        .set(auth(sellerAToken))
+        .send({ creditLimit: 1 })
+        .expect(404);
+    });
+
+    it('a seller can read their own customer', async () => {
+      await request(app.getHttpServer()).get(`/customers/${customerOfA}`).set(auth(sellerAToken)).expect(200);
+    });
+
+    it('a seller cannot choose another seller through the sellerId query', async () => {
+      const res = await request(app.getHttpServer())
+        .get(`/customers?sellerId=${sellerBId}`)
+        .set(auth(sellerAToken))
+        .expect(200);
+      const ids = (res.body.data ?? res.body).map((c: any) => c.id);
+      expect(ids).not.toContain(customerOfB);
+    });
+
+    it('a seller can read only their own seller profile', async () => {
+      await request(app.getHttpServer()).get(`/sellers/${sellerAId}`).set(auth(sellerAToken)).expect(200);
+      await request(app.getHttpServer()).get(`/sellers/${sellerBId}`).set(auth(sellerAToken)).expect(403);
+    });
+
+    it('a seller\'s new customer is assigned to that seller, whatever assignedSellerId was sent', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/customers')
+        .set(auth(sellerAToken))
+        .send({ firstName: 'Nuevo', lastName: 'Cliente', creditLimit: 100, assignedSellerId: sellerBId })
+        .expect(201);
+      // Owned by A: visible to A, invisible to B.
+      await request(app.getHttpServer()).get(`/customers/${created.body.id}`).set(auth(sellerAToken)).expect(200);
+      await request(app.getHttpServer()).get(`/customers/${created.body.id}`).set(auth(sellerBToken)).expect(404);
+    });
+
+    it('a seller cannot read a sale recorded by another user', async () => {
+      const sale = await request(app.getHttpServer())
+        .post('/transactions/sale')
+        .set(auth(adminToken))
+        .send({
+          customerId: customerOfB,
+          amount: 119,
+          paymentTerms: [{ dueDate: new Date().toISOString(), amount: 119, paymentMethod: 'CASH' }],
+          metadata: { netAmount: 100, taxAmount: 19 },
+        })
+        .expect(201);
+      const saleId = sale.body.data.id;
+      // Recorded by the admin, so seller A must not see it.
+      await request(app.getHttpServer()).get(`/transactions/${saleId}`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).get(`/transactions/${saleId}`).set(auth(adminToken)).expect(200);
+    });
+  });
+
+  describe('login brute-force limit', () => {
+    it('answers 429 once the per-minute limit is exhausted', async () => {
+      // The setup logins already count toward the limit, so the sequence is
+      // checked as a whole: rejected credentials first, then throttled.
+      const statuses: number[] = [];
+      for (let i = 0; i < 8; i++) {
+        const res = await request(app.getHttpServer())
+          .post('/auth/login')
+          .send({ userName: 'az-seller-a', pass: 'wrong-password' });
+        statuses.push(res.status);
+      }
+      expect(statuses).toContain(429);
+      expect(statuses.every((s) => s === 401 || s === 429)).toBe(true);
+      expect(statuses.indexOf(429)).toBeGreaterThan(-1);
+      expect(statuses.slice(statuses.indexOf(429)).every((s) => s === 429)).toBe(true);
+    });
+  });
+});
