@@ -44,6 +44,11 @@ import { TransactionController } from './presentation/transaction.controller';
 import { SaleOrdersController } from './presentation/sale-orders.controller';
 import { SalesController } from './presentation/sales.controller';
 import { TransactionAccessService } from './application/transaction-access.service';
+import { CashFlowService } from './application/reports/cash-flow.service';
+import { SalespersonAnalyticsService } from './application/reports/salesperson-analytics.service';
+import { AnalyticsController } from './presentation/analytics.controller';
+import { Payment } from '../payments/domain/payment.entity';
+import { Seller } from '../seller/domain/seller.entity';
 import { UserModule } from '../user/user.module';
 import { MediaModule } from '../media/media.module';
 
@@ -58,11 +63,13 @@ import { MediaModule } from '../media/media.module';
             Product,
             User,
             Media,
+            Payment,
+            Seller,
         ]),
         UserModule,
         MediaModule,
     ],
-    controllers: [SaleOrdersController, SalesController, TransactionController],
+    controllers: [SaleOrdersController, SalesController, TransactionController, AnalyticsController],
     providers: [
         // Aggregator services
         TransactionService,
@@ -95,6 +102,8 @@ import { MediaModule } from '../media/media.module';
         PdfGeneratorService,
         // Infrastructure
         TransactionAccessService,
+        CashFlowService,
+        SalespersonAnalyticsService,
         DocumentNumberService,
         TransactionRepository,
         DebtCommitmentRepository,

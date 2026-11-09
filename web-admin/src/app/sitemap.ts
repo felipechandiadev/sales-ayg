@@ -1,31 +1,33 @@
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
 export default function sitemap() {
   return [
     {
-      url: 'http://localhost:3001',
+      url: `${SITE_URL}`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: 'http://localhost:3001/products',
+      url: `${SITE_URL}/products`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.8,
     },
     {
-      url: 'http://localhost:3001/customers',
+      url: `${SITE_URL}/customers`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.8,
     },
     {
-      url: 'http://localhost:3001/sales',
+      url: `${SITE_URL}/sales`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
-      url: 'http://localhost:3001/reports',
+      url: `${SITE_URL}/reports`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.7,

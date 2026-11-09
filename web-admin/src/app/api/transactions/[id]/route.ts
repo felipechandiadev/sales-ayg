@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
-const API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+const API_URL = SERVER_API_URL;
 
 export async function GET(request: Request, { params }: { params: any }) {
   try {

@@ -110,6 +110,7 @@ export const reportsService = {
       from: formatDateParam(filters.startDate),
       to: formatDateParam(filters.endDate),
     });
+    if (filters.sellerId) params.append('sellerId', filters.sellerId);
 
     const response = await fetch(`${PUBLIC_API_URL}/analytics/salesperson?${params}`, {
       method: 'GET',

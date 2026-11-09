@@ -4,8 +4,9 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { AccountsReceivableResponse } from '../types/accounting.types';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3020';
+const BACKEND_API_URL = SERVER_API_URL;
 
 export async function getAccountsReceivableAction(): Promise<AccountsReceivableResponse> {
   try {

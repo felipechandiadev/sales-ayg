@@ -1,13 +1,12 @@
 import { logger } from '@/shared/utils/logger';
 import { resolveAccessToken } from './access-token';
+import { SERVER_API_URL } from '@/lib/api/config';
 /**
  * API Client centralizado para comunicación con el backend NestJS
  */
 
 const API_BASE_URL =
-  process.env.BACKEND_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  'http://localhost:3020';
+  SERVER_API_URL;
 
 interface RequestOptions extends RequestInit {
   token?: string;

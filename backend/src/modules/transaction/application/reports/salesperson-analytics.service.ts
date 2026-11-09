@@ -1,0 +1,97 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Transaction } from '../../domain/transaction.entity';
+import { Seller } from '../../../seller/domain/seller.entity';
+import { TransactionType } from '@shared/enums/transaction.enums';
+import { parseReportRange, roundPesos } from './date-range';
+
+interface VendorTotals {
+  count: number;
+  total: number;
+}
+
+/**
+ * Ventas por vendedor en un periodo, comparadas con el periodo anterior de igual duración.
+ * - Solo ventas confirmadas (SALE) no anuladas, por día de creación en hora de Santiago.
+ * - growthPercent: variación del total frente al periodo anterior.
+ * - commissionEarned: total vendido × commissionPercentage del vendedor.
+ * - topProductCategory no se calcula aquí: el campo queda fuera de la respuesta.
+ */
+@Injectable()
+export class SalespersonAnalyticsService {
+  constructor(
+    @InjectRepository(Transaction) private readonly transactionRepo: Repository<Transaction>,
+    @InjectRepository(Seller) private readonly sellerRepo: Repository<Seller>,
+  ) {}
+
+  async execute(from: unknown, to: unknown, sellerId?: string) {
+    const current = parseReportRange(from, to);
+    const lengthMs = current.end.toMillis() - current.start.toMillis();
+    const prevEnd = current.start.minus({ milliseconds: 1 });
+    const prevStart = prevEnd.minus({ milliseconds: lengthMs });
+
+    const [thisPeriod, lastPeriod, sellers] = await Promise.all([
+      this.totalsByUser(current.start.toJSDate(), current.end.toJSDate(), sellerId),
+      this.totalsByUser(prevStart.toJSDate(), prevEnd.toJSDate(), sellerId),
+      this.sellerProfiles(),
+    ]);
+
+    const rows = [...thisPeriod.entries()]
+      .map(([userId, cur]) => {
+        const profile = sellers.get(userId);
+        const prev = lastPeriod.get(userId)?.total ?? 0;
+        const total = roundPesos(cur.total);
+        return {
+          sellerId: profile?.sellerId ?? userId,
+          sellerName: profile?.name ?? 'Sin nombre',
+          totalSales: total,
+          salesCount: cur.count,
+          averageSaleValue: cur.count ? roundPesos(cur.total / cur.count) : 0,
+          growthPercent: prev > 0 ? Math.round(((cur.total - prev) / prev) * 1000) / 10 : cur.total > 0 ? 100 : 0,
+          commissionEarned: roundPesos((cur.total * (profile?.commissionPercentage ?? 0)) / 100),
+        };
+      })
+      .sort((a, b) => b.totalSales - a.totalSales)
+      .map((row, index) => ({ ...row, ranking: index + 1 }));
+
+    return {
+      data: rows,
+      summary: {
+        totalSellers: rows.length,
+        topSeller: rows[0] ?? null,
+        period: `${current.days[0]} a ${current.days[current.days.length - 1]}`,
+      },
+    };
+  }
+
+  private async totalsByUser(start: Date, end: Date, sellerId?: string): Promise<Map<string, VendorTotals>> {
+    const qb = this.transactionRepo
+      .createQueryBuilder('t')
+      .select('t.userId', 'userId')
+      .addSelect('COUNT(t.id)', 'count')
+      .addSelect('COALESCE(SUM(t.amount), 0)', 'total')
+      .where('t.type = :type', { type: TransactionType.SALE })
+      .andWhere('t.isVoided = false')
+      .andWhere('t.createdAt BETWEEN :start AND :end', { start, end })
+      .groupBy('t.userId');
+
+    if (sellerId) {
+      qb.innerJoin('sellers', 's', 's.userId = t.userId').andWhere('s.id = :sellerId', { sellerId });
+    }
+
+    const rows = await qb.getRawMany<{ userId: string; count: string; total: string }>();
+    return new Map(rows.map((r) => [r.userId, { count: Number(r.count), total: Number(r.total) }]));
+  }
+
+  private async sellerProfiles(): Promise<Map<string, { sellerId: string; name: string; commissionPercentage: number }>> {
+    const sellers = await this.sellerRepo.find({ relations: ['user', 'user.person'] });
+    return new Map(
+      sellers.map((s) => {
+        const person = s.user?.person;
+        const name = person ? `${person.firstName} ${person.lastName ?? ''}`.trim() : s.user?.userName ?? 'Sin nombre';
+        return [s.user?.id ?? s.id, { sellerId: s.id, name, commissionPercentage: Number(s.commissionPercentage) || 0 }];
+      }),
+    );
+  }
+}

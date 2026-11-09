@@ -9,6 +9,7 @@ import { Alert } from '@felipechandiadev/ui';
 import type { AttachedMedia } from '../types/accounting.types';
 import { fetchMediaObjectUrl } from '@/shared/utils/media-blob';
 import { logger } from '@/shared/utils/logger';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 interface ViewPaymentMediaDialogProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ export function ViewPaymentMediaDialog({
     let objectUrl: string | null = null;
     let cancelled = false;
     fetchMediaObjectUrl(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${id}`,
+      `${SERVER_API_URL}/media/download/${id}`,
       previewToken,
     )
       .then((url) => {
@@ -88,11 +89,11 @@ export function ViewPaymentMediaDialog({
       logger.debug('[ViewPaymentMediaDialog] ⬇️ Downloading file:', {
         id: item.id,
         fileName: item.fileName,
-        url: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${item.id}`,
+        url: `${SERVER_API_URL}/media/download/${item.id}`,
       });
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${item.id}`,
+        `${SERVER_API_URL}/media/download/${item.id}`,
         {
           method: 'GET',
           headers: {

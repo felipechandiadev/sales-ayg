@@ -3,6 +3,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth-options';
 import type { Payment, ReceivedPaymentsResponse } from '../types/accounting.types';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 export async function getReceivedPaymentsAction(): Promise<Payment[]> {
   try {
@@ -18,7 +19,7 @@ export async function getReceivedPaymentsAction(): Promise<Payment[]> {
     }
 
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/transactions/received-payments`,
+      `${SERVER_API_URL}/transactions/received-payments`,
       {
         headers: {
           Authorization: `Bearer ${token}`,

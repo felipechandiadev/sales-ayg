@@ -2,12 +2,13 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import { SalesTable } from '@/features/sales/components/SalesTable';
 import type { Sale } from '@/features/sales/types/sales.types';
+import { SERVER_API_URL } from '@/lib/api/config';
 
 export const dynamic = 'force-dynamic';
 
 async function fetchSales(token: string): Promise<Sale[]> {
   try {
-    const backendUrl = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+    const backendUrl = SERVER_API_URL;
     
     const response = await fetch(`${backendUrl}/transactions/sales`, {
       method: 'GET',
