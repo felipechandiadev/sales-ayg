@@ -9,6 +9,7 @@ import { CreateSaleDto } from './dto/create-sale.dto';
 import { AccountCodes, VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
+import { DocumentNumberService } from './document-number.service';
 
 /**
  * Use Case: Create a confirmed sale
@@ -26,22 +27,8 @@ export class CreateSaleService {
     @InjectRepository(Customer)
     private readonly customerRepo: Repository<Customer>,
     private readonly dataSource: DataSource,
+    private readonly documentNumbers: DocumentNumberService,
   ) {}
-
-  private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t')
-      .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .orderBy('t.createdAt', 'DESC')
-      .getOne();
-
-    let sequence = 1;
-    if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
-    }
-
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
-  }
 
   async execute(dto: CreateSaleDto): Promise<Transaction> {
     return await this.dataSource.transaction(async (manager) => {
@@ -53,7 +40,7 @@ export class CreateSaleService {
         throw new BadRequestException('La suma de los términos de pago no coincide con el monto total');
       }
 
-      const documentNumber = await this.generateDocumentNumber('VTA', manager);
+      const documentNumber = await this.documentNumbers.next('VTA', manager);
 
       const transaction = manager.getRepository(Transaction).create({
         documentNumber,
@@ -70,6 +57,7 @@ export class CreateSaleService {
       for (const term of dto.paymentTerms) {
         const commitment = manager.getRepository(DebtCommitment).create({
           transactionId: savedTransaction.id,
+          documentNumber: await this.documentNumbers.next('CP', manager, DebtCommitment),
           dueDate: new Date(term.dueDate),
           amount: term.amount,
           status: DebtStatus.PENDING,

@@ -9,6 +9,7 @@ import { CreateSaleOrderDto } from './dto/create-sale-order.dto';
 import { CreateSaleOrderWithMediaDto } from './dto/create-sale-order-with-media.dto';
 import { TransactionType, TransactionStatus } from '@shared/enums/transaction.enums';
 import { MediaRepository } from '../../media/infrastructure/media.repository';
+import { DocumentNumberService } from './document-number.service';
 
 /**
  * Use Case: Create a sale order (quotation/estimate)
@@ -26,33 +27,8 @@ export class CreateSaleOrderService {
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
     private readonly mediaRepository: MediaRepository,
+    private readonly documentNumbers: DocumentNumberService,
   ) {}
-
-  private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    // Get last transaction with pessimistic write lock, filtering only valid sequential format
-    // Valid format: NV-000001
-    // Invalid (old format): NV-20260407-054501-63975
-    
-    const lastTransaction = await manager.getRepository(Transaction)
-      .createQueryBuilder('t')
-      .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .andWhere('t.documentNumber ~ :pattern', { pattern: `^${prefix}-[0-9]{6}$` }) // Only NV-XXXXXX format
-      .orderBy(`split_part(t.documentNumber, '-', 2)::integer`, 'DESC')
-      .setLock('pessimistic_write')
-      .getOne();
-
-    let sequence = 1;
-    if (lastTransaction) {
-      // Extract number from format "NV-000001"
-      const parts = lastTransaction.documentNumber.split('-');
-      const lastNumber = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(lastNumber)) {
-        sequence = lastNumber + 1;
-      }
-    }
-
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
-  }
 
   private getCustomerName(customer: Customer): string {
     if (customer.person?.businessName) {
@@ -85,7 +61,7 @@ export class CreateSaleOrderService {
           const customer = await manager.getRepository(Customer).findOne({ where: { id: dto.customerId }, relations: ['person'] });
           if (!customer) throw new NotFoundException('Cliente no encontrado');
 
-          const documentNumber = await this.generateDocumentNumber('NV', manager);
+          const documentNumber = await this.documentNumbers.next('NV', manager);
 
           const transaction = manager.getRepository(Transaction).create({
             documentNumber,

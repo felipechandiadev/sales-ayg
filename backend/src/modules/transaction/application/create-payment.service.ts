@@ -8,6 +8,7 @@ import { Ledger } from '../domain/ledger.entity';
 import { Customer } from '../../customer/domain/customer.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
+import { DocumentNumberService } from './document-number.service';
 
 /**
  * Use Case: Register a customer payment
@@ -31,22 +32,8 @@ export class CreatePaymentService {
     private readonly customerRepo: Repository<Customer>,
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
+    private readonly documentNumbers: DocumentNumberService,
   ) {}
-
-  private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t')
-      .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .orderBy('t.createdAt', 'DESC')
-      .getOne();
-
-    let sequence = 1;
-    if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
-    }
-
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
-  }
 
   async execute(dto: CreatePaymentDto): Promise<Transaction & { remainingBalance?: number; newDebtCommitmentId?: string }> {
     interface TransactionResult {
@@ -83,7 +70,7 @@ export class CreatePaymentService {
         throw new BadRequestException(`El monto de pago (${dto.amount}) excede el compromiso (${commitment.amount})`);
       }
 
-      const documentNumber = await this.generateDocumentNumber('COB', manager);
+      const documentNumber = await this.documentNumbers.next('COB', manager);
 
       // Determine if this is partial or full payment
       const isPartialPayment = dto.amount < commitment.amount;

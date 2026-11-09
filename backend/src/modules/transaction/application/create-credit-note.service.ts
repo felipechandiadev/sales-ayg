@@ -7,6 +7,7 @@ import { Customer } from '../../customer/domain/customer.entity';
 import { CreateCreditNoteDto } from './dto/create-credit-note.dto';
 import { AccountCodes, VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType, TransactionStatus } from '@shared/enums/transaction.enums';
+import { DocumentNumberService } from './document-number.service';
 
 /**
  * Use Case: Create a credit note
@@ -22,22 +23,8 @@ export class CreateCreditNoteService {
     @InjectRepository(Customer)
     private readonly customerRepo: Repository<Customer>,
     private readonly dataSource: DataSource,
+    private readonly documentNumbers: DocumentNumberService,
   ) {}
-
-  private async generateDocumentNumber(prefix: string, manager: EntityManager): Promise<string> {
-    const lastTransaction = await manager.getRepository(Transaction).createQueryBuilder('t')
-      .where('t.documentNumber LIKE :prefix', { prefix: `${prefix}-%` })
-      .orderBy('t.createdAt', 'DESC')
-      .getOne();
-
-    let sequence = 1;
-    if (lastTransaction) {
-      const lastNumber = parseInt(lastTransaction.documentNumber.split('-')[1], 10);
-      sequence = lastNumber + 1;
-    }
-
-    return `${prefix}-${String(sequence).padStart(6, '0')}`;
-  }
 
   async execute(dto: CreateCreditNoteDto): Promise<Transaction> {
     return this.dataSource.transaction(async (manager) => {
@@ -46,7 +33,7 @@ export class CreateCreditNoteService {
       if (original.type !== TransactionType.SALE) throw new BadRequestException('Sólo se puede generar nota de crédito sobre ventas');
       if (dto.amount > original.amount) throw new BadRequestException('Monto de nota excede monto de la venta');
 
-      const documentNumber = await this.generateDocumentNumber('NC', manager);
+      const documentNumber = await this.documentNumbers.next('NC', manager);
       const credit = manager.getRepository(Transaction).create({
         documentNumber,
         type: TransactionType.CREDIT_NOTE,

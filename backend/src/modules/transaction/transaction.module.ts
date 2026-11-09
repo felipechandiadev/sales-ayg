@@ -17,6 +17,7 @@ import { ConvertSaleOrderToSaleService } from './application/convert-sale-order-
 import { CreatePaymentService } from './application/create-payment.service';
 import { VoidTransactionService } from './application/void-transaction.service';
 import { CreateCreditNoteService } from './application/create-credit-note.service';
+import { DocumentNumberService } from './application/document-number.service';
 
 import { GetCustomerStatementService } from './application/get-customer-statement.service';
 import { ListAllTransactionsService } from './application/list-all-transactions.service';
@@ -86,6 +87,7 @@ import { MediaModule } from '../media/media.module';
         // Export services
         ExportSaleOrdersExcelService,
         // Infrastructure
+        DocumentNumberService,
         TransactionRepository,
         DebtCommitmentRepository,
         LedgerRepository,
