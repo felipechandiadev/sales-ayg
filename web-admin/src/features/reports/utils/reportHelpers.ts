@@ -42,6 +42,7 @@ export const formatCompactNumber = (value: number): string => {
  */
 export const formatDateSpanish = (dateString: string): string => {
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString ?? '';
   return new Intl.DateTimeFormat('es-ES', {
     year: 'numeric',
     month: 'long',
@@ -54,6 +55,7 @@ export const formatDateSpanish = (dateString: string): string => {
  */
 export const formatChartDate = (dateString: string): string => {
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString ?? '';
   return new Intl.DateTimeFormat('es-ES', {
     month: 'short',
     day: 'numeric',
