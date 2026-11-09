@@ -383,6 +383,13 @@ describeIfDb('Authorization', () => {
     });
   });
 
+  describe('token lifetime', () => {
+    it('access tokens expire 24 hours after issue', async () => {
+      const payload = JSON.parse(Buffer.from(adminToken.split('.')[1], 'base64').toString());
+      expect(payload.exp - payload.iat).toBe(24 * 60 * 60);
+    });
+  });
+
   describe('login brute-force limit', () => {
     it('answers 429 once the per-minute limit is exhausted', async () => {
       // The setup logins already count toward the limit, so the sequence is

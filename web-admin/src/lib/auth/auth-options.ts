@@ -104,7 +104,7 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
+    maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn
   },
   jwt: {
     /**
@@ -114,7 +114,7 @@ export const authOptions: NextAuthOptions = {
      * Generate with: node -e "logger.debug(require('crypto').randomBytes(32).toString('hex'))"
      */
     secret: process.env.NEXTAUTH_SECRET,
-    maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
+    maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn
   },
   secret: process.env.NEXTAUTH_SECRET,
 };

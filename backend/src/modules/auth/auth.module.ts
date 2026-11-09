@@ -34,7 +34,7 @@ import { UserModule } from '../user/user.module';
         }
         return {
           secret: jwtSecret,
-          signOptions: { expiresIn: '2h' },
+          signOptions: { expiresIn: '24h' },
         };
       },
       inject: [ConfigService],
