@@ -186,7 +186,7 @@ export class SaleOrdersController {
         const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
         // Load all sale-order transactions (small datasets expected; if large, move filtering to DB)
-        let allData = (await this.transactionService.findByType(TransactionType.SALE_ORDER)).filter(
+        const allData = (await this.transactionService.findByType(TransactionType.SALE_ORDER)).filter(
             (t) => user.role === UserRole.ADMIN || t.userId === user.userId,
         );
 

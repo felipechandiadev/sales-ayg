@@ -55,11 +55,15 @@ jobs:
           TEST_DB_PASSWORD: postgres
           TEST_DB_NAME: salestest
 
-      # web-admin: blocking. Errors fail the build; warnings are ratcheted to the
-      # current baseline, so new debt fails CI. Lower --max-warnings as debt is paid.
+      # Blocking: errors fail the build; warnings are ratcheted to the current
+      # baseline, so new debt fails CI. Lower --max-warnings as debt is paid.
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'web-admin'
         run: npx eslint src --max-warnings=293
+
+      - name: Lint (blocking, ratcheted)
+        if: matrix.app == 'backend'
+        run: npx eslint src test --max-warnings=302
 
       # web-seller: advisory until its lint backlog is measured and fixed.
       - name: Lint (advisory)

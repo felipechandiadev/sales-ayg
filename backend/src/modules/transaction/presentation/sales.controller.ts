@@ -149,7 +149,7 @@ export class SalesController {
         const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
         // Load all sale transactions (confirmed invoices)
-        let allData = await this.transactionService.findByType(TransactionType.SALE, user.role === UserRole.ADMIN ? userId : user.userId);
+        const allData = await this.transactionService.findByType(TransactionType.SALE, user.role === UserRole.ADMIN ? userId : user.userId);
 
         // Build lightweight records to perform search/filter/sort/pagination in-memory
         const lightweight = allData.map((t) => {

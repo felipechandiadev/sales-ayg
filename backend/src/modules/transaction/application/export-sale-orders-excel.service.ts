@@ -27,7 +27,7 @@ export class ExportSaleOrdersExcelService {
     sort?: string,
   ): Promise<Buffer> {
     // Load all sale-order transactions
-    let allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
+    const allData = await this.transactionService.findByType(TransactionType.SALE_ORDER);
 
     // Build lightweight records to perform search/filter/sort in-memory
     const lightweight = allData.map((t) => {
@@ -77,7 +77,7 @@ export class ExportSaleOrdersExcelService {
         if (!field || !encodedValue) continue;
         const value = decodeURIComponent(encodedValue).toLowerCase();
         filtered = filtered.filter((item) => {
-          let fieldValue = (item as any)[field];
+          const fieldValue = (item as any)[field];
           if (typeof fieldValue === 'string') {
             return fieldValue.toLowerCase().includes(value);
           }
