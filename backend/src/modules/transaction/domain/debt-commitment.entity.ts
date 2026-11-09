@@ -35,6 +35,10 @@ export class DebtCommitment {
     @Column({ type: 'date' })
     dueDate!: Date;
 
+    @Column({ type: 'varchar', length: 20, nullable: true })
+    @Index('idx_debt_document_number')
+    documentNumber?: string;
+
     @Column({
         type: 'integer',
     })

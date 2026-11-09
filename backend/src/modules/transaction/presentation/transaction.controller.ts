@@ -744,6 +744,10 @@ export class TransactionController {
             const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
             const paymentMethod = t.paymentMethod || t.metadata?.bank || 'N/A';
 
+            // Count attached media
+            const attachedMedia = (t as any).attachedMedia || [];
+            const mediaCount = attachedMedia.length;
+
             return {
                 id: t.id,
                 documentNumber: t.documentNumber,
@@ -752,6 +756,14 @@ export class TransactionController {
                 customerName: customerName || null,
                 createdAt: t.createdAt,
                 status: t.status,
+                mediaCount,
+                attachedMedia: attachedMedia.map((m: any) => ({
+                    id: m.id,
+                    fileName: m.fileName,
+                    mimeType: m.mimeType,
+                    size: m.size,
+                    uploadedAt: m.uploadedAt,
+                })),
             };
         });
 

@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { LedgerRepository } from '../../transaction/infrastructure/ledger.repository';
+import { Account } from '../domain/account.entity';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
 
 interface LedgerEntryWithBalance {
@@ -27,7 +30,11 @@ interface LedgerEntriesResult {
  */
 @Injectable()
 export class GetLedgerEntriesService {
-  constructor(private readonly ledgerRepository: LedgerRepository) {}
+  constructor(
+    private readonly ledgerRepository: LedgerRepository,
+    @InjectRepository(Account)
+    private readonly accountRepo: Repository<Account>,
+  ) {}
 
   async execute(
     accountCode?: string,
@@ -52,6 +59,10 @@ export class GetLedgerEntriesService {
       });
     }
 
+    // Build a map of accountCode -> accountName for enrichment
+    const allAccounts = await this.accountRepo.find({ select: ['code', 'name'] });
+    const accountNameMap = new Map(allAccounts.map((a) => [a.code, a.name]));
+
     // Calculate running balance and add to entries
     let runningBalance = 0;
     const withBalance = entries.map((entry) => {
@@ -59,6 +70,7 @@ export class GetLedgerEntriesService {
       runningBalance += amount;
       return {
         ...entry,
+        accountName: accountNameMap.get(entry.accountCode) ?? null,
         runningBalance,
       };
     });

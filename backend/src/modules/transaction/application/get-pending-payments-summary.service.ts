@@ -58,15 +58,20 @@ export class GetPendingPaymentsSummaryService {
           `${sellerPerson?.firstName || ''} ${sellerPerson?.lastName || ''}`.trim()) ||
         'Sin vendedor';
 
+      const invoiceFolio = (dc.transaction as any)?.invoiceFolio || null;
+      const documentNumber = (dc.transaction as any)?.documentNumber || null;
+
       return {
         id: dc.id, // Use debt commitment ID as row ID
         customerId,
         customerName,
         sellerName,
+        saleFolio: invoiceFolio || documentNumber,
         totalPending: dc.amount || 0,
         nextDue: dc.dueDate ? new Date(dc.dueDate).toISOString().split('T')[0] : undefined,
         status: dc.status,
         debtCommitmentId: dc.id, // Include for reference
+        documentNumber: dc.documentNumber, // Add the new field
       };
     });
 
