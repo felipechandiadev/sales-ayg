@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 import DotProgress from '@/shared/components/ui/DotProgress/DotProgress';
 import { getSalesAction, type GetSalesResponse } from '@/features/accounting/actions/get-sales.action';
 import { SalesTableClient } from './ui/SalesTableClient';
@@ -49,6 +50,10 @@ async function SalesServerContent({ searchParams }: PageProps) {
   } catch (err) {
     error = err instanceof Error ? err.message : 'Error desconocido';
     console.error('[SalesPage] Error:', error);
+  }
+
+  if (error === 'UNAUTHORIZED') {
+    redirect('/');
   }
 
   if (error) {

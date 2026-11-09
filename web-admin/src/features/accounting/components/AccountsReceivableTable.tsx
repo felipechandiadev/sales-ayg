@@ -1,12 +1,20 @@
 'use client';
 
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import Badge, { BadgeVariant } from '@/shared/components/ui/Badge/Badge';
 import type { AccountReceivable } from '../types/accounting.types';
 
 interface Props {
   items: AccountReceivable[];
   loading?: boolean;
 }
+
+const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
+  PENDING: { label: 'Pendiente', variant: 'warning' },
+  PARTIALLY_PAID: { label: 'Parcial', variant: 'info' },
+  PAID: { label: 'Pagado', variant: 'success' },
+  VOIDED: { label: 'Anulado', variant: 'error' },
+};
 
 export function AccountsReceivableTable({ items, loading }: Props) {
   console.log('[AccountsReceivableTable] Received items:', {
@@ -18,11 +26,35 @@ export function AccountsReceivableTable({ items, loading }: Props) {
   });
 
   const columns: DataGridColumn[] = [
-    { field: 'customerName', headerName: 'Cliente', flex: 1 },
+    { 
+      field: 'documentNumber', 
+      headerName: 'Folio', 
+      width: 140,
+      renderCell: (params) => {
+        const docNum = params.value as string;
+        if (!docNum) {
+          // Fallback al ID corto si no hay documentNumber (datos antiguos)
+          const id = params.row?.id as string;
+          return <span className="font-mono text-xs text-info font-bold">{id?.slice(-8).toUpperCase()}</span>;
+        }
+        return <span className="font-mono text-xs text-info font-bold">{docNum}</span>;
+      }
+    },
+    { field: 'saleFolio', headerName: 'Folio Venta', width: 130 },
+    { field: 'customerName', headerName: 'Cliente', width: 250 },
+    { field: 'sellerName', headerName: 'Vendedor', width: 160 },
     { field: 'totalPending', headerName: 'Monto', type: 'number', width: 120 },
     { field: 'nextDue', headerName: 'Vence', type: 'date', width: 120 },
-    { field: 'paymentMethod', headerName: 'Método', width: 100 },
-    { field: 'status', headerName: 'Estado', width: 100 },
+    {
+      field: 'status',
+      headerName: 'Estado',
+      width: 120,
+      renderCell: (params) => {
+        const val = params.value as string;
+        const config = statusMap[val] || { label: val, variant: 'secondary' };
+        return <Badge variant={config.variant}>{config.label}</Badge>;
+      },
+    },
   ];
 
   // Calculate totals - sum all individual commitments

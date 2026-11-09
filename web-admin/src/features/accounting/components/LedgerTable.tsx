@@ -13,7 +13,17 @@ interface Props {
 export function LedgerTable({ entries, totals, loading }: Props) {
   const columns: DataGridColumn[] = [
     { field: 'createdAt', headerName: 'Fecha', type: 'date', width: 120 },
-    { field: 'accountCode', headerName: 'Cuenta', width: 120 },
+    {
+      field: 'accountCode',
+      headerName: 'Cuenta',
+      width: 220,
+      renderCell: ({ row }) => (
+        <div className="flex flex-col leading-tight py-1">
+          <span className="font-medium text-xs text-gray-500">{row.accountCode}</span>
+          <span className="text-sm text-gray-900">{row.accountName ?? row.accountCode}</span>
+        </div>
+      ),
+    },
     { field: 'description', headerName: 'Descripción', flex: 1 },
     { field: 'debit', headerName: 'Débito', type: 'number', width: 120 },
     { field: 'credit', headerName: 'Crédito', type: 'number', width: 120 },

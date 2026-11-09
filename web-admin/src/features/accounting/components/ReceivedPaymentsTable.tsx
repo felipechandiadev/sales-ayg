@@ -1,6 +1,9 @@
 'use client';
 
+import React, { useState } from 'react';
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
+import IconButton from '@/shared/components/ui/IconButton/IconButton';
+import { ViewPaymentMediaDialog } from './ViewPaymentMediaDialog';
 import type { Payment } from '../types/accounting.types';
 
 interface Props {
@@ -8,6 +11,37 @@ interface Props {
 }
 
 export function ReceivedPaymentsTable({ payments }: Props) {
+  const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
+  const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
+
+  const handleOpenMedia = (payment: Payment) => {
+    setSelectedPayment(payment);
+    setMediaDialogOpen(true);
+  };
+
+  const handleCloseMedia = () => {
+    setMediaDialogOpen(false);
+    setSelectedPayment(null);
+  };
+
+  const ActionsCell: React.FC<{ row: Payment }> = ({ row }) => {
+    const hasMedia = (row?.mediaCount ?? 0) > 0;
+
+    return (
+      <div className="flex gap-2 items-center">
+        <IconButton
+          icon="attachment"
+          variant="basicSecondary"
+          size="sm"
+          disabled={!hasMedia}
+          onClick={() => handleOpenMedia(row)}
+          ariaLabel={`Ver archivos adjuntos (${row?.mediaCount ?? 0})`}
+          title={hasMedia ? `${row?.mediaCount ?? 0} archivo(s) adjunto(s)` : 'Sin adjuntos'}
+        />
+      </div>
+    );
+  };
+
   const columns: DataGridColumn[] = [
     {
       field: 'documentNumber',
@@ -78,14 +112,32 @@ export function ReceivedPaymentsTable({ payments }: Props) {
         return statusMap[value as string] || value;
       },
     },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      flex: 0.1,
+      minWidth: 100,
+      sortable: false,
+      renderCell: (params) => <ActionsCell row={params.row} />,
+    },
   ];
 
   return (
-    <DataGrid
-      columns={columns}
-      rows={payments}
-      enableSearch
-      enablePagination
-    />
+    <>
+      <DataGrid
+        columns={columns}
+        rows={payments}
+        enableSearch
+        enablePagination
+      />
+      {selectedPayment && (
+        <ViewPaymentMediaDialog
+          isOpen={mediaDialogOpen}
+          onClose={handleCloseMedia}
+          media={selectedPayment.attachedMedia || []}
+          documentNumber={selectedPayment.documentNumber}
+        />
+      )}
+    </>
   );
 }
