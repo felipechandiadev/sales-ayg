@@ -137,21 +137,6 @@ export class TransactionService {
         return this.read.getCustomerStatement(customerId);
     }
 
-    // ============================================================================
-    // DEBUG OPERATIONS
-    // ============================================================================
-
-    /**
-     * DEBUG: Get ALL DebtCommitments without filtering
-     * Used to diagnose if debt commitments are being created properly
-     */
-    async debugGetAllDebtCommitments() {
-        return this.debtCommitmentRepo.find({
-            relations: ['transaction', 'transaction.customer', 'transaction.customer.person', 'transaction.user'],
-            order: { createdAt: 'DESC' },
-        });
-    }
-
     /**
      * Retrieve all transactions with customer and user relations
      * @returns Promise<Transaction[]> ordered by creation date descending

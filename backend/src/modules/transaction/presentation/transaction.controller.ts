@@ -895,74 +895,6 @@ export class TransactionController {
     }
 
     /**
-     * GET /transactions/debug/current-user
-     * DEBUG: Get current logged-in user info
-     */
-    @Get('debug/current-user')
-    async debugCurrentUser(@Req() req: any) {
-        const userId = req.user?.userId;
-        const userName = req.user?.userName;
-        return {
-            currentUserId: userId,
-            currentUserName: userName,
-            hasUser: !!req.user,
-            userKeys: req.user ? Object.keys(req.user) : [],
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions/debug/all-sales
-     * DEBUG: Get all SALE transactions
-     */
-    @Get('debug/all-sales')
-    async debugAllSales() {
-        const data = await this.transactionService.findByType(TransactionType.SALE);
-        return {
-            salesCount: data.length,
-            sales: data.map(s => ({
-                id: s.id,
-                documentNumber: s.documentNumber,
-                userId: (s as any).userId,
-                amount: s.amount,
-            })).slice(0, 10),
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions/debug/user-match
-     * DEBUG: Compare current user with sales owners
-     */
-    @Get('debug/user-match')
-    async debugUserMatch(@Req() req: any) {
-        const currentUserId = req.user?.userId;
-        const allSales = await this.transactionService.findByType(TransactionType.SALE);
-        const salesByCurrentUser = allSales.filter(s => (s as any).userId === currentUserId);
-        
-        return {
-            currentUserId,
-            totalSales: allSales.length,
-            salesByCurrentUser: salesByCurrentUser.length,
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions
-     * DEBUG: Lista TODOS los DebtCommitments sin filtrar (para diagnóstico)
-     */
-    @Get('debug/all-debt-commitments')
-    async debugAllDebtCommitments() {
-        const data = await this.transactionService.debugGetAllDebtCommitments();
-        return {
-            data,
-            count: data.length,
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
      * GET /transactions
      * Lista todas las transacciones
      */
@@ -970,31 +902,6 @@ export class TransactionController {
     async findAll() {
         return {
             data: await this.transactionService.findAll(),
-            timestamp: new Date().toISOString(),
-        };
-    }
-
-    /**
-     * GET /transactions/debug/pending-summary-check
-     * DEBUG: Verifies pending payments summary for current user
-     */
-    @Get('debug/pending-summary-check')
-    async debugPendingSummaryCheck(@Req() req: any) {
-        const userId = req.user?.userId;
-        const role = req.user?.role;
-        
-        if (!userId) {
-            return { error: 'No user ID in request', userId };
-        }
-        
-        const userIdFilter = role === 'ADMIN' ? undefined : userId;
-        const data = await this.getPendingPaymentsSummaryService.execute(userIdFilter);
-        
-        return {
-            requestUser: { userId, role },
-            filterApplied: userIdFilter ? `userId = ${userIdFilter}` : 'No filter (ADMIN)',
-            resultCount: data?.length || 0,
-            results: data,
             timestamp: new Date().toISOString(),
         };
     }

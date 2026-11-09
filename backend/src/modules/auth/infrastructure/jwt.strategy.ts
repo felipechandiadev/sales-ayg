@@ -13,7 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!jwtSecret) {
       throw new Error('JWT_SECRET is not configured in environment variables');
     }
-    logger.log('[JwtStrategy] Initialized with JWT_SECRET (first 20 chars):', jwtSecret.substring(0, 20) + '...');
+    logger.log('[JwtStrategy] Initialized');
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
