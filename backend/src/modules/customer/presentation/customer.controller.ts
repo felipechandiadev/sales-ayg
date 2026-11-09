@@ -10,6 +10,7 @@ import { CreateCustomerService } from '../application/create-customer.service';
 import { UpdateCustomerService } from '../application/update-customer.service';
 import { DeleteCustomerService } from '../application/delete-customer.service';
 import { ListCustomersService } from '../application/list-customers.service';
+import { resolveCustomerPagination } from '../application/customer-list-pagination';
 import { GetCustomerByIdService } from '../application/get-customer-by-id.service';
 import { GetStatementService } from '../application/get-statement.service';
 import { CheckCreditAvailabilityService } from '../application/check-credit-availability.service';
@@ -73,6 +74,9 @@ export class CustomerController {
     const sellerId = await this.ownSellerId(user);
     // Sellers are always scoped to themselves; the client cannot choose another seller.
     const scoped = sellerId ? { ...query, sellerId } : query;
+    if (resolveCustomerPagination(scoped).paginated) {
+      return this.listCustomersService.executePaged(scoped);
+    }
     return this.listCustomersService.execute(scoped);
   }
 
