@@ -277,7 +277,8 @@ export function demoSaleDate(now: Date, isPreviousMonth: boolean, index: number)
   const minute = (index * 7) % 60;
 
   if (!isPreviousMonth) {
-    day = Math.min(baseDay, now.getDate());
+    // reparte las ventas entre el día 1 y hoy, sin pasar de hoy
+    day = (index % now.getDate()) + 1;
     if (day === now.getDate() && hour > now.getHours()) hour = now.getHours();
   }
   return new Date(year, month, day, hour, minute, 0, 0);
