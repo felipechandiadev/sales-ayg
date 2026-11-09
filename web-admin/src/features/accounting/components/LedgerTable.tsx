@@ -1,7 +1,7 @@
 'use client';
 
 import DataGrid, { DataGridColumn } from '@/shared/components/ui/DataGrid/DataGrid';
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import type { LedgerEntry, LedgerTotals } from '../types/accounting.types';
 
 interface Props {

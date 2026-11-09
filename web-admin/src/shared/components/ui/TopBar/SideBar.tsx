@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Button } from '../Button/Button';
+import { Button } from '@felipechandiadev/ui';
 import IconButton from '../IconButton/IconButton';
 
 export interface SideBarMenuItem {

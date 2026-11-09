@@ -2,12 +2,12 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { TextField } from "../TextField/TextField";
-import AutoComplete, { Option } from "../AutoComplete/AutoComplete";
-import { Button } from "../Button/Button";
-import type { ButtonVariant } from "../Button/Button";
-import DotProgress from "../DotProgress/DotProgress";
-import Switch from "../Switch/Switch";
-import Select from "../Select/Select";
+import { AutoComplete, SelectOption as Option } from '@felipechandiadev/ui';
+import { Button } from '@felipechandiadev/ui';
+import type { ButtonVariant } from '@felipechandiadev/ui';
+import { DotProgress } from '@felipechandiadev/ui';
+import { Switch } from '@felipechandiadev/ui';
+import { Select } from '@felipechandiadev/ui';
 import RangeSlider from "../RangeSlider/RangeSlider";
 import NumberStepper from "../NumberStepper/NumberStepper";
 import LocationPickerWrapper from "../LocationPicker/LocationPickerWrapper";

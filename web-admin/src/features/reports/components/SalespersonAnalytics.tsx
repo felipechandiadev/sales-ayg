@@ -9,7 +9,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import { Badge } from '@felipechandiadev/ui';

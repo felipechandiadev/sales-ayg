@@ -1,8 +1,8 @@
 "use client";
 import React from "react";
-import { Button } from "../Button/Button";
-import DotProgress from "../DotProgress/DotProgress";
-import Alert from "../Alert/Alert";
+import { Button } from '@felipechandiadev/ui';
+import { DotProgress } from '@felipechandiadev/ui';
+import { Alert } from '@felipechandiadev/ui';
 import { Trash2 } from "lucide-react";
 
 export interface DeleteBaseFormProps {

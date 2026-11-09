@@ -1,7 +1,7 @@
 'use client';
 
-import { Card } from '@/shared/components/ui/Card';
-import { Badge } from '@/shared/components/ui/Badge';
+import { Card } from '@felipechandiadev/ui';
+import { Badge } from '@felipechandiadev/ui';
 import type { Account } from '../types/account.types';
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPE_COLORS, NORMAL_BALANCE_LABELS } from '../types/account.types';
 

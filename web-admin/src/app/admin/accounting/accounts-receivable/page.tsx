@@ -1,4 +1,4 @@
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { AccountsReceivableTable } from '@/features/accounting/components/AccountsReceivableTable';
 import { getAccountsReceivableAction } from '@/features/accounting/actions/get-accounts-receivable.action';
 import type { AccountReceivable } from '@/features/accounting/types/accounting.types';

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import IconButton from '../IconButton/IconButton';
-import Alert from '../Alert/Alert';
+import { Alert } from '@felipechandiadev/ui';
 import { MultimediaUpdaterProps } from './types';
 
 const MultimediaUpdater: React.FC<MultimediaUpdaterProps> = ({

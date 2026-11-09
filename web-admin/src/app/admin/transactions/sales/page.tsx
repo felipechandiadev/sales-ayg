@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { DotProgress } from '@felipechandiadev/ui';
 import { getSalesAction, type GetSalesResponse } from '@/features/accounting/actions/get-sales.action';
 import { SalesTableClient } from './ui/SalesTableClient';
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;

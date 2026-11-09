@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
-import { Badge } from '@/shared/components/ui/Badge';
+import { Badge } from '@felipechandiadev/ui';
 import { Notification } from '../types/notification.types';
 import { NotificationItem } from './NotificationItem';
 

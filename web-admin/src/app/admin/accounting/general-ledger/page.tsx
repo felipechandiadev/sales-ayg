@@ -1,4 +1,4 @@
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { LedgerTable } from '@/features/accounting/components/LedgerTable';
 import { getLedgerEntriesAction } from '@/features/accounting/actions/get-ledger-entries.action';
 import type { LedgerEntry, LedgerTotals } from '@/features/accounting/types/accounting.types';

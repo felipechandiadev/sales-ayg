@@ -1,6 +1,6 @@
 'use client';
 
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import { Notification } from '../types/notification.types';
 import {
   getRelativeTime,

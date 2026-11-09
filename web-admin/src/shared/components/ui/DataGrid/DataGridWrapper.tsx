@@ -2,7 +2,7 @@
 import React, { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import type { DataGridProps } from './DataGrid';
-import DotProgress from '../DotProgress/DotProgress';
+import { DotProgress } from '@felipechandiadev/ui';
 
 // Importar DataGrid dinámicamente para evitar SSR y hydration mismatches
 const DataGrid = dynamic(() => import('./DataGrid'), {

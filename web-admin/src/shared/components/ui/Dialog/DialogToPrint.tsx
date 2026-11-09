@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Dialog from './Dialog';
-import { Button } from '../Button/Button';
+import { Button } from '@felipechandiadev/ui';
 
 interface DialogToPrintProps {
   open: boolean;

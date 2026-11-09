@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { getReceivedPaymentsAction } from '@/features/accounting/actions/get-received-payments.action';
 import { ReceivedPaymentsTable } from '@/features/accounting/components/ReceivedPaymentsTable';
-import { Card } from '@/shared/components/ui/Card';
+import { Card } from '@felipechandiadev/ui';
 import type { Payment } from '@/features/accounting/types/accounting.types';
 
 export const dynamic = 'force-dynamic';

@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useState } from 'react';
-import { Button } from '../Button/Button';
+import { Button } from '@felipechandiadev/ui';
 import IconButton from '../IconButton/IconButton';
 import { useToast } from '@/providers/ToastProvider';
 
