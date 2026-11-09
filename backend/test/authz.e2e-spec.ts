@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { User, UserRole } from '../src/modules/user/domain/user.entity';
 import { Seller } from '../src/modules/seller/domain/seller.entity';
+import { Notification } from '../src/modules/notification/domain/notification.entity';
 
 /**
  * Authorization tests. They run against PostgreSQL (see test/setup.ts) and are
@@ -49,6 +50,7 @@ describeIfDb('Authorization', () => {
   let sellerBId: string;
   let customerOfA: string;
   let customerOfB: string;
+  let notificationOfB: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -87,6 +89,18 @@ describeIfDb('Authorization', () => {
         .send({ firstName: 'Cliente', lastName: 'A', creditLimit: 500, assignedSellerId: sellerAId })
         .expect(201)
     ).body.id;
+    const notifications = ds.getRepository(Notification);
+    notificationOfB = (
+      await notifications.save(
+        notifications.create({
+          user: userB,
+          type: 'TEST',
+          title: 'Para B',
+          message: 'Solo para el vendedor B',
+          channels: { web: true, mobile: false, email: false },
+        }),
+      )
+    ).id;
     customerOfB = (
       await request(app.getHttpServer())
         .post('/customers')
@@ -211,6 +225,18 @@ describeIfDb('Authorization', () => {
       // Recorded by the admin, so seller A must not see it.
       await request(app.getHttpServer()).get(`/transactions/${saleId}`).set(auth(sellerAToken)).expect(404);
       await request(app.getHttpServer()).get(`/transactions/${saleId}`).set(auth(adminToken)).expect(200);
+    });
+  });
+
+  describe('notifications are personal', () => {
+    it('a seller cannot read, mark or delete another user\'s notification', async () => {
+      await request(app.getHttpServer()).get(`/notifications/${notificationOfB}`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).post(`/notifications/${notificationOfB}/read`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).delete(`/notifications/${notificationOfB}`).set(auth(sellerAToken)).expect(404);
+    });
+
+    it('the owner can read their own notification', async () => {
+      await request(app.getHttpServer()).get(`/notifications/${notificationOfB}`).set(auth(sellerBToken)).expect(200);
     });
   });
 

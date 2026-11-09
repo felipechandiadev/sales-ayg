@@ -9,7 +9,10 @@ import {
   Req,
   HttpCode,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { Notification } from '../domain/notification.entity';
 import { Request } from 'express';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 import { ListNotificationsService } from '../application/list-notifications.service';
@@ -30,6 +33,7 @@ export class NotificationController {
   private readonly logger = new Logger('NotificationController');
 
   constructor(
+    private readonly dataSource: DataSource,
     private readonly listNotificationsService: ListNotificationsService,
     private readonly getUnreadCountService: GetUnreadCountService,
     private readonly listUnreadNotificationsService: ListUnreadNotificationsService,
@@ -59,14 +63,27 @@ export class NotificationController {
     return this.listUnreadNotificationsService.execute(req.user?.userId || '');
   }
 
+  /** Notifications are personal: anyone else's id is reported as not found. */
+  private async assertOwnNotification(id: string, req: AuthenticatedRequest): Promise<void> {
+    const notification = await this.dataSource.getRepository(Notification).findOne({
+      where: { id },
+      relations: ['user'],
+    });
+    if (!notification || notification.user?.id !== req.user?.userId) {
+      throw new NotFoundException('Notification not found');
+    }
+  }
+
   @Get(':id')
-  async getById(@Param('id') id: string) {
+  async getById(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    await this.assertOwnNotification(id, req);
     return this.getNotificationByIdService.execute(id);
   }
 
   @Post(':id/read')
   @HttpCode(200)
-  async markAsRead(@Param('id') id: string) {
+  async markAsRead(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    await this.assertOwnNotification(id, req);
     this.logger.log(`[markAsRead] Marking notification ${id} as read`);
     try {
       const result = await this.markNotificationReadService.execute(id);
@@ -87,7 +104,8 @@ export class NotificationController {
 
   @Delete(':id')
   @HttpCode(204)
-  async delete(@Param('id') id: string) {
+  async delete(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    await this.assertOwnNotification(id, req);
     await this.deleteNotificationService.execute(id);
   }
 }
