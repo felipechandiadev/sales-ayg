@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
-import { getRepository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { Customer } from '../domain/customer.entity';
 import { Seller } from '../../seller/domain/seller.entity';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
@@ -21,6 +21,7 @@ import { UserRole } from '@modules/user/domain/user.entity';
 @Controller('customers')
 export class CustomerController {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly createCustomerService: CreateCustomerService,
     private readonly updateCustomerService: UpdateCustomerService,
     private readonly deleteCustomerService: DeleteCustomerService,
@@ -35,7 +36,7 @@ export class CustomerController {
   /** Seller profile id for a SELLER user; null for ADMIN (no restriction). */
   private async ownSellerId(user: AuthContext): Promise<string | null> {
     if (user.role === UserRole.ADMIN) return null;
-    const seller = await getRepository(Seller).findOne({
+    const seller = await this.dataSource.getRepository(Seller).findOne({
       where: { user: { id: user.userId } },
       relations: ['user'],
     });
@@ -46,7 +47,7 @@ export class CustomerController {
   /** SELLER may only touch customers assigned to them; otherwise the customer does not exist for them. */
   private async assertCanAccess(customerId: string, user: AuthContext): Promise<void> {
     if (user.role === UserRole.ADMIN) return;
-    const customer = await getRepository(Customer).findOne({
+    const customer = await this.dataSource.getRepository(Customer).findOne({
       where: { id: customerId },
       relations: ['assignedSeller', 'assignedSeller.user'],
     });
@@ -60,7 +61,7 @@ export class CustomerController {
     if (user.role !== UserRole.ADMIN) {
       // A seller's new customers are always assigned to that seller.
       const sellerId = await this.ownSellerId(user);
-      const hasProfile = await getRepository(Seller).exist({ where: { id: sellerId ?? '' } });
+      const hasProfile = await this.dataSource.getRepository(Seller).exist({ where: { id: sellerId ?? '' } });
       if (!hasProfile) throw new ForbiddenException('El usuario no tiene perfil de vendedor');
       data.assignedSellerId = sellerId ?? undefined;
     }

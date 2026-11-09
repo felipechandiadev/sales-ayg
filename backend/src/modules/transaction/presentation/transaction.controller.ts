@@ -40,7 +40,7 @@ import { UserRole } from '@modules/user/domain/user.entity';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { Customer } from '../../customer/domain/customer.entity';
-import { getRepository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
 
 const logger = new Logger('TransactionController');
@@ -49,6 +49,7 @@ const logger = new Logger('TransactionController');
 @UseGuards(JwtAuthGuard)
 export class TransactionController {
     constructor(
+    private readonly dataSource: DataSource,
         private readonly transactionService: TransactionService,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
@@ -879,7 +880,7 @@ export class TransactionController {
     /** SELLER may only collect debts whose customer is assigned to them. */
     private async assertDebtAccess(debtCommitmentId: string, user: AuthContext): Promise<void> {
         if (user.role === UserRole.ADMIN) return;
-        const debt = await getRepository(DebtCommitment).findOne({
+        const debt = await this.dataSource.getRepository(DebtCommitment).findOne({
             where: { id: debtCommitmentId },
             relations: ['transaction', 'transaction.customer', 'transaction.customer.assignedSeller', 'transaction.customer.assignedSeller.user'],
         });
@@ -892,7 +893,7 @@ export class TransactionController {
     /** SELLER may read statements and debts only for customers assigned to them. */
     private async assertCustomerAccess(customerId: string, user: AuthContext): Promise<void> {
         if (user.role === UserRole.ADMIN) return;
-        const customer = await getRepository(Customer).findOne({
+        const customer = await this.dataSource.getRepository(Customer).findOne({
             where: { id: customerId },
             relations: ['assignedSeller', 'assignedSeller.user'],
         });

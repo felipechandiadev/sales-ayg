@@ -1,7 +1,7 @@
 import { Logger, Controller, Get, Post, Body, Param, Patch, Query, ForbiddenException } from '@nestjs/common';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
-import { getRepository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { CreateSellerService } from '../application/create-seller.service';
 import { ListSellersService } from '../application/list-sellers.service';
 import { GetSellerByIdService } from '../application/get-seller-by-id.service';
@@ -23,6 +23,7 @@ const logger = new Logger('SellerController');
 @Roles(UserRole.ADMIN)
 export class SellerController {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly createSellerService: CreateSellerService,
     private readonly listSellersService: ListSellersService,
     private readonly getSellerByIdService: GetSellerByIdService,
@@ -47,7 +48,7 @@ export class SellerController {
   @Get(':id')
   async findOne(@Param('id') id: string, @CurrentUser() user: AuthContext): Promise<any> {
     if (user.role !== UserRole.ADMIN) {
-      const seller = await getRepository(Seller).findOne({ where: { id }, relations: ['user'] });
+      const seller = await this.dataSource.getRepository(Seller).findOne({ where: { id }, relations: ['user'] });
       if (!seller || seller.user?.id !== user.userId) {
         throw new ForbiddenException('No puedes ver el perfil de otro vendedor');
       }
@@ -104,7 +105,7 @@ export class SellerController {
       
       logger.log(`[SellerController DEBUG] Getting transactions for seller user: ${userId}`);
 
-      const transactionRepo = getRepository(Transaction);
+      const transactionRepo = this.dataSource.getRepository(Transaction);
       
       // Obtener TODAS las transacciones del vendedor (sin filtro de mes)
       const allTransactions = await transactionRepo

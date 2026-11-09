@@ -20,6 +20,7 @@ import { Roles } from '@shared/decorators/roles.decorator';
 import { UserRole } from '@modules/user/domain/user.entity';
 
 @Controller('accounting')
+@Roles(UserRole.ADMIN)
 @UseGuards(JwtAuthGuard)
 export class AccountingController {
   private readonly logger = new Logger(AccountingController.name);
