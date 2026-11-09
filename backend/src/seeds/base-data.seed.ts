@@ -233,8 +233,8 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
       commissionPercentage: sellerCommission,
       commissionHistory: [
         {
-          date: new Date(),
-          oldCommission: null,
+          date: new Date().toISOString(),
+          oldCommission: 0,
           newCommission: sellerCommission,
         },
       ],

@@ -234,7 +234,6 @@ async function seed() {
               date: new Date().toISOString(),
               oldCommission: 0,
               newCommission: commissionInfo.commissionPercentage,
-              change: commissionInfo.commissionPercentage,
             },
           ],
         });

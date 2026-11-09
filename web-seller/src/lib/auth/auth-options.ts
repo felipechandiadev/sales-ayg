@@ -133,11 +133,6 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  // ✅ Configuración de encriptación JWT
-  encryption: {
-    // Usar secret explícitamente configurado para desencriptación
-    // Esto previene errores cuando se cambia NEXTAUTH_SECRET
-  },
   session: {
     strategy: 'jwt',
     maxAge: 2 * 60 * 60, // 2 hours - synchronized with backend JWT expiration
