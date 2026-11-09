@@ -41,6 +41,9 @@ import { DebtCommitmentRepository } from './infrastructure/debt-commitment.repos
 import { LedgerRepository } from './infrastructure/ledger.repository';
 
 import { TransactionController } from './presentation/transaction.controller';
+import { SaleOrdersController } from './presentation/sale-orders.controller';
+import { SalesController } from './presentation/sales.controller';
+import { TransactionAccessService } from './application/transaction-access.service';
 import { UserModule } from '../user/user.module';
 import { MediaModule } from '../media/media.module';
 
@@ -59,7 +62,7 @@ import { MediaModule } from '../media/media.module';
         UserModule,
         MediaModule,
     ],
-    controllers: [TransactionController],
+    controllers: [SaleOrdersController, SalesController, TransactionController],
     providers: [
         // Aggregator services
         TransactionService,
@@ -91,6 +94,7 @@ import { MediaModule } from '../media/media.module';
         GenerateTransactionPdfService,
         PdfGeneratorService,
         // Infrastructure
+        TransactionAccessService,
         DocumentNumberService,
         TransactionRepository,
         DebtCommitmentRepository,
