@@ -18,3 +18,4 @@ Documentación vigente. Lo histórico está en [archive/](archive/).
 - [backend/](backend/): documentación del backend (índice en `backend/BACKEND_DOCUMENTATION_INDEX.md`).
 - [web-admin/](web-admin/): guía del frontend administrativo.
 - [TECH_DEBT.md](TECH_DEBT.md): deuda técnica conocida y pendientes.
+- [UI_MIGRATION.md](UI_MIGRATION.md): qué viene del design system `@felipechandiadev/ui`, qué se queda en sales y cómo actualizarlo.

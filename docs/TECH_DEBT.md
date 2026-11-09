@@ -8,7 +8,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 |---|---|---|---|
 | Backend | Warnings de ESLint (`any`, variables sin usar) | 272 | `.github/workflows/ci.yml`, `--max-warnings=272` |
 | Backend | `any` en código | 176 | — |
-| web-admin | Warnings de ESLint | 288 | `--max-warnings=288` |
+| web-admin | Warnings de ESLint | 208 | `--max-warnings=208` |
 | web-admin | `any` en código | 141 | — |
 | web-seller | Warnings de ESLint | 72 | `--max-warnings=72` |
 | web-seller | `any` en código | 32 | — |
@@ -31,14 +31,12 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 - **14 servicios con consultas `find` sin límite** (`backend/src/modules/**/*.service.ts`). Revisar cuáles pueden crecer sin control (catálogo de unidades, cuentas, movimientos de caja).
 - **`any` restantes**: sobre todo en DTOs de respuesta, `metadata` JSON y componentes de DataGrid y formularios.
 - **Hooks de React marcados por el lint** (`set-state-in-effect`, `exhaustive-deps`) en web-admin y web-seller.
-- **Componentes grandes**: `TextField.tsx` (512 líneas), `useNotificationsSocket.ts` (440), `LocationPicker.tsx` (432), `UpdateBaseForm.tsx` (390).
+- **Componentes grandes**: `useNotificationsSocket.ts` (440 líneas). Los componentes de UI grandes migraron a `@felipechandiadev/ui`.
 
 ## TODO y FIXME en el código
 
 | Archivo | Línea | Nota |
 |---|---|---|
-| `web-admin/src/shared/components/ui/DataGrid/components/Toolbar.tsx` | 6, 32, 63, 67 | Crear `shared/hooks/useAlert`; hoy las alertas quedan comentadas. |
-| `web-admin/src/shared/components/ui/FileUploader/MultimediaUploader.tsx` | 5, 36, 118, 132 | Mismo hook `useAlert` pendiente. |
 | `web-admin/src/shared/components/ui/TopBar/TopBar.tsx` | 7, 133 | Crear `UserProfileDropdown` y descomentar el bloque. |
 | `web-seller/src/app/(main)/cobranza/page.tsx` | 164 | Descarga de recibos de cobro sin implementar. |
 | `web-seller/src/lib/auth/auth-options.ts` | 96 | Comentario "CRÍTICO" sobre guardar el token completo: revisar que se cumpla. |
