@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { FileImage, FileText, Download } from 'lucide-react';
 import Dialog from '@/shared/components/ui/Dialog/Dialog';
 import { Button } from '@/shared/components/ui/Button/Button';
 import Alert from '@/shared/components/ui/Alert/Alert';
 import type { AttachedMedia } from '../types/accounting.types';
+import { fetchMediaObjectUrl } from '@/shared/utils/media-blob';
 import { logger } from '@/shared/utils/logger';
 
 interface ViewPaymentMediaDialogProps {
@@ -25,6 +26,37 @@ export function ViewPaymentMediaDialog({
   const { data: session } = useSession();
   const [selectedMedia, setSelectedMedia] = useState<AttachedMedia | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  // Preview is keyed by media id, so a stale URL is never shown for another file.
+  const [preview, setPreview] = useState<{ id: string; url: string } | null>(null);
+  const previewToken = (session?.user as { accessToken?: string } | undefined)?.accessToken;
+  const previewSrc = selectedMedia?.id && preview?.id === selectedMedia.id ? preview.url : null;
+
+  // Load the selected file with the session token; revoke the object URL on change/unmount.
+  useEffect(() => {
+    if (!selectedMedia?.id || !previewToken) return;
+    const id = selectedMedia.id;
+    let objectUrl: string | null = null;
+    let cancelled = false;
+    fetchMediaObjectUrl(
+      `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${id}`,
+      previewToken,
+    )
+      .then((url) => {
+        if (cancelled) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url;
+        setPreview({ id, url });
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewError('No se pudo cargar la vista previa');
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [selectedMedia, previewToken]);
 
   if (!media || media.length === 0) {
     return null;
@@ -173,16 +205,18 @@ export function ViewPaymentMediaDialog({
         {selectedMedia && (
           <div className="mt-4 p-4 border border-gray-200 rounded-lg">
             <h4 className="font-medium mb-2">Vista previa: {selectedMedia.fileName}</h4>
-            {isImage(selectedMedia.mimeType) ? (
+            {!previewSrc ? (
+              <p className="text-gray-500">Cargando vista previa…</p>
+            ) : isImage(selectedMedia.mimeType) ? (
               <img
-                src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${selectedMedia.id}`}
+                src={previewSrc}
                 alt={selectedMedia.fileName}
                 className="max-w-full max-h-64 object-contain"
                 onError={() => setPreviewError('Error al cargar la imagen')}
               />
             ) : isPdf(selectedMedia.mimeType) ? (
               <iframe
-                src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020'}/media/download/${selectedMedia.id}`}
+                src={previewSrc}
                 className="w-full h-64 border"
                 title={selectedMedia.fileName}
               />
