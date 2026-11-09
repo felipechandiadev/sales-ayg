@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import type { ReportFilters } from '../types/report.types';
 
 /**
@@ -127,13 +127,18 @@ export function useReportFilters(
     setProductCategory('');
   }, [defaultPreset]);
 
-  const filters: ReportFilters = {
-    startDate,
-    endDate,
-    status: status !== 'all' ? status : undefined,
-    sellerId: sellerId || undefined,
-    productCategory: productCategory || undefined,
-  };
+  // Memoizado: los componentes usan `filters` como dependencia de useEffect; sin esto cada render
+  // dispara otra petición y el render siguiente crea un objeto nuevo (bucle infinito).
+  const filters: ReportFilters = useMemo(
+    () => ({
+      startDate,
+      endDate,
+      status: status !== 'all' ? status : undefined,
+      sellerId: sellerId || undefined,
+      productCategory: productCategory || undefined,
+    }),
+    [startDate, endDate, status, sellerId, productCategory],
+  );
 
   return {
     filters,
