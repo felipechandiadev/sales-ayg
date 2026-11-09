@@ -1,5 +1,6 @@
-import { logger } from '@/shared/utils/logger';
 'use server';
+import { logger } from '@/shared/utils/logger';
+
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 

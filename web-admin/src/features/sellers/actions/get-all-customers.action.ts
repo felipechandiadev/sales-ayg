@@ -1,5 +1,6 @@
-import { logger } from '@/shared/utils/logger';
 'use server';
+import { logger } from '@/shared/utils/logger';
+
 
 export interface CustomerResult {
   id: string;
