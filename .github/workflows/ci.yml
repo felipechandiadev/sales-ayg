@@ -76,7 +76,7 @@ jobs:
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'backend'
-        run: npx eslint src test --max-warnings=302
+        run: npx eslint src test --max-warnings=272
 
       # web-seller: advisory until its lint backlog is measured and fixed.
       - name: Lint (advisory)
