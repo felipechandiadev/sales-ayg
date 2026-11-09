@@ -6,6 +6,7 @@ import { ChangePasswordDto } from '../application/dto/change-password.dto';
 import { LoginResponse } from '../domain/auth.interface';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 import { Public } from '@shared/decorators/public.decorator';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -15,6 +16,8 @@ export class AuthController {
   ) {}
 
   @Public()
+  // Brute-force protection: 5 attempts per minute per IP
+  @UseGuards(ThrottlerGuard)
   @Post('login')
   async login(@Body() credentials: LoginDto): Promise<LoginResponse> {
     return this.loginService.execute(credentials);
