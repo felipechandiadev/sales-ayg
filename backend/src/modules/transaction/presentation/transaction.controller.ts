@@ -41,6 +41,8 @@ import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { Customer } from '../../customer/domain/customer.entity';
 import { DataSource } from 'typeorm';
+import type { Response as ExpressResponse } from 'express';
+import { GenerateTransactionPdfService } from '../application/generate-transaction-pdf.service';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
 
 const logger = new Logger('TransactionController');
@@ -50,6 +52,7 @@ const logger = new Logger('TransactionController');
 export class TransactionController {
     constructor(
     private readonly dataSource: DataSource,
+        private readonly generateTransactionPdfService: GenerateTransactionPdfService,
         private readonly transactionService: TransactionService,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
@@ -983,6 +986,29 @@ export class TransactionController {
      * GET /transactions/:id
      * Obtiene una transacción específica con todas sus relaciones
      */
+    /**
+     * GET /transactions/:id/pdf
+     * Nota de venta as PDF. A seller gets only the notes they created.
+     */
+    @Get(':id/pdf')
+    async downloadSaleOrderPdf(
+        @Param('id', ParseUUIDPipe) id: string,
+        @CurrentUser() user: AuthContext,
+        @Response() res: ExpressResponse,
+    ) {
+        const transaction = await this.dataSource.getRepository(Transaction).findOne({ where: { id } });
+        if (!transaction || (user.role !== UserRole.ADMIN && transaction.userId !== user.userId)) {
+            throw new NotFoundException('Transacción no encontrada');
+        }
+        if (transaction.type !== TransactionType.SALE_ORDER) {
+            throw new BadRequestException('Solo las notas de venta tienen PDF');
+        }
+        const doc = await this.generateTransactionPdfService.execute(id);
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${transaction.documentNumber}.pdf"`);
+        doc.pipe(res);
+    }
+
     @Get(':id')
     async findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthContext) {
         const data = await this.transactionService.findOne(id);

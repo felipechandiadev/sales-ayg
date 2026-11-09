@@ -1,4 +1,3 @@
-'use server';
 
 import { Injectable } from '@nestjs/common';
 import { GetTransactionByIdService } from './get-transaction-by-id.service';

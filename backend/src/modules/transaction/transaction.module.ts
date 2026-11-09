@@ -17,6 +17,8 @@ import { ConvertSaleOrderToSaleService } from './application/convert-sale-order-
 import { CreatePaymentService } from './application/create-payment.service';
 import { VoidTransactionService } from './application/void-transaction.service';
 import { CreateCreditNoteService } from './application/create-credit-note.service';
+import { GenerateTransactionPdfService } from './application/generate-transaction-pdf.service';
+import { PdfGeneratorService } from '@shared/services/pdf-generator.service';
 import { DocumentNumberService } from './application/document-number.service';
 
 import { GetCustomerStatementService } from './application/get-customer-statement.service';
@@ -86,6 +88,8 @@ import { MediaModule } from '../media/media.module';
         DeleteSaleOrderMediaService,
         // Export services
         ExportSaleOrdersExcelService,
+        GenerateTransactionPdfService,
+        PdfGeneratorService,
         // Infrastructure
         DocumentNumberService,
         TransactionRepository,

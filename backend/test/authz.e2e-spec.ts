@@ -311,6 +311,13 @@ describeIfDb('Authorization', () => {
       await request(app.getHttpServer()).get(`/media/file/${mediaOfSaleOrder}`).set(auth(adminToken)).expect(200);
     });
 
+    it('the sale-order PDF follows the same ownership as the note', async () => {
+      const own = await request(app.getHttpServer()).get(`/transactions/${saleOrderId}/pdf`).set(auth(sellerBToken)).expect(200);
+      expect(own.headers['content-type']).toContain('application/pdf');
+      await request(app.getHttpServer()).get(`/transactions/${saleOrderId}/pdf`).set(auth(sellerAToken)).expect(404);
+      await request(app.getHttpServer()).get(`/transactions/${saleOrderId}/pdf`).set(auth(adminToken)).expect(200);
+    });
+
     it('product images stay readable to any seller, but only ADMIN can upload them', async () => {
       await request(app.getHttpServer()).get(`/media/product/${DUMMY_UUID}`).set(auth(sellerAToken)).expect(200);
       await request(app.getHttpServer())
