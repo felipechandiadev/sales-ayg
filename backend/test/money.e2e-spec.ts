@@ -170,6 +170,28 @@ describeIfDb('Money flows keep the books balanced', () => {
     await expectBalanced();
   });
 
+  it('a second sale cannot reuse an invoice folio already used by a sale', async () => {
+    const folio = `FOLIO-${Date.now()}`;
+    const convert = async () => {
+      const order = await api()
+        .post('/transactions/sale-order')
+        .send({ customerId, amount: 119, metadata: { netAmount: 100, taxAmount: 19 } })
+        .expect(201);
+      const orderId = order.body.data.id;
+      return api()
+        .post(`/transactions/sale-orders/${orderId}/convert-to-sale`)
+        .send({
+          saleOrderId: orderId,
+          invoiceFolio: folio,
+          paymentTerms: [{ dueDate: DUE, amount: 119 }],
+        });
+    };
+    await convert().then((r) => expect(r.status).toBe(201));
+    const second = await convert();
+    expect(second.status).toBe(409);
+    expect(second.body.message).toContain(folio);
+  });
+
   it('the customer balance is never negative after the operations above', async () => {
     const customer = await ds.getRepository(Customer).findOne({ where: { id: customerId } });
     expect(Number(customer?.currentBalance ?? 0)).toBeGreaterThanOrEqual(0);
