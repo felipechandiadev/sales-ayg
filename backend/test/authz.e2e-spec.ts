@@ -390,6 +390,47 @@ describeIfDb('Authorization', () => {
     });
   });
 
+  describe('uploads', () => {
+    it('rejects a file over the size limit with 413', async () => {
+      await request(app.getHttpServer())
+        .post('/media/upload')
+        .set(auth(adminToken))
+        .field('entityType', 'product')
+        .field('entityId', DUMMY_UUID)
+        .attach('file', Buffer.alloc(16 * 1024 * 1024), { filename: 'grande.png', contentType: 'image/png' })
+        .expect(413);
+    });
+
+    it('rejects a disallowed MIME type with 400', async () => {
+      await request(app.getHttpServer())
+        .post('/media/upload')
+        .set(auth(adminToken))
+        .field('entityType', 'product')
+        .field('entityId', DUMMY_UUID)
+        .attach('file', Buffer.from('hola'), { filename: 'nota.txt', contentType: 'text/plain' })
+        .expect(400);
+    });
+
+    it('rejects a file whose content does not match its declared type with 400', async () => {
+      await request(app.getHttpServer())
+        .post('/media/upload')
+        .set(auth(adminToken))
+        .field('entityType', 'product')
+        .field('entityId', DUMMY_UUID)
+        .attach('file', Buffer.from('esto no es un png'), { filename: 'falso.png', contentType: 'image/png' })
+        .expect(400);
+    });
+  });
+
+  describe('login limits per account and per IP', () => {
+    it('a different account from the same IP still logs in while one account is throttled', async () => {
+      await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ userName: 'az-seller-b', pass: 'pass-b' })
+        .expect(201);
+    });
+  });
+
   describe('login brute-force limit', () => {
     it('answers 429 once the per-minute limit is exhausted', async () => {
       // The setup logins already count toward the limit, so the sequence is

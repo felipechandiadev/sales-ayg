@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { LOGIN_THROTTLERS } from './modules/auth/infrastructure/login-throttle';
 import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
 import { RolesGuard } from './shared/guards/roles.guard';
 import { ConfigModule } from '@nestjs/config';
@@ -45,8 +46,8 @@ import { SharedModule } from './shared/shared.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
-    // Default bucket. Applied only where a route opts in with @UseGuards(ThrottlerGuard).
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
+    // Login limits. Applied only where a route opts in with @UseGuards(ThrottlerGuard).
+    ThrottlerModule.forRoot(LOGIN_THROTTLERS),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DATABASE_HOST || 'localhost',
