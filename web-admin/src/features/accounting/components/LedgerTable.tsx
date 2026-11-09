@@ -3,12 +3,15 @@
 import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { Card } from '@felipechandiadev/ui';
 import type { LedgerEntry, LedgerTotals } from '../types/accounting.types';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   entries: LedgerEntry[];
   totals?: LedgerTotals;
   loading?: boolean;
 }
+
+const MOBILE_PRIORITY = ['createdAt', 'description', 'runningBalance'] as const;
 
 export function LedgerTable({ entries, totals, loading }: Props) {
   const columns: DataGridColumn[] = [
@@ -29,6 +32,7 @@ export function LedgerTable({ entries, totals, loading }: Props) {
     { field: 'credit', headerName: 'Crédito', type: 'number', width: 120 },
     { field: 'runningBalance', headerName: 'Saldo', type: 'number', width: 120 },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   // Ensure entries have proper field names for the DataGrid
   const processedEntries = entries.map(entry => ({
@@ -69,7 +73,7 @@ export function LedgerTable({ entries, totals, loading }: Props) {
       <Card>
         <div className="p-4">
           <DataGrid
-            columns={columns}
+            columns={responsiveColumns}
             rows={processedEntries}
             loading={loading}
             enableSearch

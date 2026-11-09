@@ -5,10 +5,13 @@ import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import { ViewPaymentMediaDialog } from './ViewPaymentMediaDialog';
 import type { Payment } from '../types/accounting.types';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   payments: Payment[];
 }
+
+const MOBILE_PRIORITY = ['documentNumber', 'amount'] as const;
 
 export function ReceivedPaymentsTable({ payments }: Props) {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
@@ -121,11 +124,14 @@ export function ReceivedPaymentsTable({ payments }: Props) {
       renderCell: (params) => <ActionsCell row={params.row} />,
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <>
       <DataGrid
-        columns={columns}
+        columns={responsiveColumns}
+          pinActionsColumn={true}
+          actionsColumnField="actions"
         rows={payments}
         enableSearch
         enablePagination

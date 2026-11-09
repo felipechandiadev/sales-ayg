@@ -1,6 +1,7 @@
 import React from 'react';
 import { DataGrid, type DataGridColumn, type DataGridProps } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 export interface CustomerDataGridProps extends Omit<DataGridProps, 'columns'> {
   onCreate?: () => void;
@@ -8,6 +9,8 @@ export interface CustomerDataGridProps extends Omit<DataGridProps, 'columns'> {
   onEdit?: (row: any) => void;
   onDelete?: (row: any) => void;
 }
+
+const MOBILE_PRIORITY = ['name', 'currentBalance'] as const;
 
 export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
   onCreate,
@@ -101,10 +104,13 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
       ),
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <div className="w-full">
-      <DataGrid columns={columns} onAddClick={onCreate} {...props} />
+      <DataGrid columns={responsiveColumns}
+          pinActionsColumn={true}
+          actionsColumnField="actions" onAddClick={onCreate} {...props} />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import React from 'react';
 import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { Badge } from '@felipechandiadev/ui';
 import type { SaleNote } from '@/features/sales/types/sales.types';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface SellerSalesTableProps {
   sales: SaleNote[];
@@ -25,6 +26,8 @@ const getStatusBadge = (status: string) => {
   const config = statusMap[status] || { label: status, variant: 'secondary' };
   return config;
 };
+
+const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
 export function SellerSalesTable({ sales, sellerName, showBorder = false }: SellerSalesTableProps) {
   const columns: DataGridColumn[] = [
@@ -89,6 +92,7 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
       } 
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   // Calculate totals
   const totals = {
@@ -114,7 +118,7 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
       {/* DataGrid */}
       <div>
         <DataGrid
-          columns={columns}
+          columns={responsiveColumns}
           rows={[...sales].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
           enableSearch
           enablePagination

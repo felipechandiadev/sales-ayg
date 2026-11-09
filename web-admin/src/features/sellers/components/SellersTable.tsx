@@ -4,6 +4,7 @@ import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import type { Seller } from '../types/seller.types';
 import { formatCommissionPercentage, formatDateTime, getSellerDisplayName } from '../utils/seller.utils';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface SellersTableProps {
   rows: Seller[];
@@ -11,6 +12,8 @@ interface SellersTableProps {
   onEditCommission: (seller: Seller) => void;
   onViewDetail: (seller: Seller) => void;
 }
+
+const MOBILE_PRIORITY = ['name', 'commissionPercentage'] as const;
 
 export function SellersTable({ rows, onSearchChange, onEditCommission, onViewDetail }: SellersTableProps) {
   const columns: DataGridColumn[] = [
@@ -71,11 +74,14 @@ export function SellersTable({ rows, onSearchChange, onEditCommission, onViewDet
       ),
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <DataGrid
       title="Vendedores"
-      columns={columns}
+      columns={responsiveColumns}
+          pinActionsColumn={true}
+          actionsColumnField="actions"
       rows={rows}
       onSearchChange={onSearchChange}
     />

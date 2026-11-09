@@ -4,6 +4,7 @@ import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { Badge, BadgeVariant } from '@felipechandiadev/ui';
 import type { AccountReceivable } from '../types/accounting.types';
 import { logger } from '@/shared/utils/logger';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   items: AccountReceivable[];
@@ -16,6 +17,8 @@ const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
   PAID: { label: 'Pagado', variant: 'success' },
   VOIDED: { label: 'Anulado', variant: 'error' },
 };
+
+const MOBILE_PRIORITY = ['customerName', 'totalPending', 'status'] as const;
 
 export function AccountsReceivableTable({ items, loading }: Props) {
   logger.debug('[AccountsReceivableTable] Received items:', {
@@ -57,6 +60,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
       },
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   // Calculate totals - sum all individual commitments
   const totalPending = items.reduce((sum, item) => sum + (item.totalPending || 0), 0);
@@ -103,7 +107,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
   return (
     <div className="w-full">
       <DataGrid
-            columns={columns}
+            columns={responsiveColumns}
             rows={processedItems}
             loading={loading}
             enableSearch

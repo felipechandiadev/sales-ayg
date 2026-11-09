@@ -168,7 +168,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       />
       
       {/* Main content with top padding to account for fixed TopBar */}
-      <main className="pt-20 px-8">
+      <main className="pt-20 px-4 sm:px-8 overflow-x-auto">
         {children}
       </main>
 

@@ -6,6 +6,7 @@ import { Badge } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from './ViewSaleOrderMediaDialog';
 import type { Sale } from '../types/sales.types';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   sales: Sale[];
@@ -25,6 +26,8 @@ const getStatusBadge = (status: string) => {
   const config = statusMap[status] || { label: status, variant: 'secondary' };
   return config;
 };
+
+const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
 export function SalesTable({ sales }: Props) {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
@@ -119,12 +122,13 @@ export function SalesTable({ sales }: Props) {
       actionComponent: (ActionsCell as any),
     },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <>
       <div>
         <DataGrid
-          columns={columns}
+          columns={responsiveColumns}
           rows={sales}
           enableSearch
           enablePagination

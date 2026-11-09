@@ -13,6 +13,7 @@ import { voidSaleNoteAction } from '../actions/void-sale-note.action';
 import { useExportSalesNotesExcel } from '../hooks/useExportSalesNotesExcel';
 import type { SaleNote } from '../types/sales.types';
 import { logger } from '@/shared/utils/logger';
+import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 
 interface Props {
   notes: SaleNote[];
@@ -37,6 +38,8 @@ const getStatusBadge = (status: string) => {
   const config = statusMap[status] || { label: status, variant: 'secondary' };
   return config;
 };
+
+const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
 export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBorder = false, onConvertSuccess }: Props) {
   const queryClient = useQueryClient();
@@ -255,6 +258,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
     } },
     { field: 'actions', headerName: '', width: 220, sticky: true, actionComponent: (PrintAction as any) },
   ];
+  const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
   return (
     <>
@@ -262,7 +266,7 @@ export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBor
         {voidSuccess && <Alert variant="success">{voidSuccess}</Alert>}
         
         <DataGrid
-          columns={columns}
+          columns={responsiveColumns}
           rows={notes}
           totalRows={total}
           enableSearch
