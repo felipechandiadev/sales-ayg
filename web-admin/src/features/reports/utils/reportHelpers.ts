@@ -38,10 +38,19 @@ export const formatCompactNumber = (value: number): string => {
 };
 
 /**
+ * Fecha de reporte. Un YYYY-MM-DD se lee como día local: new Date('2026-11-01') es medianoche UTC
+ * y en Chile cae el 31 de octubre.
+ */
+const toReportDate = (dateString: string): Date => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(dateString);
+};
+
+/**
  * Format date in Spanish locale (e.g., "25 de Marzo de 2026")
  */
 export const formatDateSpanish = (dateString: string): string => {
-  const date = new Date(dateString);
+  const date = toReportDate(dateString);
   if (Number.isNaN(date.getTime())) return dateString ?? '';
   return new Intl.DateTimeFormat('es-ES', {
     year: 'numeric',
@@ -54,7 +63,7 @@ export const formatDateSpanish = (dateString: string): string => {
  * Format date for display in chart (e.g., "25 Mar" or "Mar 25")
  */
 export const formatChartDate = (dateString: string): string => {
-  const date = new Date(dateString);
+  const date = toReportDate(dateString);
   if (Number.isNaN(date.getTime())) return dateString ?? '';
   return new Intl.DateTimeFormat('es-ES', {
     month: 'short',

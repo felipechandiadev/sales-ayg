@@ -8,6 +8,14 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { ReportFilters } from '../types/report.types';
 
+/** Fecha local (calendario del navegador) como YYYY-MM-DD. toISOString usa UTC y cambia de día de noche en Chile. */
+export function localISODate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 /**
  * Predefined date range options
  */
@@ -28,7 +36,7 @@ export const getDateRangeFromPreset = (
   preset: DateRangePreset,
 ): { startDate: string; endDate: string } => {
   const today = new Date();
-  const endDate = today.toISOString().split('T')[0];
+  const endDate = localISODate(today);
 
   let startDate: string;
 
@@ -39,27 +47,27 @@ export const getDateRangeFromPreset = (
     case DateRangePreset.LAST_7_DAYS:
       const date7 = new Date(today);
       date7.setDate(date7.getDate() - 7);
-      startDate = date7.toISOString().split('T')[0];
+      startDate = localISODate(date7);
       break;
     case DateRangePreset.LAST_30_DAYS:
       const date30 = new Date(today);
       date30.setDate(date30.getDate() - 30);
-      startDate = date30.toISOString().split('T')[0];
+      startDate = localISODate(date30);
       break;
     case DateRangePreset.LAST_90_DAYS:
       const date90 = new Date(today);
       date90.setDate(date90.getDate() - 90);
-      startDate = date90.toISOString().split('T')[0];
+      startDate = localISODate(date90);
       break;
     case DateRangePreset.THIS_MONTH:
       const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-      startDate = thisMonth.toISOString().split('T')[0];
+      startDate = localISODate(thisMonth);
       break;
     case DateRangePreset.LAST_MONTH:
       const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
       const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
-      startDate = lastMonth.toISOString().split('T')[0];
-      return { startDate, endDate: lastMonthEnd.toISOString().split('T')[0] };
+      startDate = localISODate(lastMonth);
+      return { startDate, endDate: localISODate(lastMonthEnd) };
     case DateRangePreset.CUSTOM:
     default:
       startDate = endDate;
