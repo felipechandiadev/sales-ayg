@@ -438,8 +438,8 @@ async function createCustomers(
     });
     await dataSource.getRepository(Person).save(person);
 
+    // assignedSeller is a Seller (the vendor profile), not the User behind it
     const assignedSeller = sellers[Math.floor(Math.random() * sellers.length)];
-    const sellerUser = assignedSeller.user;
 
     const customer = dataSource.getRepository(Customer).create({
       id: person.id,
@@ -447,7 +447,7 @@ async function createCustomers(
       creditLimit: generateCreditLimit(),
       currentBalance: 0,
       paymentTermsDays: generatePaymentTerms(),
-      assignedSeller: sellerUser,
+      assignedSeller,
     });
     const saved = await dataSource.getRepository(Customer).save(customer);
     customers.push(saved);
