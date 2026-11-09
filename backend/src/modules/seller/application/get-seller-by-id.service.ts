@@ -1,6 +1,6 @@
 import { Logger, Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
-import { DataSource, getRepository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
@@ -86,7 +86,7 @@ export class GetSellerByIdService {
     monthlySalesCount: number;
   }> {
     try {
-      const transactionRepo = getRepository(Transaction);
+      const transactionRepo = this.dataSource.getRepository(Transaction);
       
       // Obtener inicio y fin del mes actual
       const now = DateTimeUtil.now();

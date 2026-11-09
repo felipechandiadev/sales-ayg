@@ -1,7 +1,7 @@
 import { Logger, Injectable } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { Seller } from '../domain/seller.entity';
-import { getRepository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { DateTimeUtil } from '@shared/utils/date-time.util';
@@ -19,7 +19,10 @@ const logger = new Logger('ListSellersService');
  */
 @Injectable()
 export class ListSellersService {
-  constructor(private readonly sellerRepository: SellerRepository) {}
+  constructor(
+    private readonly sellerRepository: SellerRepository,
+    private readonly dataSource: DataSource,
+  ) {}
 
   async execute(limit?: number, offset?: number): Promise<Seller[]> {
     const query = this.sellerRepository.createQueryBuilder('seller')
@@ -40,7 +43,7 @@ export class ListSellersService {
    */
   private async enrichSellerWithMonthlyMetrics(seller: Seller): Promise<Seller> {
     try {
-      const transactionRepo = getRepository(Transaction);
+      const transactionRepo = this.dataSource.getRepository(Transaction);
       
       // Obtener inicio y fin del mes actual
       const now = DateTimeUtil.now();
