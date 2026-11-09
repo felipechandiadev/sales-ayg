@@ -18,6 +18,7 @@ import { UserRole } from '@modules/user/domain/user.entity';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { TransactionAccessService } from '../application/transaction-access.service';
+import { AuthenticatedRequest } from '@shared/types/authenticated-request';
 
 const logger = new Logger('SalesController');
 
@@ -40,7 +41,7 @@ export class SalesController {
      * userId es extraído automáticamente del JWT
      */
     @Post('sale')
-    async createSale(@Body() dto: CreateSaleDto, @Req() req: any) {
+    async createSale(@Body() dto: CreateSaleDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         dto.userId = req.user.userId;
         
@@ -56,7 +57,7 @@ export class SalesController {
      * userId es extraído automáticamente del JWT
      */
     @Post('payment')
-    async createPayment(@Body() dto: CreatePaymentDto, @Req() req: any) {
+    async createPayment(@Body() dto: CreatePaymentDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         await this.access.assertDebtAccess(dto.debtCommitmentId, req.user as AuthContext);
         dto.userId = req.user.userId;
@@ -74,7 +75,7 @@ export class SalesController {
      * userId es extraído automáticamente del JWT
      */
     @Post('payments')
-    async createPaymentAlias(@Body() dto: CreatePaymentDto, @Req() req: any) {
+    async createPaymentAlias(@Body() dto: CreatePaymentDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         await this.access.assertDebtAccess(dto.debtCommitmentId, req.user as AuthContext);
         dto.userId = req.user.userId;
@@ -92,7 +93,7 @@ export class SalesController {
      */
     @Roles(UserRole.ADMIN)
     @Post('void')
-    async voidTransaction(@Body() dto: VoidTransactionDto, @Req() req: any) {
+    async voidTransaction(@Body() dto: VoidTransactionDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         dto.userId = req.user.userId;
         
@@ -392,7 +393,7 @@ export class SalesController {
      * Filtra por el usuario actual (vendedor) a menos que sea ADMIN
      */
     @Get('pending-payments-summary')
-    async pendingPaymentsSummary(@Req() req: any) {
+    async pendingPaymentsSummary(@Req() req: AuthenticatedRequest) {
         const userId = req.user?.userId;
         const role = req.user?.role;
         
@@ -416,7 +417,7 @@ export class SalesController {
     @Get('pending-commitments-by-customer/:customerId')
     async getPendingCommitmentsByCustomer(
         @Param('customerId', ParseUUIDPipe) customerId: string,
-        @Req() req: any,
+        @Req() req: AuthenticatedRequest,
     ) {
         const userId = req.user?.userId;
         const role = req.user?.role;

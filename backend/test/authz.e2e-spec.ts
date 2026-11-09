@@ -383,6 +383,22 @@ describeIfDb('Authorization', () => {
     });
   });
 
+  describe('change password', () => {
+    it('a user changes their own password and can log in with the new one', async () => {
+      const users = app.get(DataSource).getRepository(User);
+      const seller = await users.findOne({ where: { userName: 'az-seller-b' } });
+      const token = await login('az-seller-b', 'pass-b');
+      await request(app.getHttpServer())
+        .post('/auth/change-password')
+        .set(auth(token))
+        .send({ currentPassword: 'pass-b', newPassword: 'pass-b-new', confirmPassword: 'pass-b-new' })
+        .expect(201);
+      expect(seller).not.toBeNull();
+      await request(app.getHttpServer()).post('/auth/login').send({ userName: 'az-seller-b', pass: 'pass-b-new' }).expect(201);
+      await request(app.getHttpServer()).post('/auth/login').send({ userName: 'az-seller-b', pass: 'pass-b' }).expect(401);
+    });
+  });
+
   describe('token lifetime', () => {
     it('access tokens expire 24 hours after issue', async () => {
       const payload = JSON.parse(Buffer.from(adminToken.split('.')[1], 'base64').toString());
@@ -424,9 +440,20 @@ describeIfDb('Authorization', () => {
 
   describe('login limits per account and per IP', () => {
     it('a different account from the same IP still logs in while one account is throttled', async () => {
+      // Dedicated accounts, so no other test's password changes or attempts affect this one.
+      const users = app.get(DataSource).getRepository(User);
+      await users.save(users.create({ userName: 'az-throttled', mail: 'throttled@test.local', pass: 'throttled-pass', rol: UserRole.SELLER }));
+      await users.save(users.create({ userName: 'az-bystander', mail: 'bystander@test.local', pass: 'bystander-pass', rol: UserRole.SELLER }));
+
+      const statuses: number[] = [];
+      for (let i = 0; i < 6; i++) {
+        statuses.push((await request(app.getHttpServer()).post('/auth/login').send({ userName: 'az-throttled', pass: 'wrong-password-123' })).status);
+      }
+      expect(statuses).toContain(429);
+
       await request(app.getHttpServer())
         .post('/auth/login')
-        .send({ userName: 'az-seller-b', pass: 'pass-b' })
+        .send({ userName: 'az-bystander', pass: 'bystander-pass' })
         .expect(201);
     });
   });

@@ -7,6 +7,7 @@ import { LoginResponse } from '../domain/auth.interface';
 import { JwtAuthGuard } from '@shared/guards/jwt-auth.guard';
 import { Public } from '@shared/decorators/public.decorator';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { AuthenticatedRequest } from '@shared/types/authenticated-request';
 
 @Controller('auth')
 export class AuthController {
@@ -26,9 +27,9 @@ export class AuthController {
   @Post('change-password')
   @UseGuards(JwtAuthGuard)
   async changePassword(
-    @Request() req: any,
+    @Request() req: AuthenticatedRequest,
     @Body() data: ChangePasswordDto,
   ) {
-    return this.changePasswordService.execute(req.user.sub, data);
+    return this.changePasswordService.execute(req.user.userId, data);
   }
 }

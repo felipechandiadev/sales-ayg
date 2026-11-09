@@ -17,6 +17,7 @@ import { UserRole } from '@modules/user/domain/user.entity';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { TransactionAccessService } from '../application/transaction-access.service';
+import { AuthenticatedRequest } from '@shared/types/authenticated-request';
 
 const logger = new Logger('SaleOrdersController');
 
@@ -40,7 +41,7 @@ export class SaleOrdersController {
      * Opcionalmente: incluir mediaIds para adjuntar archivos
      */
     @Post('sale-order')
-    async createSaleOrder(@Body() dto: CreateSaleOrderWithMediaDto, @Req() req: any) {
+    async createSaleOrder(@Body() dto: CreateSaleOrderWithMediaDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
         const userId = req.user?.userId;
         logger.log('[TransactionController] POST sale-order - User from JWT:', { userId, userName: req.user?.userName });
@@ -75,7 +76,7 @@ export class SaleOrdersController {
     async convertSaleOrderToSale(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: ConvertSaleOrderToSaleDto,
-        @Req() req: any,
+        @Req() req: AuthenticatedRequest,
     ) {
         const sellerId = req.user?.userId;
         await this.access.assertCanManageSaleOrder(id, req.user);
