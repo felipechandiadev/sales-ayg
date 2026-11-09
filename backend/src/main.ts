@@ -1,5 +1,6 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import 'reflect-metadata';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -27,9 +28,18 @@ async function bootstrap() {
     prefix: '/uploads/',
   });
 
-  // Enable CORS for frontend communication
+  // Security headers
+  app.use(helmet());
+
+  // CORS: CORS_ORIGINS is a comma-separated list. Without it, development falls back
+  // to the local frontends; in production no cross-origin browser access is allowed.
+  const DEV_ORIGINS = ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3020', 'http://localhost:3021', 'http://localhost:3022'];
+  const configuredOrigins = (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  const allowedOrigins = configuredOrigins.length > 0
+    ? configuredOrigins
+    : process.env.NODE_ENV === 'production' ? [] : DEV_ORIGINS;
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3020', 'http://localhost:3021', 'http://localhost:3022'],
+    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
     credentials: true,
   });
   
