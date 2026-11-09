@@ -51,3 +51,15 @@ npm run migration:show     # lista migraciones aplicadas y pendientes
 ## Verificación en CI
 
 El job de backend aplica todas las migraciones sobre una base vacía (`migcheck`) y después ejecuta `migration:generate --check`. Si una entidad cambió sin su migración, el paso falla.
+
+## Design system (@felipechandiadev/ui)
+
+web-admin consume el paquete como tarball versionado en `web-admin/vendor/`, no desde el repo de kai ni desde GitHub Packages. Así `npm ci` funciona en CI y en cualquier clon.
+
+Para actualizar el paquete, con kai-ui-web al lado del repo de sales:
+
+```bash
+web-admin/scripts/vendor-ui.sh            # o: ... vendor-ui.sh /ruta/a/kai-ui-web
+```
+
+El script compila kai, genera `felipechandiadev-ui-<versión>.tgz`, borra el anterior y actualiza `package.json` y el lock. Revisa el diff y haz commit de los tres archivos juntos. El `.tgz` se marca como binario en `.gitattributes`.
