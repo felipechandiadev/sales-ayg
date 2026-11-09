@@ -35,9 +35,9 @@ Sigue estas instrucciones cada vez que construyas una tarjeta:
     {/* botones */}
   </div>
   ```
-  - Cuando uses `IconButton` dentro del pie, la variante debe ser `BasicSecondary`.
+  - Cuando uses `IconButton` dentro del pie, la variante debe ser `outlinedSecondary`.
     Esto garantiza contraste adecuado y consistencia entre tarjetas (usar
-    `variant="BasicSecondary"`).
+    `variant="outlinedSecondary"`).
 
 **Recuerda:** estas tarjetas sirven para productos, usuarios, unidades, categorías y
 otras entidades similares; sigue el mismo patrón. Si necesitas un card más compacto puedes
