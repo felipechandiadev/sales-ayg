@@ -1,6 +1,7 @@
 'use server';
 
 import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -20,6 +21,7 @@ export async function getSellersAction(
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });
@@ -45,6 +47,7 @@ export async function updateSellerCommissionAction(
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       body: JSON.stringify(data),
       next: { revalidate: 0 },

@@ -1,6 +1,7 @@
 'use server';
 
 import type { SellerDetail } from '../types/seller-detail.types';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -10,6 +11,7 @@ export async function getSellerAction(sellerId: string): Promise<SellerDetail | 
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       // No revalidate for now - you can adjust caching strategy later
       next: { revalidate: 0 },

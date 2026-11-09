@@ -1,5 +1,6 @@
 'use server';
 import { logger } from '@/shared/utils/logger';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 
 export interface CustomerResult {
@@ -21,6 +22,7 @@ export async function getAllCustomersAction(): Promise<CustomerResult[]> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });

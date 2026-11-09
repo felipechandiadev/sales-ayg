@@ -1,6 +1,7 @@
 'use server';
 
 import type { Company, UpdateCompanyDTO } from '../types/company.types';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
 
@@ -10,6 +11,7 @@ export async function getCompanyAction(): Promise<Company | null> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });
@@ -33,6 +35,7 @@ export async function updateCompanyAction(companyId: string, data: UpdateCompany
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       body: JSON.stringify(data),
       next: { revalidate: 0 },

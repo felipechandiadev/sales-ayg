@@ -1,5 +1,6 @@
 'use server';
 import { logger } from '@/shared/utils/logger';
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 
 
 const BACKEND_API_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
@@ -15,6 +16,7 @@ export async function assignCustomerAction(
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       body: JSON.stringify({
         assignedSellerId: sellerId,

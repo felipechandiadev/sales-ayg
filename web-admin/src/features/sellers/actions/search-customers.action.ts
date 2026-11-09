@@ -1,5 +1,6 @@
 'use server';
 
+import { authorizationHeaders } from '@/lib/auth/server-auth';
 export interface SearchCustomerResult {
   id: string;
   name: string;
@@ -26,6 +27,7 @@ export async function searchCustomersAction(
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authorizationHeaders()),
       },
       next: { revalidate: 0 },
     });
