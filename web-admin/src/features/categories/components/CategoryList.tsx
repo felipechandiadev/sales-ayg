@@ -52,7 +52,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
       {/* Header with search and add button */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="Plus"
+          icon="Plus" ariaLabel="Agregar categoría"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Categoría"

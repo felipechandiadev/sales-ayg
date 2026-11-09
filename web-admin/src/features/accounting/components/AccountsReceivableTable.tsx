@@ -5,6 +5,7 @@ import { Badge, BadgeVariant } from '@felipechandiadev/ui';
 import type { AccountReceivable } from '../types/accounting.types';
 import { logger } from '@/shared/utils/logger';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
 
 interface Props {
   items: AccountReceivable[];
@@ -31,7 +32,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
 
   const columns: DataGridColumn[] = [
     { 
-      field: 'documentNumber', 
+      field: 'documentNumber', sortable: true, 
       headerName: 'Folio', 
       width: 140,
       renderCell: (params) => {
@@ -44,13 +45,13 @@ export function AccountsReceivableTable({ items, loading }: Props) {
         return <span className="font-mono text-xs text-info font-bold">{docNum}</span>;
       }
     },
-    { field: 'saleFolio', headerName: 'Folio Venta', width: 130 },
-    { field: 'customerName', headerName: 'Cliente', width: 250 },
-    { field: 'sellerName', headerName: 'Vendedor', width: 160 },
-    { field: 'totalPending', headerName: 'Monto', type: 'number', width: 120 },
-    { field: 'nextDue', headerName: 'Vence', type: 'date', width: 120 },
+    { field: 'saleFolio', sortable: true, headerName: 'Folio Venta', width: 130 },
+    { field: 'customerName', sortable: true, headerName: 'Cliente', width: 250 },
+    { field: 'sellerName', sortable: true, headerName: 'Vendedor', width: 160 },
+    { field: 'totalPending', sortable: true, headerName: 'Monto', type: 'number', width: 120 },
+    { field: 'nextDue', sortable: true, headerName: 'Vence', type: 'date', width: 120 },
     {
-      field: 'status',
+      field: 'status', sortable: true,
       headerName: 'Estado',
       width: 120,
       renderCell: (params) => {
@@ -104,11 +105,13 @@ export function AccountsReceivableTable({ items, loading }: Props) {
     </div>
   );
 
+  const sortedRows = useUrlSortedRows(processedItems, columns);
+
   return (
     <div className="w-full">
       <DataGrid
             columns={responsiveColumns}
-            rows={processedItems}
+            rows={sortedRows}
             loading={loading}
             enableSearch
             enablePagination

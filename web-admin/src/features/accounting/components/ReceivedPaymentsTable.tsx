@@ -6,6 +6,7 @@ import { IconButton } from '@felipechandiadev/ui';
 import { ViewPaymentMediaDialog } from './ViewPaymentMediaDialog';
 import type { Payment } from '../types/accounting.types';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
 
 interface Props {
   payments: Payment[];
@@ -47,19 +48,19 @@ export function ReceivedPaymentsTable({ payments }: Props) {
 
   const columns: DataGridColumn[] = [
     {
-      field: 'documentNumber',
+      field: 'documentNumber', sortable: true,
       headerName: 'N° Recibo',
       flex: 0.15,
       minWidth: 130,
     },
     {
-      field: 'customerName',
+      field: 'customerName', sortable: true,
       headerName: 'Cliente',
       flex: 0.25,
       minWidth: 180,
     },
     {
-      field: 'amount',
+      field: 'amount', sortable: true,
       headerName: 'Monto',
       type: 'number',
       flex: 0.15,
@@ -72,7 +73,7 @@ export function ReceivedPaymentsTable({ payments }: Props) {
       },
     },
     {
-      field: 'paymentMethod',
+      field: 'paymentMethod', sortable: true,
       headerName: 'Método de Pago',
       flex: 0.2,
       minWidth: 140,
@@ -88,7 +89,7 @@ export function ReceivedPaymentsTable({ payments }: Props) {
       },
     },
     {
-      field: 'createdAt',
+      field: 'createdAt', sortable: true,
       headerName: 'Fecha',
       type: 'date',
       flex: 0.15,
@@ -101,7 +102,7 @@ export function ReceivedPaymentsTable({ payments }: Props) {
       },
     },
     {
-      field: 'status',
+      field: 'status', sortable: true,
       headerName: 'Estado',
       flex: 0.1,
       minWidth: 100,
@@ -126,13 +127,15 @@ export function ReceivedPaymentsTable({ payments }: Props) {
   ];
   const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 
+  const sortedRows = useUrlSortedRows(payments, columns);
+
   return (
     <>
       <DataGrid
         columns={responsiveColumns}
           pinActionsColumn={true}
           actionsColumnField="actions"
-        rows={payments}
+        rows={sortedRows}
         enableSearch
         enablePagination
       />

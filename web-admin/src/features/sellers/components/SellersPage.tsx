@@ -85,7 +85,7 @@ export function SellersPage() {
       {/* Header con búsqueda */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="Plus"
+          icon="Plus" ariaLabel="Agregar vendedor"
           variant="ghost"
           title="Crear Vendedor (próximamente)"
           disabled

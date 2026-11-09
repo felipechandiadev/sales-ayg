@@ -5,6 +5,7 @@ import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';
 import { Badge } from '@felipechandiadev/ui';
 import type { SaleNote } from '@/features/sales/types/sales.types';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
 
 interface SellerSalesTableProps {
   sales: SaleNote[];
@@ -32,7 +33,7 @@ const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 export function SellerSalesTable({ sales, sellerName, showBorder = false }: SellerSalesTableProps) {
   const columns: DataGridColumn[] = [
     { 
-      field: 'createdAt', 
+      field: 'createdAt', sortable: true, 
       headerName: 'Fecha', 
       width: 180, 
       renderCell: ({ value }) => {
@@ -47,9 +48,9 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
         return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
       }
     },
-    { field: 'documentNumber', headerName: 'Folio', width: 120 },
+    { field: 'documentNumber', sortable: true, headerName: 'Folio', width: 120 },
     { 
-      field: 'status', 
+      field: 'status', sortable: true, 
       headerName: 'Estado', 
       width: 140, 
       renderCell: ({ value }) => {
@@ -57,15 +58,15 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
         return <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>;
       }
     },
-    { field: 'customerName', headerName: 'Cliente', flex: 1 },
+    { field: 'customerName', sortable: true, headerName: 'Cliente', flex: 1 },
     { 
-      field: 'itemsCount', 
+      field: 'itemsCount', sortable: true, 
       headerName: 'Ítems', 
       width: 80, 
       renderCell: ({ row, value }) => row?.itemsCount ?? value ?? 0 
     },
     { 
-      field: 'netAmount', 
+      field: 'netAmount', sortable: true, 
       headerName: 'Neto', 
       width: 130, 
       renderCell: ({ row, value }) => {
@@ -74,7 +75,7 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
       } 
     },
     { 
-      field: 'taxAmount', 
+      field: 'taxAmount', sortable: true, 
       headerName: 'IVA', 
       width: 130, 
       renderCell: ({ row, value }) => {
@@ -83,7 +84,7 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
       } 
     },
     { 
-      field: 'amount', 
+      field: 'amount', sortable: true, 
       headerName: 'Total', 
       width: 130, 
       renderCell: ({ row, value }) => {
@@ -93,6 +94,9 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
     },
   ];
   const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
+  // orden por defecto: fecha descendente; el usuario puede ordenar por cualquier columna desde la cabecera
+  const newestFirst = [...sales].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const sortedRows = useUrlSortedRows(newestFirst, columns);
 
   // Calculate totals
   const totals = {
@@ -119,7 +123,7 @@ export function SellerSalesTable({ sales, sellerName, showBorder = false }: Sell
       <div>
         <DataGrid
           columns={responsiveColumns}
-          rows={[...sales].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
+          rows={sortedRows}
           enableSearch
           enablePagination
           showBorder={showBorder}

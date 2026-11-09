@@ -7,6 +7,7 @@ import { IconButton } from '@felipechandiadev/ui';
 import { ViewSaleOrderMediaDialog } from '@/features/sales/components/ViewSaleOrderMediaDialog';
 import type { Sale } from '../types/accounting.types';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import { DateTimeUtil } from '@/shared/utils/date-time.util';
 
 interface Props {
   sales: Sale[];
@@ -75,17 +76,7 @@ export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
       headerName: 'Fecha',
       width: 180,
       sortable: true,
-      renderCell: ({ value }) => {
-        if (!value) return '-';
-        const date = new Date(value);
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const year = date.getFullYear();
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const seconds = String(date.getSeconds()).padStart(2, '0');
-        return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
-      },
+      renderCell: ({ value }) => (value ? DateTimeUtil.format(value, 'dd-MM-yyyy') : '-'),
     },
     {
       field: 'invoiceFolio',

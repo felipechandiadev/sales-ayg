@@ -86,7 +86,7 @@ export function BankAccountsSection({ seller }: BankAccountsSectionProps) {
           </div>
         </div>
         <IconButton
-          icon="Plus"
+          icon="Plus" ariaLabel="Agregar cuenta bancaria"
           variant="basic"
           onClick={handleAddClick}
           disabled={isPending}

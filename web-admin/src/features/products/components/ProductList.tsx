@@ -78,7 +78,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
       {/* Header with search and add button */}
       <div className="flex items-center justify-between mb-6 gap-4">
         <IconButton
-          icon="Plus"
+          icon="Plus" ariaLabel="Agregar producto"
           variant="ghost"
           onClick={() => setOpenCreateDialog(true)}
           title="Crear Producto"

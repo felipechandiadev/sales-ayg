@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Transaction } from '../../domain/transaction.entity';
 import { Seller } from '../../../seller/domain/seller.entity';
+import { Product } from '../../../product/domain/product.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { parseReportRange, roundPesos } from './date-range';
 
@@ -23,6 +24,7 @@ export class SalespersonAnalyticsService {
   constructor(
     @InjectRepository(Transaction) private readonly transactionRepo: Repository<Transaction>,
     @InjectRepository(Seller) private readonly sellerRepo: Repository<Seller>,
+    @InjectRepository(Product) private readonly productRepo: Repository<Product>,
   ) {}
 
   async execute(from: unknown, to: unknown, sellerId?: string) {
@@ -31,10 +33,11 @@ export class SalespersonAnalyticsService {
     const prevEnd = current.start.minus({ milliseconds: 1 });
     const prevStart = prevEnd.minus({ milliseconds: lengthMs });
 
-    const [thisPeriod, lastPeriod, sellers] = await Promise.all([
+    const [thisPeriod, lastPeriod, sellers, topCategories] = await Promise.all([
       this.totalsByUser(current.start.toJSDate(), current.end.toJSDate(), sellerId),
       this.totalsByUser(prevStart.toJSDate(), prevEnd.toJSDate(), sellerId),
       this.sellerProfiles(),
+      this.topCategoryByUser(current.start.toJSDate(), current.end.toJSDate(), sellerId),
     ]);
 
     const rows = [...thisPeriod.entries()]
@@ -50,6 +53,7 @@ export class SalespersonAnalyticsService {
           averageSaleValue: cur.count ? roundPesos(cur.total / cur.count) : 0,
           growthPercent: prev > 0 ? Math.round(((cur.total - prev) / prev) * 1000) / 10 : cur.total > 0 ? 100 : 0,
           commissionEarned: roundPesos((cur.total * (profile?.commissionPercentage ?? 0)) / 100),
+          ...(topCategories.get(userId) ? { topProductCategory: topCategories.get(userId) } : {}),
         };
       })
       .sort((a, b) => b.totalSales - a.totalSales)
@@ -63,6 +67,45 @@ export class SalespersonAnalyticsService {
         period: `${current.days[0]} a ${current.days[current.days.length - 1]}`,
       },
     };
+  }
+
+  /** Categoría con más ventas por vendedor, sumando las líneas (metadata.items) de sus ventas del periodo. */
+  private async topCategoryByUser(start: Date, end: Date, sellerId?: string): Promise<Map<string, string>> {
+    const sellerUserId = sellerId ? await this.userIdOfSeller(sellerId) : undefined;
+    const sales = await this.transactionRepo
+      .createQueryBuilder('t')
+      .select(['t.userId', 't.metadata'])
+      .where('t.type = :type', { type: TransactionType.SALE })
+      .andWhere('t.isVoided = false')
+      .andWhere('t.createdAt BETWEEN :start AND :end', { start, end })
+      .getMany();
+
+    const products = await this.productRepo.find({ relations: ['category'] });
+    const categoryOf = new Map(products.map((p) => [p.id, p.category?.name]));
+
+    const totals = new Map<string, Map<string, number>>();
+    for (const sale of sales) {
+      if (sellerId && sale.userId !== sellerUserId) continue;
+      for (const item of sale.metadata?.items ?? []) {
+        const category = categoryOf.get(item.productId);
+        if (!category) continue;
+        const perCategory = totals.get(sale.userId) ?? new Map<string, number>();
+        perCategory.set(category, (perCategory.get(category) ?? 0) + Number(item.total || 0));
+        totals.set(sale.userId, perCategory);
+      }
+    }
+
+    const top = new Map<string, string>();
+    for (const [userId, perCategory] of totals) {
+      const [best] = [...perCategory.entries()].sort((a, b) => b[1] - a[1]);
+      if (best) top.set(userId, best[0]);
+    }
+    return top;
+  }
+
+  private async userIdOfSeller(sellerId: string): Promise<string | undefined> {
+    const seller = await this.sellerRepo.findOne({ where: { id: sellerId }, relations: ['user'] });
+    return seller?.user?.id;
   }
 
   private async totalsByUser(start: Date, end: Date, sellerId?: string): Promise<Map<string, VendorTotals>> {
