@@ -5,6 +5,10 @@ import { Card } from '@felipechandiadev/ui';
 import type { LedgerEntry, LedgerTotals } from '../types/accounting.types';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
+import { DateTimeUtil } from '@/shared/utils/date-time.util';
+
+const formatClp = (value: unknown): string =>
+  value === null || value === undefined ? '-' : `$${Number(value).toLocaleString('es-CL')}`;
 
 interface Props {
   entries: LedgerEntry[];
@@ -16,7 +20,10 @@ const MOBILE_PRIORITY = ['createdAt', 'description', 'runningBalance'] as const;
 
 export function LedgerTable({ entries, totals, loading }: Props) {
   const columns: DataGridColumn[] = [
-    { field: 'createdAt', sortable: true, headerName: 'Fecha', type: 'date', width: 120 },
+    {
+      field: 'createdAt', sortable: true, headerName: 'Fecha', type: 'date', width: 120,
+      renderCell: ({ value }) => (value ? DateTimeUtil.format(value, 'dd-MM-yyyy') : '-'),
+    },
     {
       field: 'accountCode', sortable: true,
       headerName: 'Cuenta',
@@ -29,9 +36,9 @@ export function LedgerTable({ entries, totals, loading }: Props) {
       ),
     },
     { field: 'description', sortable: true, headerName: 'Descripción', flex: 1 },
-    { field: 'debit', sortable: true, headerName: 'Débito', type: 'number', width: 120 },
-    { field: 'credit', sortable: true, headerName: 'Crédito', type: 'number', width: 120 },
-    { field: 'runningBalance', sortable: true, headerName: 'Saldo', type: 'number', width: 120 },
+    { field: 'debit', sortable: true, headerName: 'Débito', type: 'number', width: 120, renderCell: ({ value }) => formatClp(value) },
+    { field: 'credit', sortable: true, headerName: 'Crédito', type: 'number', width: 120, renderCell: ({ value }) => formatClp(value) },
+    { field: 'runningBalance', sortable: true, headerName: 'Saldo', type: 'number', width: 120, renderCell: ({ value }) => formatClp(value) },
   ];
   const responsiveColumns = useResponsiveColumns(columns, MOBILE_PRIORITY);
 

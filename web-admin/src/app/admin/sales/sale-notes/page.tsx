@@ -43,7 +43,11 @@ async function fetchSaleNotes(token: string): Promise<SaleNote[]> {
       id: tx.id,
       documentNumber: tx.documentNumber,
       customerName: getCustomerName(tx),
+      sellerName: tx.sellerName || '-',
       total: Number(tx.amount),
+      amount: Number(tx.amount),
+      netAmount: Number(tx.netAmount) || 0,
+      taxAmount: Number(tx.taxAmount) || 0,
       status: tx.status,
       createdAt: tx.createdAt,
     }));

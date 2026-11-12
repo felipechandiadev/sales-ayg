@@ -6,6 +6,7 @@ import type { AccountReceivable } from '../types/accounting.types';
 import { logger } from '@/shared/utils/logger';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
 import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
+import { DateTimeUtil } from '@/shared/utils/date-time.util';
 
 interface Props {
   items: AccountReceivable[];
@@ -48,8 +49,14 @@ export function AccountsReceivableTable({ items, loading }: Props) {
     { field: 'saleFolio', sortable: true, headerName: 'Folio Venta', width: 130 },
     { field: 'customerName', sortable: true, headerName: 'Cliente', width: 250 },
     { field: 'sellerName', sortable: true, headerName: 'Vendedor', width: 160 },
-    { field: 'totalPending', sortable: true, headerName: 'Monto', type: 'number', width: 120 },
-    { field: 'nextDue', sortable: true, headerName: 'Vence', type: 'date', width: 120 },
+    {
+      field: 'totalPending', sortable: true, headerName: 'Monto', type: 'number', width: 120,
+      renderCell: ({ value }) => `$${Number(value || 0).toLocaleString('es-CL')}`,
+    },
+    {
+      field: 'nextDue', sortable: true, headerName: 'Vence', type: 'date', width: 120,
+      renderCell: ({ value }) => (value ? DateTimeUtil.format(value, 'dd-MM-yyyy') : '-'),
+    },
     {
       field: 'status', sortable: true,
       headerName: 'Estado',

@@ -44,6 +44,8 @@ async function fetchSales(token: string): Promise<Sale[]> {
       documentNumber: tx.documentNumber,
       amount: Number(tx.amount),
       customerName: getCustomerName(tx),
+      sellerName: tx.sellerName || '-',
+      status: tx.status,
       createdAt: tx.createdAt,
     }));
   } catch (error) {

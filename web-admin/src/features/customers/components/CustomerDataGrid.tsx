@@ -61,7 +61,7 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
       headerName: 'Deuda',
       width: 120,
       type: 'number',
-      renderType: 'currency',
+      renderCell: ({ value }) => `$${Number(value || 0).toLocaleString('es-CL')}`,
       valueGetter: (params) => params.row.currentBalance || 0,
     },
     {
@@ -70,7 +70,7 @@ export const CustomerDataGrid: React.FC<CustomerDataGridProps> = ({
       headerName: 'Límite Crédito',
       width: 150,
       type: 'number',
-      renderType: 'currency',
+      renderCell: ({ value }) => `$${Number(value || 0).toLocaleString('es-CL')}`,
       valueGetter: (params) => params.row.creditLimit || 0,
     },
     {
