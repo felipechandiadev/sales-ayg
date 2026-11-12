@@ -5,7 +5,110 @@
 
 import { resolveAccessToken } from '@/lib/api/access-token';
 import { PUBLIC_API_URL } from '@/lib/api/config';
-import type { DailySalesData, PendingPaymentsResponse, CashFlowResponse, SalespersonAnalyticsResponse, ReportFilters } from '../types/report.types';
+import type { DailySalesData, PendingPayment, PendingPaymentsResponse, CashFlowResponse, SalespersonAnalyticsResponse, ReportFilters } from '../types/report.types';
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Backend rows may come as a bare array or wrapped in `{ data }`. */
+const unwrapRows = <T,>(payload: unknown): T[] => {
+  if (Array.isArray(payload)) return payload as T[];
+  const data = (payload as { data?: unknown } | null)?.data;
+  return Array.isArray(data) ? (data as T[]) : [];
+};
+
+/** Normalizes a backend date (YYYY-MM-DD or ISO timestamp) to local YYYY-MM-DD. */
+const toDateKey = (value: unknown): string => {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value as string);
+  if (Number.isNaN(date.getTime())) return '';
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
+interface SalesSummaryRow {
+  date: string;
+  total: number | string;
+  count?: number | string;
+}
+
+/** Backend returns `{ date, total, count }` per day and ignores `to`. */
+const mapSalesSummary = (payload: unknown, filters: ReportFilters): DailySalesData[] =>
+  unwrapRows<SalesSummaryRow>(payload)
+    .map((row) => {
+      const totalSales = Number(row.total) || 0;
+      const salesCount = Number(row.count) || 0;
+      return {
+        date: toDateKey(row.date),
+        totalSales,
+        salesCount,
+        averageSaleValue: salesCount > 0 ? totalSales / salesCount : 0,
+      };
+    })
+    .filter((row) => row.date && (!filters.endDate || row.date <= filters.endDate))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+interface PendingCommitmentRow {
+  customerId: string;
+  customerName: string;
+  totalPending: number | string;
+  nextDue?: string;
+}
+
+const overdueStatus = (daysOverdue: number): PendingPayment['status'] => {
+  if (daysOverdue <= 0) return 'current';
+  if (daysOverdue <= 30) return 'overdue_1_30';
+  if (daysOverdue <= 60) return 'overdue_30_60';
+  return 'overdue_60_plus';
+};
+
+/** Backend returns one row per pending commitment; the report shows one per customer. */
+const mapPendingPayments = (payload: unknown): PendingPaymentsResponse => {
+  const today = toDateKey(new Date().toISOString());
+  const byCustomer = new Map<string, { row: PendingPayment; oldestDue: string }>();
+
+  for (const item of unwrapRows<PendingCommitmentRow>(payload)) {
+    const key = item.customerId || item.customerName;
+    const due = item.nextDue ? toDateKey(item.nextDue) : '';
+    const entry = byCustomer.get(key) ?? {
+      row: {
+        customerId: item.customerId,
+        customerName: item.customerName,
+        totalPending: 0,
+        paymentCount: 0,
+        oldestDaysOverdue: 0,
+        lastTransactionDate: '',
+        status: 'current' as const,
+      },
+      oldestDue: '',
+    };
+    entry.row.totalPending += Number(item.totalPending) || 0;
+    entry.row.paymentCount += 1;
+    if (due && (!entry.oldestDue || due < entry.oldestDue)) entry.oldestDue = due;
+    if (due > entry.row.lastTransactionDate) entry.row.lastTransactionDate = due;
+    byCustomer.set(key, entry);
+  }
+
+  const data = [...byCustomer.values()].map(({ row, oldestDue }) => {
+    const daysOverdue = oldestDue
+      ? Math.max(0, Math.round((Date.parse(today) - Date.parse(oldestDue)) / MS_PER_DAY))
+      : 0;
+    return { ...row, oldestDaysOverdue: daysOverdue, status: overdueStatus(daysOverdue) };
+  });
+  data.sort((a, b) => b.totalPending - a.totalPending);
+
+  const byStatus = { current: 0, overdue_1_30: 0, overdue_30_60: 0, overdue_60_plus: 0 };
+  for (const row of data) byStatus[row.status] += 1;
+
+  return {
+    data,
+    summary: {
+      totalPending: data.reduce((sum, row) => sum + row.totalPending, 0),
+      totalRecords: data.length,
+      byStatus,
+    },
+  };
+};
 
 
 
@@ -41,7 +144,7 @@ export const reportsService = {
       throw new Error(error.message || `Failed to fetch sales summary: ${response.status}`);
     }
 
-    return response.json();
+    return mapSalesSummary(await response.json(), filters);
   },
 
   /**
@@ -71,7 +174,7 @@ export const reportsService = {
       throw new Error(error.message || `Failed to fetch pending payments: ${response.status}`);
     }
 
-    return response.json();
+    return mapPendingPayments(await response.json());
   },
 
   /**
