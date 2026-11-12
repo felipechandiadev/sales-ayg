@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { GetCustomerSummaryService } from '../application/get-customer-summary.service';
 import { DataSource } from 'typeorm';
 import { Customer } from '../domain/customer.entity';
 import { Seller } from '../../seller/domain/seller.entity';
@@ -29,6 +30,7 @@ export class CustomerController {
     private readonly listCustomersService: ListCustomersService,
     private readonly getCustomerByIdService: GetCustomerByIdService,
     private readonly getStatementService: GetStatementService,
+    private readonly getCustomerSummaryService: GetCustomerSummaryService,
     private readonly checkCreditAvailabilityService: CheckCreditAvailabilityService,
     private readonly listCustomersBySellerService: ListCustomersBySellerService,
     private readonly updateCustomerBalanceService: UpdateCustomerBalanceService,
@@ -90,6 +92,12 @@ export class CustomerController {
   async getStatement(@Param('id') id: string, @CurrentUser() user: AuthContext) {
     await this.assertCanAccess(id, user);
     return this.getStatementService.execute(id);
+  }
+
+  @Get(':id/summary')
+  async getSummary(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthContext) {
+    await this.assertCanAccess(id, user);
+    return this.getCustomerSummaryService.execute(id);
   }
 
   @Patch(':id')

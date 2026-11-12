@@ -1,5 +1,6 @@
 'use client';
 
+import { getSellerName } from '../../utils/customer-format';
 import type { CustomerDetail } from '../../types/customer-detail.types';
 
 interface CustomerInfoSectionProps {
@@ -48,14 +49,14 @@ export function CustomerInfoSection({ customer }: CustomerInfoSectionProps) {
             <div>
               <label className="text-xs font-medium text-neutral-500 uppercase">Nombre</label>
               <p className="text-sm text-neutral-900 mt-1">
-                {customer.assignedSeller.person
-                  ? `${customer.assignedSeller.person.firstName} ${customer.assignedSeller.person.lastName}`
-                  : customer.assignedSeller.userName}
+                {getSellerName(customer.assignedSeller) || '-'}
               </p>
             </div>
             <div>
               <label className="text-xs font-medium text-neutral-500 uppercase">Usuario</label>
-              <p className="text-sm text-neutral-900 mt-1">{customer.assignedSeller.userName}</p>
+              <p className="text-sm text-neutral-900 mt-1">
+                {customer.assignedSeller.user?.userName ?? customer.assignedSeller.userName ?? '-'}
+              </p>
             </div>
           </div>
         </div>

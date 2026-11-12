@@ -14,11 +14,14 @@ import { UpdateCustomerBalanceService } from './application/update-customer-bala
 import { CheckCreditAvailabilityService } from './application/check-credit-availability.service';
 import { GetStatementService } from './application/get-statement.service';
 import { ListCustomersBySellerService } from './application/list-customers-by-seller.service';
+import { GetCustomerSummaryService } from './application/get-customer-summary.service';
+import { DebtCommitment } from '../transaction/domain/debt-commitment.entity';
+import { Transaction } from '../transaction/domain/transaction.entity';
 import { PersonModule } from '../person/person.module';
 import { UserModule } from '../user/user.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Customer, User, Seller]), PersonModule, UserModule],
+  imports: [TypeOrmModule.forFeature([Customer, User, Seller, DebtCommitment, Transaction]), PersonModule, UserModule],
   controllers: [CustomerController],
   providers: [
     CustomerRepository,
@@ -30,6 +33,7 @@ import { UserModule } from '../user/user.module';
     UpdateCustomerBalanceService,
     CheckCreditAvailabilityService,
     GetStatementService,
+    GetCustomerSummaryService,
     ListCustomersBySellerService,
   ],
   exports: [
