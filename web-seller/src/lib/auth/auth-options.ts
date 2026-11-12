@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { logger } from '@/shared/utils/logger';
+import { authCookies } from '@/lib/auth/cookies';
 
 declare module 'next-auth' {
   interface User {
@@ -91,6 +92,7 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/login',
   },
+  cookies: authCookies,
   callbacks: {
     async jwt({ token, user }) {
       // CRÍTICO: Cuando authorize devuelve user, guardar TODO el token del backend

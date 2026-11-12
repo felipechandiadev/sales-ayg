@@ -193,8 +193,11 @@ async function createUnitsMinimal(dataSource: DataSource): Promise<Unit[]> {
   ];
 
   const units: Unit[] = [];
+  // Las unidades derivadas apuntan a la unidad base de su misma dimensión
+  const baseUnitIdByDimension = new Map<UnitDimension, string>();
   for (const def of unitDefs) {
     const unit = dataSource.getRepository(Unit).create({
+      baseUnitId: def.isBase ? null : baseUnitIdByDimension.get(def.dimension) ?? null,
       name: def.name,
       symbol: def.symbol,
       dimension: def.dimension,
@@ -204,6 +207,7 @@ async function createUnitsMinimal(dataSource: DataSource): Promise<Unit[]> {
       active: true,
     });
     const saved = await dataSource.getRepository(Unit).save(unit);
+    if (def.isBase) baseUnitIdByDimension.set(def.dimension, saved.id);
     units.push(saved);
   }
   return units;

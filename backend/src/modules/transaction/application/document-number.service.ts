@@ -69,7 +69,7 @@ export class DocumentNumberService {
        FROM ${docTable}
        WHERE ${docCol} ~ $2
        ON CONFLICT (prefix) DO NOTHING`,
-      [prefix, `^${prefix}-[0-9]{6}$`],
+      [prefix, `^${prefix}-[0-9]{1,9}$`],
     );
   }
 }

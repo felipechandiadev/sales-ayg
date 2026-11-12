@@ -6,8 +6,6 @@ const ASSETS_CACHE = 'admin-ayg-assets-v1';
 // Archivos para cachear en instalación
 const PRECACHE_URLS = [
   '/',
-  '/dashboard',
-  '/offline.html',
 ];
 
 // Instalación del Service Worker
@@ -19,7 +17,12 @@ self.addEventListener('install', (event) => {
       .open(CACHE_NAME)
       .then((cache) => {
         console.log('[SW] Caching precache URLs');
-        return cache.addAll(PRECACHE_URLS);
+        // Una URL que falle no debe impedir la instalación del Service Worker
+        return Promise.all(
+          PRECACHE_URLS.map((url) =>
+            cache.add(url).catch((err) => console.warn('[SW] No se pudo cachear', url, err)),
+          ),
+        );
       })
       .then(() => self.skipWaiting())
   );
@@ -126,11 +129,9 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          return (
-            caches.match(request) ||
-            caches.match('/offline.html') ||
-            new Response('Page not available offline')
-          );
+          return caches
+            .match(request)
+            .then((cached) => cached || new Response('Page not available offline', { status: 503 }));
         })
     );
     return;

@@ -2,6 +2,7 @@ import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { logger } from '@/shared/utils/logger';
 import { SERVER_API_URL } from '@/lib/api/config';
+import { authCookies } from '@/lib/auth/cookies';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -101,6 +102,7 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/',
   },
+  cookies: authCookies,
   session: {
     strategy: 'jwt',
     maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn

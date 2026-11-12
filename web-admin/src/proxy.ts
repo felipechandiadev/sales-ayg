@@ -1,5 +1,6 @@
 import { withAuth } from "next-auth/middleware";
 import { NextRequest } from "next/server";
+import { authCookies } from "@/lib/auth/cookies";
 
 export default withAuth(
   function proxy(req: NextRequest) {
@@ -13,6 +14,7 @@ export default withAuth(
         return !!token;
       },
     },
+    cookies: authCookies,
     pages: {
       signIn: "/",
     },

@@ -12,6 +12,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from './auth-options';
 import { handleJWTError } from './handle-jwt-error';
 import { cookies } from 'next/headers';
+import { authCookies } from './cookies';
 
 export async function getSession() {
   try {
@@ -36,9 +37,9 @@ export async function getSession() {
       try {
         const cookieStore = await cookies();
         // Eliminar cookies de NextAuth que podrían estar corruptas
-        cookieStore.delete('next-auth.session-token');
-        cookieStore.delete('next-auth.csrf-token');
-        cookieStore.delete('next-auth.callback-url');
+        cookieStore.delete(authCookies.sessionToken.name);
+        cookieStore.delete(authCookies.csrfToken.name);
+        cookieStore.delete(authCookies.callbackUrl.name);
         // También intentar eliminar todas las cookies que empiezan con "next-auth"
         // (podría haber variantes según la configuración)
       } catch (e) {

@@ -258,8 +258,11 @@ async function createUnits(dataSource: DataSource): Promise<Unit[]> {
   ];
 
   const units: Unit[] = [];
+  // Las unidades derivadas apuntan a la unidad base de su misma dimensión
+  const baseUnitIdByDimension = new Map<UnitDimension, string>();
   for (const def of unitDefs) {
     const unit = dataSource.getRepository(Unit).create({
+      baseUnitId: def.isBase ? null : baseUnitIdByDimension.get(def.dimension) ?? null,
       name: def.name,
       symbol: def.symbol,
       dimension: def.dimension,
@@ -269,6 +272,7 @@ async function createUnits(dataSource: DataSource): Promise<Unit[]> {
       active: true,
     });
     const saved = await dataSource.getRepository(Unit).save(unit);
+    if (def.isBase) baseUnitIdByDimension.set(def.dimension, saved.id);
     units.push(saved);
   }
   return units;
@@ -648,7 +652,7 @@ async function createConfirmedSales(
     // date: day distributes across month
     const createdAt = demoSaleDate(now, isPrev, i);
 
-    const docNumber = `VTA-${String(i + 1).padStart(5, '0')}`;
+    const docNumber = `VTA-${String(i + 1).padStart(6, '0')}`;
 
     // Create SALE transaction
     const tx = txRepo.create({
