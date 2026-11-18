@@ -91,7 +91,8 @@ export interface SalespersonAnalytics {
   salesCount: number;
   averageSaleValue: number;
   ranking: number; // 1st, 2nd, 3rd, etc
-  growthPercent: number; // growth this month vs last
+  /** Variación frente al período anterior; null si no hubo ventas en él (no hay base de comparación). */
+  growthPercent: number | null;
   commissionEarned?: number;
   topProductCategory?: string;
 }
@@ -105,6 +106,8 @@ export interface SalespersonAnalyticsResponse {
     totalSellers: number;
     topSeller: SalespersonAnalytics;
     period: string;
+    /** Período contra el que se calcula el crecimiento, "YYYY-MM-DD a YYYY-MM-DD". */
+    previousPeriod?: string;
   };
 }
 

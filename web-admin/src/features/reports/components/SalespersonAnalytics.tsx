@@ -15,7 +15,7 @@ import { Alert } from '@felipechandiadev/ui';
 import { Badge } from '@felipechandiadev/ui';
 import { reportsService } from '../services/reports.service';
 import { useReportFilters, DateRangePreset } from '../hooks/useReportFilters';
-import { transformSalespersonChartData, formatCurrency, formatGrowthText, formatDateSpanish } from '../utils/reportHelpers';
+import { transformSalespersonChartData, formatCurrency, formatGrowthText, getGrowthBadgeColor, formatDateSpanish } from '../utils/reportHelpers';
 import type { SalespersonAnalyticsResponse, ChartDataPoint } from '../types/report.types';
 
 export function SalespersonAnalytics() {
@@ -53,6 +53,13 @@ export function SalespersonAnalytics() {
     };
     return medals[ranking] || '#';
   };
+
+  const previousPeriodLabel = response?.summary?.previousPeriod
+    ? response.summary.previousPeriod
+        .split(' a ')
+        .map((day) => formatDateSpanish(day))
+        .join(' al ')
+    : null;
 
   return (
     <div className="space-y-6">
@@ -131,7 +138,7 @@ export function SalespersonAnalytics() {
               <YAxis
                 tick={{ fill: '#6b7280', fontSize: 12 }}
                 tickLine={{ stroke: '#e5e5e5' }}
-                tickFormatter={(value) => formatCurrency(value).replace('CLP', '').trim()}
+                tickFormatter={(value) => formatCurrency(value)}
               />
               <Tooltip
                 contentStyle={{
@@ -180,6 +187,11 @@ export function SalespersonAnalytics() {
       {/* Rankings Table */}
       {!isLoading && response?.data && response.data.length > 0 && (
         <Card className="overflow-hidden border border-neutral-200">
+          {previousPeriodLabel && (
+            <p className="px-6 pt-4 text-xs text-neutral-500">
+              Crecimiento comparado con el período anterior de igual duración ({previousPeriodLabel}).
+            </p>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-neutral-50 border-b border-neutral-200">
@@ -208,9 +220,13 @@ export function SalespersonAnalytics() {
                       {formatCurrency(seller.averageSaleValue)}
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <Badge variant="error-outlined" className={seller.growthPercent > 0 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}>
-                        {formatGrowthText(seller.growthPercent)}
-                      </Badge>
+                      <span
+                        title={seller.growthPercent === null ? 'Sin ventas en el período anterior para comparar' : undefined}
+                      >
+                        <Badge variant="error-outlined" className={getGrowthBadgeColor(seller.growthPercent)}>
+                          {formatGrowthText(seller.growthPercent)}
+                        </Badge>
+                      </span>
                     </td>
                   </tr>
                 ))}

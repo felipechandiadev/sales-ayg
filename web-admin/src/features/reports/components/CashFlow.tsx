@@ -165,7 +165,7 @@ export function CashFlow() {
                 <YAxis
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   tickLine={{ stroke: '#e5e5e5' }}
-                  tickFormatter={(value) => formatCurrency(value).replace('CLP', '').trim()}
+                  tickFormatter={(value) => formatCurrency(value)}
                 />
                 <Tooltip
                   contentStyle={{
@@ -190,7 +190,7 @@ export function CashFlow() {
                 <YAxis
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   tickLine={{ stroke: '#e5e5e5' }}
-                  tickFormatter={(value) => formatCurrency(value).replace('CLP', '').trim()}
+                  tickFormatter={(value) => formatCurrency(value)}
                 />
                 <Tooltip
                   contentStyle={{

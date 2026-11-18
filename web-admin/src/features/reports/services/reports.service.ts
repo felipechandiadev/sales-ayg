@@ -5,6 +5,7 @@
 
 import { resolveAccessToken } from '@/lib/api/access-token';
 import { PUBLIC_API_URL } from '@/lib/api/config';
+import { eachDateKey } from '../utils/reportHelpers';
 import type { DailySalesData, PendingPayment, PendingPaymentsResponse, CashFlowResponse, SalespersonAnalyticsResponse, ReportFilters } from '../types/report.types';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -32,21 +33,38 @@ interface SalesSummaryRow {
   count?: number | string;
 }
 
-/** Backend returns `{ date, total, count }` per day and ignores `to`. */
-const mapSalesSummary = (payload: unknown, filters: ReportFilters): DailySalesData[] =>
-  unwrapRows<SalesSummaryRow>(payload)
-    .map((row) => {
-      const totalSales = Number(row.total) || 0;
-      const salesCount = Number(row.count) || 0;
-      return {
-        date: toDateKey(row.date),
-        totalSales,
-        salesCount,
-        averageSaleValue: salesCount > 0 ? totalSales / salesCount : 0,
-      };
-    })
-    .filter((row) => row.date && (!filters.endDate || row.date <= filters.endDate))
-    .sort((a, b) => a.date.localeCompare(b.date));
+/**
+ * Backend returns `{ date, total, count }` only for days with sales and ignores `to`.
+ * The chart needs every day of the range, so days without sales are filled with zeros;
+ * otherwise the line would join the surrounding points and invent sales.
+ */
+const mapSalesSummary = (payload: unknown, filters: ReportFilters): DailySalesData[] => {
+  const byDate = new Map<string, DailySalesData>();
+  for (const row of unwrapRows<SalesSummaryRow>(payload)) {
+    const date = toDateKey(row.date);
+    if (!date) continue;
+    const totalSales = Number(row.total) || 0;
+    const salesCount = Number(row.count) || 0;
+    byDate.set(date, {
+      date,
+      totalSales,
+      salesCount,
+      averageSaleValue: salesCount > 0 ? totalSales / salesCount : 0,
+    });
+  }
+
+  const days = eachDateKey(filters.startDate, filters.endDate);
+  if (days.length === 0) {
+    // Unusable range: show what the backend returned, as before
+    return [...byDate.values()]
+      .filter((row) => !filters.endDate || row.date <= filters.endDate)
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  return days.map(
+    (date) => byDate.get(date) ?? { date, totalSales: 0, salesCount: 0, averageSaleValue: 0 },
+  );
+};
 
 interface PendingCommitmentRow {
   customerId: string;

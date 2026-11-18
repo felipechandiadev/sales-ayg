@@ -15,7 +15,9 @@ interface VendorTotals {
 /**
  * Ventas por vendedor en un periodo, comparadas con el periodo anterior de igual duración.
  * - Solo ventas confirmadas (SALE) no anuladas, por día de creación en hora de Santiago.
- * - growthPercent: variación del total frente al periodo anterior.
+ * - growthPercent: variación del total frente al periodo anterior; null si el vendedor no vendió
+ *   en ese periodo (con base cero la variación no está definida).
+ * - summary.previousPeriod: el periodo contra el que se compara, para mostrarlo junto al porcentaje.
  * - commissionEarned: total vendido × commissionPercentage del vendedor.
  * - topProductCategory no se calcula aquí: el campo queda fuera de la respuesta.
  */
@@ -51,7 +53,7 @@ export class SalespersonAnalyticsService {
           totalSales: total,
           salesCount: cur.count,
           averageSaleValue: cur.count ? roundPesos(cur.total / cur.count) : 0,
-          growthPercent: prev > 0 ? Math.round(((cur.total - prev) / prev) * 1000) / 10 : cur.total > 0 ? 100 : 0,
+          growthPercent: prev > 0 ? Math.round(((cur.total - prev) / prev) * 1000) / 10 : null,
           commissionEarned: roundPesos((cur.total * (profile?.commissionPercentage ?? 0)) / 100),
           ...(topCategories.get(userId) ? { topProductCategory: topCategories.get(userId) } : {}),
         };
@@ -65,6 +67,7 @@ export class SalespersonAnalyticsService {
         totalSellers: rows.length,
         topSeller: rows[0] ?? null,
         period: `${current.days[0]} a ${current.days[current.days.length - 1]}`,
+        previousPeriod: `${prevStart.toISODate()} a ${prevEnd.toISODate()}`,
       },
     };
   }

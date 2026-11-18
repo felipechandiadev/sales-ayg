@@ -63,16 +63,16 @@ export function PendingPayments() {
         getStatusLabel(item.status),
       ],
     );
-    downloadCSV(`cuentas-por-cobrar-${filters.startDate}-${filters.endDate}.csv`, csv);
+    downloadCSV(`pagos-pendientes-${filters.endDate}.csv`, csv);
   };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-neutral-900">Cuentas por Cobrar</h1>
+        <h1 className="text-2xl font-bold text-neutral-900">Pagos pendientes por cliente</h1>
         <p className="text-neutral-600">
-          Análisis de pagos pendientes de clientes
+          Deuda de cada cliente según la antigüedad de su vencimiento más antiguo
         </p>
       </div>
 
@@ -136,7 +136,7 @@ export function PendingPayments() {
 
           <div className="flex items-end">
             <Button onClick={handleExportCSV} variant="outlined" size="sm" className="w-full">
-              💾 Exportar XLSX
+              💾 Exportar CSV
             </Button>
           </div>
         </div>
@@ -152,7 +152,7 @@ export function PendingPayments() {
       {isLoading && (
         <Card className="p-12 text-center">
           <div className="inline-block animate-spin">⏳</div>
-          <p className="text-neutral-600 mt-4">Cargando cuentas por cobrar...</p>
+          <p className="text-neutral-600 mt-4">Cargando pagos pendientes...</p>
         </Card>
       )}
 
