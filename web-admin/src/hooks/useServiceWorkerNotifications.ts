@@ -61,7 +61,10 @@ export function useServiceWorkerNotifications() {
           }
         });
       } catch (error) {
-        console.error('[SW-Hook] Error registering SW:', error);
+        // No es un error de la app: hay navegadores incrustados (p. ej. el panel de vista previa de
+        // un editor) y contextos no seguros que no permiten service workers. La app sigue funcionando,
+        // solo sin instalación como PWA ni modo sin conexión; con console.error saltaba el overlay de Next.
+        console.warn('[SW-Hook] No se pudo registrar el Service Worker (la PWA no estará disponible):', error);
       }
     };
 

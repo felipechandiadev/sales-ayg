@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import AuthProvider from "@/providers/AuthProvider";
 import { ErrorHandlerProvider } from "@/providers/ErrorHandlerProvider";
@@ -114,27 +113,6 @@ export default function RootLayout({
             </ErrorHandlerProvider>
           </ToastProvider>
         </NavigationProvider>
-        
-        {/* Service Worker Registration */}
-        <Script
-          id="sw-register"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', async () => {
-                  try {
-                    const registration = await navigator.serviceWorker.register('/sw.js', {
-                      scope: '/',
-                    });
-                  } catch (error) {
-                    console.error('[PWA] Service Worker registration failed:', error);
-                  }
-                });
-              }
-            `,
-          }}
-        />
       </body>
     </html>
   );

@@ -14,6 +14,8 @@ export function NotificationPermissionsControl() {
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [isCheckingPermission, setIsCheckingPermission] = useState(true);
   const [showNotificationSupport, setShowNotificationSupport] = useState(true);
+  const [isSecure, setIsSecure] = useState(true);
+  const [retryStillDenied, setRetryStillDenied] = useState(false);
 
   // Verificar permisos al cargar
   useEffect(() => {
@@ -31,6 +33,27 @@ export function NotificationPermissionsControl() {
     });
     setPermission(currentPermission);
     setIsCheckingPermission(false);
+  }, []);
+
+  // Si el usuario cambia el permiso desde el candado del navegador, se refleja sin recargar
+  useEffect(() => {
+    setIsSecure(window.isSecureContext);
+    if (!('permissions' in navigator)) return;
+
+    let status: PermissionStatus | null = null;
+    const sync = () => setPermission(getNotificationPermission());
+
+    navigator.permissions
+      .query({ name: 'notifications' })
+      .then((result) => {
+        status = result;
+        result.addEventListener('change', sync);
+      })
+      .catch(() => {
+        // Algunos navegadores no exponen este permiso: queda la comprobación manual
+      });
+
+    return () => status?.removeEventListener('change', sync);
   }, []);
 
   // Solicitar permisos
@@ -57,6 +80,7 @@ export function NotificationPermissionsControl() {
         });
       } else if (result === 'denied') {
         console.warn('[NotificationPermissions] Permission denied by user');
+        setRetryStillDenied(true);
       }
     } catch (error) {
       console.error('[NotificationPermissions] Error requesting permission:', error);
@@ -123,9 +147,42 @@ export function NotificationPermissionsControl() {
 
   if (permission === 'denied') {
     return (
-      <div className="bg-warning-light border border-warning rounded-lg p-4">
-        <p className="text-sm text-warning-dark font-medium">Notificaciones Deshabilitadas</p>
-        <p className="text-xs text-neutral-600">Habilítalas en la configuración del navegador</p>
+      <div className="bg-warning-light border border-warning rounded-lg p-4 space-y-3">
+        <div>
+          <p className="text-sm text-warning-dark font-medium">Las notificaciones están bloqueadas</p>
+          {isSecure ? (
+            <p className="text-xs text-neutral-600 mt-1">
+              El navegador bloqueó las notificaciones de este sitio y no permite volver a preguntar. Para activarlas:
+              toca el candado (o el ícono de ajustes) junto a la dirección, abre «Notificaciones», elige «Permitir» y
+              vuelve aquí; se actualizará solo.
+            </p>
+          ) : (
+            <p className="text-xs text-neutral-600 mt-1">
+              Esta dirección usa HTTP y el navegador no permite notificaciones ni instalar la app en sitios inseguros.
+              Ábrela con HTTPS o desde <span className="font-medium">localhost</span>.
+            </p>
+          )}
+        </div>
+        {retryStillDenied && (
+          <p className="text-xs font-medium text-warning-dark">
+            El navegador no mostró la solicitud: sigue bloqueado. Sigue los pasos de arriba y se activará solo.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleRequestPermission}
+            disabled={isCheckingPermission || !isSecure}
+            className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+          >
+            {isCheckingPermission ? 'Procesando...' : 'Habilitar notificaciones'}
+          </button>
+          <button
+            onClick={() => setPermission(getNotificationPermission())}
+            className="px-3 py-1.5 text-xs border border-neutral-300 rounded hover:bg-neutral-50 transition-colors font-medium"
+          >
+            Ya las habilité
+          </button>
+        </div>
       </div>
     );
   }
@@ -158,9 +215,9 @@ export function NotificationPermissionsControl() {
       <button
         onClick={handleRequestPermission}
         disabled={isCheckingPermission}
-        className="px-3 py-1 text-xs bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
+        className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0 font-medium"
       >
-        {isCheckingPermission ? 'Procesando...' : 'Habilitar'}
+        {isCheckingPermission ? 'Procesando...' : 'Habilitar notificaciones'}
       </button>
     </div>
   );

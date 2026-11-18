@@ -11,21 +11,23 @@ export interface NotificationOptions {
   badge?: string;
   tag?: string;
   requireInteraction?: boolean;
+  /** Ruta de la app que se abre al tocar la notificación. */
+  url?: string;
 }
 
 /**
  * Mostrar notificación del navegador
  * Usa Notification API directamente en el cliente
  */
-export async function showBrowserNotification(options: NotificationOptions): Promise<Notification | null> {
+export async function showBrowserNotification(options: NotificationOptions): Promise<boolean> {
   try {
     // Verificar soporte
     if (!('Notification' in window)) {
       console.warn('[NotificationUtil] Notification API not supported');
-      return null;
+      return false;
     }
 
-    const { title, body = '', icon, badge, tag, requireInteraction = false } = options;
+    const { title, body = '', icon, badge, tag, requireInteraction = false, url } = options;
 
     logger.debug('[NotificationUtil] Showing notification:', {
       title,
@@ -37,57 +39,54 @@ export async function showBrowserNotification(options: NotificationOptions): Pro
     // Verificar permisos
     if (Notification.permission !== 'granted') {
       console.warn('[NotificationUtil] Permission not granted:', Notification.permission);
-      return null;
+      return false;
     }
 
-    // Crear y mostrar notificación
     const notificationInit = {
       body,
-      icon: icon || '/notification-icon.svg',
-      badge: badge || '/notification-badge.svg',
+      icon: icon || '/icons/icon-192x192.png',
+      badge: badge || '/icons/icon-96x96.png',
       tag: tag || 'default',
       requireInteraction,
+      data: { url: url || '/admin/notifications' },
     };
 
-    const notification = new Notification(title, notificationInit);
+    // Preferido: mostrarla desde el Service Worker. Es lo único que funciona en móviles (Android
+    // lanza "Illegal constructor" con `new Notification`) y en una PWA instalada.
+    const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+    if (registration?.active) {
+      await registration.showNotification(title, notificationInit);
 
-    logger.debug('[NotificationUtil] Notification created:', {
-      title: notification.title,
-      tag: notification.tag,
-      timestamp: new Date().toISOString(),
-    });
+      // Cerrar después de 7 segundos si no es interactiva
+      if (!requireInteraction) {
+        setTimeout(async () => {
+          const shown = await registration.getNotifications({ tag: notificationInit.tag });
+          shown.forEach((n) => n.close());
+        }, 7000);
+      }
+      return true;
+    }
+
+    // Respaldo (escritorio, o aún sin Service Worker activo): API directa.
+    const notification = new Notification(title, notificationInit);
 
     // Cerrar después de 7 segundos si no es interactiva
     if (!requireInteraction) {
-      setTimeout(() => {
-        notification.close();
-      }, 7000);
+      setTimeout(() => notification.close(), 7000);
     }
 
-    // Eventos
     notification.addEventListener('click', () => {
-      logger.debug('[NotificationUtil] Notification clicked');
-      if (typeof window !== 'undefined' && 'focus' in window) {
-        window.focus();
-      }
+      window.focus();
+      if (url) window.location.assign(url);
     });
-
-    notification.addEventListener('close', () => {
-      logger.debug('[NotificationUtil] Notification closed');
-    });
-
     notification.addEventListener('error', (error) => {
       console.error('[NotificationUtil] Notification error:', error);
     });
 
-    notification.addEventListener('show', () => {
-      logger.debug('[NotificationUtil] Notification shown to user');
-    });
-
-    return notification;
+    return true;
   } catch (error) {
     console.error('[NotificationUtil] Error showing notification:', error);
-    return null;
+    return false;
   }
 }
 

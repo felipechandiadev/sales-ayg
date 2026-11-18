@@ -1,183 +1,118 @@
-// Service Worker para Admin AyG PWA
-const CACHE_NAME = 'admin-ayg-v1';
-const RUNTIME_CACHE = 'admin-ayg-runtime-v1';
-const ASSETS_CACHE = 'admin-ayg-assets-v1';
+// Service Worker de Ventas AyG (PWA).
+//
+// Qué cachea y qué no:
+// - Páginas HTML y /api/*: nunca se guardan. Contienen datos de clientes, ventas y la sesión
+//   (incluido el token de acceso en /api/auth/session); en un equipo compartido quedarían en disco.
+// - Sin conexión, una navegación muestra /offline.html.
+// - Assets estáticos (/_next/static, /icons, fuentes e imágenes): red primero y caché de respaldo,
+//   para que nunca se sirva un chunk desactualizado.
+const VERSION = 'v2';
+const SHELL_CACHE = `admin-ayg-shell-${VERSION}`;
+const ASSETS_CACHE = `admin-ayg-assets-${VERSION}`;
+const KNOWN_CACHES = [SHELL_CACHE, ASSETS_CACHE];
 
-// Archivos para cachear en instalación
-const PRECACHE_URLS = [
-  '/',
-];
+const OFFLINE_URL = '/offline.html';
+const DEFAULT_NOTIFICATION_URL = '/admin/notifications';
 
-// Instalación del Service Worker
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing Service Worker...');
-  
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Caching precache URLs');
-        // Una URL que falle no debe impedir la instalación del Service Worker
-        return Promise.all(
-          PRECACHE_URLS.map((url) =>
-            cache.add(url).catch((err) => console.warn('[SW] No se pudo cachear', url, err)),
-          ),
-        );
-      })
-      .then(() => self.skipWaiting())
+      .open(SHELL_CACHE)
+      // Una URL que falle no debe impedir la instalación del Service Worker.
+      .then((cache) => cache.add(OFFLINE_URL).catch((err) => console.warn('[SW] No se pudo cachear', OFFLINE_URL, err)))
+      .then(() => self.skipWaiting()),
   );
 });
 
-// Activación del Service Worker
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating Service Worker...');
-  
   event.waitUntil(
     caches
       .keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames.map((cacheName) => {
-            if (
-              cacheName !== CACHE_NAME &&
-              cacheName !== RUNTIME_CACHE &&
-              cacheName !== ASSETS_CACHE
-            ) {
-              console.log('[SW] Deleting old cache:', cacheName);
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      })
-      .then(() => self.clients.claim())
+      .then((names) => Promise.all(names.filter((name) => !KNOWN_CACHES.includes(name)).map((name) => caches.delete(name))))
+      .then(() => self.clients.claim()),
   );
 });
 
-// Estrategia de fetch: Network First para API, Cache First para assets
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+const isStaticAsset = (url) =>
+  url.pathname.startsWith('/_next/static/') ||
+  url.pathname.startsWith('/icons/') ||
+  /\.(?:js|css|png|jpe?g|svg|gif|webp|ico|woff2?|ttf|eot)$/i.test(url.pathname);
+
+/** Network first; on success refresh the cache, on failure fall back to the cached copy. */
+const networkFirstAsset = async (request) => {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const cache = await caches.open(ASSETS_CACHE);
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    throw error;
+  }
+};
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // siempre a la red, sin caché
 
-  // Ignorar solicitudes no-GET
-  if (request.method !== 'GET') {
-    event.respondWith(fetch(request));
-    return;
-  }
-
-  // API calls: Network First
-  if (url.pathname.startsWith('/api/')) {
+  if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          // Cachear respuestas exitosas
-          if (response.status === 200) {
-            const clone = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => {
-              cache.put(request, clone);
-            });
-          }
-          return response;
-        })
-        .catch(() => {
-          // Fallback a caché si la red falla
-          return caches.match(request);
-        })
+      fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || new Response('Sin conexión', { status: 503 })),
     );
     return;
   }
 
-  // Assets estáticos: Cache First
-  if (
-    url.pathname.match(/\.(js|css|png|jpg|svg|gif|woff|woff2|ttf|eot)$/i)
-  ) {
-    event.respondWith(
-      caches
-        .match(request)
-        .then((response) => {
-          if (response) {
-            // Actualizar caché en background sin consumirme el body principal
-            fetch(request).then((freshResponse) => {
-              const cacheResponse = freshResponse.clone();
-              caches.open(ASSETS_CACHE).then((cache) => {
-                cache.put(request, cacheResponse);
-              });
-            });
-            return response;
-          }
-          return fetch(request).then((networkResponse) => {
-            const cacheResponse = networkResponse.clone();
-            caches.open(ASSETS_CACHE).then((cache) => {
-              cache.put(request, cacheResponse);
-            });
-            return networkResponse;
-          });
-        })
-        .catch(() => new Response('Asset not available offline'))
-    );
-    return;
+  if (isStaticAsset(url)) {
+    event.respondWith(networkFirstAsset(request));
+  }
+});
+
+// Notificaciones push (requieren que el backend envíe Web Push; hoy las alertas llegan por WebSocket).
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (error) {
+    data = { body: event.data ? event.data.text() : '' };
   }
 
-  // HTML pages: Network First with Cache Fallback
-  if (request.headers.get('accept').includes('text/html')) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(RUNTIME_CACHE).then((cache) => {
-            cache.put(request, clone);
-          });
-          return response;
-        })
-        .catch(() => {
-          return caches
-            .match(request)
-            .then((cached) => cached || new Response('Page not available offline', { status: 503 }));
-        })
-    );
-    return;
-  }
-
-  // Default: Network First
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        const clone = response.clone();
-        caches.open(RUNTIME_CACHE).then((cache) => {
-          cache.put(request, clone);
-        });
-        return response;
-      })
-      .catch(() => caches.match(request))
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Ventas AyG', {
+      body: data.body || 'Nueva notificación',
+      icon: '/icons/icon-192x192.png',
+      badge: '/icons/icon-96x96.png',
+      tag: data.tag || 'admin-ayg-notification',
+      data: { url: data.url || DEFAULT_NOTIFICATION_URL },
+      requireInteraction: false,
+    }),
   );
 });
 
-// Notificaciones push
-self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.json() : {};
-  const options = {
-    body: data.body || 'Nueva notificación',
-    icon: '/icons/icon-192x192.png',
-    badge: '/icons/icon-192x192.png',
-    tag: 'admin-ayg-notification',
-    requireInteraction: false,
-  };
-
-  event.waitUntil(self.registration.showNotification(data.title || 'Admin AyG', options));
-});
-
-// Click en notificación
+// Al tocar una notificación: enfoca una ventana de la app y navega a su destino.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || DEFAULT_NOTIFICATION_URL, self.location.origin).href;
+
   event.waitUntil(
-    clients.matchAll({ type: 'window' }).then((clientList) => {
-      for (let client of clientList) {
-        if (client.url === '/' && 'focus' in client) {
-          return client.focus();
-        }
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+      const existing = windows.find((client) => 'focus' in client);
+      if (existing) {
+        await existing.focus();
+        if ('navigate' in existing && existing.url !== target) await existing.navigate(target);
+        return;
       }
-      if (clients.openWindow) {
-        return clients.openWindow('/');
-      }
-    })
+      if (self.clients.openWindow) await self.clients.openWindow(target);
+    }),
   );
 });

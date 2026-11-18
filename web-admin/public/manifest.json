@@ -2,7 +2,7 @@
   "name": "Ventas AyG - panel de administración",
   "short_name": "Ventas AyG",
   "description": "PWA para administración de ventas, clientes y multimedia",
-  "start_url": "/dashboard",
+  "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -10,7 +10,11 @@
   "background_color": "#ffffff",
   "lang": "es-CL",
   "dir": "ltr",
-  "categories": ["business", "productivity", "finance"],
+  "categories": [
+    "business",
+    "productivity",
+    "finance"
+  ],
   "icons": [
     {
       "src": "/icons/icon-96x96.png",
@@ -41,32 +45,7 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/icons/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "platform": "macos"
-    },
-    {
-      "src": "/icons/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "platform": "windows"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/icons/screenshot-540x720.png",
-      "sizes": "540x720",
-      "type": "image/png",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "/icons/screenshot-1280x720.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
-    }
-  ]
+  "id": "/admin"
 }
