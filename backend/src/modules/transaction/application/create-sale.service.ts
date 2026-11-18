@@ -1,3 +1,4 @@
+import { adjustCustomerBalance, lockRowById } from './row-locks';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
@@ -104,8 +105,7 @@ export class CreateSaleService {
 
       await manager.getRepository(Ledger).save(ledgerEntries);
 
-      customer.currentBalance = (customer.currentBalance ?? 0) + dto.amount;
-      await manager.getRepository(Customer).save(customer);
+      await adjustCustomerBalance(manager, dto.customerId, dto.amount);
 
       return savedTransaction;
     });

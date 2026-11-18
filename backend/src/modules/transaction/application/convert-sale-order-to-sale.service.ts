@@ -1,3 +1,4 @@
+import { adjustCustomerBalance, lockRowById } from './row-locks';
 import { Logger, Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
@@ -48,6 +49,8 @@ export class ConvertSaleOrderToSaleService {
   async execute(dto: ConvertSaleOrderToSaleDto, userId?: string): Promise<Transaction> {
     return await this.dataSource.transaction(async (manager): Promise<Transaction> => {
       // 1. Find and validate the sale order
+      // Two simultaneous conversions of the same note must not create two sales.
+      await lockRowById(manager, Transaction, dto.saleOrderId);
       const saleOrder = await manager.getRepository(Transaction).findOne({
         where: { id: dto.saleOrderId },
         relations: ['customer'],
@@ -200,10 +203,8 @@ export class ConvertSaleOrderToSaleService {
       await manager.getRepository(Ledger).save(ledgerEntries);
 
       // 8. Update customer balance
-      const customer = saleOrder.customer;
-      if (customer) {
-        customer.currentBalance = (customer.currentBalance ?? 0) + saleOrder.amount;
-        await manager.getRepository(Customer).save(customer);
+      if (saleOrder.customerId) {
+        await adjustCustomerBalance(manager, saleOrder.customerId, saleOrder.amount);
       }
 
       // 10. Attach invoice media if provided

@@ -1,3 +1,4 @@
+import { adjustCustomerBalance } from '../../transaction/application/row-locks';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, EntityManager } from 'typeorm';
@@ -30,7 +31,8 @@ export class UpdateCustomerBalanceService {
     });
     if (!customer) throw new NotFoundException('Customer not found');
 
-    customer.currentBalance = Number(customer.currentBalance) + amount;
-    return manager.save(customer);
+    await adjustCustomerBalance(manager, customerId, amount);
+    customer.currentBalance = Number(customer.currentBalance) + amount; // refleja el valor ya actualizado
+    return customer;
   }
 }

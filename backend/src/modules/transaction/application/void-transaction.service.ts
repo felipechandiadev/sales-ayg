@@ -1,3 +1,4 @@
+import { adjustCustomerBalance, lockRowById } from './row-locks';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
@@ -30,6 +31,8 @@ export class VoidTransactionService {
 
   async execute(dto: VoidTransactionDto): Promise<Transaction> {
     return this.dataSource.transaction(async (manager) => {
+      // Two simultaneous voids of the same transaction must not both reverse it.
+      await lockRowById(manager, Transaction, dto.transactionId);
       const originalTransaction = await manager.getRepository(Transaction).findOne({ where: { id: dto.transactionId }, relations: ['debtCommitments', 'ledgerEntries', 'customer'] });
       if (!originalTransaction) throw new NotFoundException('Transacción no encontrada');
       if (originalTransaction.isVoided) throw new BadRequestException('Esta transacción ya fue anulada');
@@ -73,10 +76,8 @@ export class VoidTransactionService {
         await manager.getRepository(Ledger).save(reversedEntries);
       }
 
-      if (originalTransaction.customer) {
-        const customer = originalTransaction.customer;
-        customer.currentBalance = (customer.currentBalance ?? 0) - originalTransaction.amount;
-        await manager.getRepository(Customer).save(customer);
+      if (originalTransaction.customerId) {
+        await adjustCustomerBalance(manager, originalTransaction.customerId, -originalTransaction.amount);
       }
 
       return savedVoidTransaction;

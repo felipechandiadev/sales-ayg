@@ -47,6 +47,23 @@ export class CustomerController {
     return seller?.id ?? '00000000-0000-0000-0000-000000000000';
   }
 
+  /**
+   * Credit terms are an admin decision: a seller must not raise a customer's credit limit,
+   * lengthen the payment term or move the customer to another seller. Rejecting (instead of silently
+   * ignoring) makes the attempt visible to the caller.
+   */
+  private assertNoCreditPrivilegedFields(
+    data: { creditLimit?: unknown; paymentTermsDays?: unknown; assignedSellerId?: unknown },
+    user: AuthContext,
+    forbidden: Array<'creditLimit' | 'paymentTermsDays' | 'assignedSellerId'>,
+  ): void {
+    if (user.role === UserRole.ADMIN) return;
+    const sent = forbidden.filter((field) => data[field] !== undefined);
+    if (sent.length > 0) {
+      throw new ForbiddenException(`Solo un administrador puede definir: ${sent.join(', ')}`);
+    }
+  }
+
   /** SELLER may only touch customers assigned to them; otherwise the customer does not exist for them. */
   private async assertCanAccess(customerId: string, user: AuthContext): Promise<void> {
     if (user.role === UserRole.ADMIN) return;
@@ -61,6 +78,8 @@ export class CustomerController {
 
   @Post()
   async create(@Body() data: CreateCustomerDto, @CurrentUser() user: AuthContext) {
+    // The seller app's form sends the payment term, so it stays allowed here; the credit limit does not.
+    this.assertNoCreditPrivilegedFields(data, user, ['creditLimit']);
     if (user.role !== UserRole.ADMIN) {
       // A seller's new customers are always assigned to that seller.
       const sellerId = await this.ownSellerId(user);
@@ -103,6 +122,7 @@ export class CustomerController {
   @Patch(':id')
   async update(@Param('id') id: string, @Body() data: UpdateCustomerDto, @CurrentUser() user: AuthContext) {
     await this.assertCanAccess(id, user);
+    this.assertNoCreditPrivilegedFields(data, user, ['creditLimit', 'paymentTermsDays', 'assignedSellerId']);
     return this.updateCustomerService.execute(id, data);
   }
 

@@ -1,3 +1,4 @@
+import { adjustCustomerBalance, lockRowById } from './row-locks';
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
@@ -48,6 +49,9 @@ export class CreatePaymentService {
     }
 
     const result = await this.dataSource.transaction(async (manager): Promise<TransactionResult> => {
+      // Serializes concurrent payments of the same commitment: the second one waits here and then
+      // sees it already PAID instead of paying it a second time.
+      await lockRowById(manager, DebtCommitment, dto.debtCommitmentId);
       const commitment = await manager.getRepository(DebtCommitment).findOne({ 
         where: { id: dto.debtCommitmentId }, 
         relations: ['transaction'] 
@@ -142,8 +146,7 @@ export class CreatePaymentService {
       }
 
       // Update customer balance
-      customer.currentBalance = (customer.currentBalance ?? 0) - dto.amount;
-      await manager.getRepository(Customer).save(customer);
+      await adjustCustomerBalance(manager, customerId, -dto.amount);
 
       // Get info for events
       const saleId = commitment.transactionId;

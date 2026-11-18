@@ -1,3 +1,4 @@
+import { adjustCustomerBalance, lockRowById } from './row-locks';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
@@ -28,6 +29,7 @@ export class CreateCreditNoteService {
 
   async execute(dto: CreateCreditNoteDto): Promise<Transaction> {
     return this.dataSource.transaction(async (manager) => {
+      await lockRowById(manager, Transaction, dto.originalTransactionId);
       const original = await manager.getRepository(Transaction).findOne({ where: { id: dto.originalTransactionId }, relations: ['customer'] });
       if (!original) throw new NotFoundException('Transacción original no encontrada');
       if (original.type !== TransactionType.SALE) throw new BadRequestException('Sólo se puede generar nota de crédito sobre ventas');
@@ -74,9 +76,7 @@ export class CreateCreditNoteService {
       }));
       await manager.getRepository(Ledger).save(entries);
 
-      const cust = original.customer;
-      cust.currentBalance = (cust.currentBalance ?? 0) - dto.amount;
-      await manager.getRepository(Customer).save(cust);
+      await adjustCustomerBalance(manager, original.customerId, -dto.amount);
       return saved;
     });
   }

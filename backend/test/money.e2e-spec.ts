@@ -206,4 +206,70 @@ describeIfDb('Money flows keep the books balanced', () => {
     const customer = await ds.getRepository(Customer).findOne({ where: { id: customerId } });
     expect(Number(customer?.currentBalance ?? 0)).toBeGreaterThanOrEqual(0);
   });
+
+  describe('concurrent operations on the same customer', () => {
+    let raceCustomerId: string;
+
+    async function balanceOf(id: string): Promise<number> {
+      const customer = await ds.getRepository(Customer).findOne({ where: { id } });
+      return Number(customer?.currentBalance ?? 0);
+    }
+
+    function saleFor(id: string, amount: number) {
+      return api()
+        .post('/transactions/sale')
+        .send({
+          customerId: id,
+          amount,
+          paymentTerms: [{ dueDate: DUE, amount, paymentMethod: 'CASH' }],
+          metadata: { netAmount: Math.round(amount / 1.19), taxAmount: amount - Math.round(amount / 1.19) },
+        });
+    }
+
+    beforeAll(async () => {
+      raceCustomerId = (
+        await api().post('/customers').send({ firstName: 'Cliente', lastName: 'Concurrente' }).expect(201)
+      ).body.id;
+    });
+
+    it('simultaneous sales never lose a balance update', async () => {
+      const before = await balanceOf(raceCustomerId);
+      const responses = await Promise.all(Array.from({ length: 12 }, () => saleFor(raceCustomerId, 100)));
+      expect(responses.map((r) => r.status)).toEqual(Array(12).fill(201));
+      expect(await balanceOf(raceCustomerId)).toBe(before + 12 * 100);
+      await expectBalanced();
+    });
+
+    it('simultaneous payments of one commitment pay it only once', async () => {
+      const sale = (await saleFor(raceCustomerId, 500).expect(201)).body.data as { id: string };
+      const commitment = await ds.getRepository(DebtCommitment).findOneOrFail({ where: { transactionId: sale.id } });
+      const before = await balanceOf(raceCustomerId);
+
+      const responses = await Promise.all(
+        Array.from({ length: 6 }, () =>
+          api()
+            .post('/transactions/payment')
+            .send({ debtCommitmentId: commitment.id, amount: 500, paymentMethod: 'CASH' }),
+        ),
+      );
+
+      expect(responses.filter((r) => r.status === 201)).toHaveLength(1);
+      expect(responses.filter((r) => r.status === 400)).toHaveLength(5);
+      expect(await balanceOf(raceCustomerId)).toBe(before - 500);
+      await expectBalanced();
+    });
+
+    it('simultaneous voids of one sale reverse it only once', async () => {
+      const sale = (await saleFor(raceCustomerId, 300).expect(201)).body.data as { id: string };
+      const before = await balanceOf(raceCustomerId);
+
+      const responses = await Promise.all(
+        Array.from({ length: 5 }, () => api().post('/transactions/void').send({ transactionId: sale.id, reason: 'race' })),
+      );
+
+      expect(responses.filter((r) => r.status === 201)).toHaveLength(1);
+      expect(await balanceOf(raceCustomerId)).toBe(before - 300);
+      await expectBalanced();
+    });
+  });
 });
