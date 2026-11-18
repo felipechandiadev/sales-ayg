@@ -12,11 +12,31 @@ import { Injectable, UseGuards, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { NotificationService } from '../application/notification.service';
 
+const DEV_ORIGINS = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:3002',
+  'http://localhost:3020',
+  'http://localhost:3021',
+  'http://localhost:3022',
+];
+
+/** Same rule as main.ts: CORS_ORIGINS if set; otherwise local frontends in development, none in production. */
+function isOriginAllowed(origin: string | undefined): boolean {
+  if (!origin) return true; // non-browser clients
+  const configured = (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  const allowed = configured.length > 0 ? configured : process.env.NODE_ENV === 'production' ? [] : DEV_ORIGINS;
+  return allowed.includes(origin);
+}
+
 @Injectable()
 @WebSocketGateway({
   namespace: 'notifications',
   cors: {
-    origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3021'],
+    // Misma lista que la API HTTP (CORS_ORIGINS). Se evalúa en cada conexión para que el .env ya esté cargado.
+    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+      callback(null, isOriginAllowed(origin));
+    },
     credentials: true,
   },
   transports: ['websocket', 'polling'],

@@ -24,9 +24,9 @@ export class ChangePasswordService {
       throw new BadRequestException('Las contraseñas no coinciden');
     }
 
-    const user = await this.getUserByIdService.execute(userId);
+    const storedHash = await this.getUserByIdService.getPasswordHash(userId);
 
-    const { valid } = await verifyPassword(data.currentPassword, user.pass);
+    const { valid } = await verifyPassword(data.currentPassword, storedHash);
     if (!valid) {
       throw new UnauthorizedException('La contraseña actual es incorrecta');
     }

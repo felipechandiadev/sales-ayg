@@ -27,8 +27,10 @@ export class LoginService {
   ) {}
 
   async execute(credentials: LoginDto): Promise<LoginResponse> {
+    // `pass` es select:false: se pide aquí de forma explícita, solo para verificarla.
     const user = await this.dataSource.getRepository(User).findOne({
       where: { userName: credentials.userName },
+      select: { id: true, userName: true, mail: true, rol: true, pass: true },
     });
 
     if (!user) {

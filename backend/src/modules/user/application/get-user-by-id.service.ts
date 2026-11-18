@@ -18,6 +18,19 @@ export class GetUserByIdService {
     private readonly userRepo: Repository<User>,
   ) {}
 
+  /** Devuelve solo el hash guardado de la contraseña (para verificarla), nunca el usuario completo. */
+  async getPasswordHash(id: string): Promise<string> {
+    const row = await this.userRepo
+      .createQueryBuilder('u')
+      .select('u.pass', 'pass')
+      .where('u.id = :id', { id })
+      .getRawOne<{ pass: string }>();
+    if (!row) {
+      throw new NotFoundException('User not found');
+    }
+    return row.pass;
+  }
+
   async execute(id: string): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { id } as any,

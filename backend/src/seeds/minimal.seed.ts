@@ -14,6 +14,7 @@
  * Reutiliza utilidades del seed base
  */
 
+import { hashPassword } from '../shared/utils/password.util';
 import { DataSource } from 'typeorm';
 import { Company } from '../modules/company/domain/company.entity';
 import { Person, PersonType, DocumentType } from '../modules/person/domain/person.entity';
@@ -174,7 +175,7 @@ async function createAdminUserMinimal(dataSource: DataSource, company: Company):
   const adminUser = dataSource.getRepository(User).create({
     userName: 'admin',
     mail: adminPerson.email!,
-    pass: '098098',
+    pass: await hashPassword('098098'),
     rol: UserRole.ADMIN,
     person: adminPerson,
   });
@@ -276,6 +277,7 @@ async function createSellersMinimal(dataSource: DataSource, company: Company): P
   ];
 
   const sellers: Seller[] = [];
+  const sellerPasswordHash = await hashPassword('098098');
   
   for (let i = 0; i < sellerDefs.length; i++) {
     const def = sellerDefs[i];
@@ -295,7 +297,7 @@ async function createSellersMinimal(dataSource: DataSource, company: Company): P
     const user = dataSource.getRepository(User).create({
       userName: `seller${i + 1}`,
       mail: person.email!,
-      pass: '098098',
+      pass: sellerPasswordHash,
       rol: UserRole.SELLER,
       person,
     });

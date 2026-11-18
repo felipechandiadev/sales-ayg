@@ -15,7 +15,11 @@ export class User {
     @Column("varchar")
     userName!: string;
 
-    @Column("varchar")
+    /**
+     * Hash de la contraseña. `select: false`: no se carga ni se devuelve en las respuestas de la API
+     * (por ejemplo, vía relaciones eager). Solo el login y el cambio de contraseña la piden explícitamente.
+     */
+    @Column("varchar", { select: false })
     pass!: string;
 
 

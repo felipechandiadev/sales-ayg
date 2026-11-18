@@ -18,6 +18,7 @@ import { Account } from '../modules/accounting/domain/account.entity';
 import { Transaction } from '../modules/transaction/domain/transaction.entity';
 import { DebtCommitment } from '../modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from '../modules/transaction/domain/ledger.entity';
+import { hashPassword } from '../shared/utils/password.util';
 import { TransactionType, TransactionStatus } from '../shared/enums/transaction.enums';
 import {
   generateSellerNames,
@@ -188,7 +189,7 @@ async function createAdminUsers(dataSource: DataSource, company: Company): Promi
     // Let TypeORM generate the UUID, don't assign one manually
     userName: 'admin',
     mail: adminPerson.email!,
-    pass: '098098',
+    pass: await hashPassword('098098'),
     rol: UserRole.ADMIN,
     person: adminPerson,
   });
@@ -200,6 +201,8 @@ async function createAdminUsers(dataSource: DataSource, company: Company): Promi
 async function createSellers(dataSource: DataSource, company: Company): Promise<Seller[]> {
   const sellerNames = generateSellerNames();
   const sellers: Seller[] = [];
+  // Un solo hash para todos los vendedores de prueba (bcrypt es lento a propósito)
+  const sellerPasswordHash = await hashPassword('Seller@123');
   
   // Predefined commission values for each seller (realistic range: 5-15%)
   const commissionValues = [8.5, 10.0, 7.5, 12.0, 6.5, 9.5, 11.0, 7.0, 13.5, 8.0];
@@ -223,7 +226,7 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
     const user = dataSource.getRepository(User).create({
       userName: `seller${i + 1}`,
       mail: person.email!,
-      pass: 'Seller@123',
+      pass: sellerPasswordHash,
       rol: UserRole.SELLER,
       person,
     });

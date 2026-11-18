@@ -72,6 +72,8 @@ export class CreateUserService {
       await this.createSellerService.execute(savedUser);
     }
 
-    return savedUser;
+    // La respuesta no incluye la contraseña (ni su hash).
+    const { pass: _omitted, ...safeUser } = savedUser;
+    return safeUser as typeof savedUser;
   }
 }

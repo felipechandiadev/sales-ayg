@@ -224,11 +224,34 @@ describeIfDb('Authorization', () => {
       const created = await request(app.getHttpServer())
         .post('/customers')
         .set(auth(sellerAToken))
-        .send({ firstName: 'Nuevo', lastName: 'Cliente', creditLimit: 100, assignedSellerId: sellerBId })
+        .send({ firstName: 'Nuevo', lastName: 'Cliente', assignedSellerId: sellerBId })
         .expect(201);
       // Owned by A: visible to A, invisible to B.
       await request(app.getHttpServer()).get(`/customers/${created.body.id}`).set(auth(sellerAToken)).expect(200);
       await request(app.getHttpServer()).get(`/customers/${created.body.id}`).set(auth(sellerBToken)).expect(404);
+    });
+
+    it('a seller cannot set a credit limit when creating a customer', async () => {
+      await request(app.getHttpServer())
+        .post('/customers')
+        .set(auth(sellerAToken))
+        .send({ firstName: 'Con', lastName: 'Credito', creditLimit: 5_000_000 })
+        .expect(403);
+    });
+
+    it('a seller cannot change credit limit, payment term or owner of their customer; an admin can', async () => {
+      for (const body of [{ creditLimit: 9_999_999 }, { paymentTermsDays: 365 }, { assignedSellerId: sellerBId }]) {
+        await request(app.getHttpServer())
+          .patch(`/customers/${customerOfA}`)
+          .set(auth(sellerAToken))
+          .send(body)
+          .expect(403);
+      }
+      await request(app.getHttpServer())
+        .patch(`/customers/${customerOfA}`)
+        .set(auth(adminToken))
+        .send({ creditLimit: 123_456, paymentTermsDays: 45 })
+        .expect(200);
     });
 
     it('a seller cannot read a sale recorded by another user', async () => {
@@ -372,9 +395,32 @@ describeIfDb('Authorization', () => {
 
   describe('passwords', () => {
     it('stores passwords as hashes after the first login', async () => {
-      const row = await app.get(DataSource).getRepository(User).findOne({ where: { userName: 'az-admin' } });
+      // `pass` es select:false: hay que pedirla de forma explícita para inspeccionarla.
+      const row = await app
+        .get(DataSource)
+        .getRepository(User)
+        .findOne({ where: { userName: 'az-admin' }, select: { id: true, pass: true } });
       expect(row?.pass.startsWith('$2')).toBe(true);
       expect(row?.pass).not.toBe('az-admin-pass');
+    });
+
+    it('never returns a password or its hash in API responses', async () => {
+      const urls = ['/users', '/sellers', `/customers/${customerOfA}`, `/customers/${customerOfA}/statement`];
+      for (const url of urls) {
+        const res = await request(app.getHttpServer()).get(url).set('Authorization', `Bearer ${adminToken}`).expect(200);
+        const body = JSON.stringify(res.body);
+        expect({ url, hasPassKey: /"pass"\s*:/.test(body) }).toEqual({ url, hasPassKey: false });
+        expect({ url, hasHash: /\$2[aby]\$\d{2}\$/.test(body) }).toEqual({ url, hasHash: false });
+      }
+    });
+
+    it('creating a user does not echo the password hash', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ userName: 'az-new-admin', pass: 'Another-pass-123', mail: 'new@test.local', rol: UserRole.ADMIN, person: { firstName: 'Nuevo', lastName: 'Admin' } });
+      expect([200, 201]).toContain(res.status);
+      expect(JSON.stringify(res.body)).not.toMatch(/"pass"|\$2[aby]\$/);
     });
 
     it('still logs in with the right password and rejects the wrong one', async () => {
