@@ -44,3 +44,6 @@ coverage/
 .env.test
 .cache
 seed-report-*.json
+
+# Backups de variables de entorno
+.env.bak*

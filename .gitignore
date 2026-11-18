@@ -4,3 +4,6 @@
 
 # Vite cache
 .vite/
+
+# Dependencias de la raíz (concurrently)
+node_modules/

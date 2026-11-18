@@ -1,0 +1,10 @@
+{
+  "name": "sales-ayg",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n backend,admin,seller -c blue,magenta,green \"npm --prefix backend run start:dev\" \"npm --prefix web-admin run dev\" \"npm --prefix web-seller run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
