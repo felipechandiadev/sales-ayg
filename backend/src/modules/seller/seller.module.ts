@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Seller } from './domain/seller.entity';
 import { CommissionChange } from './domain/commission-change.entity';
 import { SellerGoal } from './domain/seller-goal.entity';
+import { CommissionPlan, CommissionTier } from './domain/commission-plan.entity';
 import { SellerRepository } from './infrastructure/seller.repository';
 import { CreateSellerService } from './application/create-seller.service';
 import { CommissionCalculatorService } from './application/commission-calculator.service';
@@ -13,6 +14,8 @@ import { ListSellersService } from './application/list-sellers.service';
 import { GetSellerByIdService } from './application/get-seller-by-id.service';
 import { SellerController } from './presentation/seller.controller';
 import { SellerGoalController } from './presentation/seller-goal.controller';
+import { CommissionPlanController } from './presentation/commission-plan.controller';
+import { CommissionPlanService } from './application/commission-plan.service';
 import { GoalProgressService } from './application/goal-progress.service';
 import { GoalMilestoneService } from './application/goal-milestone.service';
 import { SellerGoalService } from './application/seller-goal.service';
@@ -34,8 +37,8 @@ import { SellerGoalService } from './application/seller-goal.service';
  * - GetSellerByIdService
  */
 @Module({
-  imports: [TypeOrmModule.forFeature([Seller, CommissionChange, SellerGoal])],
-  controllers: [SellerController, SellerGoalController],
+  imports: [TypeOrmModule.forFeature([Seller, CommissionChange, SellerGoal, CommissionPlan, CommissionTier])],
+  controllers: [SellerController, SellerGoalController, CommissionPlanController],
   providers: [
     SellerRepository,
     CreateSellerService,
@@ -44,6 +47,7 @@ import { SellerGoalService } from './application/seller-goal.service';
     GoalProgressService,
     GoalMilestoneService,
     SellerGoalService,
+    CommissionPlanService,
     UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,
@@ -57,6 +61,7 @@ import { SellerGoalService } from './application/seller-goal.service';
     GoalProgressService,
     GoalMilestoneService,
     SellerGoalService,
+    CommissionPlanService,
     UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,

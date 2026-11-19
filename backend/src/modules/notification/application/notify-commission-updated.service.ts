@@ -16,6 +16,9 @@ export interface CommissionUpdatePayload {
   newCommissionType?: string;
   oldCommissionPercentage: number;
   newCommissionPercentage: number;
+  planChanged?: boolean;
+  oldPlanName?: string;
+  newPlanName?: string;
 }
 
 /**
@@ -55,7 +58,13 @@ export class NotifyCommissionUpdatedService {
         ? ` Porcentaje: ${Number(oldCommissionPercentage).toFixed(2)}% → ${Number(newCommissionPercentage).toFixed(2)}%.`
         : '';
 
-    const message = `Tu comisión ha sido actualizada.${typeChangeLine}${percentageLine}`;
+    const planLine = payload.planChanged
+      ? payload.newPlanName
+        ? ` Plan escalonado: ${payload.newPlanName}.`
+        : ' Se quitó tu plan escalonado.'
+      : '';
+
+    const message = `Tu comisión ha sido actualizada.${typeChangeLine}${percentageLine}${planLine}`;
 
     const notification = this.notificationRepo.create({
       type: NotificationType.COMMISSION_UPDATED,

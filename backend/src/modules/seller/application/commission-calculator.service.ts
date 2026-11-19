@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { Seller, CommissionType } from '../domain/seller.entity';
 import { CommissionChange } from '../domain/commission-change.entity';
+import { CommissionPlan } from '../domain/commission-plan.entity';
+import { SellerGoal, GoalMetric } from '../domain/seller-goal.entity';
+import { computeTiered } from './commission-plan';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { VAT_RATE } from '@shared/constants/account-codes';
@@ -30,6 +33,38 @@ export interface CommissionResult {
   base: number;
   /** Comisión en pesos enteros; nunca negativa. */
   amount: number;
+  /** Plan escalonado asignado al vendedor, si tiene. */
+  plan: { id: string; name: string } | null;
+  /**
+   * true si al menos un mes del período se calculó con el plan. Un plan solo se aplica a meses completos que
+   * tengan meta definida; el resto del período usa el porcentaje plano.
+   */
+  planApplied: boolean;
+}
+
+export interface MonthSlice {
+  /** YYYY-MM */
+  key: string;
+  start: Date;
+  end: Date;
+  /** El período cubre el mes completo. */
+  whole: boolean;
+}
+
+/** Meses calendario (hora de Santiago) que toca un período, marcando los que cubre por completo. */
+export function splitMonths(period: CommissionPeriod): MonthSlice[] {
+  const zone = DateTimeUtil.TIMEZONE;
+  const from = DateTime.fromJSDate(period.start, { zone });
+  const to = DateTime.fromJSDate(period.end, { zone });
+  const months: MonthSlice[] = [];
+  let cursor = from.startOf('month');
+  while (cursor <= to && months.length < 60) {
+    const start = cursor.startOf('month');
+    const end = cursor.endOf('month');
+    months.push({ key: cursor.toFormat('yyyy-MM'), start: start.toJSDate(), end: end.toJSDate(), whole: from <= start && to >= end });
+    cursor = cursor.plus({ months: 1 });
+  }
+  return months;
 }
 
 /** Regla de comisión vigente desde `from` (null = desde siempre). */
@@ -176,6 +211,23 @@ export class CommissionCalculatorService {
       changesBySeller.set(change.sellerId, list);
     }
 
+    const planIds = [...new Set(sellers.map((s) => s.commissionPlanId).filter((id): id is string => !!id))];
+    const plans = planIds.length
+      ? await this.dataSource.getRepository(CommissionPlan).find({ where: { id: In(planIds) }, relations: ['tiers'] })
+      : [];
+    const planById = new Map(plans.map((p) => [p.id, p]));
+    const months = splitMonths(period);
+    const planSellerIds = sellers.filter((s) => s.commissionPlanId && planById.has(s.commissionPlanId)).map((s) => s.id);
+    const goals = planSellerIds.length
+      ? await this.dataSource.getRepository(SellerGoal).find({
+          where: {
+            sellerId: In(planSellerIds),
+            period: In(months.filter((m) => m.whole).map((m) => m.key)),
+            metric: In([GoalMetric.SALES, GoalMetric.COLLECTION]),
+          },
+        })
+      : [];
+
     const acc = new Map<string, { sales: number; count: number; collected: number; netSales: number; credit: number; netCollected: number; docs: CommissionDoc[] }>();
     for (const seller of sellers) {
       acc.set(seller.user.id, { sales: 0, count: 0, collected: 0, netSales: 0, credit: 0, netCollected: 0, docs: [] });
@@ -227,7 +279,31 @@ export class CommissionCalculatorService {
       const type = seller.commissionType || CommissionType.SALES;
       const percentage = Number(seller.commissionPercentage) || 0;
       const rules = buildRules({ type, percentage }, changesBySeller.get(seller.id) ?? []);
-      const { base, amount } = computeCommission(a.docs, rules);
+      const plan = seller.commissionPlanId ? planById.get(seller.commissionPlanId) : undefined;
+      const goalMetric = type === CommissionType.COLLECTION ? GoalMetric.COLLECTION : GoalMetric.SALES;
+
+      let base = 0;
+      let amount = 0;
+      let planApplied = false;
+      for (const month of months) {
+        const monthDocs = a.docs.filter((d) => d.at >= month.start && d.at <= month.end);
+        const goal = plan && month.whole ? goals.find((g) => g.sellerId === seller.id && g.period === month.key && g.metric === goalMetric) : undefined;
+        if (plan && goal) {
+          // Con plan, el mes completo se comisiona por tramos sobre el tipo vigente; no por la línea de tiempo.
+          const monthBase =
+            type === CommissionType.COLLECTION
+              ? monthDocs.filter((d) => d.kind === 'PAYMENT').reduce((sum, d) => sum + d.net, 0)
+              : monthDocs.reduce((sum, d) => sum + (d.kind === 'SALE' ? d.net : d.kind === 'CREDIT_NOTE' ? -d.net : 0), 0);
+          const tiered = computeTiered({ base: monthBase, target: goal.targetAmount, tiers: plan.tiers, bonusAmount: plan.bonusAmount });
+          base += monthBase;
+          amount += tiered.amount;
+          planApplied = true;
+        } else {
+          const flat = computeCommission(monthDocs, rules);
+          base += flat.base;
+          amount += flat.amount;
+        }
+      }
       result.set(seller.user.id, {
         type,
         percentage,
@@ -238,7 +314,9 @@ export class CommissionCalculatorService {
         creditNotesNet: a.credit,
         netCollected: a.netCollected,
         base,
-        amount,
+        amount: Math.max(0, amount),
+        plan: plan ? { id: plan.id, name: plan.name } : null,
+        planApplied,
       });
     }
     return result;

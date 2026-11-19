@@ -60,4 +60,6 @@ export interface CommissionHistoryEntry {
   change?: number;
   reason?: string | null;
   changedByName?: string | null;
+  oldPlanName?: string | null;
+  newPlanName?: string | null;
 }

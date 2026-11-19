@@ -61,6 +61,7 @@ export class GetSellerByIdService {
       userName: seller.user.userName,
       commissionType: seller.commissionType || 'SALES',
       commissionPercentage: Number(seller.commissionPercentage) || 0,
+      commissionPlanId: seller.commissionPlanId ?? null,
       commissionHistory: (await this.history.forSellers([seller.id])).get(seller.id) ?? [],
       bankAccounts: seller.user.person?.bankAccounts || [],
       assignedCustomers,

@@ -1,4 +1,4 @@
-import { IsOptional, IsEnum, IsNumber, IsString, Min, Max, MinLength, MaxLength } from 'class-validator';
+import { IsOptional, IsEnum, IsNumber, IsString, IsUUID, Min, Max, MinLength, MaxLength } from 'class-validator';
 import { CommissionType } from '../../domain/seller.entity';
 
 /**
@@ -17,6 +17,11 @@ export class UpdateCommissionDTO {
   @Min(0, { message: 'Commission percentage must be at least 0' })
   @Max(100, { message: 'Commission percentage must be at most 100' })
   commissionPercentage?: number;
+
+  /** Plan escalonado a asignar; null lo quita; omitirlo lo deja como está. */
+  @IsOptional()
+  @IsUUID()
+  commissionPlanId?: string | null;
 
   @IsString({ message: 'Debes indicar el motivo del cambio' })
   @MinLength(3, { message: 'El motivo debe tener al menos 3 caracteres' })

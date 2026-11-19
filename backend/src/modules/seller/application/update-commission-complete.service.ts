@@ -1,13 +1,16 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { Seller, CommissionType } from '../domain/seller.entity';
 import { CommissionChange } from '../domain/commission-change.entity';
+import { CommissionPlan } from '../domain/commission-plan.entity';
 import { hasTypeChangeInMonth } from './commission-calculator.service';
 
 export interface UpdateCommissionInput {
   commissionType?: CommissionType;
   commissionPercentage?: number;
+  /** Plan escalonado: un id lo asigna, null lo quita y undefined no lo toca. */
+  commissionPlanId?: string | null;
   /** Motivo del cambio; queda en el historial. */
   reason: string;
   /** Administrador que hace el cambio. */
@@ -30,10 +33,10 @@ export class UpdateCommissionCompleteService {
   ) {}
 
   async execute(sellerId: string, input: UpdateCommissionInput): Promise<Seller> {
-    const { commissionType, commissionPercentage, reason, changedByUserId } = input;
+    const { commissionType, commissionPercentage, commissionPlanId, reason, changedByUserId } = input;
 
-    if (!commissionType && commissionPercentage === undefined) {
-      throw new BadRequestException('Indica el tipo o el porcentaje de comisión a cambiar');
+    if (!commissionType && commissionPercentage === undefined && commissionPlanId === undefined) {
+      throw new BadRequestException('Indica el tipo, el porcentaje o el plan de comisión a cambiar');
     }
     if (commissionType && !Object.values(CommissionType).includes(commissionType)) {
       throw new BadRequestException(`Invalid commission type: ${commissionType}`);
@@ -67,7 +70,14 @@ export class UpdateCommissionCompleteService {
       const currentType = seller.commissionType;
       const typeChanged = !!commissionType && currentType !== commissionType;
       const percentageChanged = commissionPercentage !== undefined && currentPercentage !== commissionPercentage;
-      if (!typeChanged && !percentageChanged) return { seller, change: null };
+      const currentPlanId = seller.commissionPlanId ?? null;
+      const planChanged = commissionPlanId !== undefined && commissionPlanId !== currentPlanId;
+      if (!typeChanged && !percentageChanged && !planChanged) return { seller, change: null, planNames: {} };
+
+      if (planChanged && commissionPlanId) {
+        const exists = await manager.getRepository(CommissionPlan).exist({ where: { id: commissionPlanId } });
+        if (!exists) throw new NotFoundException('El plan de comisión no existe');
+      }
 
       if (typeChanged) {
         const previous = await manager.getRepository(CommissionChange).find({ where: { sellerId } });
@@ -85,6 +95,8 @@ export class UpdateCommissionCompleteService {
           newType: typeChanged ? commissionType! : currentType,
           oldPercentage: currentPercentage,
           newPercentage: percentageChanged ? commissionPercentage! : currentPercentage,
+          oldPlanId: currentPlanId,
+          newPlanId: planChanged ? commissionPlanId ?? null : currentPlanId,
           changedByUserId,
           reason: trimmedReason,
         }),
@@ -92,11 +104,19 @@ export class UpdateCommissionCompleteService {
 
       if (typeChanged) seller.commissionType = commissionType!;
       if (percentageChanged) seller.commissionPercentage = commissionPercentage!;
+      if (planChanged) {
+        seller.commissionPlanId = commissionPlanId ?? null;
+        seller.commissionPlan = null;
+      }
       const saved = await manager.getRepository(Seller).save(seller);
-      return { seller: saved, change };
+
+      const planIds = [change.oldPlanId, change.newPlanId].filter((id): id is string => !!id);
+      const planRows = planIds.length ? await manager.getRepository(CommissionPlan).find({ where: { id: In(planIds) } }) : [];
+      const planNames = Object.fromEntries(planRows.map((p) => [p.id, p.name]));
+      return { seller: saved, change, planNames };
     });
 
-    const { seller, change } = outcome;
+    const { seller, change, planNames } = outcome;
     if (change && seller.user?.id) {
       const person = seller.user.person;
       const sellerName = person
@@ -113,6 +133,13 @@ export class UpdateCommissionCompleteService {
         newCommissionType: typeChanged ? change.newType : undefined,
         oldCommissionPercentage: change.oldPercentage,
         newCommissionPercentage: change.newPercentage,
+        ...(change.oldPlanId !== change.newPlanId
+          ? {
+              oldPlanName: change.oldPlanId ? planNames[change.oldPlanId] : undefined,
+              newPlanName: change.newPlanId ? planNames[change.newPlanId] : undefined,
+              planChanged: true,
+            }
+          : {}),
       });
     }
 

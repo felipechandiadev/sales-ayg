@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Dialog } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
 import { TextField } from '@felipechandiadev/ui';
 import { Select } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
 import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
+import { sellersService } from '../services/sellers.service';
 
 interface UpdateSellerCommissionDialogProps {
   open: boolean;
@@ -14,6 +16,8 @@ interface UpdateSellerCommissionDialogProps {
   seller: Seller;
   onSubmit: (sellerId: string, data: UpdateSellerCommissionDTO) => Promise<void>;
 }
+
+const NO_PLAN = 'NONE';
 
 const COMMISSION_TYPE_OPTIONS = [
   { id: 'SALES', label: 'Ventas' },
@@ -43,6 +47,7 @@ export default function UpdateSellerCommissionDialog({
   const [commissionType, setCommissionType] = useState<string | number | null>(seller.commissionType || 'SALES');
   const [commission, setCommission] = useState('0');
   const [reason, setReason] = useState('');
+  const [planId, setPlanId] = useState<string | number | null>(seller.commissionPlanId ?? NO_PLAN);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,9 +61,17 @@ export default function UpdateSellerCommissionDialog({
     setCommissionType(seller.commissionType || 'SALES');
     setCommission(String(seller.commissionPercentage ?? 0));
     setReason('');
+    setPlanId(seller.commissionPlanId ?? NO_PLAN);
     setError(null);
     setIsLoading(false);
-  }, [open, seller.commissionPercentage, seller.commissionType]);
+  }, [open, seller.commissionPercentage, seller.commissionType, seller.commissionPlanId]);
+
+  const { data: plans = [] } = useQuery({
+    queryKey: ['commission-plans'],
+    queryFn: () => sellersService.getCommissionPlans(),
+    enabled: open,
+  });
+  const planOptions = [{ id: NO_PLAN, label: 'Sin plan (porcentaje plano)' }, ...plans.map((p) => ({ id: p.id, label: p.name }))];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +107,8 @@ export default function UpdateSellerCommissionDialog({
       return;
     }
 
+    const planChanged = (planId === NO_PLAN ? null : planId) !== (seller.commissionPlanId ?? null);
+
     setIsLoading(true);
 
     try {
@@ -101,6 +116,7 @@ export default function UpdateSellerCommissionDialog({
         commissionType: type,
         commissionPercentage: Number(parsed.toFixed(2)),
         reason: reason.trim(),
+        ...(planChanged ? { commissionPlanId: planId === NO_PLAN ? null : String(planId) } : {}),
       });
       onClose();
     } catch (submitError) {
@@ -144,6 +160,18 @@ export default function UpdateSellerCommissionDialog({
           step="0.01"
           required
         />
+
+        <Select
+          label="Plan escalonado"
+          value={planId}
+          onChange={(id) => setPlanId(id)}
+          options={planOptions}
+        />
+        {planId !== NO_PLAN && (
+          <p className="text-xs text-neutral-500">
+            Con plan, la comisión depende del cumplimiento de la meta del mes. Si el mes no tiene meta, se usa el porcentaje de arriba.
+          </p>
+        )}
 
         <TextField
           label="Motivo del cambio"

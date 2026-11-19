@@ -73,6 +73,13 @@ const SellerCard: React.FC<SellerCardProps> = ({
         <span className="text-lg font-bold text-primary">{commissionPercentage.toFixed(2)}%</span>
       </div>
 
+      {seller.commission?.plan && (
+        <p className="mb-3 text-xs text-neutral-600">
+          Plan: <span className="font-medium">{seller.commission.plan.name}</span>
+          {!seller.commission.planApplied && ' · sin meta este mes, rige el porcentaje plano'}
+        </p>
+      )}
+
       {/* Indicadores clave */}
       <div className="space-y-2 mb-4">
         {/* Total de notas de venta */}

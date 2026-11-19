@@ -8,6 +8,10 @@ export interface SellerCommission {
   base: number;
   /** Comisión en pesos. */
   amount: number;
+  /** Plan escalonado asignado, si tiene. */
+  plan: { id: string; name: string } | null;
+  /** El plan se usó este período (el mes tiene meta); si no, rige el porcentaje plano. */
+  planApplied: boolean;
 }
 
 export interface SellerPerson {
@@ -33,6 +37,9 @@ export interface CommissionHistoryItem {
   /** Motivo y autor del cambio; ausentes en cambios migrados del historial anterior. */
   reason?: string | null;
   changedByName?: string | null;
+  /** Solo cuando cambió el plan; null = sin plan. */
+  oldPlanName?: string | null;
+  newPlanName?: string | null;
 }
 
 export interface Seller {
@@ -40,6 +47,7 @@ export interface Seller {
   user: SellerUser;
   commissionType: 'SALES' | 'COLLECTION';
   commissionPercentage: number;
+  commissionPlanId?: string | null;
   commissionHistory?: CommissionHistoryItem[];
   monthlyVentas?: number;
   monthlyCollected?: number;
@@ -53,6 +61,8 @@ export interface Seller {
 export interface UpdateSellerCommissionDTO {
   commissionType?: 'SALES' | 'COLLECTION';
   commissionPercentage?: number;
+  /** Plan escalonado: un id lo asigna, null lo quita y omitirlo no lo toca. */
+  commissionPlanId?: string | null;
   /** Obligatorio: queda en el historial de cambios. */
   reason: string;
 }

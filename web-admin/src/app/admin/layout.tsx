@@ -34,6 +34,11 @@ const menuItems: SideBarMenuItem[] = [
     url: '/admin/sellers/goals',
   },
   {
+    id: 'commission-plans',
+    label: 'Planes de comisión',
+    url: '/admin/sellers/plans',
+  },
+  {
     id: 'customers',
     label: 'Clientes',
     url: '/admin/customers',
@@ -100,6 +105,9 @@ const getPageTitle = (pathname: string): string => {
   }
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
+  }
+  if (pathname === '/admin/sellers/plans' || pathname === '/admin/sellers/plans/') {
+    return 'Planes de Comisión';
   }
   if (pathname === '/admin/sellers/goals' || pathname === '/admin/sellers/goals/') {
     return 'Metas de Vendedores';

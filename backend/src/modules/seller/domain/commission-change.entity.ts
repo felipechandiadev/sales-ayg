@@ -39,6 +39,13 @@ export class CommissionChange {
   @Column({ type: 'decimal', precision: 5, scale: 2, transformer: decimalTransformer })
   newPercentage!: number;
 
+  /** Plan asignado antes y después del cambio (nulo = sin plan). */
+  @Column({ type: 'uuid', nullable: true })
+  oldPlanId?: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  newPlanId?: string | null;
+
   /** Usuario administrador que hizo el cambio. Nulo en filas migradas. */
   @Column({ type: 'uuid', nullable: true })
   changedByUserId?: string | null;

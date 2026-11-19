@@ -67,6 +67,7 @@ export class SellerController {
     return this.updateCommissionCompleteService.execute(id, {
       commissionType: data.commissionType,
       commissionPercentage: data.commissionPercentage,
+      commissionPlanId: data.commissionPlanId,
       reason: data.reason,
       changedByUserId: user.userId,
     });

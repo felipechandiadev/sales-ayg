@@ -2,7 +2,16 @@ import { apiClient } from '@/lib/api/client';
 import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
 import type { UpdatePersonalInfoDTO } from '../types/seller-detail.types';
 
+export interface CommissionPlanOption {
+  id: string;
+  name: string;
+}
+
 export const sellersService = {
+  async getCommissionPlans(): Promise<CommissionPlanOption[]> {
+    return apiClient.get('/commission-plans');
+  },
+
   async getSellers(limit?: number, offset?: number): Promise<Seller[]> {
     const params = new URLSearchParams();
     if (limit) params.append('limit', limit.toString());

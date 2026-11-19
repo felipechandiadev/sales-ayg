@@ -127,6 +127,11 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
                       minute: '2-digit',
                     })}
                   </p>
+                  {(entry.oldPlanName !== undefined || entry.newPlanName !== undefined) && (
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      Plan: {entry.oldPlanName ?? 'sin plan'} → {entry.newPlanName ?? 'sin plan'}
+                    </p>
+                  )}
                   {(entry.changedByName || entry.reason) && (
                     <p className="text-xs text-neutral-500 mt-0.5">
                       {entry.changedByName ? `Por ${entry.changedByName}` : ''}
