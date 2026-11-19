@@ -30,6 +30,9 @@ export interface CommissionHistoryItem {
   newCommissionType?: 'SALES' | 'COLLECTION';
   oldCommission: number;
   newCommission: number;
+  /** Motivo y autor del cambio; ausentes en cambios migrados del historial anterior. */
+  reason?: string | null;
+  changedByName?: string | null;
 }
 
 export interface Seller {
@@ -50,4 +53,6 @@ export interface Seller {
 export interface UpdateSellerCommissionDTO {
   commissionType?: 'SALES' | 'COLLECTION';
   commissionPercentage?: number;
+  /** Obligatorio: queda en el historial de cambios. */
+  reason: string;
 }

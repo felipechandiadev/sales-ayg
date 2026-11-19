@@ -306,13 +306,6 @@ async function createSellersMinimal(dataSource: DataSource, company: Company): P
     const seller = dataSource.getRepository(Seller).create({
       user: savedUser,
       commissionPercentage: def.commission,
-      commissionHistory: [
-        {
-          date: new Date().toISOString(),
-          oldCommission: 0,
-          newCommission: def.commission,
-        },
-      ],
     });
     const savedSeller = await dataSource.getRepository(Seller).save(seller);
     console.log(`   📊 ${def.firstName} ${def.lastName}: ${def.commission}% commission`);

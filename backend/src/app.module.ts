@@ -22,6 +22,7 @@ import { Ledger } from './modules/transaction/domain/ledger.entity';
 import { CashSettlement } from './modules/transaction/domain/cash-settlement.entity';
 
 import { Seller } from './modules/seller/domain/seller.entity';
+import { CommissionChange } from './modules/seller/domain/commission-change.entity';
 import { Payment } from './modules/payments/domain/payment.entity';
 import { Account } from './modules/accounting/domain/account.entity';
 import { JournalEntry } from './modules/accounting/domain/journal-entry.entity';
@@ -71,6 +72,7 @@ import { SharedModule } from './shared/shared.module';
         Ledger,
         CashSettlement,
         Seller,
+        CommissionChange,
         Payment,
         Account,
         JournalEntry,

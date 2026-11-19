@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Badge } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import type { SellerDetail } from '../../types/seller-detail.types';
+import type { UpdateSellerCommissionDTO } from '../../types/seller.types';
 import UpdateSellerCommissionDialog from '../UpdateSellerCommissionDialog';
 import { sellersService } from '../../services/sellers.service';
 
@@ -38,12 +39,13 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
     }))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const handleUpdateCommission = async (sellerId: string, data: { commissionType?: string; commissionPercentage?: number }) => {
+  const handleUpdateCommission = async (sellerId: string, data: UpdateSellerCommissionDTO) => {
     setIsPending(true);
     try {
       await sellersService.updateSellerCommission(sellerId, {
-        commissionType: data.commissionType as any,
+        commissionType: data.commissionType,
         commissionPercentage: data.commissionPercentage,
+        reason: data.reason,
       });
       setIsDialogOpen(false);
       await onUpdate?.();
@@ -125,6 +127,13 @@ export function CommissionSection({ seller, onUpdate }: CommissionSectionProps) 
                       minute: '2-digit',
                     })}
                   </p>
+                  {(entry.changedByName || entry.reason) && (
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {entry.changedByName ? `Por ${entry.changedByName}` : ''}
+                      {entry.changedByName && entry.reason ? ' · ' : ''}
+                      {entry.reason ? `Motivo: ${entry.reason}` : ''}
+                    </p>
+                  )}
                 </div>
                 <span className={`font-medium text-sm ${
                   entry.newCommission > entry.oldCommission

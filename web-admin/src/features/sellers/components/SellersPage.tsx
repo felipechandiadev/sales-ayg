@@ -10,7 +10,7 @@ import { useSellers } from '../hooks/useSellers';
 import SellerCard from './SellerCard';
 import { SellerDetailDialog } from './SellerDetailDialog';
 import { matchSellerBySearch } from '../utils/seller.utils';
-import type { Seller } from '../types/seller.types';
+import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
 import { sellersService } from '../services/sellers.service';
 import UpdateSellerCommissionDialog from './UpdateSellerCommissionDialog';
 import { Search } from 'lucide-react';
@@ -74,7 +74,7 @@ export function SellersPage() {
 
   const handleUpdateCommission = async (
     sellerId: string,
-    data: { commissionType?: 'SALES' | 'COLLECTION'; commissionPercentage?: number }
+    data: UpdateSellerCommissionDTO
   ) => {
     await sellersService.updateSellerCommission(sellerId, data);
     await refetch();

@@ -61,13 +61,15 @@ export class SellerController {
   @Patch(':id/commission-complete')
   async updateCommissionComplete(
     @Param('id') id: string,
-    @Body() data: UpdateCommissionDTO
+    @Body() data: UpdateCommissionDTO,
+    @CurrentUser() user: AuthContext,
   ): Promise<Seller> {
-    return this.updateCommissionCompleteService.execute(
-      id,
-      data.commissionType,
-      data.commissionPercentage,
-    );
+    return this.updateCommissionCompleteService.execute(id, {
+      commissionType: data.commissionType,
+      commissionPercentage: data.commissionPercentage,
+      reason: data.reason,
+      changedByUserId: user.userId,
+    });
   }
 
   @Patch(':id/bank-accounts')

@@ -6,13 +6,13 @@ import { Alert } from '@felipechandiadev/ui';
 import { TextField } from '@felipechandiadev/ui';
 import { Select } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
-import type { Seller } from '../types/seller.types';
+import type { Seller, UpdateSellerCommissionDTO } from '../types/seller.types';
 
 interface UpdateSellerCommissionDialogProps {
   open: boolean;
   onClose: () => void;
   seller: Seller;
-  onSubmit: (sellerId: string, data: { commissionType?: 'SALES' | 'COLLECTION'; commissionPercentage?: number }) => Promise<void>;
+  onSubmit: (sellerId: string, data: UpdateSellerCommissionDTO) => Promise<void>;
 }
 
 const COMMISSION_TYPE_OPTIONS = [
@@ -42,6 +42,7 @@ export default function UpdateSellerCommissionDialog({
 }: UpdateSellerCommissionDialogProps) {
   const [commissionType, setCommissionType] = useState<string | number | null>(seller.commissionType || 'SALES');
   const [commission, setCommission] = useState('0');
+  const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -54,6 +55,7 @@ export default function UpdateSellerCommissionDialog({
 
     setCommissionType(seller.commissionType || 'SALES');
     setCommission(String(seller.commissionPercentage ?? 0));
+    setReason('');
     setError(null);
     setIsLoading(false);
   }, [open, seller.commissionPercentage, seller.commissionType]);
@@ -80,6 +82,11 @@ export default function UpdateSellerCommissionDialog({
       return;
     }
 
+    if (reason.trim().length < 3) {
+      setError('Indica el motivo del cambio (mínimo 3 caracteres).');
+      return;
+    }
+
     // Guard: type change already done this month
     const type = commissionType as 'SALES' | 'COLLECTION';
     if (typeChangeLocked && type !== seller.commissionType) {
@@ -93,6 +100,7 @@ export default function UpdateSellerCommissionDialog({
       await onSubmit(seller.id, {
         commissionType: type,
         commissionPercentage: Number(parsed.toFixed(2)),
+        reason: reason.trim(),
       });
       onClose();
     } catch (submitError) {
@@ -136,6 +144,17 @@ export default function UpdateSellerCommissionDialog({
           step="0.01"
           required
         />
+
+        <TextField
+          label="Motivo del cambio"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          required
+        />
+
+        <p className="text-xs text-neutral-500">
+          El cambio rige desde ahora: lo vendido y cobrado antes conserva la comisión anterior.
+        </p>
 
         {error && <Alert variant="error">{error}</Alert>}
 

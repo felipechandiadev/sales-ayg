@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Seller, CommissionType, CommissionHistoryEntry } from '../domain/seller.entity';
+import { Seller, CommissionType } from '../domain/seller.entity';
+import { CommissionChange } from '../domain/commission-change.entity';
 import { Transaction } from '../../transaction/domain/transaction.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { VAT_RATE } from '@shared/constants/account-codes';
@@ -13,6 +14,7 @@ export interface CommissionPeriod {
 }
 
 export interface CommissionResult {
+  /** Tipo y porcentaje vigentes hoy. La comisión usa los que regían en la fecha de cada documento. */
   type: CommissionType;
   percentage: number;
   /** Ventas confirmadas del período, con IVA (lo que ve el vendedor como "ventas del mes"). */
@@ -24,10 +26,32 @@ export interface CommissionResult {
   /** Notas de crédito emitidas en el período sobre ventas del vendedor, sin IVA. */
   creditNotesNet: number;
   netCollected: number;
-  /** Monto sobre el que se aplica el porcentaje (puede ser negativo si hay más notas de crédito que ventas). */
+  /** Monto neto sobre el que se aplicó comisión (puede ser negativo si hay más notas de crédito que ventas). */
   base: number;
   /** Comisión en pesos enteros; nunca negativa. */
   amount: number;
+}
+
+/** Regla de comisión vigente desde `from` (null = desde siempre). */
+export interface CommissionRule {
+  from: Date | null;
+  type: CommissionType;
+  percentage: number;
+}
+
+export interface CommissionChangeLike {
+  oldType: CommissionType;
+  newType: CommissionType;
+  oldPercentage: number;
+  newPercentage: number;
+  changedAt: Date | string;
+}
+
+export interface CommissionDoc {
+  kind: 'SALE' | 'PAYMENT' | 'CREDIT_NOTE';
+  /** Monto sin IVA. */
+  net: number;
+  at: Date;
 }
 
 /** Monto sin IVA de un documento: el neto declarado en metadata o, si no hay, el bruto dividido por 1 + IVA. */
@@ -38,35 +62,69 @@ export function netOf(amount: number, metadata?: { netAmount?: number } | null):
 }
 
 /**
- * Regla de comisión (única para todo el sistema):
- * - SALES: neto de ventas menos neto de notas de crédito del período.
- * - COLLECTION: neto de lo cobrado en el período.
- * La comisión nunca es negativa; si el período cierra con más notas de crédito que ventas, la base queda negativa
- * a la vista y la comisión en 0.
+ * Línea de tiempo de reglas de un vendedor a partir de sus cambios. Antes del primer cambio rige lo que ese
+ * cambio dejó como "anterior"; sin cambios, rige la comisión actual desde siempre.
  */
-export function computeCommission(input: {
-  type: CommissionType;
-  percentage: number;
-  netSales: number;
-  creditNotesNet: number;
-  netCollected: number;
-}): { base: number; amount: number } {
-  const base =
-    input.type === CommissionType.COLLECTION ? input.netCollected : input.netSales - input.creditNotesNet;
-  const amount = Math.max(0, Math.round((base * input.percentage) / 100));
-  return { base, amount };
+export function buildRules(
+  current: { type: CommissionType; percentage: number },
+  changes: CommissionChangeLike[],
+): CommissionRule[] {
+  if (changes.length === 0) return [{ from: null, ...current }];
+  const sorted = [...changes].sort((a, b) => new Date(a.changedAt).getTime() - new Date(b.changedAt).getTime());
+  const rules: CommissionRule[] = [
+    { from: null, type: sorted[0].oldType, percentage: Number(sorted[0].oldPercentage) },
+  ];
+  for (const change of sorted) {
+    rules.push({ from: new Date(change.changedAt), type: change.newType, percentage: Number(change.newPercentage) });
+  }
+  return rules;
+}
+
+/** Regla que regía en `at`: la última cuyo inicio no sea posterior. */
+export function ruleAt(rules: CommissionRule[], at: Date): CommissionRule {
+  let active = rules[0];
+  for (const rule of rules) {
+    if (rule.from === null || rule.from.getTime() <= at.getTime()) active = rule;
+  }
+  return active;
+}
+
+/**
+ * Regla de comisión (única para todo el sistema), aplicada documento por documento con la regla vigente
+ * en su fecha:
+ * - Regla SALES: suman las ventas y restan las notas de crédito (netos).
+ * - Regla COLLECTION: suman los cobros (netos).
+ * La comisión nunca es negativa; si el período cierra con más notas de crédito que ventas, la base queda
+ * negativa a la vista y la comisión en 0.
+ */
+export function computeCommission(docs: CommissionDoc[], rules: CommissionRule[]): { base: number; amount: number } {
+  let base = 0;
+  let raw = 0;
+  for (const doc of docs) {
+    const rule = ruleAt(rules, doc.at);
+    let signed = 0;
+    if (rule.type === CommissionType.COLLECTION) {
+      if (doc.kind === 'PAYMENT') signed = doc.net;
+    } else if (doc.kind === 'SALE') {
+      signed = doc.net;
+    } else if (doc.kind === 'CREDIT_NOTE') {
+      signed = -doc.net;
+    }
+    base += signed;
+    raw += (signed * rule.percentage) / 100;
+  }
+  return { base, amount: Math.max(0, Math.round(raw)) };
 }
 
 /** ¿Ya hubo un cambio de tipo de comisión en el mismo mes calendario (hora de Santiago) que `now`? */
 export function hasTypeChangeInMonth(
-  history: CommissionHistoryEntry[] | undefined,
+  changes: Array<Pick<CommissionChangeLike, 'oldType' | 'newType' | 'changedAt'>>,
   now: DateTime = DateTimeUtil.now(),
 ): boolean {
-  return (history ?? []).some((entry) => {
-    if (!entry.oldCommissionType || !entry.newCommissionType) return false;
-    if (entry.oldCommissionType === entry.newCommissionType) return false;
-    const date = DateTime.fromISO(entry.date, { zone: DateTimeUtil.TIMEZONE });
-    return date.isValid && date.year === now.year && date.month === now.month;
+  return changes.some((change) => {
+    if (change.oldType === change.newType) return false;
+    const at = DateTime.fromJSDate(new Date(change.changedAt), { zone: DateTimeUtil.TIMEZONE });
+    return at.isValid && at.year === now.year && at.month === now.month;
   });
 }
 
@@ -84,8 +142,9 @@ export function monthPeriod(reference: DateTime = DateTimeUtil.now()): Commissio
  * Único lugar donde se calcula la comisión de un vendedor. Lo usan la lista y el detalle de vendedores,
  * la app del vendedor (GET /sellers/me) y el reporte de analítica, para que todos muestren la misma cifra.
  *
- * Por ahora usa el porcentaje vigente del vendedor para todo el período. El porcentaje por fecha
- * del documento llega con el historial auditable de cambios.
+ * Cada documento se comisiona con el tipo y porcentaje que regían en su fecha (tabla commission_changes),
+ * así que cambiar la comisión a mitad de mes no reescribe lo ya vendido. Una nota de crédito se
+ * comisiona con la regla vigente en la fecha en que se emite.
  */
 @Injectable()
 export class CommissionCalculatorService {
@@ -102,12 +161,25 @@ export class CommissionCalculatorService {
       sellersQb.where('user.id IN (:...userIds)', { userIds });
     }
     const sellers = await sellersQb.getMany();
-
-    const acc = new Map<string, { sales: number; count: number; collected: number; netSales: number; credit: number; netCollected: number }>();
-    for (const seller of sellers) {
-      acc.set(seller.user.id, { sales: 0, count: 0, collected: 0, netSales: 0, credit: 0, netCollected: 0 });
-    }
     if (sellers.length === 0) return new Map();
+
+    const changes = await this.dataSource
+      .getRepository(CommissionChange)
+      .createQueryBuilder('c')
+      .where('c.sellerId IN (:...sellerIds)', { sellerIds: sellers.map((s) => s.id) })
+      .orderBy('c.changedAt', 'ASC')
+      .getMany();
+    const changesBySeller = new Map<string, CommissionChange[]>();
+    for (const change of changes) {
+      const list = changesBySeller.get(change.sellerId) ?? [];
+      list.push(change);
+      changesBySeller.set(change.sellerId, list);
+    }
+
+    const acc = new Map<string, { sales: number; count: number; collected: number; netSales: number; credit: number; netCollected: number; docs: CommissionDoc[] }>();
+    for (const seller of sellers) {
+      acc.set(seller.user.id, { sales: 0, count: 0, collected: 0, netSales: 0, credit: 0, netCollected: 0, docs: [] });
+    }
 
     const rows = await this.dataSource
       .getRepository(Transaction)
@@ -117,6 +189,7 @@ export class CommissionCalculatorService {
       .addSelect('t.type', 'type')
       .addSelect('t.amount', 'amount')
       .addSelect('t.metadata', 'metadata')
+      .addSelect('t.createdAt', 'createdAt')
       .where('t.userId IN (:...ids)', { ids: [...acc.keys()] })
       .andWhere('t.isVoided = false')
       .andWhere('t.type IN (:...types)', {
@@ -125,22 +198,26 @@ export class CommissionCalculatorService {
       .andWhere('t.createdAt BETWEEN :start AND :end', { start: period.start, end: period.end })
       // Una nota de crédito sobre una venta anulada no cuenta: la venta tampoco entró.
       .andWhere('(t.type <> :creditNote OR rel.isVoided = false)', { creditNote: TransactionType.CREDIT_NOTE })
-      .getRawMany<{ userId: string; type: TransactionType; amount: number | string; metadata: { netAmount?: number } | null }>();
+      .getRawMany<{ userId: string; type: TransactionType; amount: number | string; metadata: { netAmount?: number } | null; createdAt: Date }>();
 
     for (const row of rows) {
       const a = acc.get(row.userId);
       if (!a) continue;
       const amount = Number(row.amount) || 0;
       const net = netOf(amount, row.metadata);
+      const at = new Date(row.createdAt);
       if (row.type === TransactionType.SALE) {
         a.sales += amount;
         a.netSales += net;
         a.count += 1;
+        a.docs.push({ kind: 'SALE', net, at });
       } else if (row.type === TransactionType.CUSTOMER_PAYMENT) {
         a.collected += amount;
         a.netCollected += net;
+        a.docs.push({ kind: 'PAYMENT', net, at });
       } else if (row.type === TransactionType.CREDIT_NOTE) {
         a.credit += net;
+        a.docs.push({ kind: 'CREDIT_NOTE', net, at });
       }
     }
 
@@ -149,13 +226,8 @@ export class CommissionCalculatorService {
       const a = acc.get(seller.user.id)!;
       const type = seller.commissionType || CommissionType.SALES;
       const percentage = Number(seller.commissionPercentage) || 0;
-      const { base, amount } = computeCommission({
-        type,
-        percentage,
-        netSales: a.netSales,
-        creditNotesNet: a.credit,
-        netCollected: a.netCollected,
-      });
+      const rules = buildRules({ type, percentage }, changesBySeller.get(seller.id) ?? []);
+      const { base, amount } = computeCommission(a.docs, rules);
       result.set(seller.user.id, {
         type,
         percentage,

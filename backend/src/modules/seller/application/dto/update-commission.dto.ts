@@ -1,11 +1,11 @@
-import { IsOptional, IsEnum, IsNumber, Min, Max } from 'class-validator';
+import { IsOptional, IsEnum, IsNumber, IsString, Min, Max, MinLength, MaxLength } from 'class-validator';
 import { CommissionType } from '../../domain/seller.entity';
 
 /**
  * UpdateCommissionDTO
  *
  * Data transfer object for updating seller commission.
- * Allows updating commission type, percentage, or both.
+ * Allows updating commission type, percentage, or both. El motivo es obligatorio: queda en el historial.
  */
 export class UpdateCommissionDTO {
   @IsOptional()
@@ -17,4 +17,9 @@ export class UpdateCommissionDTO {
   @Min(0, { message: 'Commission percentage must be at least 0' })
   @Max(100, { message: 'Commission percentage must be at most 100' })
   commissionPercentage?: number;
+
+  @IsString({ message: 'Debes indicar el motivo del cambio' })
+  @MinLength(3, { message: 'El motivo debe tener al menos 3 caracteres' })
+  @MaxLength(500, { message: 'El motivo no puede superar los 500 caracteres' })
+  reason!: string;
 }

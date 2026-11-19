@@ -235,13 +235,6 @@ async function createSellers(dataSource: DataSource, company: Company): Promise<
     const seller = dataSource.getRepository(Seller).create({
       user: savedUser,
       commissionPercentage: sellerCommission,
-      commissionHistory: [
-        {
-          date: new Date().toISOString(),
-          oldCommission: 0,
-          newCommission: sellerCommission,
-        },
-      ],
     });
     const savedSeller = await dataSource.getRepository(Seller).save(seller);
     console.log(`   📊 ${firstName} ${lastName}: ${sellerCommission}% commission`);

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { DataSource } from 'typeorm';
 import { CommissionCalculatorService, monthPeriod } from './commission-calculator.service';
+import { CommissionHistoryService } from './commission-history.service';
 
 /**
  * GetSellerByIdService
@@ -18,6 +19,7 @@ export class GetSellerByIdService {
     private readonly sellerRepository: SellerRepository,
     private readonly dataSource: DataSource,
     private readonly commissions: CommissionCalculatorService,
+    private readonly history: CommissionHistoryService,
   ) {}
 
   async execute(id: string): Promise<any> {
@@ -59,13 +61,7 @@ export class GetSellerByIdService {
       userName: seller.user.userName,
       commissionType: seller.commissionType || 'SALES',
       commissionPercentage: Number(seller.commissionPercentage) || 0,
-      commissionHistory: (seller.commissionHistory || []).map(entry => ({
-        oldCommission: Number(entry.oldCommission) || 0,
-        newCommission: Number(entry.newCommission) || 0,
-        oldCommissionType: entry.oldCommissionType,
-        newCommissionType: entry.newCommissionType,
-        date: entry.date,
-      })),
+      commissionHistory: (await this.history.forSellers([seller.id])).get(seller.id) ?? [],
       bankAccounts: seller.user.person?.bankAccounts || [],
       assignedCustomers,
       ...(await this.getMonthlyMetrics(seller.user.id)),

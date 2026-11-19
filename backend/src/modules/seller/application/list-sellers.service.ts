@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { Seller } from '../domain/seller.entity';
 import { CommissionCalculatorService, monthPeriod } from './commission-calculator.service';
+import { CommissionHistoryService } from './commission-history.service';
 
 /**
  * ListSellersService
@@ -18,6 +19,7 @@ export class ListSellersService {
   constructor(
     private readonly sellerRepository: SellerRepository,
     private readonly commissions: CommissionCalculatorService,
+    private readonly history: CommissionHistoryService,
   ) {}
 
   async execute(limit?: number, offset?: number): Promise<Seller[]> {
@@ -29,21 +31,20 @@ export class ListSellersService {
     if (offset) query.skip(offset);
 
     const sellers = await query.getMany();
-    const results = await this.commissions.calculate(
-      monthPeriod(),
-      sellers.map((s) => s.user.id),
-    );
+    const [results, histories] = await Promise.all([
+      this.commissions.calculate(
+        monthPeriod(),
+        sellers.map((s) => s.user.id),
+      ),
+      this.history.forSellers(sellers.map((s) => s.id)),
+    ]);
 
     return sellers.map((seller) => {
       const commission = results.get(seller.user.id);
       return {
         ...seller,
         commissionPercentage: Number(seller.commissionPercentage) || 0,
-        commissionHistory: (seller.commissionHistory || []).map((entry) => ({
-          ...entry,
-          oldCommission: Number(entry.oldCommission) || 0,
-          newCommission: Number(entry.newCommission) || 0,
-        })),
+        commissionHistory: histories.get(seller.id) ?? [],
         monthlyVentas: commission?.grossSales ?? 0,
         monthlyCollected: commission?.grossCollected ?? 0,
         monthlySalesCount: commission?.salesCount ?? 0,

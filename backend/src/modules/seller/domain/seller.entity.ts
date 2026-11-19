@@ -37,6 +37,7 @@ export class Seller {
   @Column("decimal", { precision: 5, scale: 2, default: 0 })
   commissionPercentage!: number;
 
+  /** @deprecated Historial anterior. La fuente de verdad es la tabla commission_changes (CommissionChange). */
   @Column("json", { nullable: true })
   commissionHistory?: CommissionHistoryEntry[];
 

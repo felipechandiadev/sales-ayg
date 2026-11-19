@@ -58,4 +58,6 @@ export interface CommissionHistoryEntry {
   oldCommission: number;
   newCommission: number;
   change?: number;
+  reason?: string | null;
+  changedByName?: string | null;
 }
