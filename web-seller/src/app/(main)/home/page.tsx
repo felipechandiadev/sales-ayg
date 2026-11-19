@@ -6,6 +6,8 @@ import { useSession } from "next-auth/react";
 import { useHomePerformance } from "@/features/home/hooks/useHomePerformance";
 import { PerformanceCard } from "@/features/home/components/PerformanceCard";
 import { ProcessButton } from "@/features/home/components/ProcessButton";
+import { GoalsCard } from "@/features/home/components/GoalsCard";
+import { useMyGoals } from "@/features/home/hooks/useMyGoals";
 import {
   TrendingUp,
   DollarSign,
@@ -20,6 +22,7 @@ export default function HomePage() {
   const { data: session } = useSession();
   const { data: performance, isLoading: isFetchingPerformance, isPlaceholderData } = useHomePerformance();
   const isLoading = isFetchingPerformance || isPlaceholderData;
+  const { data: goals } = useMyGoals();
   const displayName = session?.user?.name || "Vendedor";
 
   const ventasMes = performance?.ventasMes ?? 0;
@@ -55,6 +58,8 @@ export default function HomePage() {
             color="amber"
           />
         </section>
+
+        <GoalsCard goals={goals ?? []} />
 
         {/* Divider */}
         <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>

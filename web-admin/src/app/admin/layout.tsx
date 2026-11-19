@@ -29,6 +29,11 @@ const menuItems: SideBarMenuItem[] = [
     url: '/admin/sellers',
   },
   {
+    id: 'seller-goals',
+    label: 'Metas de vendedores',
+    url: '/admin/sellers/goals',
+  },
+  {
     id: 'customers',
     label: 'Clientes',
     url: '/admin/customers',
@@ -95,6 +100,9 @@ const getPageTitle = (pathname: string): string => {
   }
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
+  }
+  if (pathname === '/admin/sellers/goals' || pathname === '/admin/sellers/goals/') {
+    return 'Metas de Vendedores';
   }
   if (pathname === '/admin/sellers' || pathname === '/admin/sellers/') {
     return 'Vendedores';

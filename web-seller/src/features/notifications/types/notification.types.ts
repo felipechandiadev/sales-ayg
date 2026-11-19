@@ -20,6 +20,7 @@ export type NotificationType =
   | 'CUSTOMER_UPDATED'
   | 'ORDER_SHIPPED'
   | 'COMMISSION_UPDATED'
+  | 'GOAL_MILESTONE'
   | 'LOW_INVENTORY'
   | 'SYSTEM_ERROR'
   | 'SYSTEM_ALERT';

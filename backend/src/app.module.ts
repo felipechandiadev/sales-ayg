@@ -23,6 +23,7 @@ import { CashSettlement } from './modules/transaction/domain/cash-settlement.ent
 
 import { Seller } from './modules/seller/domain/seller.entity';
 import { CommissionChange } from './modules/seller/domain/commission-change.entity';
+import { SellerGoal } from './modules/seller/domain/seller-goal.entity';
 import { Payment } from './modules/payments/domain/payment.entity';
 import { Account } from './modules/accounting/domain/account.entity';
 import { JournalEntry } from './modules/accounting/domain/journal-entry.entity';
@@ -73,6 +74,7 @@ import { SharedModule } from './shared/shared.module';
         CashSettlement,
         Seller,
         CommissionChange,
+        SellerGoal,
         Payment,
         Account,
         JournalEntry,
