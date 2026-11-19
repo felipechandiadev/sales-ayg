@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import SideBar, { SideBarMenuItem } from './SideBar';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
@@ -54,6 +54,12 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
   const [sidebarExpanded, setSidebarExpanded] = useState<Record<string, boolean>>({});
   const [logoLoaded, setLogoLoaded] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const logoRef = useRef<HTMLImageElement>(null);
+
+  // Si la imagen ya estaba en caché antes de hidratar, onLoad no se dispara y el logo quedaba invisible.
+  useEffect(() => {
+    if (logoRef.current?.complete && logoRef.current.naturalWidth > 0) setLogoLoaded(true);
+  }, [logoSrc]);
 
   // Notificaciones WebSocket
   const {
@@ -70,8 +76,8 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
   return (
     <SideBarContext.Provider value={{ open, close, isOpen: showSidebar, expanded: sidebarExpanded, setExpanded: setSidebarExpanded }}>
         <div data-test-id="top-bar-root">
-      <header className={`fixed top-0 z-30 w-full flex items-center justify-between px-10 py-2 pb-3 bg-background border-b-[2px] border-primary ${className}`}>
-          <div className="flex items-center gap-3">
+      <header className={`fixed top-0 z-30 w-full flex items-center justify-between px-4 sm:px-10 py-2 pb-3 gap-2 bg-background border-b-[2px] border-primary ${className}`}>
+          <div className="flex min-w-0 items-center gap-3">
             {logoSrc ? (
               <>
                 {(!logoLoaded || logoError) && (
@@ -83,6 +89,7 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
                 )}
                 {!logoError && (
                   <Image
+                    ref={logoRef}
                     src={logoSrc}
                     alt="Logo"
                     width={40}
@@ -100,21 +107,21 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
               </div>
             )}
             {title && title.trim() && (
-              <span className="text-lg font-bold text-foreground" data-test-id="top-bar-title">{title}</span>
+              <span className="truncate whitespace-nowrap text-base sm:text-lg font-bold text-foreground" data-test-id="top-bar-title">{title}</span>
             )}
           </div>
 
           {/* Right side elements */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {/* Display persona name + username before menu button */}
             {(firstName || lastName || userName) && (
-              <span className="text-sm font-normal text-foreground" data-test-id="top-bar-user-name">
+              <span className="hidden sm:inline text-sm font-normal text-foreground" data-test-id="top-bar-user-name">
                 {firstName || ''} {lastName || ''}{userName ? ` @${userName}` : ''}
               </span>
             )}
 
             {/* Notification Bell */}
-            <div className="mr-4">
+            <div className="mr-1 sm:mr-4">
               <NotificationBell
                 unreadCount={unreadCount}
                 isConnected={isConnected}

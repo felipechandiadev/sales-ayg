@@ -35,6 +35,19 @@ describe('columnsForScreen', () => {
     expect(columns[1].hide).toBeUndefined();
   });
 
+  it('drops the fixed desktop width of visible columns so they fit on a phone', () => {
+    const wide = [
+      { field: 'doc', width: 150 },
+      { field: 'amount', width: 130 },
+      { field: 'actions', width: 80 },
+    ];
+    const result = columnsForScreen(wide, ['doc', 'amount'], true);
+    expect(result[0]).toMatchObject({ flex: 1 });
+    expect(result[0].width).toBeUndefined();
+    expect(result[1].width).toBeUndefined();
+    expect(result[2].width).toBe(80);
+  });
+
   it('honours a custom actions field name', () => {
     const custom: { field: string; hide?: boolean }[] = [{ field: 'acciones' }, { field: 'other' }];
     const result = columnsForScreen(custom, [], true, 'acciones');

@@ -8,6 +8,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { Download } from 'lucide-react';
 import { Card } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
 import { Alert } from '@felipechandiadev/ui';
@@ -136,7 +137,7 @@ export function PendingPayments() {
 
           <div className="flex items-end">
             <Button onClick={handleExportCSV} variant="outlined" size="sm" className="w-full">
-              💾 Exportar CSV
+              <Download size={16} className="mr-2 inline" aria-hidden /> Exportar CSV
             </Button>
           </div>
         </div>

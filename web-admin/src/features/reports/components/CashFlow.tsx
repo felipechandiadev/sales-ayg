@@ -8,6 +8,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { BarChart3, LineChart as LineChartIcon } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Card } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
@@ -87,14 +88,14 @@ export function CashFlow() {
               variant={chartType === 'bar' ? 'primary' : 'outlined'}
               size="sm"
             >
-              📊 Barras
+              <BarChart3 size={16} className="mr-1 inline" aria-hidden /> Barras
             </Button>
             <Button
               onClick={() => setChartType('line')}
               variant={chartType === 'line' ? 'primary' : 'outlined'}
               size="sm"
             >
-              📈 Líneas
+              <LineChartIcon size={16} className="mr-1 inline" aria-hidden /> Líneas
             </Button>
           </div>
         </div>
@@ -165,6 +166,8 @@ export function CashFlow() {
                 <YAxis
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   tickLine={{ stroke: '#e5e5e5' }}
+                  allowDecimals={false}
+                  domain={[(min: number) => Math.min(min, 0), (max: number) => Math.max(max, 10000)]}
                   tickFormatter={(value) => formatCurrency(value)}
                 />
                 <Tooltip
@@ -190,6 +193,8 @@ export function CashFlow() {
                 <YAxis
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   tickLine={{ stroke: '#e5e5e5' }}
+                  allowDecimals={false}
+                  domain={[(min: number) => Math.min(min, 0), (max: number) => Math.max(max, 10000)]}
                   tickFormatter={(value) => formatCurrency(value)}
                 />
                 <Tooltip

@@ -8,6 +8,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { Download } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Card } from '@felipechandiadev/ui';
 import { Button } from '@felipechandiadev/ui';
@@ -93,13 +94,13 @@ export function SalesSummary() {
                 type="date"
                 value={filters.startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="px-3 py-2 border border-neutral-300 rounded-lg text-sm"
+                className="w-full min-w-0 px-2 sm:px-3 py-2 border border-neutral-300 rounded-lg text-xs sm:text-sm"
               />
               <input
                 type="date"
                 value={filters.endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="px-3 py-2 border border-neutral-300 rounded-lg text-sm"
+                className="w-full min-w-0 px-2 sm:px-3 py-2 border border-neutral-300 rounded-lg text-xs sm:text-sm"
               />
             </div>
           </div>
@@ -123,7 +124,7 @@ export function SalesSummary() {
 
           <div className="flex items-end">
             <Button onClick={handleExportCSV} variant="outlined" size="sm" className="w-full">
-              💾 Exportar CSV
+              <Download size={16} className="mr-2 inline" aria-hidden /> Exportar CSV
             </Button>
           </div>
         </div>
@@ -211,8 +212,9 @@ export function SalesSummary() {
                 dataKey="promedio"
                 stroke="#10b981"
                 strokeWidth={2}
+                strokeDasharray="6 4"
                 dot={false}
-                name="Promedio"
+                name="Ticket promedio"
               />
             </LineChart>
           </ResponsiveContainer>
