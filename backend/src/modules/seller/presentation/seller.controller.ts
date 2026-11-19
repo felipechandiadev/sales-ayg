@@ -1,4 +1,4 @@
-import { Logger, Controller, Get, Post, Body, Param, Patch, Query, ForbiddenException } from '@nestjs/common';
+import { Logger, Controller, Get, Post, Body, Param, Patch, Query, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { DataSource } from 'typeorm';
@@ -41,6 +41,17 @@ export class SellerController {
     const limitNum = limit ? parseInt(limit, 10) : undefined;
     const offsetNum = offset ? parseInt(offset, 10) : undefined;
     return this.listSellersService.execute(limitNum, offsetNum);
+  }
+
+  /** Perfil del vendedor autenticado. Va antes de `:id`; la app del vendedor solo conoce su id de usuario. */
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
+  @Get('me')
+  async findMine(@CurrentUser() user: AuthContext): Promise<any> {
+    const seller = await this.dataSource
+      .getRepository(Seller)
+      .findOne({ where: { user: { id: user.userId } }, relations: ['user'] });
+    if (!seller) throw new NotFoundException('No tienes un perfil de vendedor');
+    return this.getSellerByIdService.execute(seller.id);
   }
 
   // A seller may read only their own profile; ADMIN may read any.
