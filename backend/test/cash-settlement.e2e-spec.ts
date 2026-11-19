@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { User, UserRole } from '../src/modules/user/domain/user.entity';
 import { Transaction } from '../src/modules/transaction/domain/transaction.entity';
+import { Notification } from '../src/modules/notification/domain/notification.entity';
 import { TransactionType, TransactionStatus, PaymentMethod } from '../src/shared/enums/transaction.enums';
 
 /**
@@ -193,6 +194,39 @@ describeIfDb('Cash settlements (rendición de caja)', () => {
     const { data } = (await http(sellerToken).get('/cash-settlements/my-balance').expect(200)).body;
     expect(data.confirmed).toBe(15000);
     expect(data.available).toBe(0);
+  });
+
+  describe('notifications', () => {
+    /** Los listeners corren en segundo plano: se espera a que la notificación aparezca. */
+    async function notificationsOf(userId: string, type: string): Promise<Notification[]> {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const found = await ds.getRepository(Notification).find({ where: { user: { id: userId }, type } });
+        if (found.length > 0) return found;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return [];
+    }
+
+    it('the admins are told when a seller submits, and the seller when it is confirmed or rejected', async () => {
+      const adminId = (await ds.getRepository(User).findOneByOrFail({ userName: 'cs-admin' })).id;
+      const sellerTwoId = otherSellerIdOf();
+
+      // El vendedor 2 ya tiene una rendición pendiente (test de concurrencia): se rechaza y se vuelve a rendir.
+      const submitted = await notificationsOf(adminId, 'cash_settlement_submitted');
+      expect(submitted.length).toBeGreaterThanOrEqual(1);
+      expect(submitted[0].action).toBe('/admin/accounting/cash-settlements');
+
+      const [pending] = (await http(otherSellerToken).get('/cash-settlements/mine').expect(200)).body.data;
+      await http(adminToken).post(`/cash-settlements/${pending.id}/reject`).send({ reason: 'Falta comprobante' }).expect(201);
+      const rejected = await notificationsOf(sellerTwoId, 'cash_settlement_rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].message).toContain('Falta comprobante');
+      expect(rejected[0].action).toBe('/rendicion');
+
+      const again = (await http(otherSellerToken).post('/cash-settlements').send({ amount: 8000 }).expect(201)).body.data;
+      await http(adminToken).post(`/cash-settlements/${again.id}/confirm`).expect(201);
+      expect(await notificationsOf(sellerTwoId, 'cash_settlement_confirmed')).toHaveLength(1);
+    });
   });
 
   function otherSellerIdOf(): string {

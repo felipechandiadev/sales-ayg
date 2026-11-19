@@ -26,6 +26,7 @@ import { TransactionConfirmedListener } from './application/listeners/transactio
 import { SaleOrderCreatedListener } from './application/listeners/sale-order-created.listener';
 import { SaleConfirmedListener } from './application/listeners/sale-confirmed.listener';
 import { CommissionUpdatedListener } from './application/listeners/commission-updated.listener';
+import { CashSettlementListener } from './application/listeners/cash-settlement.listener';
 import { NotifyCommissionUpdatedService } from './application/notify-commission-updated.service';
 import { UserModule } from '../user/user.module';
 
@@ -76,6 +77,7 @@ import { UserModule } from '../user/user.module';
     SaleOrderCreatedListener,
     SaleConfirmedListener,
     CommissionUpdatedListener,
+    CashSettlementListener,
   ],
   controllers: [NotificationController],
   exports: [
