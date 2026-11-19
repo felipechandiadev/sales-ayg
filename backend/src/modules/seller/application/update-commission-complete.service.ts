@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { Seller, CommissionType, CommissionHistoryEntry } from '../domain/seller.entity';
 import { TimestampUtil } from '@shared/utils/date-time.util';
+import { hasTypeChangeInMonth } from './commission-calculator.service';
 
 /**
  * UpdateCommissionCompleteService
@@ -57,13 +58,21 @@ export class UpdateCommissionCompleteService {
     }
 
     // Check if any change is needed
+    // commissionPercentage es decimal: la base lo devuelve como texto ("1.50"), por eso se compara como número.
+    const currentPercentage = Number(seller.commissionPercentage) || 0;
     const typeChanged = commissionType && seller.commissionType !== commissionType;
     const percentageChanged =
-      commissionPercentage !== undefined &&
-      seller.commissionPercentage !== commissionPercentage;
+      commissionPercentage !== undefined && currentPercentage !== commissionPercentage;
 
     if (!typeChanged && !percentageChanged) {
       return seller;
+    }
+
+    // Un cambio de tipo por mes: aquí está la regla real; la pantalla solo la anticipa.
+    if (typeChanged && hasTypeChangeInMonth(seller.commissionHistory)) {
+      throw new BadRequestException(
+        'El tipo de comisión ya fue modificado este mes. Solo puedes actualizar el porcentaje.',
+      );
     }
 
     // Initialize history if not present
@@ -74,8 +83,8 @@ export class UpdateCommissionCompleteService {
       date: TimestampUtil.now(),
       oldCommissionType: typeChanged ? seller.commissionType : undefined,
       newCommissionType: typeChanged ? commissionType : undefined,
-      oldCommission: seller.commissionPercentage,
-      newCommission: commissionPercentage ?? seller.commissionPercentage,
+      oldCommission: currentPercentage,
+      newCommission: commissionPercentage ?? currentPercentage,
     };
 
     seller.commissionHistory.push(entry);

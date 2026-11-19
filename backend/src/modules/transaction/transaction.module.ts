@@ -1,3 +1,4 @@
+import { SellerModule } from '../seller/seller.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Transaction } from './domain/transaction.entity';
@@ -72,6 +73,7 @@ import { MediaModule } from '../media/media.module';
         ]),
         UserModule,
         MediaModule,
+        SellerModule,
     ],
     controllers: [CashSettlementController, SaleOrdersController, SalesController, TransactionController, AnalyticsController],
     providers: [

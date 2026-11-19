@@ -39,9 +39,8 @@ const SellerCard: React.FC<SellerCardProps> = ({
   const monthlyCollected = seller.monthlyCollected || 0;
   const monthlySalesCount = seller.monthlySalesCount || 0;
 
-  // Calcular comisión en pesos según el tipo
-  const baseAmount = commissionType === 'SALES' ? monthlyVentas : monthlyCollected;
-  const commissionAmount = Math.round(baseAmount * (commissionPercentage / 100));
+  // La comisión la calcula el backend; aquí solo se muestra
+  const commissionAmount = seller.commission?.amount ?? 0;
 
   return (
     <article

@@ -6,11 +6,6 @@ export interface HomePerformanceData {
   comisionTotal: number;
 }
 
-interface UserSummaryResponse {
-  id: string;
-  commissionPercentage: number;
-}
-
 interface SellerPerformanceResponse {
   date: string;
   total: number;
@@ -78,9 +73,8 @@ export const homeService = {
     }
 
     const sellerData = await sellerRes.json();
-    const commission = typeof sellerData.commissionPercentage === 'number' ? sellerData.commissionPercentage : Number(sellerData.commissionPercentage || 0);
-
-    const commissionTotal = Math.round((salesTotal * commission) / 100);
+    // La comisión la calcula el backend (neto, tipo de comisión y notas de crédito): aquí solo se muestra.
+    const commissionTotal = Number(sellerData?.commission?.amount ?? 0);
 
     return {
       ventasMes: salesTotal,

@@ -3,8 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Seller } from './domain/seller.entity';
 import { SellerRepository } from './infrastructure/seller.repository';
 import { CreateSellerService } from './application/create-seller.service';
-import { UpdateCommissionService } from './application/update-commission.service';
-import { UpdateCommissionTypeService } from './application/update-commission-type.service';
+import { CommissionCalculatorService } from './application/commission-calculator.service';
 import { UpdateCommissionCompleteService } from './application/update-commission-complete.service';
 import { UpdateBankAccountsService } from './application/update-bank-accounts.service';
 import { ListSellersService } from './application/list-sellers.service';
@@ -19,8 +18,7 @@ import { SellerController } from './presentation/seller.controller';
  *
  * Services:
  * - CreateSellerService
- * - UpdateCommissionService (percentage only)
- * - UpdateCommissionTypeService (type only)
+ * - CommissionCalculatorService (regla única de cálculo de comisión)
  * - UpdateCommissionCompleteService (atomic type + percentage)
  * - UpdateBankAccountsService
  * - ListSellersService
@@ -32,8 +30,7 @@ import { SellerController } from './presentation/seller.controller';
   providers: [
     SellerRepository,
     CreateSellerService,
-    UpdateCommissionService,
-    UpdateCommissionTypeService,
+    CommissionCalculatorService,
     UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,
@@ -42,8 +39,7 @@ import { SellerController } from './presentation/seller.controller';
   exports: [
     SellerRepository,
     CreateSellerService,
-    UpdateCommissionService,
-    UpdateCommissionTypeService,
+    CommissionCalculatorService,
     UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { User } from '../../user/domain/user.entity';
 import { Seller } from '../domain/seller.entity';
 import { CreateSellerService } from './create-seller.service';
-import { UpdateCommissionService } from './update-commission.service';
+import { UpdateCommissionCompleteService } from './update-commission-complete.service';
 import { UpdateBankAccountsService } from './update-bank-accounts.service';
 
 /**
@@ -14,14 +14,14 @@ import { UpdateBankAccountsService } from './update-bank-accounts.service';
  *
  * Use case services:
  * - CreateSellerService: Create seller from user
- * - UpdateCommissionService: Update commission with history tracking
+ * - UpdateCommissionCompleteService: Update commission type and percentage with history tracking
  * - UpdateBankAccountsService: Update seller bank account information
  */
 @Injectable()
 export class SellerWriteService {
   constructor(
     private readonly createSellerService: CreateSellerService,
-    private readonly updateCommissionService: UpdateCommissionService,
+    private readonly updateCommissionService: UpdateCommissionCompleteService,
     private readonly updateBankAccountsService: UpdateBankAccountsService,
   ) {}
 
@@ -30,7 +30,7 @@ export class SellerWriteService {
   }
 
   async updateCommission(sellerId: string, newCommission: number): Promise<Seller> {
-    return this.updateCommissionService.execute(sellerId, newCommission);
+    return this.updateCommissionService.execute(sellerId, undefined, newCommission);
   }
 
   async updateBankAccounts(sellerId: string, bankAccounts: any[]): Promise<any> {

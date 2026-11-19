@@ -1,11 +1,7 @@
-import { Logger, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { DataSource } from 'typeorm';
-import { Transaction } from '../../transaction/domain/transaction.entity';
-import { TransactionType } from '@shared/enums/transaction.enums';
-import { DateTimeUtil } from '@shared/utils/date-time.util';
-
-const logger = new Logger('GetSellerByIdService');
+import { CommissionCalculatorService, monthPeriod } from './commission-calculator.service';
 
 /**
  * GetSellerByIdService
@@ -21,6 +17,7 @@ export class GetSellerByIdService {
   constructor(
     private readonly sellerRepository: SellerRepository,
     private readonly dataSource: DataSource,
+    private readonly commissions: CommissionCalculatorService,
   ) {}
 
   async execute(id: string): Promise<any> {
@@ -71,64 +68,20 @@ export class GetSellerByIdService {
       })),
       bankAccounts: seller.user.person?.bankAccounts || [],
       assignedCustomers,
-      ...await this.getMonthlyMetrics(seller.user.id),
+      ...(await this.getMonthlyMetrics(seller.user.id)),
       createdAt: seller.createdAt,
       updatedAt: seller.updatedAt,
     };
   }
 
-  /**
-   * Calcular métricas mensuales del vendedor
-   */
-  private async getMonthlyMetrics(userId: string): Promise<{
-    monthlyVentas: number;
-    monthlyCollected: number;
-    monthlySalesCount: number;
-  }> {
-    try {
-      const transactionRepo = this.dataSource.getRepository(Transaction);
-      
-      // Obtener inicio y fin del mes actual
-      const now = DateTimeUtil.now();
-      const startOfMonth = now.startOf('month');
-      const endOfMonth = now.endOf('month');
-
-      logger.log(`[GetSellerByIdService] Calculating metrics for user ${userId}`);
-      logger.log(`[GetSellerByIdService] Month range: ${startOfMonth.toISO()} to ${endOfMonth.toISO()}`);
-
-      // Obtener todas las transacciones del vendedor en el mes
-      const transactions = await transactionRepo
-        .createQueryBuilder('t')
-        .where('t.userId = :userId', { userId })
-        .andWhere('t.createdAt >= :startDate', { startDate: startOfMonth.toJSDate() })
-        .andWhere('t.createdAt <= :endDate', { endDate: endOfMonth.toJSDate() })
-        .andWhere('t.isVoided = false')
-        .getMany();
-
-      logger.log(`[GetSellerByIdService] Found ${transactions.length} transactions for user ${userId}`);
-
-      // Calcular métricas
-      const saleTransactions = transactions.filter(t => t.type === TransactionType.SALE);
-      const paymentTransactions = transactions.filter(t => t.type === TransactionType.CUSTOMER_PAYMENT);
-
-      const monthlyVentas = saleTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
-      const monthlyCollected = paymentTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
-      const monthlySalesCount = saleTransactions.length;
-
-      logger.log(`[GetSellerByIdService] Metrics: sales=${saleTransactions.length}, ventas=$${monthlyVentas}, collected=$${monthlyCollected}`);
-
-      return {
-        monthlyVentas,
-        monthlyCollected,
-        monthlySalesCount,
-      };
-    } catch (error) {
-      logger.error(`Error calculating monthly metrics for user ${userId}:`, error);
-      return {
-        monthlyVentas: 0,
-        monthlyCollected: 0,
-        monthlySalesCount: 0,
-      };
-    }
+  /** Métricas del mes en curso y comisión, calculadas por CommissionCalculatorService. */
+  private async getMonthlyMetrics(userId: string) {
+    const commission = await this.commissions.calculateForUser(userId, monthPeriod());
+    return {
+      monthlyVentas: commission?.grossSales ?? 0,
+      monthlyCollected: commission?.grossCollected ?? 0,
+      monthlySalesCount: commission?.salesCount ?? 0,
+      commission,
+    };
   }
 }

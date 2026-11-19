@@ -6,6 +6,7 @@ import { Seller } from '../../../seller/domain/seller.entity';
 import { Product } from '../../../product/domain/product.entity';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { parseReportRange, roundPesos } from './date-range';
+import { CommissionCalculatorService } from '../../../seller/application/commission-calculator.service';
 
 interface VendorTotals {
   count: number;
@@ -18,7 +19,8 @@ interface VendorTotals {
  * - growthPercent: variación del total frente al periodo anterior; null si el vendedor no vendió
  *   en ese periodo (con base cero la variación no está definida).
  * - summary.previousPeriod: el periodo contra el que se compara, para mostrarlo junto al porcentaje.
- * - commissionEarned: total vendido × commissionPercentage del vendedor.
+ * - commissionEarned: la calcula CommissionCalculatorService (neto, tipo de comisión y notas de crédito),
+ *   igual que en el resto del sistema. Un vendedor de cobranza aparece aunque no tenga ventas en el periodo.
  * - topProductCategory no se calcula aquí: el campo queda fuera de la respuesta.
  */
 @Injectable()
@@ -27,6 +29,7 @@ export class SalespersonAnalyticsService {
     @InjectRepository(Transaction) private readonly transactionRepo: Repository<Transaction>,
     @InjectRepository(Seller) private readonly sellerRepo: Repository<Seller>,
     @InjectRepository(Product) private readonly productRepo: Repository<Product>,
+    private readonly commissions: CommissionCalculatorService,
   ) {}
 
   async execute(from: unknown, to: unknown, sellerId?: string) {
@@ -35,14 +38,27 @@ export class SalespersonAnalyticsService {
     const prevEnd = current.start.minus({ milliseconds: 1 });
     const prevStart = prevEnd.minus({ milliseconds: lengthMs });
 
-    const [thisPeriod, lastPeriod, sellers, topCategories] = await Promise.all([
+    const sellerUserId = sellerId ? await this.userIdOfSeller(sellerId) : undefined;
+    const [thisPeriod, lastPeriod, sellers, topCategories, commissionByUser] = await Promise.all([
       this.totalsByUser(current.start.toJSDate(), current.end.toJSDate(), sellerId),
       this.totalsByUser(prevStart.toJSDate(), prevEnd.toJSDate(), sellerId),
       this.sellerProfiles(),
       this.topCategoryByUser(current.start.toJSDate(), current.end.toJSDate(), sellerId),
+      this.commissions.calculate(
+        { start: current.start.toJSDate(), end: current.end.toJSDate() },
+        sellerId ? (sellerUserId ? [sellerUserId] : []) : undefined,
+      ),
     ]);
 
-    const rows = [...thisPeriod.entries()]
+    // Vendedores con ventas en el periodo, más los de cobranza que cobraron aunque no hayan vendido.
+    const included = new Map(thisPeriod);
+    for (const [userId, commission] of commissionByUser) {
+      if (!included.has(userId) && commission.grossCollected > 0 && commission.type === 'COLLECTION') {
+        included.set(userId, { count: 0, total: 0 });
+      }
+    }
+
+    const rows = [...included.entries()]
       .map(([userId, cur]) => {
         const profile = sellers.get(userId);
         const prev = lastPeriod.get(userId)?.total ?? 0;
@@ -54,7 +70,7 @@ export class SalespersonAnalyticsService {
           salesCount: cur.count,
           averageSaleValue: cur.count ? roundPesos(cur.total / cur.count) : 0,
           growthPercent: prev > 0 ? Math.round(((cur.total - prev) / prev) * 1000) / 10 : null,
-          commissionEarned: roundPesos((cur.total * (profile?.commissionPercentage ?? 0)) / 100),
+          commissionEarned: commissionByUser.get(userId)?.amount ?? 0,
           ...(topCategories.get(userId) ? { topProductCategory: topCategories.get(userId) } : {}),
         };
       })

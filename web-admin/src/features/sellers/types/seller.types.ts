@@ -1,3 +1,15 @@
+export interface SellerCommission {
+  type: 'SALES' | 'COLLECTION';
+  percentage: number;
+  netSales: number;
+  creditNotesNet: number;
+  netCollected: number;
+  /** Monto sobre el que se aplica el porcentaje. */
+  base: number;
+  /** Comisión en pesos. */
+  amount: number;
+}
+
 export interface SellerPerson {
   firstName?: string;
   lastName?: string;
@@ -29,6 +41,8 @@ export interface Seller {
   monthlyVentas?: number;
   monthlyCollected?: number;
   monthlySalesCount?: number;
+  /** Comisión del mes calculada por el backend (única fuente de verdad). */
+  commission?: SellerCommission;
   createdAt: string;
   updatedAt: string;
 }
