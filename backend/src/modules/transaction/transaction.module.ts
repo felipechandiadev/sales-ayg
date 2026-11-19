@@ -4,6 +4,9 @@ import { Transaction } from './domain/transaction.entity';
 import { DocumentNumberSequence } from './domain/document-number-sequence.entity';
 import { DebtCommitment } from './domain/debt-commitment.entity';
 import { Ledger } from './domain/ledger.entity';
+import { CashSettlement } from './domain/cash-settlement.entity';
+import { CashSettlementService } from './application/cash-settlement.service';
+import { CashSettlementController } from './presentation/cash-settlement.controller';
 import { Customer } from '../customer/domain/customer.entity';
 import { Product } from '../product/domain/product.entity';
 import { User } from '../user/domain/user.entity';
@@ -59,6 +62,7 @@ import { MediaModule } from '../media/media.module';
             DocumentNumberSequence,
             DebtCommitment,
             Ledger,
+            CashSettlement,
             Customer,
             Product,
             User,
@@ -69,8 +73,9 @@ import { MediaModule } from '../media/media.module';
         UserModule,
         MediaModule,
     ],
-    controllers: [SaleOrdersController, SalesController, TransactionController, AnalyticsController],
+    controllers: [CashSettlementController, SaleOrdersController, SalesController, TransactionController, AnalyticsController],
     providers: [
+        CashSettlementService,
         // Aggregator services
         TransactionService,
         TransactionReadService,

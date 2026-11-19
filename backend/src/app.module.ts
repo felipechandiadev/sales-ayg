@@ -19,6 +19,7 @@ import { Transaction } from './modules/transaction/domain/transaction.entity';
 import { DocumentNumberSequence } from './modules/transaction/domain/document-number-sequence.entity';
 import { DebtCommitment } from './modules/transaction/domain/debt-commitment.entity';
 import { Ledger } from './modules/transaction/domain/ledger.entity';
+import { CashSettlement } from './modules/transaction/domain/cash-settlement.entity';
 
 import { Seller } from './modules/seller/domain/seller.entity';
 import { Payment } from './modules/payments/domain/payment.entity';
@@ -68,6 +69,7 @@ import { SharedModule } from './shared/shared.module';
         DocumentNumberSequence,
         DebtCommitment,
         Ledger,
+        CashSettlement,
         Seller,
         Payment,
         Account,
