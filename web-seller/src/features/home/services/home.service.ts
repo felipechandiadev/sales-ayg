@@ -16,26 +16,8 @@ interface SellerPerformanceResponse {
   total: number;
 }
 
-interface SalespersonCashItem {
-  id: string;
-  userId: string;
-  amount: number;
-  date: string;
-  createdAt?: string;
-  status: string;
-}
-
 const getBackendUrl = () => {
   return process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
-};
-
-const formatIsCurrentMonth = (rawDate: string): boolean => {
-  const date = new Date(rawDate);
-  if (Number.isNaN(date.getTime())) {
-    return false;
-  }
-  const now = new Date();
-  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
 };
 
 export const homeService = {
@@ -70,28 +52,22 @@ export const homeService = {
       ? salesSummaryData.data.reduce((sum: number, item: SellerPerformanceResponse) => sum + (item?.total || 0), 0)
       : 0;
 
-    const cashRes = await fetch(`${backendUrl}/transactions/salesperson-cash`, {
+    // Todo lo cobrado este mes con cualquier medio de pago. El backend lo calcula sin contar dos veces
+    // la venta pagada y su cobro (antes se sumaban ventas, cobros y liquidaciones en una sola lista).
+    const balanceRes = await fetch(`${backendUrl}/cash-settlements/my-balance`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     });
 
-    if (!cashRes.ok) {
-      throw new Error('Failed to load cash transactions');
+    if (!balanceRes.ok) {
+      throw new Error('Failed to load cash balance');
     }
 
-    const cashData = await cashRes.json();
-    const recaudado = Array.isArray(cashData.data)
-      ? (cashData.data as SalespersonCashItem[])
-          .filter((item) => item.userId === sellerId)
-          .filter((item) => {
-            const timestamp = item.createdAt || item.date;
-            return formatIsCurrentMonth(timestamp);
-          })
-          .reduce((sum, item) => sum + (item.amount || 0), 0)
-      : 0;
+    const balanceData = await balanceRes.json();
+    const recaudado = Number(balanceData?.data?.collectedThisMonth ?? 0);
 
-    const sellerRes = await fetch(`${backendUrl}/sellers/${encodeURIComponent(sellerId)}`, {
+    const sellerRes = await fetch(`${backendUrl}/sellers/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

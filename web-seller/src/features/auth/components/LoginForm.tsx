@@ -7,8 +7,8 @@ import { User, Lock, AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export function LoginForm() {
   const router = useRouter();
-  const [userName, setUserName] = useState('seller1');
-  const [password, setPassword] = useState('098098');
+  const [userName, setUserName] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);

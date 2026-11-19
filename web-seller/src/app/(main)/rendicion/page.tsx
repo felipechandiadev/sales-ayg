@@ -1,122 +1,197 @@
 'use client';
 
-import React, { useState } from 'react';
-import { SuccessModal } from '@/shared/components/SuccessModal';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, DollarSign, Calendar } from 'lucide-react';
+import { AlertCircle, Banknote, CheckCircle2, Clock, DollarSign, XCircle } from 'lucide-react';
+import { SuccessModal } from '@/shared/components/SuccessModal';
+import { useCashBalance, useCreateSettlement, useMySettlements } from '@/features/rendicion/hooks/useRendicion';
+import type { SettlementStatus } from '@/features/rendicion/services/rendicion.service';
+
+const money = (value: number) => `$${Math.round(value).toLocaleString('es-CL')}`;
+
+const STATUS_UI: Record<SettlementStatus, { label: string; className: string; Icon: typeof Clock }> = {
+  PENDING: { label: 'En revisión', className: 'bg-amber-50 text-amber-700 border-amber-100', Icon: Clock },
+  CONFIRMED: { label: 'Confirmada', className: 'bg-emerald-50 text-emerald-700 border-emerald-100', Icon: CheckCircle2 },
+  REJECTED: { label: 'Rechazada', className: 'bg-red-50 text-red-700 border-red-100', Icon: XCircle },
+};
 
 export default function RendicionPage() {
   const router = useRouter();
+  const { data: balance, isLoading: loadingBalance, error: balanceError } = useCashBalance();
+  const { data: history = [] } = useMySettlements();
+  const { mutateAsync: createSettlement, isPending, error: submitError, reset } = useCreateSettlement();
+
+  const [amount, setAmount] = useState('');
+  const [notes, setNotes] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    fechaRendicion: new Date().toISOString().split('T')[0],
-    montoTotal: '',
-    notas: '',
-  });
+
+  const available = balance?.available ?? 0;
+
+  // Propone rendir todo lo que tiene en su poder; el vendedor puede bajarlo si debe explicar una diferencia.
+  useEffect(() => {
+    if (balance && amount === '') setAmount(String(balance.available));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [balance?.available]);
+
+  const numericAmount = Number(amount);
+  const hasDifference = available > 0 && numericAmount > 0 && numericAmount < available;
+  const tooMuch = numericAmount > available;
+  const needsNotes = hasDifference && !notes.trim();
+  const canSubmit =
+    !isPending && available > 0 && Number.isInteger(numericAmount) && numericAmount > 0 && !tooMuch && !needsNotes;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
-    setShowSuccess(true);
+    if (!canSubmit) return;
+    try {
+      await createSettlement({ amount: numericAmount, notes: notes.trim() || undefined });
+      setShowSuccess(true);
+    } catch {
+      // el mensaje del servidor se muestra debajo del formulario
+    }
   };
 
   if (showSuccess) {
-    return (
-      <SuccessModal
-        type="RENDICIÓN REGISTRADA"
-        onClose={() => router.push('/home')}
-      />
-    );
+    return <SuccessModal type="RENDICIÓN ENVIADA" onClose={() => router.push('/home')} />;
   }
 
   return (
-    <>
-      <main className="p-6 pb-32">
+    <main className="p-6 pb-32 space-y-8">
+      <div>
+        <h2 className="text-2xl font-black text-slate-900 mb-2">Rendición de caja</h2>
+        <p className="text-slate-600 font-bold text-sm">Entrega el efectivo y los cheques que cobraste</p>
+      </div>
+
+      {/* Saldo */}
+      <section className="grid grid-cols-2 gap-3" aria-label="Saldo en tu poder">
+        <div className="col-span-2 bg-slate-900 text-white p-5 rounded-3xl">
+          <p className="text-xs font-black uppercase tracking-widest text-slate-300 flex items-center gap-2">
+            <Banknote className="w-4 h-4" /> En tu poder
+          </p>
+          <p className="text-3xl font-black mt-1">{loadingBalance ? 'Cargando...' : money(available)}</p>
+          <p className="text-xs font-bold text-slate-400 mt-1">Efectivo y cheques por rendir</p>
+        </div>
+        <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+          <p className="text-[11px] font-black uppercase tracking-widest text-amber-700">En revisión</p>
+          <p className="text-lg font-black text-amber-800">{money(balance?.pending ?? 0)}</p>
+        </div>
+        <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+          <p className="text-[11px] font-black uppercase tracking-widest text-emerald-700">Ya entregado</p>
+          <p className="text-lg font-black text-emerald-800">{money(balance?.confirmed ?? 0)}</p>
+        </div>
+      </section>
+
+      {balanceError && (
+        <p role="alert" className="text-sm font-bold text-red-600">No pudimos cargar tu saldo. Intenta de nuevo.</p>
+      )}
+
+      {/* Formulario */}
+      {available > 0 ? (
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Info */}
           <div>
-            <h2 className="text-2xl font-black text-slate-900 mb-2">
-              Registra una Rendición
-            </h2>
-            <p className="text-slate-600 font-bold text-sm">
-              Cierra tu jornada de ventas
-            </p>
-          </div>
-
-          {/* Fecha */}
-          <div>
-            <label className="text-xs font-black uppercase tracking-widest text-slate-600 block mb-2 px-1">
-              Fecha de Rendición
+            <label htmlFor="monto" className="text-xs font-black uppercase tracking-widest text-slate-600 block mb-2 px-1">
+              Monto que entregas
             </label>
             <div className="relative">
-              <Calendar className="absolute left-4 top-4 w-5 h-5 text-slate-300" />
+              <DollarSign className="absolute left-4 top-4 w-5 h-5 text-slate-300" aria-hidden />
               <input
-                type="date"
-                required
-                value={formData.fechaRendicion}
-                onChange={e =>
-                  setFormData(prev => ({ ...prev, fechaRendicion: e.target.value }))
-                }
-                className="w-full bg-slate-50 border border-slate-200 p-4 pl-12 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm"
-              />
-            </div>
-          </div>
-
-          {/* Monto */}
-          <div>
-            <label className="text-xs font-black uppercase tracking-widest text-slate-600 block mb-2 px-1">
-              Monto Total a Rendición
-            </label>
-            <div className="relative">
-              <DollarSign className="absolute left-4 top-4 w-5 h-5 text-slate-300" />
-              <input
+                id="monto"
                 type="number"
+                inputMode="numeric"
                 required
-                min="0"
-                value={formData.montoTotal}
-                onChange={e =>
-                  setFormData(prev => ({ ...prev, montoTotal: e.target.value }))
-                }
-                placeholder="0.00"
+                min="1"
+                step="1"
+                max={available}
+                value={amount}
+                onChange={(e) => { setAmount(e.target.value); reset(); }}
                 className="w-full bg-slate-50 border border-slate-200 p-4 pl-12 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm"
               />
             </div>
+            {tooMuch && (
+              <p role="alert" className="text-xs font-bold text-red-600 mt-2 px-1">
+                No puedes entregar más de lo que tienes en tu poder ({money(available)}).
+              </p>
+            )}
           </div>
 
-          {/* Notas */}
           <div>
-            <label className="text-xs font-black uppercase tracking-widest text-slate-600 block mb-2 px-1">
-              Notas (opcional)
+            <label htmlFor="notas" className="text-xs font-black uppercase tracking-widest text-slate-600 block mb-2 px-1">
+              Notas {hasDifference ? '(obligatorio)' : '(opcional)'}
             </label>
             <textarea
-              value={formData.notas}
-              onChange={e => setFormData(prev => ({ ...prev, notas: e.target.value }))}
-              placeholder="Observaciones sobre la rendición..."
+              id="notas"
+              value={notes}
+              onChange={(e) => { setNotes(e.target.value); reset(); }}
+              placeholder={hasDifference ? 'Explica por qué entregas menos de lo cobrado' : 'Observaciones sobre la rendición...'}
               className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm resize-none"
               rows={3}
+              maxLength={1000}
             />
           </div>
 
-          {/* Info */}
-          <div className="bg-orange-50 p-4 rounded-2xl border border-orange-100 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-orange-600 shrink-0 mt-0.5" />
-            <p className="text-orange-700 text-xs font-bold leading-relaxed">
-              La rendición cierra tu jornada de ventas. Asegúrate de incluir todos los montos cobrados.
-            </p>
-          </div>
+          {hasDifference && (
+            <div className="bg-orange-50 p-4 rounded-2xl border border-orange-100 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-orange-600 shrink-0 mt-0.5" aria-hidden />
+              <p className="text-orange-700 text-xs font-bold leading-relaxed">
+                Entregas {money(available - numericAmount)} menos de lo que cobraste. El administrador verá la diferencia.
+              </p>
+            </div>
+          )}
 
-          {/* Submit */}
+          {submitError && (
+            <p role="alert" className="text-sm font-bold text-red-600">{submitError.message}</p>
+          )}
+
           <button
             type="submit"
-            disabled={submitting || !formData.montoTotal}
+            disabled={!canSubmit}
             className="w-full bg-orange-600 text-white p-6 rounded-[2rem] font-black uppercase tracking-widest shadow-xl disabled:opacity-50 active:scale-95 transition-all"
           >
-            {submitting ? 'Registrando...' : 'Completar Rendición'}
+            {isPending ? 'Enviando...' : 'Enviar rendición'}
           </button>
         </form>
-      </main>
-    </>
+      ) : (
+        !loadingBalance && (
+          <p className="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-sm font-bold text-slate-600">
+            No tienes efectivo ni cheques pendientes de rendir.
+          </p>
+        )
+      )}
+
+      {/* Historial */}
+      <section aria-label="Historial de rendiciones" className="space-y-3">
+        <h3 className="text-xs font-black uppercase tracking-widest text-slate-600">Mis rendiciones</h3>
+        {history.length === 0 ? (
+          <p className="text-sm font-bold text-slate-400">Aún no has enviado rendiciones.</p>
+        ) : (
+          <ul className="space-y-3">
+            {history.map((s) => {
+              const ui = STATUS_UI[s.status];
+              return (
+                <li key={s.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-black text-slate-900">{money(s.amount)}</p>
+                      <p className="text-xs font-bold text-slate-400">
+                        {s.documentNumber} · {new Date(s.createdAt).toLocaleDateString('es-CL')}
+                      </p>
+                    </div>
+                    <span className={`inline-flex items-center gap-1 text-xs font-black px-3 py-1 rounded-full border ${ui.className}`}>
+                      <ui.Icon className="w-3.5 h-3.5" aria-hidden /> {ui.label}
+                    </span>
+                  </div>
+                  {s.difference > 0 && (
+                    <p className="text-xs font-bold text-orange-700">Diferencia declarada: {money(s.difference)}</p>
+                  )}
+                  {s.status === 'REJECTED' && s.rejectionReason && (
+                    <p className="text-xs font-bold text-red-700">Motivo: {s.rejectionReason}</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </main>
   );
 }

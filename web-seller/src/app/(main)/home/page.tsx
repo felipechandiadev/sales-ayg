@@ -18,7 +18,8 @@ import {
 export default function HomePage() {
   const router = useRouter();
   const { data: session } = useSession();
-  const { data: performance, isLoading } = useHomePerformance();
+  const { data: performance, isLoading: isFetchingPerformance, isPlaceholderData } = useHomePerformance();
+  const isLoading = isFetchingPerformance || isPlaceholderData;
   const displayName = session?.user?.name || "Vendedor";
 
   const ventasMes = performance?.ventasMes ?? 0;

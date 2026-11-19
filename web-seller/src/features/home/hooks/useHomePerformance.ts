@@ -18,7 +18,9 @@ export function useHomePerformance() {
     },
     enabled: Boolean(session?.user?.id && session?.user?.accessToken),
     staleTime: 1000 * 60 * 5,
-    initialData: {
+    // placeholderData, no initialData: con initialData el valor en cero cuenta como dato fresco durante
+    // todo el staleTime y nunca se consultaba al servidor.
+    placeholderData: {
       ventasMes: 0,
       recaudadoMes: 0,
       comisionTotal: 0,
