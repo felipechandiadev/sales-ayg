@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, Dialog, TextField } from '@felipechandiadev/ui';
+import { Alert, Button, Dialog, Stepper, TextField } from '@felipechandiadev/ui';
+import { WizardFooter } from '@/shared/components/ui/Wizard/WizardFooter';
 import {
   createPlanAction,
   deletePlanAction,
@@ -62,9 +63,29 @@ function parseTiers(draft: Draft): { tiers: PlanTier[] } | { error: string } {
   return { tiers };
 }
 
+const STEPS = [
+  { id: 'datos', title: 'Datos', description: 'Nombre y bono' },
+  { id: 'tramos', title: 'Tramos', description: 'Porcentaje según cumplimiento' },
+  { id: 'simular', title: 'Simular', description: 'Ver cuánto pagaría y guardar' },
+];
+
+/** Misma regla que valida el servidor: parte en 0%, los tramos crecen y los % están entre 0 y 100. */
+function tiersProblem(tiers: PlanTier[]): string | null {
+  if (tiers.length === 0) return 'El plan necesita al menos un tramo.';
+  const sorted = [...tiers].sort((a, b) => a.fromPercent - b.fromPercent);
+  if (sorted[0].fromPercent !== 0) return 'El primer tramo debe partir en 0% de cumplimiento.';
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].fromPercent === sorted[i - 1].fromPercent) return 'Dos tramos no pueden partir en el mismo cumplimiento.';
+  }
+  if (sorted.some((t) => t.fromPercent < 0 || t.fromPercent > 1000)) return 'El cumplimiento de un tramo debe estar entre 0% y 1000%.';
+  if (sorted.some((t) => t.percentage < 0 || t.percentage > 100)) return 'El porcentaje de un tramo debe estar entre 0% y 100%.';
+  return null;
+}
+
 export function CommissionPlansPanel({ plans }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewTarget, setPreviewTarget] = useState('1000000');
@@ -72,6 +93,7 @@ export function CommissionPlansPanel({ plans }: Props) {
 
   const open = (next: Draft) => {
     setDraft(next);
+    setStep(0);
     setError(null);
     setPreview(null);
   };
@@ -126,6 +148,28 @@ export function CommissionPlansPanel({ plans }: Props) {
       if (!Number.isInteger(target) || target < 1) throw new Error('La meta de ejemplo debe ser un monto entero mayor que 0.');
       setPreview(await previewPlanAction({ target, bonusAmount: num(draft.bonusAmount || '0') || 0, tiers: parsed.tiers }));
     });
+
+  /** Avanza validando el paso actual; en el último paso guarda el plan. */
+  const goNext = () => {
+    if (!draft) return;
+    setError(null);
+    if (step === 0) {
+      if (draft.name.trim().length < 2) return setError('El nombre debe tener al menos 2 caracteres.');
+      const bonus = num(draft.bonusAmount || '0');
+      if (!Number.isInteger(bonus) || bonus < 0) return setError('El bono debe ser un monto entero de 0 o más.');
+      return setStep(1);
+    }
+    if (step === 1) {
+      const parsed = parseTiers(draft);
+      if ('error' in parsed) return setError(parsed.error);
+      const problem = tiersProblem(parsed.tiers);
+      if (problem) return setError(problem);
+      setStep(2);
+      void simulate();
+      return;
+    }
+    void save();
+  };
 
   const remove = (plan: CommissionPlan) =>
     run(async () => {
@@ -193,101 +237,118 @@ export function CommissionPlansPanel({ plans }: Props) {
         </ul>
       )}
 
-      <Dialog open={!!draft} onClose={() => setDraft(null)} title={draft?.id ? 'Editar plan' : 'Nuevo plan'} size="md" hideActions>
+      <Dialog open={!!draft} onClose={() => setDraft(null)} title={draft?.id ? 'Editar plan' : 'Nuevo plan'} size="lg" hideActions>
         {draft && (
-          <div className="space-y-4">
-            <TextField label="Nombre" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
-            <TextField label="Descripción (opcional)" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+          <Stepper
+            steps={STEPS}
+            activeIndex={step}
+            allowClickCompletedSteps={!busy}
+            onCompletedStepClick={(index) => setStep(index)}
+            footer={
+              <WizardFooter
+                step={step}
+                total={STEPS.length}
+                busy={busy}
+                onCancel={() => setDraft(null)}
+                onBack={() => setStep(Math.max(0, step - 1))}
+                onNext={goNext}
+                finishLabel="Guardar plan"
+              />
+            }
+          >
+            <div className="space-y-4 py-2">
+              {error && <Alert variant="error">{error}</Alert>}
 
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-neutral-800">Tramos</p>
-              {draft.tiers.map((tier, index) => (
-                <div key={index} className="flex items-end gap-2">
+              {step === 0 && (
+                <div className="space-y-4">
+                  <TextField label="Nombre" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
+                  <TextField label="Descripción (opcional)" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
                   <TextField
-                    label="Desde (% de la meta)"
+                    label="Bono al cumplir la meta (pesos, 0 = sin bono)"
                     type="number"
                     min={0}
-                    step="0.01"
-                    value={tier.fromPercent}
-                    onChange={(e) => updateTier(index, { fromPercent: e.target.value })}
+                    step="1"
+                    value={draft.bonusAmount}
+                    onChange={(e) => {
+                      setPreview(null);
+                      setDraft({ ...draft, bonusAmount: e.target.value });
+                    }}
                   />
-                  <TextField
-                    label="Comisión (%)"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.01"
-                    value={tier.percentage}
-                    onChange={(e) => updateTier(index, { percentage: e.target.value })}
-                  />
-                  <Button variant="text" size="sm" disabled={draft.tiers.length <= 1} onClick={() => removeTier(index)} aria-label="Quitar tramo">
-                    Quitar
-                  </Button>
                 </div>
-              ))}
-              <Button variant="outlined" size="sm" disabled={draft.tiers.length >= 8} onClick={addTier}>
-                Agregar tramo
-              </Button>
-              <p className="text-xs text-neutral-500">El primer tramo debe partir en 0%.</p>
-            </div>
+              )}
 
-            <TextField
-              label="Bono al cumplir la meta (pesos, 0 = sin bono)"
-              type="number"
-              min={0}
-              step="1"
-              value={draft.bonusAmount}
-              onChange={(e) => {
-                setPreview(null);
-                setDraft({ ...draft, bonusAmount: e.target.value });
-              }}
-            />
+              {step === 1 && (
+                <div className="space-y-2">
+                  <p className="text-sm text-neutral-600">
+                    Cada tramo paga su % solo sobre la parte de la base que cae dentro de él, desde su cumplimiento hasta el siguiente tramo.
+                  </p>
+                  {draft.tiers.map((tier, index) => (
+                    <div key={index} className="flex items-end gap-2">
+                      <TextField
+                        label="Desde (% de la meta)"
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={tier.fromPercent}
+                        onChange={(e) => updateTier(index, { fromPercent: e.target.value })}
+                      />
+                      <TextField
+                        label="Comisión (%)"
+                        type="number"
+                        min={0}
+                        max={100}
+                        step="0.01"
+                        value={tier.percentage}
+                        onChange={(e) => updateTier(index, { percentage: e.target.value })}
+                      />
+                      <Button variant="text" size="sm" disabled={draft.tiers.length <= 1} onClick={() => removeTier(index)} aria-label="Quitar tramo">
+                        Quitar
+                      </Button>
+                    </div>
+                  ))}
+                  <Button variant="outlined" size="sm" disabled={draft.tiers.length >= 8} onClick={addTier}>
+                    Agregar tramo
+                  </Button>
+                  <p className="text-xs text-neutral-500">El primer tramo debe partir en 0%.</p>
+                </div>
+              )}
 
-            <div className="space-y-2 rounded-md bg-neutral-50 p-3">
-              <p className="text-sm font-medium text-neutral-800">Simulación</p>
-              <div className="flex items-end gap-2">
-                <TextField label="Meta de ejemplo (pesos)" type="number" min={1} step="1" value={previewTarget} onChange={(e) => setPreviewTarget(e.target.value)} />
-                <Button variant="outlined" size="sm" disabled={busy} onClick={simulate}>
-                  Simular
-                </Button>
-              </div>
-              {preview && (
-                <table className="w-full text-sm">
-                  <thead className="text-left text-neutral-500">
-                    <tr>
-                      <th className="py-1 font-medium">Cumplimiento</th>
-                      <th className="py-1 text-right font-medium">Base</th>
-                      <th className="py-1 text-right font-medium">Comisión</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {preview.map((row) => (
-                      <tr key={row.attainmentPercent} className="border-t border-neutral-200">
-                        <td className="py-1">{row.attainmentPercent}%</td>
-                        <td className="py-1 text-right">{money(row.base)}</td>
-                        <td className="py-1 text-right font-semibold">
-                          {money(row.amount)}
-                          {row.bonusApplied ? ' (con bono)' : ''}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {step === 2 && (
+                <div className="space-y-3">
+                  <div className="flex items-end gap-2">
+                    <TextField label="Meta de ejemplo (pesos)" type="number" min={1} step="1" value={previewTarget} onChange={(e) => setPreviewTarget(e.target.value)} />
+                    <Button variant="outlined" size="sm" disabled={busy} onClick={simulate}>
+                      Simular
+                    </Button>
+                  </div>
+                  {preview && (
+                    <table className="w-full text-sm">
+                      <thead className="text-left text-neutral-500">
+                        <tr>
+                          <th className="py-1 font-medium">Cumplimiento</th>
+                          <th className="py-1 text-right font-medium">Base</th>
+                          <th className="py-1 text-right font-medium">Comisión</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {preview.map((row) => (
+                          <tr key={row.attainmentPercent} className="border-t border-neutral-200">
+                            <td className="py-1">{row.attainmentPercent}%</td>
+                            <td className="py-1 text-right">{money(row.base)}</td>
+                            <td className="py-1 text-right font-semibold">
+                              {money(row.amount)}
+                              {row.bonusApplied ? ' (con bono)' : ''}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                  {draft.id && <Alert variant="warning">Los vendedores que tienen este plan lo usarán con los valores nuevos desde ahora.</Alert>}
+                </div>
               )}
             </div>
-
-            {draft.id && <Alert variant="warning">Los vendedores que tienen este plan lo usarán con los valores nuevos desde ahora.</Alert>}
-            {error && <Alert variant="error">{error}</Alert>}
-
-            <div className="flex justify-between gap-3 pt-2">
-              <Button type="button" variant="outlined" onClick={() => setDraft(null)}>
-                Cancelar
-              </Button>
-              <Button type="button" variant="primary" onClick={save} disabled={busy}>
-                Guardar
-              </Button>
-            </div>
-          </div>
+          </Stepper>
         )}
       </Dialog>
     </div>

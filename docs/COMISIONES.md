@@ -137,6 +137,24 @@ la revisión es idempotente, pero si corren varias instancias del backend, cada 
 | Admin: liquidaciones | `/admin/sellers/statements` |
 | Vendedor: inicio (metas del mes) y "Mis comisiones" | `/home`, `/liquidaciones` |
 
+## Flujos por pasos
+
+Donde hay varias decisiones en orden, o un paso que deja asientos contables o no se deshace, la pantalla guía con un stepper:
+
+| Flujo | Pasos | Por qué |
+|---|---|---|
+| Cierre de mes (`/admin/sellers/statements`) | Generar → Revisar → Aprobar → Pagar | El orden importa y aprobar y pagar contabilizan. Se puede dejar a medias y retomar: lee el estado real. |
+| Metas del mes (`/admin/sellers/goals`) | Punto de partida → Metas por vendedor → Revisar | Define las metas de todos los vendedores de una vez y muestra antes/después antes de guardar. |
+| Editar comisión (ficha del vendedor) | Qué cambiar → Impacto → Confirmar | Muestra cuánto cambia la comisión del mes y el total antes de guardar. |
+| Plan de comisión (`/admin/sellers/plans`) | Datos → Tramos → Simular | Separa nombre y bono de los tramos y simula antes de guardar. |
+| Rendición de caja (app del vendedor) | Monto y notas → Confirmar y enviar | Es una declaración que el administrador revisa; el resumen evita enviarla por error. |
+
+No llevan stepper, a propósito: crear un cliente (un solo campo obligatorio), cambiar una meta suelta y aprobar o pagar una liquidación
+individual. La nueva venta y la cobranza de la app del vendedor ya eran flujos por pasos.
+
+Endpoints que usa el cierre de mes: `POST /commission-statements/approve-all` y `POST /commission-statements/pay-all` (aprueban o pagan
+todas las del mes; las que fallan quedan como estaban y se cuentan aparte).
+
 ## Datos de ejemplo
 
 `npm run seed` y `npm run seed:minimal` crean un plan "Escalonado estándar" asignado a los tres primeros vendedores y metas del mes

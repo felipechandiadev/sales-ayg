@@ -7,7 +7,7 @@ import { UserRole } from '@modules/user/domain/user.entity';
 import { StatementStatus } from '../domain/commission-statement.entity';
 import { CommissionStatementService, StatementView } from '../application/commission-statement.service';
 import { CommissionStatementExportService } from '../application/commission-statement-export.service';
-import { GenerateStatementsDto, PayStatementDto } from '../application/dto/commission-statement.dto';
+import { GenerateStatementsDto, PayPeriodDto, PayStatementDto, PeriodDto } from '../application/dto/commission-statement.dto';
 
 /** Liquidaciones mensuales de comisión. El administrador las gestiona; el vendedor ve las suyas aprobadas. */
 @Controller('commission-statements')
@@ -35,6 +35,18 @@ export class CommissionStatementController {
       return { generated: 1, skipped: [], statements: [statement] };
     }
     return this.statements.generateForPeriod(dto.period, user.userId);
+  }
+
+  /** POST /commission-statements/approve-all — aprueba todos los borradores del mes. */
+  @Post('approve-all')
+  approveAll(@Body() dto: PeriodDto, @CurrentUser() user: AuthContext) {
+    return this.statements.approveAll(dto.period, user.userId);
+  }
+
+  /** POST /commission-statements/pay-all — marca como pagadas todas las aprobadas del mes, con una referencia común. */
+  @Post('pay-all')
+  payAll(@Body() dto: PayPeriodDto, @CurrentUser() user: AuthContext) {
+    return this.statements.payAll(dto.period, user.userId, dto.reference);
   }
 
   /** Liquidaciones aprobadas o pagadas del vendedor autenticado. */

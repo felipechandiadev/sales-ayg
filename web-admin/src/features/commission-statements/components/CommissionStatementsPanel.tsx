@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, Dialog, TextField } from '@felipechandiadev/ui';
+import { CloseMonthWizard } from './CloseMonthWizard';
 import {
   approveStatementAction,
   deleteStatementAction,
@@ -65,6 +66,7 @@ export function CommissionStatementsPanel({ period, statements, lastClosedPeriod
   const [detail, setDetail] = useState<CommissionStatementDetail | null>(null);
   const [paying, setPaying] = useState<CommissionStatement | null>(null);
   const [reference, setReference] = useState('');
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const goTo = (target: string) => router.push(`/admin/sellers/statements?period=${target}`);
 
@@ -133,9 +135,14 @@ export function CommissionStatementsPanel({ period, statements, lastClosedPeriod
             →
           </Button>
         </div>
-        <Button variant="primary" size="sm" disabled={busy || !closed} onClick={generate}>
-          Generar liquidaciones de {periodName(period)}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outlined" size="sm" disabled={busy || !closed} onClick={generate}>
+            Solo generar borradores
+          </Button>
+          <Button variant="primary" size="sm" disabled={busy || !closed} onClick={() => setWizardOpen(true)}>
+            Cierre de {periodName(period)}
+          </Button>
+        </div>
       </div>
 
       {!closed && <Alert variant="info">Solo se pueden liquidar meses cerrados.</Alert>}
@@ -228,6 +235,16 @@ export function CommissionStatementsPanel({ period, statements, lastClosedPeriod
           </div>
         </>
       )}
+
+      <CloseMonthWizard
+        open={wizardOpen}
+        period={period}
+        periodLabel={periodName(period)}
+        onClose={() => {
+          setWizardOpen(false);
+          router.refresh();
+        }}
+      />
 
       <Dialog open={!!detail} onClose={() => setDetail(null)} title={detail ? `${detail.documentNumber} · ${detail.sellerName}` : 'Liquidación'} size="md" hideActions>
         {detail && (

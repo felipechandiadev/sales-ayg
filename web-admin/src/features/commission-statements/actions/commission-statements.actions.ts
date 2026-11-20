@@ -87,6 +87,17 @@ export async function payStatementAction(id: string, reference?: string): Promis
   });
 }
 
+export async function approveAllStatementsAction(period: string): Promise<{ approved: number; failed: number }> {
+  return call('/commission-statements/approve-all', { method: 'POST', body: JSON.stringify({ period }) });
+}
+
+export async function payAllStatementsAction(period: string, reference?: string): Promise<{ paid: number; failed: number }> {
+  return call('/commission-statements/pay-all', {
+    method: 'POST',
+    body: JSON.stringify({ period, ...(reference?.trim() ? { reference: reference.trim() } : {}) }),
+  });
+}
+
 export async function deleteStatementAction(id: string): Promise<void> {
   await call(`/commission-statements/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

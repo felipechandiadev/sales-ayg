@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, Dialog, TextField } from '@felipechandiadev/ui';
+import { GoalsWizard } from './GoalsWizard';
 import {
   copyGoalsAction,
   deleteGoalAction,
@@ -52,6 +53,7 @@ export function SellerGoalsPanel({ overview, currentPeriod }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const goTo = (target: string) => router.push(`/admin/sellers/goals?period=${target}`);
 
@@ -117,9 +119,14 @@ export function SellerGoalsPanel({ overview, currentPeriod }: Props) {
           )}
         </div>
         {editable && (
-          <Button variant="outlined" size="sm" disabled={busy} onClick={copyPrevious}>
-            Copiar metas de {periodLabel(shiftPeriod(period, -1))}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outlined" size="sm" disabled={busy} onClick={copyPrevious}>
+              Copiar metas de {periodLabel(shiftPeriod(period, -1))}
+            </Button>
+            <Button variant="primary" size="sm" disabled={busy} onClick={() => setWizardOpen(true)}>
+              Definir metas del mes
+            </Button>
+          </div>
         )}
       </div>
 
@@ -185,6 +192,8 @@ export function SellerGoalsPanel({ overview, currentPeriod }: Props) {
           ))}
         </ul>
       )}
+
+      <GoalsWizard open={wizardOpen} overview={overview} onClose={() => setWizardOpen(false)} onSaved={() => router.refresh()} />
 
       <Dialog
         open={!!editing}

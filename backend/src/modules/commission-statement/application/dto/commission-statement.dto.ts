@@ -11,6 +11,19 @@ export class GenerateStatementsDto {
   sellerId?: string;
 }
 
+export class PeriodDto {
+  @IsString()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'El período debe tener formato YYYY-MM' })
+  period!: string;
+}
+
+export class PayPeriodDto extends PeriodDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  reference?: string;
+}
+
 export class PayStatementDto {
   @IsOptional()
   @IsString()

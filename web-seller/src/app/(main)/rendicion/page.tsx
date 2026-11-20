@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Banknote, CheckCircle2, Clock, DollarSign, XCircle } from 'lucide-react';
 import { SuccessModal } from '@/shared/components/SuccessModal';
+import { StepProgress } from '@/shared/components/StepProgress';
 import { useCashBalance, useCreateSettlement, useMySettlements } from '@/features/rendicion/hooks/useRendicion';
 import type { SettlementStatus } from '@/features/rendicion/services/rendicion.service';
 
@@ -24,6 +25,7 @@ export default function RendicionPage() {
   const [amount, setAmount] = useState('');
   const [notes, setNotes] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
+  const [step, setStep] = useState<0 | 1>(0);
 
   const available = balance?.available ?? 0;
 
@@ -37,8 +39,8 @@ export default function RendicionPage() {
   const hasDifference = available > 0 && numericAmount > 0 && numericAmount < available;
   const tooMuch = numericAmount > available;
   const needsNotes = hasDifference && !notes.trim();
-  const canSubmit =
-    !isPending && available > 0 && Number.isInteger(numericAmount) && numericAmount > 0 && !tooMuch && !needsNotes;
+  const canContinue = available > 0 && Number.isInteger(numericAmount) && numericAmount > 0 && !tooMuch && !needsNotes;
+  const canSubmit = !isPending && canContinue;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,6 +90,10 @@ export default function RendicionPage() {
       {/* Formulario */}
       {available > 0 ? (
         <form onSubmit={handleSubmit} className="space-y-6">
+          <StepProgress steps={['Monto y notas', 'Confirmar y enviar']} current={step} />
+
+          {step === 0 && (
+          <>
           <div>
             <label htmlFor="monto" className="text-xs font-black uppercase tracking-widest text-slate-600 block mb-2 px-1">
               Monto que entregas
@@ -138,17 +144,64 @@ export default function RendicionPage() {
             </div>
           )}
 
-          {submitError && (
-            <p role="alert" className="text-sm font-bold text-red-600">{submitError.message}</p>
-          )}
-
           <button
-            type="submit"
-            disabled={!canSubmit}
+            type="button"
+            disabled={!canContinue}
+            onClick={() => setStep(1)}
             className="w-full bg-orange-600 text-white p-6 rounded-[2rem] font-black uppercase tracking-widest shadow-xl disabled:opacity-50 active:scale-95 transition-all"
           >
-            {isPending ? 'Enviando...' : 'Enviar rendición'}
+            Continuar
           </button>
+          </>
+          )}
+
+          {step === 1 && (
+          <>
+            <section aria-label="Resumen de la rendición" className="bg-slate-50 border border-slate-200 rounded-3xl p-5 space-y-3">
+              <div className="flex justify-between items-baseline">
+                <span className="text-xs font-black uppercase tracking-widest text-slate-500">Vas a entregar</span>
+                <span className="text-2xl font-black text-slate-900">{money(numericAmount)}</span>
+              </div>
+              <div className="flex justify-between text-sm font-bold text-slate-600">
+                <span>En tu poder</span>
+                <span>{money(available)}</span>
+              </div>
+              {hasDifference && (
+                <div className="flex justify-between text-sm font-black text-orange-700">
+                  <span>Diferencia declarada</span>
+                  <span>{money(available - numericAmount)}</span>
+                </div>
+              )}
+              {notes.trim() && <p className="text-sm font-bold text-slate-700 border-t border-slate-200 pt-3">Nota: {notes.trim()}</p>}
+            </section>
+
+            <p className="text-xs font-bold text-slate-500 px-1">
+              Al enviar, el administrador revisará la rendición. Hasta que la confirme, este monto cuenta como "en revisión" y no podrás rendirlo otra vez.
+            </p>
+
+            {submitError && (
+              <p role="alert" className="text-sm font-bold text-red-600">{submitError.message}</p>
+            )}
+
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => setStep(0)}
+                className="col-span-1 bg-white border-2 border-slate-200 text-slate-700 p-5 rounded-[2rem] font-black uppercase tracking-widest text-xs disabled:opacity-50 active:scale-95 transition-all"
+              >
+                Atrás
+              </button>
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="col-span-2 bg-orange-600 text-white p-5 rounded-[2rem] font-black uppercase tracking-widest shadow-xl disabled:opacity-50 active:scale-95 transition-all"
+              >
+                {isPending ? 'Enviando...' : 'Enviar rendición'}
+              </button>
+            </div>
+          </>
+          )}
         </form>
       ) : (
         !loadingBalance && (

@@ -218,6 +218,40 @@ export class CommissionStatementService {
     return this.view(await this.load(statement.id));
   }
 
+  /** Aprueba todas las liquidaciones en borrador de un mes. Las que fallen se cuentan aparte y quedan en borrador. */
+  async approveAll(periodInput: unknown, adminUserId: string): Promise<{ approved: number; failed: number }> {
+    const period = assertPeriod(periodInput);
+    const drafts = await this.dataSource.getRepository(CommissionStatement).find({ where: { period, status: StatementStatus.DRAFT } });
+    let approved = 0;
+    let failed = 0;
+    for (const draft of drafts) {
+      try {
+        await this.approve(draft.id, adminUserId);
+        approved++;
+      } catch {
+        failed++;
+      }
+    }
+    return { approved, failed };
+  }
+
+  /** Marca como pagadas todas las liquidaciones aprobadas de un mes, con una misma referencia (por ejemplo, una nómina). */
+  async payAll(periodInput: unknown, adminUserId: string, reference?: string): Promise<{ paid: number; failed: number }> {
+    const period = assertPeriod(periodInput);
+    const approved = await this.dataSource.getRepository(CommissionStatement).find({ where: { period, status: StatementStatus.APPROVED } });
+    let paid = 0;
+    let failed = 0;
+    for (const statement of approved) {
+      try {
+        await this.pay(statement.id, adminUserId, reference);
+        paid++;
+      } catch {
+        failed++;
+      }
+    }
+    return { paid, failed };
+  }
+
   /** Marca la liquidación como pagada: saca el dinero del banco y salda la comisión por pagar. */
   async pay(id: string, adminUserId: string, reference?: string): Promise<StatementView> {
     const statement = await this.dataSource.transaction(async (manager) => {

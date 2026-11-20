@@ -59,6 +59,13 @@ export async function saveGoalAction(input: {
   return call<GoalProgress>('/seller-goals', { method: 'PUT', body: JSON.stringify(input) });
 }
 
+export async function saveGoalsBulkAction(
+  period: string,
+  goals: Array<{ sellerId: string; metric: GoalMetric; targetAmount: number }>,
+): Promise<GoalProgress[]> {
+  return call<GoalProgress[]>('/seller-goals/bulk', { method: 'PUT', body: JSON.stringify({ period, goals }) });
+}
+
 export async function deleteGoalAction(id: string): Promise<void> {
   await call(`/seller-goals/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
