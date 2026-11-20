@@ -24,29 +24,15 @@ const menuItems: SideBarMenuItem[] = [
     url: '/admin/transactions',
   },
   {
-    id: 'sellers',
+    id: 'sellers-group',
     label: 'Vendedores',
-    url: '/admin/sellers',
-  },
-  {
-    id: 'seller-performance',
-    label: 'Desempeño de vendedores',
-    url: '/admin/sellers/performance',
-  },
-  {
-    id: 'seller-goals',
-    label: 'Metas de vendedores',
-    url: '/admin/sellers/goals',
-  },
-  {
-    id: 'commission-plans',
-    label: 'Planes de comisión',
-    url: '/admin/sellers/plans',
-  },
-  {
-    id: 'commission-statements',
-    label: 'Liquidaciones de comisión',
-    url: '/admin/sellers/statements',
+    children: [
+      { id: 'sellers', label: 'Lista de vendedores', url: '/admin/sellers' },
+      { id: 'seller-performance', label: 'Desempeño', url: '/admin/sellers/performance' },
+      { id: 'seller-goals', label: 'Metas', url: '/admin/sellers/goals' },
+      { id: 'commission-plans', label: 'Planes de comisión', url: '/admin/sellers/plans' },
+      { id: 'commission-statements', label: 'Liquidaciones', url: '/admin/sellers/statements' },
+    ],
   },
   {
     id: 'customers',
