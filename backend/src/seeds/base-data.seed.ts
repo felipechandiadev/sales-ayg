@@ -4,6 +4,7 @@
  * Creates foundational data with REAL entity property names
  */
 
+import { COMMISSION_TABLES, seedCommissionData } from './commissions.seed';
 import { DataSource } from 'typeorm';
 import { Company } from '../modules/company/domain/company.entity';
 import { CompanyAccount } from '../modules/company/domain/company-account.entity';
@@ -50,6 +51,7 @@ export async function seedPhase1(dataSource: DataSource) {
       
       // Delete all data from tables
       const tables = [
+        ...COMMISSION_TABLES,
         'transactions', 'accounts', 'products', 'sellers',
         'customers', 'users', 'persons', 'people', 'categories', 'units', 'companies'
       ];
@@ -101,6 +103,10 @@ export async function seedPhase1(dataSource: DataSource) {
     logWithTime('Creating Sellers with Users (10x)...');
     const sellers = await createSellers(dataSource, company);
     console.log(`✅ Sellers created: ${sellers.length}\n`);
+
+    logWithTime('Creating commission plan and goals...');
+    const commissionData = await seedCommissionData(dataSource, sellers);
+    console.log(`✅ Commission plans: ${commissionData.plans}, goals: ${commissionData.goals}\n`);
 
     // 7. Create Customers
     logWithTime('Creating Customers (50x)...');

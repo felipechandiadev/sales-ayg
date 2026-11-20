@@ -26,6 +26,8 @@ Hay dos roles: `ADMIN` y `SELLER`. Un `ADMIN` pasa todas las restricciones. Las 
 | Login y cambio de contraseña propio | Sí | Sí |
 | Usuarios, empresas, cuentas de empresa, personas, pagos a proveedores (A/P), contabilidad | No | Sí |
 | Vendedores (listado, comisiones, cuentas bancarias) | No | Sí |
+| Metas, planes de comisión, liquidaciones, tablero y simulador | No | Sí |
+| Sus propias metas (`/seller-goals/me`) y liquidaciones aprobadas o pagadas (`/commission-statements/me`) | Solo las propias | Sí |
 | Perfil de vendedor | Solo el propio | Sí |
 | Catálogo: productos, categorías, unidades (lectura) | Sí | Sí |
 | Catálogo: crear, editar, borrar, subir imagen | No | Sí |

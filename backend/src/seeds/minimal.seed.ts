@@ -14,6 +14,7 @@
  * Reutiliza utilidades del seed base
  */
 
+import { COMMISSION_TABLES, seedCommissionData } from './commissions.seed';
 import { hashPassword } from '../shared/utils/password.util';
 import { DataSource } from 'typeorm';
 import { Company } from '../modules/company/domain/company.entity';
@@ -49,6 +50,7 @@ export async function seedMinimal(dataSource: DataSource) {
       // Delete in dependency order (children before parents)
       const tables = [
         'notifications',
+        ...COMMISSION_TABLES,
         'payments',
         'journal_entries',
         'ledger',
@@ -118,6 +120,10 @@ export async function seedMinimal(dataSource: DataSource) {
     logWithTime('Creating Sellers (2x)...');
     const sellers = await createSellersMinimal(dataSource, company);
     console.log(`✅ Sellers created: ${sellers.length}\n`);
+
+    logWithTime('Creating commission plan and goals...');
+    const commissionData = await seedCommissionData(dataSource, sellers);
+    console.log(`✅ Commission plans: ${commissionData.plans}, goals: ${commissionData.goals}\n`);
 
     // 7. Create Customers (4x - 2 per seller)
     logWithTime('Creating Customers (4x - 2 per seller)...');

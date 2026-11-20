@@ -33,6 +33,15 @@ El sistema actual tiene **6 cuentas operacionales** definidas en:
 | Código | Nombre | Descripción | Uso |
 |--------|--------|-------------|-----|
 | **2.1.01** | IVA Débito Fiscal (19%) | Impuesto sobre el valor agregado por pagar al SII | CRÉDITO al vender (IVA incluido) |
+| **2.1.02** | Comisiones por Pagar | Comisiones aprobadas a vendedores pendientes de pago | CRÉDITO al aprobar una liquidación; DÉBITO al pagarla |
+
+#### **2b. Gastos**
+
+| Código | Nombre | Descripción | Uso |
+|--------|--------|-------------|-----|
+| **5.2.01** | Comisiones de Ventas | Gasto por comisiones de vendedores | DÉBITO al aprobar una liquidación |
+
+Los asientos de liquidaciones de comisión no nacen de una transacción de venta: van sin `transactionId` y con `commissionStatementId`. Ver [COMISIONES.md](COMISIONES.md).
 
 #### **3. Ingresos**
 

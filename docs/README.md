@@ -11,6 +11,7 @@ Documentación vigente. Lo histórico está en [archive/](archive/).
 ## Producto y negocio
 - [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md): visión general, stack y estructura.
 - [CONTABILIDAD.md](CONTABILIDAD.md): plan de cuentas, asientos y estado de la contabilidad.
+- [COMISIONES.md](COMISIONES.md): cálculo de comisiones, metas, planes escalonados, liquidación mensual, tablero y simulador.
 - [MULTIMEDIA_MODULE.md](MULTIMEDIA_MODULE.md): archivos adjuntos (recibos, notas, productos).
 - [NOTIFICACIONES_CONVERSION_VENTA.md](NOTIFICACIONES_CONVERSION_VENTA.md): notificaciones al convertir una venta.
 

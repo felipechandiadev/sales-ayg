@@ -83,6 +83,16 @@ API_URL=http://localhost:3020          # Backend API
 MOBILE_APP_URL=sales-ayg://            # Mobile app deeplink
 ```
 
+### Commission goal alerts
+
+```bash
+# Desactiva la revisión periódica que avisa a los administradores cuando un vendedor
+# va bajo la mitad de su meta pasada la mitad del mes. Siempre desactivada en pruebas.
+DISABLE_GOAL_ALERTS=false
+```
+
+Ver [COMISIONES.md](COMISIONES.md).
+
 ### Logging
 ```env
 LOG_LEVEL=debug                        # debug | info | warn | error
