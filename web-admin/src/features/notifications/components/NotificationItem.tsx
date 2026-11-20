@@ -1,6 +1,7 @@
 'use client';
 
 import { Bell, CircleAlert, CircleCheck, CircleX, FileText, Package, TriangleAlert, Truck, UserPen, UserPlus, UserX } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { Card } from '@felipechandiadev/ui';
 import { Notification } from '../types/notification.types';
 import {
@@ -13,6 +14,13 @@ interface NotificationItemProps {
   onMarkAsRead: (id: string) => void;
   onDelete?: (id: string) => void;
 }
+
+/** Pantalla a la que lleva cada tipo de notificación, si corresponde. */
+const NOTIFICATION_DESTINATIONS: Record<string, string> = {
+  GOAL_ALERT: '/admin/sellers/goals',
+  GOAL_MILESTONE: '/admin/sellers/goals',
+  COMMISSION_STATEMENT: '/admin/sellers/statements',
+};
 
 const NOTIFICATION_ICON_COMPONENTS = {
   circlecheck: CircleCheck,
@@ -33,10 +41,13 @@ export function NotificationItem({
   onMarkAsRead,
   onDelete,
 }: NotificationItemProps) {
+  const router = useRouter();
+  const destination = NOTIFICATION_DESTINATIONS[notification.type];
   const handleClick = () => {
     if (!notification.isRead) {
       onMarkAsRead(notification.id);
     }
+    if (destination) router.push(destination);
   };
   const NotificationIcon = NOTIFICATION_ICON_COMPONENTS[getNotificationIcon(notification.type)];
 

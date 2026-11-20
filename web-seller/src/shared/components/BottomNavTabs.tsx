@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Home, Users, History, User } from "lucide-react";
+import { Home, Users, History, Wallet, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type TabType = "home" | "clientes" | "ventas" | "perfil";
+type TabType = "home" | "clientes" | "ventas" | "comisiones" | "perfil";
 
 interface BottomNavTabsProps {
   activeTab?: TabType;
@@ -33,6 +33,8 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
       tab = "home";
     } else if (pathname.includes("clientes")) {
       tab = "clientes";
+    } else if (pathname.includes("liquidaciones")) {
+      tab = "comisiones";
     } else if (pathname.includes("ventas")) {
       tab = "ventas";
     } else if (pathname.includes("perfil")) {
@@ -65,6 +67,13 @@ export function BottomNavTabs({ activeTab }: BottomNavTabsProps) {
       href: "/ventas",
       icon: History,
       color: "from-amber-500 to-amber-600",
+    },
+    {
+      id: "comisiones" as TabType,
+      label: "Comisión",
+      href: "/liquidaciones",
+      icon: Wallet,
+      color: "from-orange-500 to-orange-600",
     },
     {
       id: "perfil" as TabType,

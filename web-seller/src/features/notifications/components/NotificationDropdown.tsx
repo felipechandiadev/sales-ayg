@@ -1,7 +1,14 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useNotifications } from '@/features/notifications/context/useNotifications';
+
+/** Pantalla a la que lleva cada tipo de notificación, si corresponde. */
+const DESTINATIONS: Record<string, string> = {
+  GOAL_MILESTONE: '/home',
+  COMMISSION_STATEMENT: '/liquidaciones',
+};
 
 interface NotificationDropdownProps {
   isOpen: boolean;
@@ -29,6 +36,7 @@ function formatTimeAgo(dateString: string): string {
  * Se abre al hacer click en el icono de campana en el Header
  */
 export function NotificationDropdown({ isOpen, onClose }: NotificationDropdownProps) {
+  const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [isScrolling, setIsScrolling] = useState(false);
@@ -52,8 +60,13 @@ export function NotificationDropdown({ isOpen, onClose }: NotificationDropdownPr
 
   if (!isOpen) return null;
 
-  const handleNotificationClick = async (notificationId: string) => {
+  const handleNotificationClick = async (notificationId: string, type?: string) => {
     await markAsRead(notificationId);
+    const destination = type ? DESTINATIONS[type] : undefined;
+    if (destination) {
+      onClose();
+      router.push(destination);
+    }
   };
 
   const handleMarkAllAsRead = async () => {
@@ -104,7 +117,7 @@ export function NotificationDropdown({ isOpen, onClose }: NotificationDropdownPr
             {unreadNotifications.map((notification) => (
               <div
                 key={notification.id}
-                onClick={() => handleNotificationClick(notification.id)}
+                onClick={() => handleNotificationClick(notification.id, notification.type)}
                 className={`px-4 py-3 cursor-pointer transition-all hover:bg-blue-50 ${
                   !notification.isRead ? 'bg-blue-50/50' : 'bg-white'
                 }`}
