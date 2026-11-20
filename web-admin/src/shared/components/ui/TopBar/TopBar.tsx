@@ -78,34 +78,16 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
         <div data-test-id="top-bar-root">
       <header className={`fixed top-0 z-30 w-full flex items-center justify-between px-4 sm:px-10 py-2 pb-3 gap-2 bg-background border-b-[2px] border-primary ${className}`}>
           <div className="flex min-w-0 items-center gap-3">
-            {logoSrc ? (
-              <>
-                {(!logoLoaded || logoError) && (
-                  <div className="h-10 w-10 bg-neutral-300 rounded-lg flex items-center justify-center" data-test-id="top-bar-logo-skeleton">
-                    {logoError && (
-                      <ImageOff size={20} className="text-neutral-400"/>
-                    )}
-                  </div>
-                )}
-                {!logoError && (
-                  <Image
-                    ref={logoRef}
-                    src={logoSrc}
-                    alt="Logo"
-                    width={40}
-                    height={40}
-                    className={`h-10 w-10 object-contain transition-opacity duration-300 ${!logoLoaded ? 'opacity-0 absolute' : 'opacity-100'}`}
-                    data-test-id="top-bar-logo"
-                    onLoad={() => setLogoLoaded(true)}
-                    onError={() => setLogoError(true)}
-                  />
-                )}
-              </>
-            ) : (
-              <div className="h-10 w-10 bg-neutral-300 rounded-lg flex items-center justify-center" data-test-id="top-bar-logo-placeholder">
-                <ImageIcon size={20} className="text-neutral-400"/>
-              </div>
-            )}
+            {/* Menu button (izquierda) */}
+            <button
+              type="button"
+              onClick={open}
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors text-foreground hover:text-secondary focus:outline-none"
+              data-test-id="top-bar-menu-button"
+              aria-label="Abrir menú"
+            >
+              <Menu size={28} className="text-2xl" aria-hidden/>
+            </button>
             {title && title.trim() && (
               <span className="truncate whitespace-nowrap text-base sm:text-lg font-bold text-foreground" data-test-id="top-bar-title">{title}</span>
             )}
@@ -139,16 +121,36 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
               </>
             )}
 
-            {/* Menu button */}
-            <button
-              type="button"
-              onClick={open}
-              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors text-foreground hover:text-secondary focus:outline-none"
-              data-test-id="top-bar-menu-button"
-              aria-label="Abrir menú"
-            >
-              <Menu size={28} className="text-2xl" aria-hidden/>
-            </button>
+
+            {/* Logo de la empresa (extremo derecho) */}
+            {logoSrc ? (
+              <>
+                {(!logoLoaded || logoError) && (
+                  <div className="h-10 w-10 bg-neutral-300 rounded-lg flex items-center justify-center" data-test-id="top-bar-logo-skeleton">
+                    {logoError && (
+                      <ImageOff size={20} className="text-neutral-400"/>
+                    )}
+                  </div>
+                )}
+                {!logoError && (
+                  <Image
+                    ref={logoRef}
+                    src={logoSrc}
+                    alt="Logo"
+                    width={40}
+                    height={40}
+                    className={`h-10 w-10 object-contain transition-opacity duration-300 ${!logoLoaded ? 'opacity-0 absolute' : 'opacity-100'}`}
+                    data-test-id="top-bar-logo"
+                    onLoad={() => setLogoLoaded(true)}
+                    onError={() => setLogoError(true)}
+                  />
+                )}
+              </>
+            ) : (
+              <div className="h-10 w-10 bg-neutral-300 rounded-lg flex items-center justify-center" data-test-id="top-bar-logo-placeholder">
+                <ImageIcon size={20} className="text-neutral-400"/>
+              </div>
+            )}
           </div>
         </header>
         {/* Renderizar SideBar como modal, solo si showSidebar está activo */}
