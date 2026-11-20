@@ -29,6 +29,11 @@ const menuItems: SideBarMenuItem[] = [
     url: '/admin/sellers',
   },
   {
+    id: 'seller-performance',
+    label: 'Desempeño de vendedores',
+    url: '/admin/sellers/performance',
+  },
+  {
     id: 'seller-goals',
     label: 'Metas de vendedores',
     url: '/admin/sellers/goals',
@@ -110,6 +115,9 @@ const getPageTitle = (pathname: string): string => {
   }
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
+  }
+  if (pathname === '/admin/sellers/performance' || pathname === '/admin/sellers/performance/') {
+    return 'Desempeño de Vendedores';
   }
   if (pathname === '/admin/sellers/statements' || pathname === '/admin/sellers/statements/') {
     return 'Liquidaciones de Comisión';

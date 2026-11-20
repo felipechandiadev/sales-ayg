@@ -116,6 +116,11 @@ export interface CommissionDetail {
 export interface CommissionOptions {
   /** Por id de vendedor: plan congelado a usar, o null para forzar el porcentaje plano. Sin entrada, rige lo vigente. */
   frozenPlans?: Map<string, PlanSnapshot | null>;
+  /**
+   * Por id de vendedor: ajustes hipotéticos de comisión ("¿qué pasaría si...?"). Rigen sobre todo el período,
+   * sin la línea de tiempo de cambios. En `commissionPlanId`, undefined deja el plan actual y null lo quita.
+   */
+  simulate?: Map<string, { type?: CommissionType; percentage?: number; commissionPlanId?: string | null }>;
 }
 
 /** Monto sin IVA de un documento: el neto declarado en metadata o, si no hay, el bruto dividido por 1 + IVA. */
@@ -225,6 +230,15 @@ export class CommissionCalculatorService {
     return (await this.calculate(period, [userId])).get(userId);
   }
 
+  /** Comisión de cada vendedor como quedaría con ajustes hipotéticos. No guarda nada. */
+  async simulate(
+    period: CommissionPeriod,
+    simulate: NonNullable<CommissionOptions['simulate']>,
+  ): Promise<Map<string, CommissionResult>> {
+    const details = await this.compute(period, undefined, { simulate });
+    return new Map([...details].map(([userId, detail]) => [userId, detail.result]));
+  }
+
   /** Igual que `calculate`, pero con los documentos, las reglas y el plan usados (base de una liquidación). */
   async detail(
     period: CommissionPeriod,
@@ -263,13 +277,16 @@ export class CommissionCalculatorService {
       changesBySeller.set(change.sellerId, list);
     }
 
-    // Plan efectivo por vendedor: el congelado si se pidió, o el vigente con sus tramos.
+    // Plan efectivo por vendedor: el congelado si se pidió, o el vigente (o el simulado) con sus tramos.
     const frozen = options.frozenPlans;
+    const simulate = options.simulate;
+    const effectivePlanId = (s: Seller): string | null =>
+      simulate?.get(s.id) && simulate.get(s.id)!.commissionPlanId !== undefined ? simulate.get(s.id)!.commissionPlanId ?? null : s.commissionPlanId ?? null;
     const livePlanIds = [
       ...new Set(
         sellers
           .filter((s) => !frozen?.has(s.id))
-          .map((s) => s.commissionPlanId)
+          .map((s) => effectivePlanId(s))
           .filter((id): id is string => !!id),
       ),
     ];
@@ -280,7 +297,12 @@ export class CommissionCalculatorService {
 
     const months = splitMonths(period);
     const wholeKeys = months.filter((m) => m.whole).map((m) => m.key);
-    const liveSellerIds = sellers.filter((s) => !frozen?.has(s.id) && s.commissionPlanId && livePlanById.has(s.commissionPlanId)).map((s) => s.id);
+    const liveSellerIds = sellers
+      .filter((s) => {
+        const planId = effectivePlanId(s);
+        return !frozen?.has(s.id) && !!planId && livePlanById.has(planId);
+      })
+      .map((s) => s.id);
     const goals =
       liveSellerIds.length && wholeKeys.length
         ? await this.dataSource.getRepository(SellerGoal).find({
@@ -352,9 +374,11 @@ export class CommissionCalculatorService {
     const result = new Map<string, CommissionDetail>();
     for (const seller of sellers) {
       const a = acc.get(seller.user.id)!;
-      const type = seller.commissionType || CommissionType.SALES;
-      const percentage = Number(seller.commissionPercentage) || 0;
-      const rules = buildRules({ type, percentage }, changesBySeller.get(seller.id) ?? []);
+      const hypothetical = simulate?.get(seller.id);
+      const type = hypothetical?.type ?? seller.commissionType ?? CommissionType.SALES;
+      const percentage = hypothetical?.percentage ?? (Number(seller.commissionPercentage) || 0);
+      // Una simulación rige sobre todo el período; sin ella, cada documento usa la regla vigente en su fecha.
+      const rules = hypothetical ? buildRules({ type, percentage }, []) : buildRules({ type, percentage }, changesBySeller.get(seller.id) ?? []);
       const goalMetric = type === CommissionType.COLLECTION ? GoalMetric.COLLECTION : GoalMetric.SALES;
 
       let planRef: { id: string; name: string } | null = null;
@@ -364,7 +388,8 @@ export class CommissionCalculatorService {
         planRef = f ? { id: f.id, name: f.name } : null;
         snapshotFor = () => f;
       } else {
-        const plan = seller.commissionPlanId ? livePlanById.get(seller.commissionPlanId) : undefined;
+        const planId = effectivePlanId(seller);
+        const plan = planId ? livePlanById.get(planId) : undefined;
         planRef = plan ? { id: plan.id, name: plan.name } : null;
         snapshotFor = (monthKey) => {
           const goal = goals.find((g) => g.sellerId === seller.id && g.period === monthKey && g.metric === goalMetric);

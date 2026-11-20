@@ -16,6 +16,9 @@ import { SellerController } from './presentation/seller.controller';
 import { SellerGoalController } from './presentation/seller-goal.controller';
 import { CommissionPlanController } from './presentation/commission-plan.controller';
 import { CommissionPlanService } from './application/commission-plan.service';
+import { CommissionDashboardController } from './presentation/commission-dashboard.controller';
+import { CommissionDashboardService } from './application/commission-dashboard.service';
+import { GoalAlertService } from './application/goal-alert.service';
 import { GoalProgressService } from './application/goal-progress.service';
 import { GoalMilestoneService } from './application/goal-milestone.service';
 import { SellerGoalService } from './application/seller-goal.service';
@@ -38,7 +41,7 @@ import { SellerGoalService } from './application/seller-goal.service';
  */
 @Module({
   imports: [TypeOrmModule.forFeature([Seller, CommissionChange, SellerGoal, CommissionPlan, CommissionTier])],
-  controllers: [SellerController, SellerGoalController, CommissionPlanController],
+  controllers: [SellerController, SellerGoalController, CommissionPlanController, CommissionDashboardController],
   providers: [
     SellerRepository,
     CreateSellerService,
@@ -48,6 +51,8 @@ import { SellerGoalService } from './application/seller-goal.service';
     GoalMilestoneService,
     SellerGoalService,
     CommissionPlanService,
+    CommissionDashboardService,
+    GoalAlertService,
     UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,
@@ -62,6 +67,8 @@ import { SellerGoalService } from './application/seller-goal.service';
     GoalMilestoneService,
     SellerGoalService,
     CommissionPlanService,
+    CommissionDashboardService,
+    GoalAlertService,
     UpdateCommissionCompleteService,
     UpdateBankAccountsService,
     ListSellersService,

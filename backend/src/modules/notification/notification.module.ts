@@ -32,6 +32,7 @@ import { NotifyGoalMilestoneService } from './application/notify-goal-milestone.
 import { GoalMilestoneListener } from './application/listeners/goal-milestone.listener';
 import { NotifyCommissionStatementService } from './application/notify-commission-statement.service';
 import { CommissionStatementListener } from './application/listeners/commission-statement.listener';
+import { GoalAlertListener } from './application/listeners/goal-alert.listener';
 import { UserModule } from '../user/user.module';
 
 @Module({
@@ -85,6 +86,7 @@ import { UserModule } from '../user/user.module';
     CommissionUpdatedListener,
     GoalMilestoneListener,
     CommissionStatementListener,
+    GoalAlertListener,
     CashSettlementListener,
   ],
   controllers: [NotificationController],

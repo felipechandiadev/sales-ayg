@@ -18,6 +18,7 @@ export enum NotificationType {
   COMMISSION_UPDATED = 'commission_updated',
   GOAL_MILESTONE = 'goal_milestone',
   COMMISSION_STATEMENT = 'commission_statement',
+  GOAL_ALERT = 'goal_alert',
   CASH_SETTLEMENT_SUBMITTED = 'cash_settlement_submitted',
   CASH_SETTLEMENT_CONFIRMED = 'cash_settlement_confirmed',
   CASH_SETTLEMENT_REJECTED = 'cash_settlement_rejected',
