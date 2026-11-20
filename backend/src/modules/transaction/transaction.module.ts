@@ -117,6 +117,7 @@ import { MediaModule } from '../media/media.module';
         LedgerRepository,
     ],
     exports: [
+        DocumentNumberService,
         TransactionService,
         TransactionReadService,
         TransactionWriteService,

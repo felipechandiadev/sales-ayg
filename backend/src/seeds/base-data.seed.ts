@@ -573,6 +573,21 @@ async function createChartOfAccounts(dataSource: DataSource): Promise<number> {
       description: 'Anticipos/depósitos recibidos de clientes (empresa debe)',
     },
 
+    {
+      code: '2.1.02',
+      name: 'Comisiones por Pagar',
+      type: 'LIABILITY',
+      normalBalance: 'CREDIT',
+      description: 'Comisiones aprobadas a vendedores pendientes de pago',
+    },
+    {
+      code: '5.2.01',
+      name: 'Comisiones de Ventas',
+      type: 'EXPENSE',
+      normalBalance: 'DEBIT',
+      description: 'Gasto por comisiones de vendedores',
+    },
+
     // MVP - Revenue
     {
       code: '4.1.01',

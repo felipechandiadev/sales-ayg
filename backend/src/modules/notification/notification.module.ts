@@ -30,6 +30,8 @@ import { CashSettlementListener } from './application/listeners/cash-settlement.
 import { NotifyCommissionUpdatedService } from './application/notify-commission-updated.service';
 import { NotifyGoalMilestoneService } from './application/notify-goal-milestone.service';
 import { GoalMilestoneListener } from './application/listeners/goal-milestone.listener';
+import { NotifyCommissionStatementService } from './application/notify-commission-statement.service';
+import { CommissionStatementListener } from './application/listeners/commission-statement.listener';
 import { UserModule } from '../user/user.module';
 
 @Module({
@@ -65,6 +67,7 @@ import { UserModule } from '../user/user.module';
     NotifySaleOrderCreatedService,
     NotifyCommissionUpdatedService,
     NotifyGoalMilestoneService,
+    NotifyCommissionStatementService,
     MarkNotificationReadService,
     MarkAllNotificationsReadService,
     DeleteNotificationService,
@@ -81,6 +84,7 @@ import { UserModule } from '../user/user.module';
     SaleConfirmedListener,
     CommissionUpdatedListener,
     GoalMilestoneListener,
+    CommissionStatementListener,
     CashSettlementListener,
   ],
   controllers: [NotificationController],
@@ -96,6 +100,7 @@ import { UserModule } from '../user/user.module';
     NotifySaleOrderCreatedService,
     NotifyCommissionUpdatedService,
     NotifyGoalMilestoneService,
+    NotifyCommissionStatementService,
     MarkNotificationReadService,
     MarkAllNotificationsReadService,
     DeleteNotificationService,

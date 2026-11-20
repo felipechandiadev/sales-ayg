@@ -39,12 +39,17 @@ export class Ledger {
     })
     credit!: number;
 
-    @ManyToOne(() => Transaction, (transaction) => transaction.ledgerEntries)
+    /** Nulo en asientos que no nacen de una transacción de venta, como los de liquidaciones de comisión. */
+    @ManyToOne(() => Transaction, (transaction) => transaction.ledgerEntries, { nullable: true })
     @JoinColumn({ name: 'transactionId' })
-    transaction!: Transaction;
+    transaction?: Transaction | null;
 
-    @Column({ type: 'uuid' })
-    transactionId!: string;
+    @Column({ type: 'uuid', nullable: true })
+    transactionId?: string | null;
+
+    /** Liquidación de comisión que originó el asiento, si corresponde. */
+    @Column({ type: 'uuid', nullable: true })
+    commissionStatementId?: string | null;
 
     @Column({ type: 'uuid', nullable: true })
     customerId?: string; // Para auxiliares de cuenta corriente

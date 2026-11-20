@@ -87,6 +87,35 @@ export interface CommissionDoc {
   /** Monto sin IVA. */
   net: number;
   at: Date;
+  /** Documento de origen (para el detalle de una liquidación). */
+  transactionId?: string;
+  documentNumber?: string;
+}
+
+/** Plan tal como se usó para un mes: lo que una liquidación congela para poder recalcularlo después. */
+export interface PlanSnapshot {
+  id: string;
+  name: string;
+  bonusAmount: number;
+  tiers: Array<{ fromPercent: number; percentage: number }>;
+  /** Meta del mes contra la que se midió el cumplimiento. */
+  goalTarget: number;
+  metric: GoalMetric;
+}
+
+/** Resultado de un vendedor con el detalle que usa una liquidación. */
+export interface CommissionDetail {
+  result: CommissionResult;
+  docs: CommissionDoc[];
+  rules: CommissionRule[];
+  /** Plan usado (solo si el período es un mes completo con meta); null si rigió el porcentaje plano. */
+  planSnapshot: PlanSnapshot | null;
+}
+
+/** Opciones para recalcular un mes con parámetros congelados (ajustes de liquidaciones ya aprobadas). */
+export interface CommissionOptions {
+  /** Por id de vendedor: plan congelado a usar, o null para forzar el porcentaje plano. Sin entrada, rige lo vigente. */
+  frozenPlans?: Map<string, PlanSnapshot | null>;
 }
 
 /** Monto sin IVA de un documento: el neto declarado en metadata o, si no hay, el bruto dividido por 1 + IVA. */
@@ -175,7 +204,8 @@ export function monthPeriod(reference: DateTime = DateTimeUtil.now()): Commissio
  * CommissionCalculatorService
  *
  * Único lugar donde se calcula la comisión de un vendedor. Lo usan la lista y el detalle de vendedores,
- * la app del vendedor (GET /sellers/me) y el reporte de analítica, para que todos muestren la misma cifra.
+ * la app del vendedor (GET /sellers/me), el reporte de analítica y las liquidaciones, para que todos
+ * muestren la misma cifra.
  *
  * Cada documento se comisiona con el tipo y porcentaje que regían en su fecha (tabla commission_changes),
  * así que cambiar la comisión a mitad de mes no reescribe lo ya vendido. Una nota de crédito se
@@ -187,6 +217,28 @@ export class CommissionCalculatorService {
 
   /** Comisión de cada vendedor (por id de usuario) en el período. Sin `userIds`, todos los vendedores. */
   async calculate(period: CommissionPeriod, userIds?: string[]): Promise<Map<string, CommissionResult>> {
+    const details = await this.compute(period, userIds);
+    return new Map([...details].map(([userId, detail]) => [userId, detail.result]));
+  }
+
+  async calculateForUser(userId: string, period: CommissionPeriod = monthPeriod()): Promise<CommissionResult | undefined> {
+    return (await this.calculate(period, [userId])).get(userId);
+  }
+
+  /** Igual que `calculate`, pero con los documentos, las reglas y el plan usados (base de una liquidación). */
+  async detail(
+    period: CommissionPeriod,
+    userId: string,
+    options: CommissionOptions = {},
+  ): Promise<CommissionDetail | undefined> {
+    return (await this.compute(period, [userId], options)).get(userId);
+  }
+
+  private async compute(
+    period: CommissionPeriod,
+    userIds?: string[],
+    options: CommissionOptions = {},
+  ): Promise<Map<string, CommissionDetail>> {
     const sellersQb = this.dataSource
       .getRepository(Seller)
       .createQueryBuilder('seller')
@@ -211,22 +263,34 @@ export class CommissionCalculatorService {
       changesBySeller.set(change.sellerId, list);
     }
 
-    const planIds = [...new Set(sellers.map((s) => s.commissionPlanId).filter((id): id is string => !!id))];
-    const plans = planIds.length
-      ? await this.dataSource.getRepository(CommissionPlan).find({ where: { id: In(planIds) }, relations: ['tiers'] })
+    // Plan efectivo por vendedor: el congelado si se pidió, o el vigente con sus tramos.
+    const frozen = options.frozenPlans;
+    const livePlanIds = [
+      ...new Set(
+        sellers
+          .filter((s) => !frozen?.has(s.id))
+          .map((s) => s.commissionPlanId)
+          .filter((id): id is string => !!id),
+      ),
+    ];
+    const livePlans = livePlanIds.length
+      ? await this.dataSource.getRepository(CommissionPlan).find({ where: { id: In(livePlanIds) }, relations: ['tiers'] })
       : [];
-    const planById = new Map(plans.map((p) => [p.id, p]));
+    const livePlanById = new Map(livePlans.map((p) => [p.id, p]));
+
     const months = splitMonths(period);
-    const planSellerIds = sellers.filter((s) => s.commissionPlanId && planById.has(s.commissionPlanId)).map((s) => s.id);
-    const goals = planSellerIds.length
-      ? await this.dataSource.getRepository(SellerGoal).find({
-          where: {
-            sellerId: In(planSellerIds),
-            period: In(months.filter((m) => m.whole).map((m) => m.key)),
-            metric: In([GoalMetric.SALES, GoalMetric.COLLECTION]),
-          },
-        })
-      : [];
+    const wholeKeys = months.filter((m) => m.whole).map((m) => m.key);
+    const liveSellerIds = sellers.filter((s) => !frozen?.has(s.id) && s.commissionPlanId && livePlanById.has(s.commissionPlanId)).map((s) => s.id);
+    const goals =
+      liveSellerIds.length && wholeKeys.length
+        ? await this.dataSource.getRepository(SellerGoal).find({
+            where: {
+              sellerId: In(liveSellerIds),
+              period: In(wholeKeys),
+              metric: In([GoalMetric.SALES, GoalMetric.COLLECTION]),
+            },
+          })
+        : [];
 
     const acc = new Map<string, { sales: number; count: number; collected: number; netSales: number; credit: number; netCollected: number; docs: CommissionDoc[] }>();
     for (const seller of sellers) {
@@ -237,7 +301,9 @@ export class CommissionCalculatorService {
       .getRepository(Transaction)
       .createQueryBuilder('t')
       .leftJoin('t.relatedTransaction', 'rel')
-      .select('t.userId', 'userId')
+      .select('t.id', 'id')
+      .addSelect('t.documentNumber', 'documentNumber')
+      .addSelect('t.userId', 'userId')
       .addSelect('t.type', 'type')
       .addSelect('t.amount', 'amount')
       .addSelect('t.metadata', 'metadata')
@@ -250,7 +316,16 @@ export class CommissionCalculatorService {
       .andWhere('t.createdAt BETWEEN :start AND :end', { start: period.start, end: period.end })
       // Una nota de crédito sobre una venta anulada no cuenta: la venta tampoco entró.
       .andWhere('(t.type <> :creditNote OR rel.isVoided = false)', { creditNote: TransactionType.CREDIT_NOTE })
-      .getRawMany<{ userId: string; type: TransactionType; amount: number | string; metadata: { netAmount?: number } | null; createdAt: Date }>();
+      .orderBy('t.createdAt', 'ASC')
+      .getRawMany<{
+        id: string;
+        documentNumber: string;
+        userId: string;
+        type: TransactionType;
+        amount: number | string;
+        metadata: { netAmount?: number } | null;
+        createdAt: Date;
+      }>();
 
     for (const row of rows) {
       const a = acc.get(row.userId);
@@ -258,71 +333,96 @@ export class CommissionCalculatorService {
       const amount = Number(row.amount) || 0;
       const net = netOf(amount, row.metadata);
       const at = new Date(row.createdAt);
+      const origin = { transactionId: row.id, documentNumber: row.documentNumber };
       if (row.type === TransactionType.SALE) {
         a.sales += amount;
         a.netSales += net;
         a.count += 1;
-        a.docs.push({ kind: 'SALE', net, at });
+        a.docs.push({ kind: 'SALE', net, at, ...origin });
       } else if (row.type === TransactionType.CUSTOMER_PAYMENT) {
         a.collected += amount;
         a.netCollected += net;
-        a.docs.push({ kind: 'PAYMENT', net, at });
+        a.docs.push({ kind: 'PAYMENT', net, at, ...origin });
       } else if (row.type === TransactionType.CREDIT_NOTE) {
         a.credit += net;
-        a.docs.push({ kind: 'CREDIT_NOTE', net, at });
+        a.docs.push({ kind: 'CREDIT_NOTE', net, at, ...origin });
       }
     }
 
-    const result = new Map<string, CommissionResult>();
+    const result = new Map<string, CommissionDetail>();
     for (const seller of sellers) {
       const a = acc.get(seller.user.id)!;
       const type = seller.commissionType || CommissionType.SALES;
       const percentage = Number(seller.commissionPercentage) || 0;
       const rules = buildRules({ type, percentage }, changesBySeller.get(seller.id) ?? []);
-      const plan = seller.commissionPlanId ? planById.get(seller.commissionPlanId) : undefined;
       const goalMetric = type === CommissionType.COLLECTION ? GoalMetric.COLLECTION : GoalMetric.SALES;
+
+      let planRef: { id: string; name: string } | null = null;
+      let snapshotFor = (monthKey: string): PlanSnapshot | null => null;
+      if (frozen?.has(seller.id)) {
+        const f = frozen.get(seller.id) ?? null;
+        planRef = f ? { id: f.id, name: f.name } : null;
+        snapshotFor = () => f;
+      } else {
+        const plan = seller.commissionPlanId ? livePlanById.get(seller.commissionPlanId) : undefined;
+        planRef = plan ? { id: plan.id, name: plan.name } : null;
+        snapshotFor = (monthKey) => {
+          const goal = goals.find((g) => g.sellerId === seller.id && g.period === monthKey && g.metric === goalMetric);
+          if (!plan || !goal) return null;
+          return {
+            id: plan.id,
+            name: plan.name,
+            bonusAmount: plan.bonusAmount,
+            tiers: plan.tiers.map((t) => ({ fromPercent: Number(t.fromPercent), percentage: Number(t.percentage) })),
+            goalTarget: goal.targetAmount,
+            metric: goalMetric,
+          };
+        };
+      }
 
       let base = 0;
       let amount = 0;
-      let planApplied = false;
+      let planSnapshot: PlanSnapshot | null = null;
       for (const month of months) {
         const monthDocs = a.docs.filter((d) => d.at >= month.start && d.at <= month.end);
-        const goal = plan && month.whole ? goals.find((g) => g.sellerId === seller.id && g.period === month.key && g.metric === goalMetric) : undefined;
-        if (plan && goal) {
-          // Con plan, el mes completo se comisiona por tramos sobre el tipo vigente; no por la línea de tiempo.
+        const snapshot = month.whole ? snapshotFor(month.key) : null;
+        if (snapshot) {
+          // Con plan, el mes completo se comisiona por tramos sobre el tipo del plan; no por la línea de tiempo.
           const monthBase =
-            type === CommissionType.COLLECTION
+            snapshot.metric === GoalMetric.COLLECTION
               ? monthDocs.filter((d) => d.kind === 'PAYMENT').reduce((sum, d) => sum + d.net, 0)
               : monthDocs.reduce((sum, d) => sum + (d.kind === 'SALE' ? d.net : d.kind === 'CREDIT_NOTE' ? -d.net : 0), 0);
-          const tiered = computeTiered({ base: monthBase, target: goal.targetAmount, tiers: plan.tiers, bonusAmount: plan.bonusAmount });
+          const tiered = computeTiered({ base: monthBase, target: snapshot.goalTarget, tiers: snapshot.tiers, bonusAmount: snapshot.bonusAmount });
           base += monthBase;
           amount += tiered.amount;
-          planApplied = true;
+          planSnapshot = snapshot;
         } else {
           const flat = computeCommission(monthDocs, rules);
           base += flat.base;
           amount += flat.amount;
         }
       }
+
       result.set(seller.user.id, {
-        type,
-        percentage,
-        grossSales: a.sales,
-        salesCount: a.count,
-        grossCollected: a.collected,
-        netSales: a.netSales,
-        creditNotesNet: a.credit,
-        netCollected: a.netCollected,
-        base,
-        amount: Math.max(0, amount),
-        plan: plan ? { id: plan.id, name: plan.name } : null,
-        planApplied,
+        result: {
+          type,
+          percentage,
+          grossSales: a.sales,
+          salesCount: a.count,
+          grossCollected: a.collected,
+          netSales: a.netSales,
+          creditNotesNet: a.credit,
+          netCollected: a.netCollected,
+          base,
+          amount: Math.max(0, amount),
+          plan: planRef,
+          planApplied: planSnapshot !== null,
+        },
+        docs: a.docs,
+        rules,
+        planSnapshot,
       });
     }
     return result;
-  }
-
-  async calculateForUser(userId: string, period: CommissionPeriod = monthPeriod()): Promise<CommissionResult | undefined> {
-    return (await this.calculate(period, [userId])).get(userId);
   }
 }

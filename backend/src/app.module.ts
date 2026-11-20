@@ -25,6 +25,7 @@ import { Seller } from './modules/seller/domain/seller.entity';
 import { CommissionChange } from './modules/seller/domain/commission-change.entity';
 import { SellerGoal } from './modules/seller/domain/seller-goal.entity';
 import { CommissionPlan, CommissionTier } from './modules/seller/domain/commission-plan.entity';
+import { CommissionStatement, CommissionStatementLine } from './modules/commission-statement/domain/commission-statement.entity';
 import { Payment } from './modules/payments/domain/payment.entity';
 import { Account } from './modules/accounting/domain/account.entity';
 import { JournalEntry } from './modules/accounting/domain/journal-entry.entity';
@@ -41,6 +42,7 @@ import { CategoryModule } from './modules/category/category.module';
 import { TransactionModule } from './modules/transaction/transaction.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { SellerModule } from './modules/seller/seller.module';
+import { CommissionStatementModule } from './modules/commission-statement/commission-statement.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { AccountingModule } from './modules/accounting/accounting.module';
 import { MediaModule } from './modules/media/media.module';
@@ -78,6 +80,8 @@ import { SharedModule } from './shared/shared.module';
         SellerGoal,
         CommissionPlan,
         CommissionTier,
+        CommissionStatement,
+        CommissionStatementLine,
         Payment,
         Account,
         JournalEntry,
@@ -104,6 +108,7 @@ import { SharedModule } from './shared/shared.module';
     TransactionModule,
     AuthModule,
     SellerModule,
+    CommissionStatementModule,
     PaymentsModule,
     AccountingModule,
     MediaModule,

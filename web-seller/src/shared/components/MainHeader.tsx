@@ -36,6 +36,10 @@ function getHeaderConfig(pathname: string): HeaderConfig {
     return { variant: 'section', title: 'Historial de Ventas', showBack: false };
   }
 
+  if (pathname.startsWith('/liquidaciones')) {
+    return { variant: 'section', title: 'Mis Comisiones', showBack: false };
+  }
+
   if (pathname.startsWith('/rendicion')) {
     return { variant: 'section', title: 'Rendición', showBack: false };
   }

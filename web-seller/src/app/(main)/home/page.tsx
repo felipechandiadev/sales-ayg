@@ -78,6 +78,12 @@ export default function HomePage() {
               href="/cobranza"
               color="emerald"
             />
+            <ProcessButton
+              icon={Wallet}
+              label="Mis comisiones"
+              href="/liquidaciones"
+              color="orange"
+            />
           </div>
         </section>
       </main>

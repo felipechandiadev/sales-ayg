@@ -39,6 +39,11 @@ const menuItems: SideBarMenuItem[] = [
     url: '/admin/sellers/plans',
   },
   {
+    id: 'commission-statements',
+    label: 'Liquidaciones de comisión',
+    url: '/admin/sellers/statements',
+  },
+  {
     id: 'customers',
     label: 'Clientes',
     url: '/admin/customers',
@@ -105,6 +110,9 @@ const getPageTitle = (pathname: string): string => {
   }
   if (pathname === '/admin/users' || pathname === '/admin/users/') {
     return 'Gestión de Usuarios';
+  }
+  if (pathname === '/admin/sellers/statements' || pathname === '/admin/sellers/statements/') {
+    return 'Liquidaciones de Comisión';
   }
   if (pathname === '/admin/sellers/plans' || pathname === '/admin/sellers/plans/') {
     return 'Planes de Comisión';

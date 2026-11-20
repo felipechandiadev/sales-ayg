@@ -39,8 +39,9 @@ export class GetCustomerStatementService {
       runningBalance += entry.debit - entry.credit;
       return {
         date: entry.createdAt,
-        documentNumber: entry.transaction.documentNumber,
-        type: entry.transaction.type,
+        // Los asientos de cuenta corriente siempre nacen de una transacción; el respaldo cubre solo datos antiguos.
+        documentNumber: entry.transaction?.documentNumber ?? '',
+        type: entry.transaction?.type,
         debit: entry.debit,
         credit: entry.credit,
         balance: runningBalance,
