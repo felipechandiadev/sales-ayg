@@ -207,8 +207,8 @@ describeIfDb('Reports against PostgreSQL', () => {
       const b = res.body.data[1];
       expect(a.growthPercent).toBe(200); // (60000 - 20000) / 20000
       expect(b.growthPercent).toBeNull(); // sin ventas en el periodo anterior: la variación no está definida
-      expect(a.commissionEarned).toBe(6000); // 10 %
-      expect(b.commissionEarned).toBe(1500); // 5 %
+      expect(a.commissionEarned).toBe(5042); // 10 % del neto: 60.000 / 1,19 = 50.420
+      expect(b.commissionEarned).toBe(1261); // 5 % del neto: 30.000 / 1,19 = 25.210
       expect(a.averageSaleValue).toBe(60000);
     });
 
