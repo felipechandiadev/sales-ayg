@@ -51,7 +51,7 @@ jobs:
 
       - name: Test
         if: matrix.app == 'backend'
-        run: npx jest --runInBand
+        run: npx jest --runInBand --coverage --coverageReporters=text-summary
         env:
           TEST_DB_HOST: 127.0.0.1
           TEST_DB_PORT: 5432
@@ -80,7 +80,7 @@ jobs:
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'backend'
-        run: npx eslint src test --max-warnings=271
+        run: npx eslint src test --max-warnings=270
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'web-seller'

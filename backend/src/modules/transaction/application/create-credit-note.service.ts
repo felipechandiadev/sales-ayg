@@ -33,7 +33,24 @@ export class CreateCreditNoteService {
       const original = await manager.getRepository(Transaction).findOne({ where: { id: dto.originalTransactionId }, relations: ['customer'] });
       if (!original) throw new NotFoundException('Transacción original no encontrada');
       if (original.type !== TransactionType.SALE) throw new BadRequestException('Sólo se puede generar nota de crédito sobre ventas');
-      if (dto.amount > original.amount) throw new BadRequestException('Monto de nota excede monto de la venta');
+      if (original.isVoided) throw new BadRequestException('No se puede emitir una nota de crédito sobre una venta anulada');
+      // El tope es el total de la venta, descontando las notas de crédito vigentes ya emitidas.
+      const issued = await manager
+        .getRepository(Transaction)
+        .createQueryBuilder('t')
+        .select('COALESCE(SUM(t.amount), 0)', 'total')
+        .where('t.relatedTransactionId = :id', { id: original.id })
+        .andWhere('t.type = :type', { type: TransactionType.CREDIT_NOTE })
+        .andWhere('t.isVoided = false')
+        .getRawOne();
+      const available = Number(original.amount) - Number(issued.total);
+      if (dto.amount > available) {
+        throw new BadRequestException(
+          available > 0
+            ? `Monto de nota excede lo disponible de la venta (${available})`
+            : 'La venta ya fue acreditada por completo con notas de crédito',
+        );
+      }
 
       const documentNumber = await this.documentNumbers.next('NC', manager);
       const credit = manager.getRepository(Transaction).create({

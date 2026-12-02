@@ -6,7 +6,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 
 | Área | Métrica | Valor | Dónde se controla |
 |---|---|---|---|
-| Backend | Warnings de ESLint (`any`, variables sin usar) | 271 | `.github/workflows/ci.yml`, `--max-warnings=271` |
+| Backend | Warnings de ESLint (`any`, variables sin usar) | 270 | `.github/workflows/ci.yml`, `--max-warnings=270` |
 | Backend | `any` en código | 176 | — |
 | web-admin | Warnings de ESLint | 206 | `--max-warnings=206` |
 | web-admin | `any` en código | 141 | — |
@@ -23,6 +23,8 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 - **Folio de factura único en la base.** Resuelto con la migración `UniqueSaleInvoiceFolio` (índice parcial sobre ventas). Antes de aplicarla en un entorno con datos, la migración se detiene y lista los folios repetidos si existen.
 - **Asientos sin llamadores.** `create-sale-entries.service.ts` y `create-payment-entries.service.ts` no se usan; el libro mayor real lo escribe `accounting.listener`. Pendiente confirmar su eliminación. Sus números `VTA-${Date.now()}` no se ejecutan hoy.
 - **Modo sin conexión** para vendedores, **portal de clientes**, **integración con el SII (DTE)**: proyectos aparte.
+- **Cobros por sobre el compromiso.** Se aceptan hasta 110 % del compromiso y el saldo del cliente queda negativo. Decidir: rechazar o registrar como saldo a favor (test pendiente en `accounting-flow.e2e-spec.ts`).
+- **Nota de crédito y compromisos de pago.** La nota baja el saldo del cliente pero no los compromisos abiertos de la venta, así que "pagos pendientes" sigue mostrando la deuda original. Definir cómo se aplica (test pendiente en `accounting-flow.e2e-spec.ts`).
 - **Refresh token.** La sesión dura 24 horas sin renovación.
 
 ## Pendientes técnicos
