@@ -20,7 +20,7 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 
 - **Auditoría.** Módulo sin implementar. Requiere definir qué acciones se registran y quién consulta.
 - **Balance de comprobación y estado de resultados.** Requiere confirmar el alcance de cuentas con quien lleva la contabilidad.
-- **Índice único del folio de factura en la base.** Antes revisar y resolver folios duplicados existentes; la regla de aplicación (409) ya existe.
+- **Folio de factura único en la base.** Resuelto con la migración `UniqueSaleInvoiceFolio` (índice parcial sobre ventas). Antes de aplicarla en un entorno con datos, la migración se detiene y lista los folios repetidos si existen.
 - **Asientos sin llamadores.** `create-sale-entries.service.ts` y `create-payment-entries.service.ts` no se usan; el libro mayor real lo escribe `accounting.listener`. Pendiente confirmar su eliminación. Sus números `VTA-${Date.now()}` no se ejecutan hoy.
 - **Modo sin conexión** para vendedores, **portal de clientes**, **integración con el SII (DTE)**: proyectos aparte.
 - **Refresh token.** La sesión dura 24 horas sin renovación.

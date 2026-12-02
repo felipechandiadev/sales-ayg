@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { describe, it, expect } from '@jest/globals';
 import { computeTiered, validateTiers } from '../src/modules/seller/application/commission-plan';
 import { splitMonths } from '../src/modules/seller/application/commission-calculator.service';
@@ -74,7 +75,6 @@ describe('validateTiers', () => {
 
 describe('splitMonths', () => {
   const zone = { zone: 'America/Santiago' };
-  const { DateTime } = require('luxon');
   const d = (iso: string) => DateTime.fromISO(iso, zone).toJSDate();
 
   it('marks a full calendar month as whole', () => {

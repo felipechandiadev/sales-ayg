@@ -26,6 +26,10 @@ const decimalTransformer = {
 @Index('idx_transaction_document', ['documentNumber'], { unique: true })
 @Index('idx_transaction_customer', ['customerId'])
 @Index('idx_transaction_type', ['type'])
+@Index('uq_transaction_sale_invoice_folio', ['invoiceFolio'], {
+    unique: true,
+    where: `"type" = 'SALE' AND "invoiceFolio" IS NOT NULL`,
+})
 export class Transaction {
     @PrimaryGeneratedColumn('uuid')
     id!: string;
