@@ -153,7 +153,7 @@ describeIfDb('Cash settlements (rendición de caja)', () => {
     const all = (await http(adminToken).get('/cash-settlements?status=PENDING').expect(200)).body.data;
     expect(all.length).toBeGreaterThanOrEqual(2);
     const balances = (await http(adminToken).get('/cash-settlements/balances').expect(200)).body.data;
-    expect(balances.find((b: any) => b.userId === sellerId).pending).toBe(10000);
+    expect(balances.find((b: { userId: string }) => b.userId === sellerId).pending).toBe(10000);
   });
 
   it('a seller cannot confirm or reject', async () => {

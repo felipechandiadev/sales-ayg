@@ -234,7 +234,7 @@ export function addDays(date: Date, days: number): Date {
 /**
  * Log with timestamp
  */
-export function logWithTime(message: string, data?: any): void {
+export function logWithTime(message: string, data?: unknown): void {
   const timestamp = new Date().toISOString();
   if (data) {
     console.log(`[${timestamp}] ${message}`, data);

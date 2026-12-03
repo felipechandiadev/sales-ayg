@@ -40,7 +40,7 @@ export class CreateUserService {
 
     if (dto.person.documentNumber) {
       const existing = await this.personRepo.findOne({
-        where: { documentNumber: dto.person.documentNumber } as any,
+        where: { documentNumber: dto.person.documentNumber },
       });
       if (existing) {
         throw new ConflictException(

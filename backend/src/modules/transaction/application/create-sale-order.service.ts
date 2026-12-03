@@ -133,7 +133,7 @@ export class CreateSaleOrderService {
             const backoffMs = Math.pow(2, attempt) * 100; // 200ms, 400ms, 800ms, 1600ms, 3200ms
             logger.warn(
               `[CreateSaleOrderService] Duplicate key on attempt ${attempt}/${maxRetries}. Retrying in ${backoffMs}ms...`,
-              { documentNumber: (error as any).detail }
+              { documentNumber: (error as { detail?: string }).detail }
             );
             await new Promise(resolve => setTimeout(resolve, backoffMs));
             continue;

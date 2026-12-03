@@ -20,7 +20,7 @@ export class GetUnitByIdService {
 
   async execute(id: string): Promise<Unit> {
     const unit = await this.unitRepo.findOne({
-      where: { id } as any,
+      where: { id },
       relations: ['baseUnit', 'derivedUnits'],
     });
 

@@ -1,3 +1,4 @@
+import type { UploadedImage } from '../domain/uploaded-image';
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError } from 'typeorm';
@@ -25,7 +26,7 @@ export class CreateProductService {
     private readonly mediaService: MediaService,
   ) {}
 
-  async execute(createDto: CreateProductDto, imageFile?: any): Promise<Product> {
+  async execute(createDto: CreateProductDto, imageFile?: UploadedImage): Promise<Product> {
     const existingName = await this.productRepo.findOne({ where: { name: createDto.name } });
     if (existingName) {
       throw new ConflictException(`Ya existe un producto con el nombre "${createDto.name}"`);

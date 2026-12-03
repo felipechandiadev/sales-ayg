@@ -167,7 +167,7 @@ describeIfDb('Authorization', () => {
   describe('seller data scope', () => {
     it('a seller sees only their own customers in the list', async () => {
       const res = await request(app.getHttpServer()).get('/customers').set(auth(sellerAToken)).expect(200);
-      const ids = (res.body.data ?? res.body).map((c: any) => c.id);
+      const ids = (res.body.data ?? res.body).map((c: { id: string }) => c.id);
       expect(ids).toContain(customerOfA);
       expect(ids).not.toContain(customerOfB);
     });
@@ -191,7 +191,7 @@ describeIfDb('Authorization', () => {
         .get(`/customers?sellerId=${sellerBId}`)
         .set(auth(sellerAToken))
         .expect(200);
-      const ids = (res.body.data ?? res.body).map((c: any) => c.id);
+      const ids = (res.body.data ?? res.body).map((c: { id: string }) => c.id);
       expect(ids).not.toContain(customerOfB);
     });
 

@@ -41,7 +41,7 @@ export class UpdateUserService {
         await this.personRepo.save(newPerson);
         existing.person = newPerson;
       }
-      delete (data as any).person;
+      delete (data as { person?: unknown }).person;
     }
 
     const newPassword = (data as { pass?: string }).pass;

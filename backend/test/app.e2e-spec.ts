@@ -171,7 +171,7 @@ describeIfDb('Backend API (e2e)', () => {
 
     // verify gone
     const listRes = await authed().get('/products').expect(200);
-    const ids = listRes.body.data.map((p: any) => p.id);
+    const ids = listRes.body.data.map((p: { id: string }) => p.id);
     expect(ids).not.toContain(productId);
   });
 

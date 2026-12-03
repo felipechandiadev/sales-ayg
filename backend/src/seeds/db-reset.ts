@@ -59,7 +59,7 @@ async function resetDatabase(): Promise<void> {
 
     if (tables.length > 0) {
       logWithTime(`Found ${tables.length} existing tables to drop:`);
-      tables.forEach((t: Record<string, any>) => console.log(`   - ${t.tablename}`));
+      tables.forEach((t: { tablename: string }) => console.log(`   - ${t.tablename}`));
       console.log();
     }
 
@@ -79,7 +79,7 @@ async function resetDatabase(): Promise<void> {
     );
 
     logWithTime(`Schema ready with ${newTables.length} tables:`);
-    newTables.forEach((t: Record<string, any>) => console.log(`   - ${t.tablename}`));
+    newTables.forEach((t: { tablename: string }) => console.log(`   - ${t.tablename}`));
 
     console.log('\n✅ Database reset completed successfully\n');
     console.log('Next step: Run seed with "npm run seed:phase1"\n');

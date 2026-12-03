@@ -35,7 +35,7 @@ export class ProductRepository {
         throw new Error('Product not found');
     }
 
-    softDelete(id: string): Promise<any> {
+    softDelete(id: string): Promise<unknown> {
         return this.repo.softDelete(id);
     }
 

@@ -69,7 +69,7 @@ async function verify() {
     
     if (samples.length > 0) {
       console.log('\n📝 Sample SALE_ORDER records:');
-      samples.forEach((tx: any, i: number) => {
+      samples.forEach((tx: { documentNumber: string; status: string; amount: number }, i: number) => {
         console.log(`${i + 1}. ${tx.documentNumber} | Status: ${tx.status} | Amount: ${tx.amount}`);
       });
     }
