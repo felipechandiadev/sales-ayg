@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull, FindOneOptions } from 'typeorm';
 import { Unit } from '../domain/unit.entity';
 
 @Injectable()
@@ -23,14 +23,14 @@ export class UnitRepository {
 
   async findActive(): Promise<Unit[]> {
     return this.repo.find({
-      where: { deletedAt: null as any },
+      where: { deletedAt: IsNull() },
       order: { name: 'ASC' },
     });
   }
 
   async findCommonUnits(): Promise<Unit[]> {
     return this.repo.find({
-      where: { isBase: true as any, deletedAt: null as any },
+      where: { isBase: true as any, deletedAt: IsNull() },
       order: { name: 'ASC' },
     });
   }
@@ -43,7 +43,7 @@ export class UnitRepository {
     return this.repo.save(unit);
   }
 
-  async findOne(options: any): Promise<Unit | null> {
+  async findOne(options: FindOneOptions<Unit>): Promise<Unit | null> {
     return this.repo.findOne(options);
   }
 }

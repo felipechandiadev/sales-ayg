@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull, FindOneOptions } from 'typeorm';
 import { Category } from '../domain/category.entity';
 
 @Injectable()
@@ -16,7 +16,7 @@ export class CategoryRepository {
 
   async findParentCategories(): Promise<Category[]> {
     return this.repo.find({
-      where: { parentId: null as any },
+      where: { parentId: IsNull() },
       order: { name: 'ASC' },
     });
   }
@@ -30,7 +30,7 @@ export class CategoryRepository {
 
   async findActive(): Promise<Category[]> {
     return this.repo.find({
-      where: { isActive: true, deletedAt: null as any },
+      where: { isActive: true, deletedAt: IsNull() },
       order: { name: 'ASC' },
     });
   }
@@ -50,7 +50,7 @@ export class CategoryRepository {
     return this.repo.save(category);
   }
 
-  async findOne(options: any): Promise<Category | null> {
+  async findOne(options: FindOneOptions<Category>): Promise<Category | null> {
     return this.repo.findOne(options);
   }
 }
