@@ -13,7 +13,7 @@ export class AuthReadService {
         throw new UnauthorizedException('User not found');
       }
       return user;
-    } catch (error: any) {
+    } catch {
       throw new UnauthorizedException('User not found');
     }
   }

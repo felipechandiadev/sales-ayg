@@ -2,7 +2,6 @@ import {
     Injectable,
     NotFoundException,
     ConflictException,
-    BadRequestException,
 } from '@nestjs/common';
 import { CompanyAccountRepository } from '../infrastructure/company-account.repository';
 import { CreateCompanyAccountDTO } from './dto/create-company-account.dto';

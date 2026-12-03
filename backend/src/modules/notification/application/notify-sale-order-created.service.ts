@@ -2,10 +2,8 @@ import { Logger, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Notification } from '../domain/notification.entity';
-import { User } from '../../user/domain/user.entity';
 import { UserRepository } from '../../user/infrastructure/user.repository';
 import { NotificationGateway } from '../presentation/notification.gateway';
-import { CreateNotificationDto } from './dto/create-notification.dto';
 
 const logger = new Logger('NotifySaleOrderCreatedService');
 

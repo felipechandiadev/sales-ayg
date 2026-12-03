@@ -1,5 +1,4 @@
-import { IsEnum, IsUUID, IsString, IsOptional } from 'class-validator';
-import { TransactionType } from '@shared/enums/transaction.enums';
+import { IsUUID, IsString, IsOptional } from 'class-validator';
 
 export class VoidTransactionDto {
     @IsUUID()

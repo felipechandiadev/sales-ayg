@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsEnum, IsOptional } from 'class-validator';
 
 export class CreateCompanyAccountDTO {
     @IsString({ message: 'accountNumber debe ser un string' })

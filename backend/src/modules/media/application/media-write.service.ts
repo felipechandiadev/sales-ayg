@@ -23,7 +23,7 @@ export class MediaWriteService {
 
     try {
       url = await this.cloudflareService.uploadFile(file.buffer, file.originalname, file.mimetype);
-    } catch (error) {
+    } catch {
       url = await this.localStorageService.uploadFile(file.buffer, file.originalname);
       storageType = 'LOCAL';
     }

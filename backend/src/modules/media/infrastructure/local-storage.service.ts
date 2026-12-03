@@ -29,7 +29,7 @@ export class LocalStorageService {
       await fs.writeFile(filePath, fileBuffer);
 
       return `/storage/media/${year}/${month}/${day}/${uniqueFileName}`;
-    } catch (error) {
+    } catch {
       throw new BadRequestException('Local storage upload failed');
     }
   }

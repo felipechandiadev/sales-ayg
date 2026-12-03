@@ -1,7 +1,7 @@
 import { adjustCustomerBalance, lockRowById } from './row-locks';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
 import { Ledger } from '../domain/ledger.entity';
 import { Customer } from '../../customer/domain/customer.entity';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationRepository } from '../infrastructure/notification.repository';
-import { CreateNotificationDto, NotificationType } from './dto/create-notification.dto';
+import { NotificationType } from './dto/create-notification.dto';
 import { Notification } from '../domain/notification.entity';
 
 /**

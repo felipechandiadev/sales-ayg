@@ -8,7 +8,7 @@ import {
   MessageBody,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Injectable, UseGuards, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { NotificationService } from '../application/notification.service';
 
@@ -150,7 +150,7 @@ export class NotificationGateway
       );
 
       client.emit('notifications:list-response', result);
-    } catch (error) {
+    } catch {
       client.emit('error', { message: 'Failed to fetch notifications' });
     }
   }
@@ -171,7 +171,7 @@ export class NotificationGateway
       client.emit('notification:marked-read', {
         notificationId: data.notificationId,
       });
-    } catch (error) {
+    } catch {
       client.emit('error', { message: 'Failed to mark notification as read' });
     }
   }
@@ -187,7 +187,7 @@ export class NotificationGateway
       await this.broadcastNotificationCount(userId);
 
       client.emit('notifications:all-marked-read');
-    } catch (error) {
+    } catch {
       client.emit('error', { message: 'Failed to mark all as read' });
     }
   }

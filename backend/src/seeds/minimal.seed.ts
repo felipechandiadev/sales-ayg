@@ -76,7 +76,7 @@ export async function seedMinimal(dataSource: DataSource) {
         try {
           await queryRunner.query(`DELETE FROM "${table}";`);
           console.log(`  🗑️  Cleared: ${table}`);
-        } catch (e) {
+        } catch {
           // Table might not exist yet, that's ok
         }
       }

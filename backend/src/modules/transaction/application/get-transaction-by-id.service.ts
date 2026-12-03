@@ -38,7 +38,7 @@ export class GetTransactionByIdService {
               (item as any).unit = null;
             }
           }
-        } catch (err) {
+        } catch {
           (item as any).unit = null;
         }
       }

@@ -7,7 +7,6 @@ import { GetSaleOrderMediaService } from '../application/get-sale-order-media.se
 import { ConvertSaleOrderToSaleService } from '../application/convert-sale-order-to-sale.service';
 import { ExportSaleOrdersExcelService } from '../application/export-sale-orders-excel.service';
 import { Transaction } from '../domain/transaction.entity';
-import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleOrderWithMediaDto } from '../application/dto/create-sale-order-with-media.dto';
 import { AttachMediaToSaleOrderDto } from '../application/dto/attach-media-to-sale-order.dto';

@@ -1,7 +1,7 @@
-import { adjustCustomerBalance, lockRowById } from './row-locks';
+import { adjustCustomerBalance } from './row-locks';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
 import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { Ledger } from '../domain/ledger.entity';
@@ -9,7 +9,6 @@ import { Customer } from '../../customer/domain/customer.entity';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { AccountCodes, VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
-import { DateTimeUtil } from '@shared/utils/date-time.util';
 import { DocumentNumberService } from './document-number.service';
 
 /**

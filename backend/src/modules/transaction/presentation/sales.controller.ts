@@ -8,7 +8,6 @@ import { GetSaleOrderMediaService } from '../application/get-sale-order-media.se
 import { GetPendingPaymentsSummaryService } from '../application/get-pending-payments-summary.service';
 import { GetPendingCommitmentsByCustomerService } from '../application/get-pending-commitments-by-customer.service';
 import { Transaction } from '../domain/transaction.entity';
-import { VAT_RATE } from '@shared/constants/account-codes';
 import { TransactionType } from '@shared/enums/transaction.enums';
 import { CreateSaleDto } from '../application/dto/create-sale.dto';
 import { CreatePaymentDto } from '../application/dto/create-payment.dto';

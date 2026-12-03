@@ -1,6 +1,6 @@
 import { Logger, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Transaction } from '../domain/transaction.entity';
 import { Customer } from '../../customer/domain/customer.entity';

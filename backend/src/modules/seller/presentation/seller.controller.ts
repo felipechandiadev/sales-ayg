@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Query, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Body, Param, Patch, Query, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
 import { DataSource } from 'typeorm';

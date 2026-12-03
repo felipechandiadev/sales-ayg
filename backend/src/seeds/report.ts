@@ -4,7 +4,7 @@
  * Provides detailed statistics and validation after seed execution
  */
 
-import { logWithTime, formatCurrency } from './utils';
+import { logWithTime } from './utils';
 
 interface PhaseResult {
   phaseName: string;

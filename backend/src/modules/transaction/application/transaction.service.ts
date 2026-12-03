@@ -4,7 +4,6 @@ import { Repository } from 'typeorm';
 import { TransactionReadService } from './transaction-read.service';
 import { TransactionWriteService } from './transaction-write.service';
 import { CreateSaleOrderDto } from './dto/create-sale-order.dto';
-import { CreateSaleOrderWithMediaDto } from './dto/create-sale-order-with-media.dto';
 import { AttachMediaToSaleOrderDto } from './dto/attach-media-to-sale-order.dto';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { CreatePaymentDto } from './dto/create-payment.dto';

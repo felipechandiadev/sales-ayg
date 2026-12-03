@@ -1,4 +1,4 @@
-import { IsDecimal, IsEmail, IsEnum, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsEnum, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PersonType, DocumentType } from '@modules/person/domain/person.entity';
 import { RegionEnum } from '@shared/enums/regions.enum';
 

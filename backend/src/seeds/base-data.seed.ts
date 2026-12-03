@@ -33,7 +33,6 @@ import {
   generatePaymentTerms,
   generateCommissionPercentage,
   generateProductPrice,
-  generateUUID,
   logWithTime,
   demoSaleDate,
 } from './utils';
@@ -59,7 +58,7 @@ export async function seedPhase1(dataSource: DataSource) {
       for (const table of tables) {
         try {
           await queryRunner.query(`DELETE FROM "${table}";`);
-        } catch (e) {
+        } catch {
           // Table might not exist yet, that's ok
         }
       }
