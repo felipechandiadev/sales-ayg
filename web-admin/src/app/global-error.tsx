@@ -6,7 +6,7 @@ interface GlobalErrorProps {
   reset: () => void;
 }
 
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function GlobalError({ error }: GlobalErrorProps) {
   const isWebsocketError = error.message?.includes('websocket') || 
                            error.message?.includes('socket') ||
                            error.message?.includes('connection');

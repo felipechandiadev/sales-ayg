@@ -239,7 +239,7 @@ export function ConvertSaleOrderToSaleDialog({
           </div>
 
           <div className="space-y-2 max-h-60 overflow-y-auto">
-            {paymentTerms.map((term, index) => (
+            {paymentTerms.map((term) => (
               <div key={term.id} className="flex gap-2 items-end">
                 <div className="flex-1">
                   <label className="text-xs text-gray-600">Fecha Vencimiento</label>

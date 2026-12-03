@@ -62,10 +62,6 @@ export function SellersPage() {
     );
   }
 
-  const handleOpenEditCommission = (seller: Seller) => {
-    setSelectedSeller(seller);
-    setOpenCommissionDialog(true);
-  };
 
   const handleOpenDetail = (seller: Seller) => {
     setSelectedSeller(seller);

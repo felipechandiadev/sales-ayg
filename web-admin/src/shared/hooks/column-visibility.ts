@@ -22,7 +22,8 @@ export function columnsForScreen<T extends ColumnLike>(
     if (!priority.includes(column.field)) return { ...column, hide: true };
     // Anchos fijos de escritorio (150 + 130 + ...) desbordan una pantalla de 375px y la columna fija
     // de acciones termina tapando el monto. En móvil las columnas visibles se reparten el espacio.
-    const { width: _desktopWidth, ...rest } = column;
+    const rest = { ...column };
+    delete rest.width;
     return { ...rest, flex: column.flex ?? 1, minWidth: column.minWidth ?? 70 } as T;
   });
 }

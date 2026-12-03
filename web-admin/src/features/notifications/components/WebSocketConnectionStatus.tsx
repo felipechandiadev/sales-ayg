@@ -19,8 +19,6 @@ interface WebSocketStatusProps {
 export function WebSocketConnectionStatus({
   isConnected,
   socket,
-  unreadCount,
-  error,
 }: WebSocketStatusProps) {
   const [lastConnectedAt, setLastConnectedAt] = useState<string | null>(null);
   const [reconnectAttempts, setReconnectAttempts] = useState(0);

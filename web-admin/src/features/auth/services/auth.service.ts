@@ -15,7 +15,7 @@ interface LoginResponse {
 
 // Placeholder for auth service
 export const authService = {
-  login: async (_credentials: LoginCredentials): Promise<LoginResponse> => {
+  login: async (): Promise<LoginResponse> => {
     // Implement login logic here
     return {};
   },
