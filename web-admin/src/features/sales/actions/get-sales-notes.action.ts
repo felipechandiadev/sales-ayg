@@ -1,3 +1,4 @@
+import type { RawTransaction } from '@/features/sales/types/sales.types';
 'use server';
 
 import { getServerSession } from 'next-auth/next';
@@ -70,7 +71,7 @@ export async function getSalesNotes(
     });
     
     // Helper to extract customer name
-    const getCustomerName = (tx: any): string => {
+    const getCustomerName = (tx: RawTransaction): string => {
       if (tx.customerName) {
         return tx.customerName;
       }
@@ -86,7 +87,7 @@ export async function getSalesNotes(
     };
 
     // Transform backend response to SaleNote
-    const notes = (data.data || []).map((tx: any) => {
+    const notes = (data.data || []).map((tx: RawTransaction) => {
       return {
         id: tx.id,
         documentNumber: tx.documentNumber,

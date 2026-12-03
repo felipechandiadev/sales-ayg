@@ -1,3 +1,4 @@
+import type { RawTransaction } from '@/features/sales/types/sales.types';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import { SaleNotesTable } from '@/features/sales/components/SaleNotesTable';
@@ -27,7 +28,7 @@ async function fetchSaleNotes(token: string): Promise<SaleNote[]> {
 
     const data = await response.json();
     
-    const getCustomerName = (tx: any): string => {
+    const getCustomerName = (tx: RawTransaction): string => {
       if (tx.customer?.person?.firstName) {
         const first = tx.customer.person.firstName || '';
         const last = tx.customer.person.lastName || '';
@@ -39,7 +40,7 @@ async function fetchSaleNotes(token: string): Promise<SaleNote[]> {
       return 'N/A';
     };
 
-    return (data.data || []).map((tx: any) => ({
+    return (data.data || []).map((tx: RawTransaction) => ({
       id: tx.id,
       documentNumber: tx.documentNumber,
       customerName: getCustomerName(tx),

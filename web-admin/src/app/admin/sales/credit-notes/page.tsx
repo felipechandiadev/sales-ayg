@@ -1,3 +1,4 @@
+import type { RawTransaction } from '@/features/sales/types/sales.types';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';
 import { CreditNotesTable } from '@/features/sales/components/CreditNotesTable';
@@ -33,7 +34,7 @@ async function fetchCreditNotes(token: string, query: { page?: string; limit?: s
 
     const data = await response.json();
     
-    const rows: CreditNote[] = (data.data || []).map((tx: any) => ({
+    const rows: CreditNote[] = (data.data || []).map((tx: RawTransaction) => ({
       id: tx.id,
       referenceDocument: tx.referenceDocumentNumber,
       amount: Number(tx.amount),

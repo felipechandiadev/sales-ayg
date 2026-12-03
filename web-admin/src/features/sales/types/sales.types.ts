@@ -76,3 +76,32 @@ export interface CreditNote {
   amount: number;
   createdAt: string;
 }
+
+/** Persona tal como la devuelve el backend dentro de un cliente. */
+interface RawPerson {
+  firstName?: string;
+  lastName?: string;
+  businessName?: string;
+}
+
+/** Transacción cruda del backend; la pantalla la convierte a SaleNote, Sale o CreditNote. */
+export interface RawTransaction {
+  id: string;
+  documentNumber: string;
+  amount?: number | string;
+  status: string;
+  createdAt: string;
+  invoiceFolio?: string | null;
+  referenceDocumentNumber: string;
+  saleOrderDocumentNumber?: string | null;
+  customerName?: string;
+  sellerName?: string;
+  itemsCount?: number;
+  mediaCount?: number;
+  netAmount?: number | string;
+  taxAmount?: number | string;
+  metadata?: SaleNote['metadata'];
+  attachedMedia?: AttachedMedia[];
+  seller?: SaleNote['seller'];
+  customer?: (RawPerson & { person?: RawPerson }) | undefined;
+}

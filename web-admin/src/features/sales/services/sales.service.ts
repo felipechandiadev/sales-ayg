@@ -1,9 +1,9 @@
 import { apiClient } from '@/lib/api/client';
-import type { SaleNote, Sale, CreditNote } from '../types/sales.types';
+import type { SaleNote, Sale, CreditNote, RawTransaction } from '../types/sales.types';
 import { logger } from '@/shared/utils/logger';
 
 // Helper function to extract customer name from various possible structures
-function getCustomerName(transaction: any): string {
+function getCustomerName(transaction: RawTransaction): string {
   // Try direct customer object with person
   if (transaction.customer?.person?.firstName) {
     const first = transaction.customer.person.firstName || '';
@@ -31,11 +31,11 @@ function getCustomerName(transaction: any): string {
 export const salesService = {
   async getSaleNotes(token?: string): Promise<SaleNote[]> {
     try {
-      const response = await apiClient.get<{ data: any[] }>('/transactions/sale-orders', token);
+      const response = await apiClient.get<{ data: RawTransaction[] }>('/transactions/sale-orders', token);
       logger.debug('Sale notes response:', response); // Debug log
       
       // Transform backend Transaction objects to SaleNote format
-      return (response.data || []).map((tx: any) => ({
+      return (response.data || []).map((tx: RawTransaction) => ({
         id: tx.id,
         documentNumber: tx.documentNumber,
         customerName: getCustomerName(tx),
@@ -62,8 +62,8 @@ export const salesService = {
 
   async getSales(token?: string): Promise<Sale[]> {
     try {
-      const response = await apiClient.get<{ data: any[] }>('/transactions/sales', token);
-      return (response.data || []).map((tx: any) => ({
+      const response = await apiClient.get<{ data: RawTransaction[] }>('/transactions/sales', token);
+      return (response.data || []).map((tx: RawTransaction) => ({
         id: tx.id,
         documentNumber: tx.documentNumber,
         invoiceFolio: tx.invoiceFolio || null,
@@ -90,8 +90,8 @@ export const salesService = {
 
   async getCreditNotes(token?: string): Promise<CreditNote[]> {
     try {
-      const response = await apiClient.get<{ data: any[] }>('/transactions/credit-notes', token);
-      return (response.data || []).map((tx: any) => ({
+      const response = await apiClient.get<{ data: RawTransaction[] }>('/transactions/credit-notes', token);
+      return (response.data || []).map((tx: RawTransaction) => ({
         id: tx.id,
         referenceDocument: tx.documentNumber,
         amount: Number(tx.amount),
