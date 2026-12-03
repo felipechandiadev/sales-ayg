@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCreateCliente } from '@/features/clientes/hooks/useCreateCliente';
-import { AlertCircle, User, Phone, MapPin, IdCard, Mail } from 'lucide-react';
+import { User, Phone, MapPin, IdCard, Mail } from 'lucide-react';
 
 // Función para formatear RUT chileno
 function formatRUT(value: string): string {

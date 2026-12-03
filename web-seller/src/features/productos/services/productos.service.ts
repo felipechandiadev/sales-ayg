@@ -1,4 +1,3 @@
-import { apiClient } from '@/lib/api/client';
 import { Producto } from '../types/producto.types';
 
 /**
@@ -17,15 +16,15 @@ export const productosService = {
     throw new Error('DEPRECATED: Use getProductosAction() from actions/productos.actions.ts instead');
   },
 
-  async getProductoById(id: string): Promise<Producto> {
+  async getProductoById(): Promise<Producto> {
     throw new Error('DEPRECATED: Use Server Actions instead');
   },
 
-  async getProductoByBarcode(barcode: string): Promise<Producto> {
+  async getProductoByBarcode(): Promise<Producto> {
     throw new Error('DEPRECATED: Use Server Actions instead');
   },
 
-  async getProductoImage(productoId: string): Promise<string | null> {
+  async getProductoImage(): Promise<string | null> {
     throw new Error('DEPRECATED: Use getProductoImageAction() from actions/productos.actions.ts instead');
   },
 };

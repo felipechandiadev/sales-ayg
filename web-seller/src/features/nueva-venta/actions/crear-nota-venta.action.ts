@@ -42,17 +42,17 @@ export async function createNotaVentaAction(
     hasSession: !!session,
     hasUser: !!session?.user,
     userId: session?.user?.id,
-    hasAccessToken: !!(session?.user as any)?.accessToken,
-    accessTokenLength: String(((session?.user as any)?.accessToken || '')).length,
-    accessTokenPreview: ((session?.user as any)?.accessToken || '').substring(0, 50),
+    hasAccessToken: !!session?.user?.accessToken,
+    accessTokenLength: String((session?.user?.accessToken || '')).length,
+    accessTokenPreview: (session?.user?.accessToken || '').substring(0, 50),
   });
 
-  if (!session?.user?.id || !(session.user as any)?.accessToken) {
+  if (!session?.user?.id || !session.user?.accessToken) {
     console.error('[createNotaVentaAction] Auth error:', {
       sessionExists: !!session,
       userExists: !!session?.user,
       userId: session?.user?.id,
-      accessTokenExists: !!(session?.user as any)?.accessToken,
+      accessTokenExists: !!session?.user?.accessToken,
     });
     throw new Error('Usuario no autenticado o token no disponible');
   }
@@ -170,7 +170,7 @@ export async function createNotaVentaAction(
     });
 
     // Create sale order with JSON (no FormData)
-    const authHeader = `Bearer ${(session.user as any).accessToken}`;
+    const authHeader = `Bearer ${session.user.accessToken}`;
     logger.debug('[createNotaVentaAction] Sending request:', {
       url: `${backendUrl}/transactions/sale-order`,
       authHeaderLength: authHeader.length,

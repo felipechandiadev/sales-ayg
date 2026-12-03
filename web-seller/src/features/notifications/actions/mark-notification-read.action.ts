@@ -7,7 +7,7 @@ export async function markNotificationReadAction(notificationId: string) {
   try {
     // Get token from session - this runs on server
     const session = await getSession();
-    const token = (session?.user as any)?.accessToken;
+    const token = session?.user?.accessToken;
 
     if (!token) {
       throw new Error('No authentication token found');

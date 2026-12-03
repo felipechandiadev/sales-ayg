@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, Loader, AlertCircle, CheckCircle } from 'lucide-react';
 import { useCreatePayment } from '../hooks/useCreatePayment';
-import type { DebtCommitment, PaymentFormState } from '../types/cobranza.types';
+import type { DebtCommitment } from '../types/cobranza.types';
 
 interface Step5ReviewProps {
   customer: {

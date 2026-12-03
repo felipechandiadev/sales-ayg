@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { io, Socket } from 'socket.io-client';
 import type {
-  Notification,
   WebSocketNotificationPayload,
   NotificationsState,
 } from '../types/notification.types';

@@ -14,8 +14,8 @@ export function useProductos() {
         const productos = await getProductosAction();
         logger.debug('[useProductos.queryFn] Successfully fetched productos:', productos.length);
         return productos;
-      } catch (error: any) {
-        console.error('[useProductos.queryFn] Error:', error.message);
+      } catch (error) {
+        console.error('[useProductos.queryFn] Error:', error instanceof Error ? error.message : error);
         throw error;
       }
     },
@@ -43,8 +43,8 @@ export function useProductoImage(productoId: string) {
         const imageUrl = await getProductoImageAction(productoId);
         logger.debug('[useProductoImage.queryFn] Image URL:', imageUrl);
         return imageUrl;
-      } catch (error: any) {
-        console.warn('[useProductoImage.queryFn] Error:', error.message);
+      } catch (error) {
+        console.warn('[useProductoImage.queryFn] Error:', error instanceof Error ? error.message : error);
         return null;
       }
     },

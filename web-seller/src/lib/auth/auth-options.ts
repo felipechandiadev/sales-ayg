@@ -7,6 +7,7 @@ declare module 'next-auth' {
   interface User {
     accessToken?: string;
     id?: string;
+    role?: string;
   }
   interface Session {
     user: {
@@ -15,6 +16,7 @@ declare module 'next-auth' {
       name?: string | null;
       image?: string | null;
       accessToken?: string;
+      role?: string;
     };
   }
 }
@@ -22,6 +24,7 @@ declare module 'next-auth' {
 declare module 'next-auth/jwt' {
   interface JWT {
     accessToken?: string;
+    role?: string;
   }
 }
 
@@ -100,16 +103,16 @@ export const authOptions: NextAuthOptions = {
         logger.debug('[✅ JWT Callback] User received from authorize:', {
           id: user.id,
           name: user.name,
-          role: (user as any).role,
-          hasAccessToken: !!(user as any).accessToken,
+          role: user.role,
+          hasAccessToken: !!user.accessToken,
         });
         
         token.id = user.id;
         token.name = user.name;
         token.email = user.email;
-        token.role = (user as any).role;
+        token.role = user.role;
         // El token del backend se guarda en el JWT y de ahí pasa a la sesión.
-        token.accessToken = (user as any).accessToken;
+        token.accessToken = user.accessToken;
         
         logger.debug('[✅ JWT Callback] Token updated with backend accessToken:', {
           hasAccessToken: !!token.accessToken,
@@ -124,13 +127,13 @@ export const authOptions: NextAuthOptions = {
         session.user.id = (token.id as string | undefined) || session.user.id;
         session.user.email = (token.email as string | undefined) || session.user.email;
         session.user.name = (token.name as string | undefined) || session.user.name;
-        (session.user as any).role = token.role;
+        session.user.role = token.role;
         // ✅ Pasar accessToken del backend a la sesión
-        (session.user as any).accessToken = token.accessToken;
+        session.user.accessToken = token.accessToken;
         
         logger.debug('[✅ Session Callback] Session populated with backend token:', {
           userId: session.user?.id,
-          hasAccessToken: !!(session.user as any).accessToken,
+          hasAccessToken: !!session.user.accessToken,
         });
       }
       return session;

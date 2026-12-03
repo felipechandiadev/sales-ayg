@@ -13,7 +13,6 @@ import {
   DollarSign,
   Wallet,
   ClipboardList,
-  BarChart3,
   ArrowDownUp,
 } from "lucide-react";
 

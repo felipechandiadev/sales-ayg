@@ -10,7 +10,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 | Backend | `any` en código | 176 | — |
 | web-admin | Warnings de ESLint | 95 | `--max-warnings=95` |
 | web-admin | `any` en código | 141 | — |
-| web-seller | Warnings de ESLint | 72 | `--max-warnings=72` |
+| web-seller | Warnings de ESLint | 39 | `--max-warnings=39` |
 | web-seller | `any` en código | 32 | — |
 | Seeds | Archivos con `console` (aceptable: scripts de terminal) | 6 | — |
 

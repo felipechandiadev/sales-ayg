@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, ReactNode } from 'react';
-import type { Notification, NotificationsState } from '../types/notification.types';
+import type { NotificationsState } from '../types/notification.types';
 
 export interface NotificationsContextType extends NotificationsState {
   markAsRead: (notificationId: string) => Promise<void>;

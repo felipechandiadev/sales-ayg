@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useClientes } from '@/features/clientes/hooks/useClientes';
 import { ClientesList } from '@/features/clientes/components/ClientesList';
-import { Plus, Users, TrendingUp, Search, X } from 'lucide-react';
+import { Plus, TrendingUp, Search, X } from 'lucide-react';
 
 export default function ClientesPage() {
   const { data: clientes, isLoading, isError, error } = useClientes();

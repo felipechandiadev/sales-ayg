@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
 import type { PaymentMethod } from '../types/cobranza.types';
 
 interface Step3PaymentInfoProps {

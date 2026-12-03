@@ -65,7 +65,7 @@ export default function NuevaVentaPage() {
           text: 'He generado una nota de venta en Sales AYG',
           url: window.location.href,
         });
-      } catch (err) {
+      } catch {
         logger.debug('Share cancelled');
       }
     }

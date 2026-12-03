@@ -39,7 +39,7 @@ export const apiClient = {
     return response.json();
   },
 
-  async post<T>(url: string, data: any, token?: string): Promise<T> {
+  async post<T>(url: string, data: unknown, token?: string): Promise<T> {
     logger.debug('[🔐 API Client Seller] POST', url, {
       hasToken: !!token,
       tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
@@ -61,7 +61,7 @@ export const apiClient = {
     return response.json();
   },
 
-  async put<T>(url: string, data: any, token?: string): Promise<T> {
+  async put<T>(url: string, data: unknown, token?: string): Promise<T> {
     logger.debug('[🔐 API Client Seller] PUT', url, {
       hasToken: !!token,
       tokenPreview: token ? token.substring(0, 50) + '...' : 'NO TOKEN',
