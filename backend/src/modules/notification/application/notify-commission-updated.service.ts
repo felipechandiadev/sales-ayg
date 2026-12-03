@@ -81,7 +81,7 @@ export class NotifyCommissionUpdatedService {
         oldCommissionPercentage,
         newCommissionPercentage,
       },
-      user: { id: userId } as any,
+      user: { id: userId } as Notification['user'],
     });
 
     try {

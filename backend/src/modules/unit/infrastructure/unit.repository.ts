@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, FindOneOptions } from 'typeorm';
-import { Unit } from '../domain/unit.entity';
+import { Unit, UnitDimension } from '../domain/unit.entity';
 
 @Injectable()
 export class UnitRepository {
@@ -16,7 +16,7 @@ export class UnitRepository {
 
   async findByDimension(dimension: 'MASS' | 'VOLUME' | 'COUNT'): Promise<Unit[]> {
     return this.repo.find({
-      where: { dimension: dimension as any },
+      where: { dimension: dimension as UnitDimension },
       order: { name: 'ASC' },
     });
   }

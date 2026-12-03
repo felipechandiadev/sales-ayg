@@ -75,7 +75,7 @@ export class NotifyGoalMilestoneService {
         actual: notice.actual,
         target: notice.target,
       },
-      user: { id: notice.userId } as any,
+      user: { id: notice.userId } as Notification['user'],
     });
 
     try {

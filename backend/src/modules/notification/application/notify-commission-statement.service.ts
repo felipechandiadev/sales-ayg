@@ -64,7 +64,7 @@ export class NotifyCommissionStatementService {
         period: notice.period,
         totalAmount: notice.totalAmount,
       },
-      user: { id: notice.userId } as any,
+      user: { id: notice.userId } as Notification['user'],
     });
 
     try {

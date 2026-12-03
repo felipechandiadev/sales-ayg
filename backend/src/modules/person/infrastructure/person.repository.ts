@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, FindOneOptions } from 'typeorm';
-import { Person } from '../domain/person.entity';
+import { Person, PersonType } from '../domain/person.entity';
+import { RegionEnum } from '@shared/enums/regions.enum';
 
 @Injectable()
 export class PersonRepository {
@@ -15,11 +16,11 @@ export class PersonRepository {
   }
 
   async findByType(type: 'NATURAL' | 'COMPANY'): Promise<Person[]> {
-    return this.repo.find({ where: { type: type as any } });
+    return this.repo.find({ where: { type: type as PersonType } });
   }
 
   async findByRegion(region: string): Promise<Person[]> {
-    return this.repo.find({ where: { region: region as any } });
+    return this.repo.find({ where: { region: region as RegionEnum } });
   }
 
   async findActive(): Promise<Person[]> {

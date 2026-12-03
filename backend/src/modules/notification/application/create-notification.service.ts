@@ -21,7 +21,7 @@ export class CreateNotificationService {
       priority: createDto.priority || 'NORMAL',
       channels: createDto.channels || { web: true, mobile: false, email: false },
       metadata: createDto.metadata,
-      user: { id: createDto.userId } as any,
+      user: { id: createDto.userId } as Notification['user'],
     });
 
     return this.notificationRepo.save(notification);

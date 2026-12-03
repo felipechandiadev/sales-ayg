@@ -45,7 +45,7 @@ export class CreateProductService {
         price: createDto.price,
         unitId: createDto.unitId,
         categoryId: createDto.categoryId,
-        barcode: (createDto as any).barcode ?? null,
+        barcode: createDto.barcode ?? null,
         active: true,
       } as Partial<Product>);
 

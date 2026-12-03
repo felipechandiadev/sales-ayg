@@ -56,7 +56,7 @@ export class NotifySaleOrderCreatedService {
           amount,
           sellerName,
         },
-        user: { id: admin.id } as any,
+        user: { id: admin.id } as Notification['user'],
       });
 
       try {
