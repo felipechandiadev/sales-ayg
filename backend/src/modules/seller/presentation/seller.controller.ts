@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import type { PersonBankAccount } from '@modules/person/domain/person.entity';
 import { Controller, Get, Body, Param, Patch, Query, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
@@ -59,6 +60,7 @@ export class SellerController {
     return this.getSellerByIdService.execute(id);
   }
 
+  @Audit({ action: 'seller.commission_change', entityType: 'Seller', fields: ['commissionType', 'commissionPercentage', 'commissionPlanId', 'reason'] })
   @Patch(':id/commission-complete')
   async updateCommissionComplete(
     @Param('id') id: string,
@@ -74,6 +76,7 @@ export class SellerController {
     });
   }
 
+  @Audit({ action: 'seller.bank_accounts_change', entityType: 'Seller' })
   @Patch(':id/bank-accounts')
   async updateBankAccounts(
     @Param('id') id: string,

@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { CreateUserService } from '../application/create-user.service';
 import { UpdateUserService } from '../application/update-user.service';
@@ -20,6 +21,7 @@ export class UserController {
     private readonly deleteUserService: DeleteUserService,
   ) {}
 
+  @Audit({ action: 'user.create', entityType: 'User', fields: ['userName', 'mail', 'rol'] })
   @Post()
   create(@Body() data: CreateUserDto) {
     return this.createUserService.execute(data);
@@ -35,11 +37,13 @@ export class UserController {
     return this.getUserByIdService.execute(id);
   }
 
+  @Audit({ action: 'user.update', entityType: 'User', fields: ['userName', 'mail', 'rol'] })
   @Patch(':id')
   update(@Param('id') id: string, @Body() data: UpdateUserDto) {
     return this.updateUserService.execute(id, data);
   }
 
+  @Audit({ action: 'user.delete', entityType: 'User' })
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.deleteUserService.execute(id);

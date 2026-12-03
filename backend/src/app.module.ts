@@ -31,6 +31,7 @@ import { Account } from './modules/accounting/domain/account.entity';
 import { JournalEntry } from './modules/accounting/domain/journal-entry.entity';
 import { Media } from './modules/media/domain/media.entity';
 import { Notification } from './modules/notification/domain/notification.entity';
+import { AuditLog } from './modules/audit/domain/audit-log.entity';
 import { RefreshToken } from './modules/auth/domain/refresh-token.entity';
 import { PersonModule } from './modules/person/person.module';
 import { UserModule } from './modules/user/user.module';
@@ -48,6 +49,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { AccountingModule } from './modules/accounting/accounting.module';
 import { MediaModule } from './modules/media/media.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { AuditModule } from './modules/audit/audit.module';
 import { SharedModule } from './shared/shared.module';
 
 @Module({
@@ -89,6 +91,7 @@ import { SharedModule } from './shared/shared.module';
         Media,
         Notification,
         RefreshToken,
+        AuditLog,
       ],
       // Schema comes from migrations. DB_SYNCHRONIZE=true is only for local development
       // against a database without migration history.
@@ -115,6 +118,7 @@ import { SharedModule } from './shared/shared.module';
     AccountingModule,
     MediaModule,
     NotificationModule,
+    AuditModule,
   ],
   providers: [
     // Default-deny: every route needs a valid JWT unless marked @Public().

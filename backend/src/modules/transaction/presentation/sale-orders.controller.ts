@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import type { Response as ExpressResponse } from 'express';
 import { Logger, Controller, Get, Post, Delete, Body, Param, UseGuards, ParseUUIDPipe, Query, Req, Response } from '@nestjs/common';
 import { ListTransactionsPageService, toListRecord } from '../application/list-transactions-page.service';
@@ -42,6 +43,7 @@ export class SaleOrdersController {
      * userId es extraído automáticamente del JWT
      * Opcionalmente: incluir mediaIds para adjuntar archivos
      */
+    @Audit({ action: 'sale_order.create', entityType: 'Transaction', fields: ['customerId', 'amount'] })
     @Post('sale-order')
     async createSaleOrder(@Body() dto: CreateSaleOrderWithMediaDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
@@ -74,6 +76,7 @@ export class SaleOrdersController {
      * Crea compromisos de deuda y asientos contables
      * userId es extraído automáticamente del JWT
      */
+    @Audit({ action: 'sale_order.convert', entityType: 'Transaction', fields: ['invoiceFolio'] })
     @Post('sale-orders/:id/convert-to-sale')
     async convertSaleOrderToSale(
         @Param('id', ParseUUIDPipe) id: string,

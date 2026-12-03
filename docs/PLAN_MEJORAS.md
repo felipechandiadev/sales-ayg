@@ -8,7 +8,7 @@ Cada fase es una rama y un PR propios, con CI en verde antes de pasar a la sigui
 |---|---|
 | 0 a 4 | Hechas y en `main` |
 | 5 Refresh token | Hecha: access 15 min, refresh 7 días con rotación y revocación |
-| 6 Auditoría | Bloqueada: falta definir qué acciones se auditan y quién consulta |
+| 6 Auditoría | Hecha: accesos, dinero y usuarios; consulta solo administradores; sin borrado |
 | 7 Tipos y lint | Hecha en lo mecánico: quedan los avisos de `react-hooks` y `<img>` en los frontends, y los `any` de DTO, seeds y controladores de ventas (ver `TECH_DEBT.md`) |
 | 8 Interfaz | Hecha |
 | 9 Documentación | Hecha para lo ya cerrado; repetir al cerrar las fases 5 y 6 |

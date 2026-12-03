@@ -23,8 +23,8 @@ export class AuthController {
   // Brute-force protection: 5 attempts per minute per IP
   @UseGuards(ThrottlerGuard)
   @Post('login')
-  async login(@Body() credentials: LoginDto): Promise<LoginResponse> {
-    return this.loginService.execute(credentials);
+  async login(@Body() credentials: LoginDto, @Request() req: AuthenticatedRequest): Promise<LoginResponse> {
+    return this.loginService.execute(credentials, req.ip);
   }
 
   /** Cambia el refresh token por un access token nuevo y un refresh token nuevo (el anterior queda inválido). */

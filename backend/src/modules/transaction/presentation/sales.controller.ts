@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import { Logger, Controller, Get, Post, Body, Param, UseGuards, ParseUUIDPipe, Query, Req, BadRequestException } from '@nestjs/common';
 import { ListTransactionsPageService, toListRecord } from '../application/list-transactions-page.service';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -46,6 +47,7 @@ export class SalesController {
      * Crea una venta confirmada (afecta contabilidad)
      * userId es extraído automáticamente del JWT
      */
+    @Audit({ action: 'sale.create', entityType: 'Transaction', fields: ['customerId', 'amount'] })
     @Post('sale')
     async createSale(@Body() dto: CreateSaleDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
@@ -62,6 +64,7 @@ export class SalesController {
      * Registra un pago de cliente
      * userId es extraído automáticamente del JWT
      */
+    @Audit({ action: 'payment.create', entityType: 'Transaction', fields: ['debtCommitmentId', 'amount', 'paymentMethod', 'reference'] })
     @Post('payment')
     async createPayment(@Body() dto: CreatePaymentDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
@@ -80,6 +83,7 @@ export class SalesController {
      * Registra un pago de cliente
      * userId es extraído automáticamente del JWT
      */
+    @Audit({ action: 'payment.create_many', entityType: 'Transaction', fields: ['customerId', 'amount'] })
     @Post('payments')
     async createPaymentAlias(@Body() dto: CreatePaymentDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
@@ -98,6 +102,7 @@ export class SalesController {
      * userId es extraído automáticamente del JWT
      */
     @Roles(UserRole.ADMIN)
+    @Audit({ action: 'transaction.void', entityType: 'Transaction', fields: ['transactionId', 'reason'] })
     @Post('void')
     async voidTransaction(@Body() dto: VoidTransactionDto, @Req() req: AuthenticatedRequest) {
         // Extract userId from JWT token (set by JwtAuthGuard)
@@ -114,6 +119,7 @@ export class SalesController {
      * Emite una nota de crédito (devolución)
      */
     @Roles(UserRole.ADMIN)
+    @Audit({ action: 'credit_note.create', entityType: 'Transaction', fields: ['originalTransactionId', 'amount', 'reason'] })
     @Post('credit-note')
     async createCreditNote(@Body() dto: CreateCreditNoteDto) {
         return {

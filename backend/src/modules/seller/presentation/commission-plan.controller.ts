@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { Roles } from '@shared/decorators/roles.decorator';
 import { UserRole } from '@modules/user/domain/user.entity';
@@ -15,6 +16,7 @@ export class CommissionPlanController {
     return this.plans.list();
   }
 
+  @Audit({ action: 'commission_plan.create', entityType: 'CommissionPlan', fields: ['name'] })
   @Post()
   create(@Body() dto: SavePlanDto) {
     return this.plans.create(dto);
@@ -26,11 +28,13 @@ export class CommissionPlanController {
     return this.plans.preview(dto);
   }
 
+  @Audit({ action: 'commission_plan.update', entityType: 'CommissionPlan', fields: ['name'] })
   @Put(':id')
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SavePlanDto) {
     return this.plans.update(id, dto);
   }
 
+  @Audit({ action: 'commission_plan.delete', entityType: 'CommissionPlan' })
   @Delete(':id')
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.plans.remove(id);

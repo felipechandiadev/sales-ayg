@@ -18,6 +18,9 @@
 ### Sesión
 - Refresh token: access de 15 minutos y refresh de 7 días, rotativo y guardado con hash; reutilización revoca la familia; cambio de contraseña, cierre de sesión y baja revocan. Migración `RefreshTokens`. NextAuth de web-admin y web-seller renueva solo y cierra la sesión si no puede.
 
+### Auditoría
+- Tabla `audit_logs` de solo agregar (triggers), servicio `AuditService` y decorador `@Audit`. Registra accesos, dinero y usuarios con actor, registro afectado, contexto e IP; sin contraseñas ni tokens. `GET /audit` solo para administradores y pantalla Auditoría en web-admin. Migración `AuditLogs`.
+
 ### Calidad
 - Tests del flujo venta, cobro, anulación y nota de crédito, y de los listados paginados contra datos grabados.
 - Lint: los límites de CI bajaron de backend 242 a 56, web-admin 205 a 95 y web-seller 72 a 39; los `any` reales quedan en 31, 37 y 13.

@@ -5,7 +5,7 @@ import { DataSource, IsNull } from 'typeorm';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { User } from '@modules/user/domain/user.entity';
 import { RefreshToken } from '../domain/refresh-token.entity';
-import { JwtPayload } from '../domain/auth.interface';
+import { AuditService } from '@modules/audit/application/audit.service';
 
 const logger = new Logger('RefreshTokenService');
 
@@ -32,6 +32,7 @@ export class RefreshTokenService {
     private readonly dataSource: DataSource,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
+    private readonly audit: AuditService,
   ) {}
 
   private refreshTtlMs(): number {
@@ -40,8 +41,7 @@ export class RefreshTokenService {
   }
 
   signAccess(user: Pick<User, 'id' | 'userName' | 'mail' | 'rol'>): string {
-    const payload: JwtPayload = { sub: user.id, userName: user.userName, email: user.mail, role: user.rol };
-    return this.jwtService.sign(payload);
+    return this.jwtService.sign({ sub: user.id, userName: user.userName, email: user.mail, role: user.rol });
   }
 
   /** Crea un refresh token para el usuario; sin `familyId` abre una familia nueva (inicio de sesión). */
@@ -64,6 +64,7 @@ export class RefreshTokenService {
     if (record.revokedAt) {
       await this.revokeFamily(record.familyId);
       logger.warn(`Refresh token reutilizado: familia ${record.familyId} revocada (usuario ${record.userId})`);
+      await this.audit.record({ action: 'auth.refresh_reuse', actorId: record.userId, entityType: 'User', entityId: record.userId, details: { familyId: record.familyId } });
       throw new UnauthorizedException('Refresh token inválido');
     }
     if (record.expiresAt.getTime() <= Date.now()) throw new UnauthorizedException('Refresh token expirado');
@@ -91,7 +92,9 @@ export class RefreshTokenService {
   /** Cierra la sesión a la que pertenece el token (toda su familia). No falla si el token no existe. */
   async logout(presented: string): Promise<void> {
     const record = await this.dataSource.getRepository(RefreshToken).findOne({ where: { tokenHash: hashToken(presented) } });
-    if (record) await this.revokeFamily(record.familyId);
+    if (!record) return;
+    await this.revokeFamily(record.familyId);
+    await this.audit.record({ action: 'auth.logout', actorId: record.userId, entityType: 'User', entityId: record.userId });
   }
 
   async revokeFamily(familyId: string): Promise<void> {

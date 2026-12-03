@@ -106,3 +106,20 @@ Requiere PostgreSQL: `TEST_DB_HOST=... TEST_DB_NAME=<base con "test" en el nombr
 - **Folio de factura:** es obligatorio, único entre ventas (el servidor responde 409 si ya existe) y con formato validado. Falta el índice único en la base: antes hay que revisar y resolver folios duplicados que ya existan.
 - **Límite de login por IP:** 5 intentos por minuto. Una oficina detrás de una sola IP puede alcanzarlo; revisar el valor con el uso real.
 - **Auditoría:** las acciones sensibles aún no quedan registradas (módulo previsto, no implementado).
+
+
+## Auditoría
+
+Tabla `audit_logs`, solo de agregar: triggers de la base rechazan `UPDATE`, `DELETE` y `TRUNCATE`. No hay borrado automático; conviene revisar su tamaño cada año.
+
+**Qué se registra** (acción `area.verbo`, quién, sobre qué registro, contexto e IP):
+- **Accesos:** `auth.login`, `auth.login_failed` (con el motivo, nunca la contraseña), `auth.logout`, `auth.password_change`, `auth.refresh_reuse`.
+- **Dinero:** notas de venta y su conversión, ventas, cobros, anulaciones, notas de crédito, rendiciones de caja y liquidaciones de comisión.
+- **Usuarios y permisos:** alta, cambio y baja de usuarios; cambio de comisión y de cuentas bancarias del vendedor; planes de comisión.
+- **No se registra:** clientes, productos, precios, cuentas contables ni empresa (maestros).
+
+**Cómo se marca una ruta nueva:** `@Audit({ action, entityType, fields })` (`modules/audit/application/audit.decorator.ts`). `fields` son las claves del cuerpo que se guardan como contexto; las claves que parecen contraseñas o tokens se descartan siempre. El registro se escribe antes de responder y solo si la ruta termina con éxito. Si la auditoría falla, la operación sigue y el error queda en el log del servidor.
+
+**Quién consulta:** solo administradores, `GET /audit` (filtros `actorId`, `action` por prefijo, `entityType`, `entityId`, `from`, `to`; paginado, máximo 100) y la pantalla Auditoría de web-admin.
+
+**Límites conocidos:** las operaciones rechazadas no dejan registro (salvo los inicios de sesión fallidos), y el registro no está dentro de la transacción de la operación: una caída entre ambas puede dejar una operación sin registro.

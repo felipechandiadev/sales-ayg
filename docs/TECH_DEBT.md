@@ -18,7 +18,7 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 
 ## Pendientes funcionales (decisión de negocio)
 
-- **Auditoría.** Módulo sin implementar. Requiere definir qué acciones se registran y quién consulta.
+- **Auditoría.** Implementada (ver `SECURITY.md`). Pendiente si hace falta: auditar maestros (clientes, productos, precios) y registrar intentos rechazados; escribir el registro dentro de la transacción de la operación.
 - **Balance de comprobación y estado de resultados.** Requiere confirmar el alcance de cuentas con quien lleva la contabilidad.
 - **Folio de factura único en la base.** Resuelto con la migración `UniqueSaleInvoiceFolio` (índice parcial sobre ventas). Antes de aplicarla en un entorno con datos, la migración se detiene y lista los folios repetidos si existen.
 - **Asientos contables.** Todos se escriben dentro de la transacción de la operación (venta, conversión, cobro, nota de crédito, anulación, liquidación). Ya no hay listener ni servicios paralelos de asientos. `ReverseEntriesService` queda sin llamadores: eliminarlo si nadie lo necesita.

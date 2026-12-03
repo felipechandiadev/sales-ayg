@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { Roles } from '@shared/decorators/roles.decorator';
@@ -27,6 +28,7 @@ export class CashSettlementController {
     return { data: await this.service.listForSeller(user.userId), timestamp: new Date().toISOString() };
   }
 
+  @Audit({ action: 'cash_settlement.create', entityType: 'CashSettlement', fields: ['amount'] })
   @Post()
   @Roles(UserRole.SELLER)
   async create(@Body() dto: CreateCashSettlementDto, @CurrentUser() user: AuthContext) {
@@ -48,12 +50,14 @@ export class CashSettlementController {
     return { data: await this.service.listAll(valid), timestamp: new Date().toISOString() };
   }
 
+  @Audit({ action: 'cash_settlement.confirm', entityType: 'CashSettlement' })
   @Post(':id/confirm')
   @Roles(UserRole.ADMIN)
   async confirm(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthContext) {
     return { data: await this.service.confirm(id, user.userId) };
   }
 
+  @Audit({ action: 'cash_settlement.reject', entityType: 'CashSettlement', fields: ['reason'] })
   @Post(':id/reject')
   @Roles(UserRole.ADMIN)
   async reject(

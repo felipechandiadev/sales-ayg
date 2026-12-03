@@ -3,6 +3,7 @@ import { GetUserByIdService } from '@modules/user/application/get-user-by-id.ser
 import { UpdateUserService } from '@modules/user/application/update-user.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { RefreshTokenService } from './refresh-token.service';
+import { AuditService } from '@modules/audit/application/audit.service';
 import { verifyPassword } from '@shared/utils/password.util';
 
 /**
@@ -19,6 +20,7 @@ export class ChangePasswordService {
     private readonly getUserByIdService: GetUserByIdService,
     private readonly updateUserService: UpdateUserService,
     private readonly refreshTokens: RefreshTokenService,
+    private readonly audit: AuditService,
   ) {}
 
   async execute(userId: string, data: ChangePasswordDto) {
@@ -36,6 +38,7 @@ export class ChangePasswordService {
     await this.updateUserService.execute(userId, { pass: data.newPassword });
     // Las demás sesiones abiertas dejan de renovarse; el access token vigente vence solo.
     await this.refreshTokens.revokeAllForUser(userId);
+    await this.audit.record({ action: 'auth.password_change', actorId: userId, entityType: 'User', entityId: userId });
 
     return { message: 'Contraseña actualizada correctamente' };
   }

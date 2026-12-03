@@ -1,3 +1,4 @@
+import { Audit } from '@modules/audit/application/audit.decorator';
 import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
@@ -28,6 +29,7 @@ export class CommissionStatementController {
   }
 
   /** POST /commission-statements/generate — de un vendedor (con sellerId) o de todos, para un mes cerrado. */
+  @Audit({ action: 'commission_statement.generate', entityType: 'CommissionStatement', fields: ['period', 'sellerId'] })
   @Post('generate')
   async generate(@Body() dto: GenerateStatementsDto, @CurrentUser() user: AuthContext) {
     if (dto.sellerId) {
@@ -38,12 +40,14 @@ export class CommissionStatementController {
   }
 
   /** POST /commission-statements/approve-all — aprueba todos los borradores del mes. */
+  @Audit({ action: 'commission_statement.approve_all', entityType: 'CommissionStatement', fields: ['period'] })
   @Post('approve-all')
   approveAll(@Body() dto: PeriodDto, @CurrentUser() user: AuthContext) {
     return this.statements.approveAll(dto.period, user.userId);
   }
 
   /** POST /commission-statements/pay-all — marca como pagadas todas las aprobadas del mes, con una referencia común. */
+  @Audit({ action: 'commission_statement.pay_all', entityType: 'CommissionStatement', fields: ['period', 'reference'] })
   @Post('pay-all')
   payAll(@Body() dto: PayPeriodDto, @CurrentUser() user: AuthContext) {
     return this.statements.payAll(dto.period, user.userId, dto.reference);
@@ -84,16 +88,19 @@ export class CommissionStatementController {
     await this.send(res, await this.statements.get(id), format);
   }
 
+  @Audit({ action: 'commission_statement.approve', entityType: 'CommissionStatement' })
   @Post(':id/approve')
   approve(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthContext) {
     return this.statements.approve(id, user.userId);
   }
 
+  @Audit({ action: 'commission_statement.pay', entityType: 'CommissionStatement', fields: ['reference'] })
   @Post(':id/pay')
   pay(@Param('id', ParseUUIDPipe) id: string, @Body() dto: PayStatementDto, @CurrentUser() user: AuthContext) {
     return this.statements.pay(id, user.userId, dto.reference);
   }
 
+  @Audit({ action: 'commission_statement.delete', entityType: 'CommissionStatement' })
   @Delete(':id')
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.statements.remove(id);
