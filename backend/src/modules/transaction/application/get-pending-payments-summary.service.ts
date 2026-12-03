@@ -88,19 +88,19 @@ export class GetPendingPaymentsSummaryService {
   // Return one row per debt commitment (not grouped)
   private toRow(dc: DebtCommitment) {
     const customerId = dc.transaction?.customer?.id || 'unknown';
-    const customerPerson = (dc.transaction as any)?.customer?.person;
+    const customerPerson = dc.transaction?.customer?.person;
     const customerName =
       (customerPerson?.businessName || `${customerPerson?.firstName || ''} ${customerPerson?.lastName || ''}`.trim()) ||
       'Unknown';
 
-    const sellerPerson = (dc.transaction as any)?.user?.person;
+    const sellerPerson = dc.transaction?.user?.person;
     const sellerName =
       (sellerPerson?.businessName ||
         `${sellerPerson?.firstName || ''} ${sellerPerson?.lastName || ''}`.trim()) ||
       'Sin vendedor';
 
-    const invoiceFolio = (dc.transaction as any)?.invoiceFolio || null;
-    const documentNumber = (dc.transaction as any)?.documentNumber || null;
+    const invoiceFolio = dc.transaction?.invoiceFolio || null;
+    const documentNumber = dc.transaction?.documentNumber || null;
 
     return {
       id: dc.id, // Use debt commitment ID as row ID

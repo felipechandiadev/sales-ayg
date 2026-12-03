@@ -21,20 +21,20 @@ export class UnitService {
 
   findBase() {
     return this.repo.find({
-      where: { isBase: true } as any,
+      where: { isBase: true },
       relations: ['baseUnit', 'derivedUnits'],
     });
   }
 
   findActive() {
     return this.repo.find({
-      where: { active: true } as any,
+      where: { active: true },
       relations: ['baseUnit', 'derivedUnits'],
     });
   }
 
   async findOne(id: string) {
-    const r = await this.repo.findOne({ where: { id } as any, relations: ['baseUnit', 'derivedUnits'] });
+    const r = await this.repo.findOne({ where: { id }, relations: ['baseUnit', 'derivedUnits'] });
     if (!r) throw new NotFoundException('Unit not found');
     return r;
   }

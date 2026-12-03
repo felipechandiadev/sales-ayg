@@ -65,7 +65,7 @@ export class NotificationGateway
         return;
       }
 
-      const decoded = this.jwtService.verify(token) as any;
+      const decoded = this.jwtService.verify(token) as { id?: string; sub: string; role?: string };
       const userId = decoded.id || decoded.sub;
 
       if (!userId) {
@@ -140,7 +140,7 @@ export class NotificationGateway
   ) {
     try {
       const token = client.handshake.auth.token;
-      const decoded = this.jwtService.verify(token) as any;
+      const decoded = this.jwtService.verify(token) as { id?: string; sub: string; role?: string };
       const userId = decoded.id || decoded.sub;
 
       const result = await this.notificationService.listNotifications(
@@ -162,7 +162,7 @@ export class NotificationGateway
   ) {
     try {
       const token = client.handshake.auth.token;
-      const decoded = this.jwtService.verify(token) as any;
+      const decoded = this.jwtService.verify(token) as { id?: string; sub: string; role?: string };
       const userId = decoded.id || decoded.sub;
 
       await this.notificationService.markAsRead(data.notificationId);
@@ -180,7 +180,7 @@ export class NotificationGateway
   async onMarkAllAsRead(@ConnectedSocket() client: Socket) {
     try {
       const token = client.handshake.auth.token;
-      const decoded = this.jwtService.verify(token) as any;
+      const decoded = this.jwtService.verify(token) as { id?: string; sub: string; role?: string };
       const userId = decoded.id || decoded.sub;
 
       await this.notificationService.markAllAsRead(userId);
