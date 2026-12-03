@@ -54,7 +54,7 @@ export default async function CreditNotesPage({
   const query = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const session = await getServerSession(authOptions);
-  const token = (session?.user as any)?.accessToken;
+  const token = session?.user?.accessToken;
   
   let creditNotes: CreditNote[] = [];
   let total = 0;

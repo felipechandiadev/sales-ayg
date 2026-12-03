@@ -180,8 +180,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         menuItems={menuItems}
         showUserButton={true}
         userName={session?.user?.name || 'Usuario'}
-        firstName={(session?.user as any)?.firstName}
-        lastName={(session?.user as any)?.lastName}
+        firstName={session?.user?.firstName}
+        lastName={session?.user?.lastName}
         onOpenChangePassword={() => setIsChangePasswordDialogOpen(true)}
       />
       

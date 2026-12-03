@@ -86,14 +86,14 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       // Propagar datos del token a la sesión que recibe el frontend
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
+        session.user.id = token.id;
+        session.user.role = token.role;
         // ✅ Pasar accessToken del token JWT a la sesión
-        (session.user as any).accessToken = token.accessToken;
+        session.user.accessToken = token.accessToken;
         
         logger.debug('[✅ NextAuth Session Callback] Session populated:', {
           userId: session.user?.id,
-          hasAccessToken: !!(session.user as any).accessToken,
+          hasAccessToken: !!session.user.accessToken,
         });
       }
       return session;

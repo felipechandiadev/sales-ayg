@@ -56,7 +56,7 @@ async function fetchSales(token: string): Promise<Sale[]> {
 
 export default async function SalesPage() {
   const session = await getServerSession(authOptions);
-  const token = (session?.user as any)?.accessToken;
+  const token = session?.user?.accessToken;
   
   let sales: Sale[] = [];
   let error: string | null = null;

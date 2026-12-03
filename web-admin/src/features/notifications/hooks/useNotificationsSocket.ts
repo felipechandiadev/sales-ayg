@@ -125,7 +125,7 @@ export function useNotificationsSocket() {
    * Conectar al WebSocket
    */
   const connect = useCallback(() => {
-    const accessToken = (session?.user as any)?.accessToken;
+    const accessToken = session?.user?.accessToken;
     logger.debug('[🔔 Notifications] Connect attempt:', {
       sessionExists: !!session,
       userExists: !!session?.user,
@@ -338,7 +338,7 @@ export function useNotificationsSocket() {
    * Emitir evento para marcar como leída (al backend)
    */
   const markAsRead = useCallback(async (notificationId: string) => {
-    const accessToken = (session?.user as any)?.accessToken;
+    const accessToken = session?.user?.accessToken;
     
     // Intentar primero por WebSocket
     if (socketRef.current?.connected) {
@@ -368,7 +368,7 @@ export function useNotificationsSocket() {
    * Emitir evento para marcar todas como leídas
    */
   const markAllAsRead = useCallback(async () => {
-    const accessToken = (session?.user as any)?.accessToken;
+    const accessToken = session?.user?.accessToken;
     
     // Intentar primero por WebSocket
     if (socketRef.current?.connected) {

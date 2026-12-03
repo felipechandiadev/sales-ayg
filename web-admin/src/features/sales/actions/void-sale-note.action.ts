@@ -26,7 +26,7 @@ export async function voidSaleNoteAction(saleNoteId: string): Promise<{
       };
     }
 
-    const token = (session.user as any).accessToken;
+    const token = session.user.accessToken;
     if (!token) {
       return {
         success: false,

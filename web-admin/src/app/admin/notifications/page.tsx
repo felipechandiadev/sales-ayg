@@ -30,7 +30,7 @@ export default function NotificationsPage() {
   useEffect(() => {
     const loadNotifications = async () => {
       try {
-        const token = (session?.user as any)?.accessToken;
+        const token = session?.user?.accessToken;
         if (!session?.user || !token) return;
 
         // Fetch notificaciones del backend
@@ -56,7 +56,7 @@ export default function NotificationsPage() {
   // Manejar eliminación de notificación
   const handleDelete = async (id: string) => {
     try {
-      const token = (session?.user as any)?.accessToken;
+      const token = session?.user?.accessToken;
       if (!token) {
         throw new Error('No access token available for delete notification');
       }

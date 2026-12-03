@@ -30,7 +30,7 @@ export async function getSalesNotes(
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || !(session.user as any)?.accessToken) {
+    if (!session || !session.user?.accessToken) {
       throw new Error('No autenticado - Token no disponible');
     }
 
@@ -45,7 +45,7 @@ export async function getSalesNotes(
 
     const response = await fetch(url.toString(), {
       headers: {
-        Authorization: `Bearer ${(session.user as any).accessToken}`,
+        Authorization: `Bearer ${session.user.accessToken}`,
         'Content-Type': 'application/json',
       },
       next: { revalidate: 10 },

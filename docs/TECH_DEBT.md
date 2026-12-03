@@ -8,7 +8,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 |---|---|---|---|
 | Backend | Warnings de ESLint (`any`, variables sin usar) | 70 | `.github/workflows/ci.yml`, `--max-warnings=70` |
 | Backend | `any` en código | 176 | — |
-| web-admin | Warnings de ESLint | 190 | `--max-warnings=190` |
+| web-admin | Warnings de ESLint | 150 | `--max-warnings=150` |
 | web-admin | `any` en código | 141 | — |
 | web-seller | Warnings de ESLint | 72 | `--max-warnings=72` |
 | web-seller | `any` en código | 32 | — |

@@ -46,7 +46,7 @@ export function ViewSaleOrderMediaDialog({
     }
 
     // Get access token from session
-    const accessToken = (session?.user as any)?.accessToken;
+    const accessToken = session?.user?.accessToken;
     if (!accessToken) {
       console.error('[ViewSaleOrderMediaDialog] ❌ No access token in session');
       setPreviewError('No estás autenticado. Por favor inicia sesión nuevamente.');

@@ -59,7 +59,7 @@ async function fetchSaleNotes(token: string): Promise<SaleNote[]> {
 
 export default async function SaleNotesPage() {
   const session = await getServerSession(authOptions);
-  const token = (session?.user as any)?.accessToken;
+  const token = session?.user?.accessToken;
   
   let notes: SaleNote[] = [];
   let error: string | null = null;

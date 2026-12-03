@@ -16,15 +16,15 @@ export default function SessionSyncProvider({ children }: { children: React.Reac
 
   // Sincronizar sesión a Zustand cuando cambia
   useEffect(() => {
-    if (session?.user && (session.user as any).accessToken) {
-      const accessToken = (session.user as any).accessToken;
+    if (session?.user && session.user.accessToken) {
+      const accessToken = session.user.accessToken;
       setToken(accessToken);
       
       setUser({
-        id: (session.user as any).id,
+        id: session.user.id,
         userName: session.user.name || '',
         mail: session.user.email || '',
-        role: (session.user as any).role || '',
+        role: session.user.role || '',
       });
     } else if (status === 'unauthenticated') {
       logout();

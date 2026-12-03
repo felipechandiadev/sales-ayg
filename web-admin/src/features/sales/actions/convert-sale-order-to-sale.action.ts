@@ -126,7 +126,7 @@ async function getSessionToken(): Promise<string> {
     throw new Error('No session found. Please login first.');
   }
 
-  const accessToken = (session.user as any).accessToken;
+  const accessToken = session.user.accessToken;
   if (!accessToken) {
     throw new Error('No access token in session');
   }

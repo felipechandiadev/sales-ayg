@@ -78,7 +78,7 @@ export function ViewPaymentMediaDialog({
     }
 
     // Get access token from session
-    const accessToken = (session?.user as any)?.accessToken;
+    const accessToken = session?.user?.accessToken;
     if (!accessToken) {
       console.error('[ViewPaymentMediaDialog] ❌ No access token in session');
       setPreviewError('No estás autenticado. Por favor inicia sesión nuevamente.');

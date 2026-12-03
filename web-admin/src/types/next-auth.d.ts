@@ -14,6 +14,9 @@ declare module "next-auth" {
       email?: string | null;
       role: string;
       accessToken: string;
+      userName?: string;
+      firstName?: string;
+      lastName?: string;
     };
   }
 }

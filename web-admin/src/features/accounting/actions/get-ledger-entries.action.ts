@@ -24,9 +24,9 @@ export async function getLedgerEntriesAction(
     logger.debug('[getLedgerEntriesAction] Session:', {
       hasSession: !!session,
       hasUser: !!session?.user,
-      userName: (session?.user as any)?.name,
-      hasAccessToken: !!((session?.user as any)?.accessToken),
-      tokenlength: ((session?.user as any)?.accessToken || '').length,
+      userName: session?.user?.name,
+      hasAccessToken: !!(session?.user?.accessToken),
+      tokenlength: (session?.user?.accessToken || '').length,
     });
 
     if (!session) {
@@ -39,7 +39,7 @@ export async function getLedgerEntriesAction(
       throw new Error('Usuario no encontrado en la sesión.');
     }
 
-    const token = (session.user as any).accessToken;
+    const token = session.user.accessToken;
     if (!token) {
       console.error('[getLedgerEntriesAction] No access token in session', { user: session.user });
       throw new Error('Token de acceso no disponible. Por favor, inicia sesión de nuevo.');
