@@ -1,3 +1,4 @@
+import type { PersonBankAccount } from '@modules/person/domain/person.entity';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { DataSource } from 'typeorm';
@@ -17,7 +18,7 @@ export class UpdateBankAccountsService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async execute(sellerId: string, bankAccounts: any[]): Promise<any> {
+  async execute(sellerId: string, bankAccounts: PersonBankAccount[]): Promise<unknown> {
     const seller = await this.sellerRepository.findOne({
       where: { id: sellerId },
       relations: ['user', 'user.person'],

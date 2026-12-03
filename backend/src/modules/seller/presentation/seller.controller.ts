@@ -1,3 +1,4 @@
+import type { PersonBankAccount } from '@modules/person/domain/person.entity';
 import { Controller, Get, Body, Param, Patch, Query, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CurrentUser } from '@shared/decorators/current-user.decorator';
 import { AuthContext } from '@modules/auth/domain/auth.interface';
@@ -37,7 +38,7 @@ export class SellerController {
   /** Perfil del vendedor autenticado. Va antes de `:id`; la app del vendedor solo conoce su id de usuario. */
   @Roles(UserRole.ADMIN, UserRole.SELLER)
   @Get('me')
-  async findMine(@CurrentUser() user: AuthContext): Promise<any> {
+  async findMine(@CurrentUser() user: AuthContext): Promise<unknown> {
     const seller = await this.dataSource
       .getRepository(Seller)
       .findOne({ where: { user: { id: user.userId } }, relations: ['user'] });
@@ -48,7 +49,7 @@ export class SellerController {
   // A seller may read only their own profile; ADMIN may read any.
   @Roles(UserRole.ADMIN, UserRole.SELLER)
   @Get(':id')
-  async findOne(@Param('id') id: string, @CurrentUser() user: AuthContext): Promise<any> {
+  async findOne(@Param('id') id: string, @CurrentUser() user: AuthContext): Promise<unknown> {
     if (user.role !== UserRole.ADMIN) {
       const seller = await this.dataSource.getRepository(Seller).findOne({ where: { id }, relations: ['user'] });
       if (!seller || seller.user?.id !== user.userId) {
@@ -76,8 +77,8 @@ export class SellerController {
   @Patch(':id/bank-accounts')
   async updateBankAccounts(
     @Param('id') id: string,
-    @Body('bankAccounts') bankAccounts: any[]
-  ): Promise<any> {
+    @Body('bankAccounts') bankAccounts: PersonBankAccount[]
+  ): Promise<unknown> {
     return this.updateBankAccountsService.execute(id, bankAccounts);
   }
 }

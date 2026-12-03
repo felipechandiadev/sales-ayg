@@ -1,3 +1,4 @@
+import { Customer } from '@modules/customer/domain/customer.entity';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SellerRepository } from '../infrastructure/seller.repository';
 import { DataSource } from 'typeorm';
@@ -22,7 +23,7 @@ export class GetSellerByIdService {
     private readonly history: CommissionHistoryService,
   ) {}
 
-  async execute(id: string): Promise<any> {
+  async execute(id: string): Promise<unknown> {
     const seller = await this.sellerRepository.findOne({
       where: { id },
       relations: ['user', 'user.person'],
@@ -32,12 +33,12 @@ export class GetSellerByIdService {
       throw new NotFoundException(`Seller with ID ${id} not found`);
     }
 
-    const customers = await this.dataSource.getRepository('Customer').find({
+    const customers = await this.dataSource.getRepository(Customer).find({
       where: { assignedSeller: { id: seller.id } },
       relations: ['person'],
     });
 
-    const assignedCustomers = customers.map((c: any) => ({
+    const assignedCustomers = customers.map((c) => ({
       id: c.id,
       name: c.person?.businessName || `${c.person?.firstName || ''} ${c.person?.lastName || ''}`.trim() || 'N/A',
       totalSales: 0,
