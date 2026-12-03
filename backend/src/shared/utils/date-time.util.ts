@@ -1,7 +1,6 @@
 import { DateTime, Settings } from 'luxon';
 import { Logger } from '@nestjs/common';
 
-const logger = new Logger('DateTimeUtil');
 
 /**
  * DateTimeUtil

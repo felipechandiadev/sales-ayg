@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 import { Company } from '../domain/company.entity';
 
 @Injectable()
@@ -11,7 +11,7 @@ export class CompanyService {
   ) {}
 
   create(data: Partial<Company>) {
-    const ent = this.repo.create(data as any);
+    const ent = this.repo.create(data as DeepPartial<Company>);
     return this.repo.save(ent);
   }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 import { Person } from '../domain/person.entity';
 import { CreatePersonDto } from './dto/create-person.dto';
 import { UpdatePersonDto } from './dto/update-person.dto';
@@ -13,7 +13,7 @@ export class PersonWriteService {
   ) {}
 
   async create(data: CreatePersonDto | Partial<Person>): Promise<Person> {
-    const ent = this.repo.create(data as any);
+    const ent = this.repo.create(data as DeepPartial<Person>);
     return this.repo.save(ent) as unknown as Promise<Person>;
   }
 

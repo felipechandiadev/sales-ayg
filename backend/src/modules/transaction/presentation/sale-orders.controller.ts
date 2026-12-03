@@ -1,3 +1,4 @@
+import type { Response as ExpressResponse } from 'express';
 import { Logger, Controller, Get, Post, Delete, Body, Param, UseGuards, ParseUUIDPipe, Query, Req, Response } from '@nestjs/common';
 import { ListTransactionsPageService, toListRecord } from '../application/list-transactions-page.service';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -276,7 +277,7 @@ export class SaleOrdersController {
     @Roles(UserRole.ADMIN)
     @Get('sale-orders/export/excel')
     async exportSaleOrdersToExcel(
-        @Response() res: any,
+        @Response() res: ExpressResponse,
         @Query('sortField') sortField?: string,
         @Query('sort') sort?: string,
         @Query('search') search?: string,

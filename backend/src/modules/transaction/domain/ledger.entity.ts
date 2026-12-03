@@ -10,12 +10,6 @@ import {
 } from 'typeorm';
 import { Transaction } from './transaction.entity';
 
-const decimalTransformer = {
-    to: (value?: number | null) => (value ?? null),
-    from: (value?: string | null) =>
-        value === null || value === undefined ? null : Number(value),
-};
-
 @Entity('ledger')
 @Index('idx_ledger_account', ['accountCode'])
 @Index('idx_ledger_transaction', ['transactionId'])

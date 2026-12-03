@@ -12,13 +12,6 @@ import {
 import { Person } from '../../person/domain/person.entity';
 import { Seller } from '../../seller/domain/seller.entity';
 
-// Transformer para manejar precisión decimal de PostgreSQL a número JS
-const decimalTransformer = {
-  to: (value?: number | null) => (value ?? null),
-  from: (value?: string | null) =>
-    value === null || value === undefined ? null : Number(value),
-};
-
 @Entity('customers')
 export class Customer {
   @PrimaryColumn('uuid')

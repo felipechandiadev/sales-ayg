@@ -12,12 +12,6 @@ import {
 import { Transaction } from './transaction.entity';
 import { PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
 
-const decimalTransformer = {
-    to: (value?: number | null) => (value ?? null),
-    from: (value?: string | null) =>
-        value === null || value === undefined ? null : Number(value),
-};
-
 @Entity('debt_commitments')
 @Index('idx_debt_status', ['status'])
 @Index('idx_debt_due_date', ['dueDate'])

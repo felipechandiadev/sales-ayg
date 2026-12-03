@@ -1,3 +1,4 @@
+import type { Notification } from '../domain/notification.entity';
 import {
   WebSocketGateway,
   SubscribeMessage,
@@ -107,7 +108,7 @@ export class NotificationGateway
     }
   }
 
-  async sendNotificationToUser(userId: string, notification: any) {
+  async sendNotificationToUser(userId: string, notification: Notification) {
     const room = `user:${userId}`;
     this.server.to(room).emit('notification:new', {
       notification: {

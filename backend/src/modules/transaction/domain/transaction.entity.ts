@@ -15,13 +15,6 @@ import { DebtCommitment } from './debt-commitment.entity';
 import { Ledger } from './ledger.entity';
 import { TransactionType, TransactionStatus, PaymentMethod } from '@shared/enums/transaction.enums';
 
-// Transformer para manejar decimales con precisión
-const decimalTransformer = {
-    to: (value?: number | null) => (value ?? null),
-    from: (value?: string | null) =>
-        value === null || value === undefined ? null : Number(value),
-};
-
 @Entity('transactions')
 @Index('idx_transaction_document', ['documentNumber'], { unique: true })
 @Index('idx_transaction_customer', ['customerId'])
