@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository, FindOneOptions } from 'typeorm';
 import { Company } from '../domain/company.entity';
 
 @Injectable()
@@ -20,7 +20,7 @@ export class CompanyRepository {
 
   async findActive(): Promise<Company[]> {
     return this.repo.find({
-      where: { deletedAt: null as any },
+      where: { deletedAt: IsNull() },
       order: { razonSocial: 'ASC' },
     });
   }
@@ -37,7 +37,7 @@ export class CompanyRepository {
     return this.repo.save(company);
   }
 
-  async findOne(options: any): Promise<Company | null> {
+  async findOne(options: FindOneOptions<Company>): Promise<Company | null> {
     return this.repo.findOne(options);
   }
 }

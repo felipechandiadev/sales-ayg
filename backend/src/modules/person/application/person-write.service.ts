@@ -18,7 +18,7 @@ export class PersonWriteService {
   }
 
   async update(id: string, data: UpdatePersonDto | Partial<Person>): Promise<Person> {
-    const existing = await this.repo.findOne({ where: { id } as any });
+    const existing = await this.repo.findOne({ where: { id } });
     if (!existing) throw new Error('Person not found');
     Object.assign(existing, data);
     return this.repo.save(existing);

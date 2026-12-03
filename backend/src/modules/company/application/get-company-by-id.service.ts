@@ -11,7 +11,7 @@ export class GetCompanyByIdService {
   ) {}
 
   async execute(id: string) {
-    const company = await this.repo.findOne({ where: { id } as any });
+    const company = await this.repo.findOne({ where: { id } });
     if (!company) throw new NotFoundException('Company not found');
     return company;
   }

@@ -15,7 +15,7 @@ export class PersonReadService {
   }
 
   async findOne(id: string): Promise<Person> {
-    const r = await this.repo.findOne({ where: { id } as any });
+    const r = await this.repo.findOne({ where: { id } });
     if (!r) throw new NotFoundException('Person not found');
     return r;
   }
