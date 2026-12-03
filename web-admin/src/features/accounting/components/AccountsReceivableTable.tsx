@@ -10,6 +10,8 @@ import { DateTimeUtil } from '@/shared/utils/date-time.util';
 
 interface Props {
   items: AccountReceivable[];
+  /** Compromisos en todas las páginas: la tabla pagina contra el servidor. */
+  totalRows?: number;
   loading?: boolean;
 }
 
@@ -22,7 +24,7 @@ const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
 
 const MOBILE_PRIORITY = ['customerName', 'totalPending', 'status'] as const;
 
-export function AccountsReceivableTable({ items, loading }: Props) {
+export function AccountsReceivableTable({ items, totalRows, loading }: Props) {
   logger.debug('[AccountsReceivableTable] Received items:', {
     itemCount: items?.length || 0,
     items: items,
@@ -122,6 +124,7 @@ export function AccountsReceivableTable({ items, loading }: Props) {
             loading={loading}
             enableSearch
             enablePagination
+            totalRows={totalRows}
             height={'80vh'}
             headerActions={headerActions}
           />

@@ -8,7 +8,9 @@ import { SERVER_API_URL } from '@/lib/api/config';
 
 const BACKEND_API_URL = SERVER_API_URL;
 
-export async function getAccountsReceivableAction(): Promise<AccountsReceivableResponse> {
+export async function getAccountsReceivableAction(
+  query: { page?: string; limit?: string; sortField?: string; sort?: string } = {},
+): Promise<AccountsReceivableResponse> {
   try {
     logger.debug('[getAccountsReceivableAction] Starting...');
     const session = await getServerSession(authOptions);
@@ -37,7 +39,11 @@ export async function getAccountsReceivableAction(): Promise<AccountsReceivableR
       throw new Error('Token de acceso no disponible. Por favor, inicia sesión de nuevo.');
     }
 
-    const url = `${BACKEND_API_URL}/transactions/pending-payments-summary`;
+    // Siempre se pide paginado: sin page/limit el servidor devuelve todo (eso es para los reportes).
+    const params = new URLSearchParams({ page: query.page || '1', limit: query.limit || '25' });
+    if (query.sortField) params.set('sortField', query.sortField);
+    if (query.sort) params.set('sort', query.sort);
+    const url = `${BACKEND_API_URL}/transactions/pending-payments-summary?${params.toString()}`;
     logger.debug(`[getAccountsReceivableAction] Fetching from: ${url}`);
     logger.debug(`[getAccountsReceivableAction] BACKEND_API_URL: ${BACKEND_API_URL}`);
 
@@ -47,7 +53,7 @@ export async function getAccountsReceivableAction(): Promise<AccountsReceivableR
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 5 * 60 }, // Cache for 5 minutes
+      cache: 'no-store', // cada página se pide al servidor: no se cachea
     });
 
     if (response.status === 401) {

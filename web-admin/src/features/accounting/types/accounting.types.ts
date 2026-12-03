@@ -46,6 +46,12 @@ export interface AccountReceivable {
 
 export interface AccountsReceivableResponse {
   data: AccountReceivable[];
+  /** Compromisos pendientes en todas las páginas. */
+  total?: number;
+  /** Monto pendiente sumado de todas las páginas, no solo de la visible. */
+  totalPending?: number;
+  page?: number;
+  limit?: number;
   timestamp: string;
 }
 

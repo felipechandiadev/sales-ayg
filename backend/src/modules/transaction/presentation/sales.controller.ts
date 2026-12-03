@@ -335,10 +335,18 @@ export class SalesController {
     /**
      * GET /transactions/pending-payments-summary
      * Resumen total por cliente de deudas pendientes.
-     * Filtra por el usuario actual (vendedor) a menos que sea ADMIN
+     * Filtra por el usuario actual (vendedor) a menos que sea ADMIN.
+     * Sin `page` ni `limit` devuelve todo (los reportes necesitan el conjunto completo); con alguno
+     * de los dos devuelve una página y, además, `total` y `totalPending` (suma de todas las páginas).
      */
     @Get('pending-payments-summary')
-    async pendingPaymentsSummary(@Req() req: AuthenticatedRequest) {
+    async pendingPaymentsSummary(
+        @Req() req: AuthenticatedRequest,
+        @Query('page') page?: string,
+        @Query('limit') limit?: string,
+        @Query('sortField') sortField?: string,
+        @Query('sort') sort?: string,
+    ) {
         const userId = req.user?.userId;
         const role = req.user?.role;
         
@@ -349,6 +357,17 @@ export class SalesController {
         // Admin sees all accounts receivable, sellers see only theirs
         const userIdFilter = role === 'ADMIN' ? undefined : userId;
         
+        if (page !== undefined || limit !== undefined) {
+            const result = await this.getPendingPaymentsSummaryService.executePage({
+                userId: userIdFilter,
+                page: parseInt(page ?? '1', 10) || 1,
+                limit: parseInt(limit ?? '25', 10) || 25,
+                sortField,
+                sortOrder: sort === 'desc' ? 'desc' : 'asc',
+            });
+            return { ...result, timestamp: new Date().toISOString() };
+        }
+
         const data = await this.getPendingPaymentsSummaryService.execute(userIdFilter);
         return { data, timestamp: new Date().toISOString() };
     }
