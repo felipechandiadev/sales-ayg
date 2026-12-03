@@ -6,7 +6,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 
 | Área | Métrica | Valor | Dónde se controla |
 |---|---|---|---|
-| Backend | Warnings de ESLint (`any`, variables sin usar) | 268 | `.github/workflows/ci.yml`, `--max-warnings=268` |
+| Backend | Warnings de ESLint (`any`, variables sin usar) | 266 | `.github/workflows/ci.yml`, `--max-warnings=266` |
 | Backend | `any` en código | 176 | — |
 | web-admin | Warnings de ESLint | 206 | `--max-warnings=206` |
 | web-admin | `any` en código | 141 | — |
@@ -29,8 +29,14 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 
 ## Pendientes técnicos
 
-- **Paginación del libro mayor y del estado de cuenta.** El saldo corrido y los totales necesitan el conjunto completo; hay que resolverlos con una agregación SQL antes de paginar.
-- **14 servicios con consultas `find` sin límite** (`backend/src/modules/**/*.service.ts`). Revisar cuáles pueden crecer sin control (catálogo de unidades, cuentas, movimientos de caja).
+- **Libro mayor y estado de cuenta: resueltos.** El saldo corrido y los totales se calculan en SQL (funciones de ventana) y recién después se pagina (`GET /accounting/ledger-entries` y `GET /transactions/customer/:id/statement`, con `page` y `limit`).
+- **Listados que cargan todo y paginan en memoria** (los que más crecen con el volumen), en orden de prioridad:
+  1. `GET /transactions/sales` y `GET /transactions/sale-orders`: cargan todas las ventas con sus joins y luego buscan, filtran, ordenan y pagan en memoria. Mover búsqueda, filtros y orden a SQL.
+  2. `GET /transactions/pending-payments-summary` (cuentas por cobrar y reporte): todos los compromisos pendientes con 5 joins.
+  3. `GET /transactions/received-payments` y `GET /transactions/credit-notes`: todo el historial.
+  4. `GET /transactions/salesperson-cash`: todo el historial de todos los vendedores; el vendedor filtra después en memoria (debe filtrar en la consulta).
+  5. Listas de rendiciones de caja y de liquidaciones de comisión (acotadas por periodo, menor riesgo).
+- **Catálogos acotados, se dejan como están:** unidades, categorías, cuentas, empresas, planes de comisión, metas por periodo.
 - **`any` restantes**: sobre todo en DTOs de respuesta, `metadata` JSON y componentes de DataGrid y formularios.
 - **Hooks de React marcados por el lint** (`set-state-in-effect`, `exhaustive-deps`) en web-admin y web-seller.
 - **Componentes grandes**: `useNotificationsSocket.ts` (440 líneas). Los componentes de UI grandes migraron a `@felipechandiadev/ui`.
