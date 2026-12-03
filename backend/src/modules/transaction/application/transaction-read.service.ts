@@ -70,7 +70,7 @@ export class TransactionReadService {
     return this.getSalesSummaryService.execute(byDate, userId);
   }
 
-  async getSalespersonCash() {
-    return this.getSalespersonCashService.execute();
+  async getSalespersonCash(userId?: string) {
+    return this.getSalespersonCashService.execute(userId);
   }
 }

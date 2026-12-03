@@ -200,8 +200,8 @@ export class TransactionService {
      * Returns sales and payments processed in cash
      * @returns Promise with array of {id, vendor, amount, date, status}
      */
-    async getSalespersonCash() {
-        return this.read.getSalespersonCash();
+    async getSalespersonCash(userId?: string) {
+        return this.read.getSalespersonCash(userId);
     }
 
     // ============================================================================

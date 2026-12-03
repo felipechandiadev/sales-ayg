@@ -6,12 +6,18 @@ import { SERVER_API_URL } from '@/lib/api/config';
 
 export const dynamic = 'force-dynamic';
 
-async function fetchCreditNotes(token: string): Promise<CreditNote[]> {
+async function fetchCreditNotes(token: string, query: { page?: string; limit?: string }): Promise<{ rows: CreditNote[]; total: number }> {
   try {
     const backendUrl = SERVER_API_URL;
     
-    const response = await fetch(`${backendUrl}/transactions/credit-notes`, {
+    const params = new URLSearchParams();
+    if (query.page) params.set('page', query.page);
+    if (query.limit) params.set('limit', query.limit);
+    const qs = params.toString();
+
+    const response = await fetch(`${backendUrl}/transactions/credit-notes${qs ? `?${qs}` : ''}`, {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
@@ -27,27 +33,37 @@ async function fetchCreditNotes(token: string): Promise<CreditNote[]> {
 
     const data = await response.json();
     
-    return (data.data || []).map((tx: any) => ({
+    const rows: CreditNote[] = (data.data || []).map((tx: any) => ({
       id: tx.id,
       referenceDocument: tx.referenceDocumentNumber,
       amount: Number(tx.amount),
       createdAt: tx.createdAt,
     }));
+    return { rows, total: data.total ?? rows.length };
   } catch (error) {
     console.error('Error fetching credit notes:', error);
-    return [];
+    return { rows: [], total: 0 };
   }
 }
 
-export default async function CreditNotesPage() {
+export default async function CreditNotesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const session = await getServerSession(authOptions);
   const token = (session?.user as any)?.accessToken;
   
   let creditNotes: CreditNote[] = [];
+  let total = 0;
   let error: string | null = null;
 
   if (token) {
-    creditNotes = await fetchCreditNotes(token);
+    const result = await fetchCreditNotes(token, { page: first(query.page), limit: first(query.limit) });
+    creditNotes = result.rows;
+    total = result.total;
   } else {
     error = 'No autenticado';
   }
@@ -65,7 +81,7 @@ export default async function CreditNotesPage() {
           <p className="text-yellow-800">⚠️ No hay notas de crédito disponibles</p>
         </div>
       )}
-      <CreditNotesTable creditNotes={creditNotes} />
+      <CreditNotesTable creditNotes={creditNotes} totalRows={total} />
     </div>
   );
 }

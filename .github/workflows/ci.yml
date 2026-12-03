@@ -76,11 +76,11 @@ jobs:
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'web-admin'
-        run: npx eslint src --max-warnings=206
+        run: npx eslint src --max-warnings=205
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'backend'
-        run: npx eslint src test --max-warnings=246
+        run: npx eslint src test --max-warnings=242
 
       - name: Lint (blocking, ratcheted)
         if: matrix.app == 'web-seller'

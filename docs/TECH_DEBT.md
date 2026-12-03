@@ -6,9 +6,9 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 
 | Área | Métrica | Valor | Dónde se controla |
 |---|---|---|---|
-| Backend | Warnings de ESLint (`any`, variables sin usar) | 246 | `.github/workflows/ci.yml`, `--max-warnings=246` |
+| Backend | Warnings de ESLint (`any`, variables sin usar) | 242 | `.github/workflows/ci.yml`, `--max-warnings=242` |
 | Backend | `any` en código | 176 | — |
-| web-admin | Warnings de ESLint | 206 | `--max-warnings=206` |
+| web-admin | Warnings de ESLint | 205 | `--max-warnings=205` |
 | web-admin | `any` en código | 141 | — |
 | web-seller | Warnings de ESLint | 72 | `--max-warnings=72` |
 | web-seller | `any` en código | 32 | — |
@@ -33,8 +33,8 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 - **Listados que cargan todo y paginan en memoria** (los que más crecen con el volumen), en orden de prioridad:
   1. ~~`GET /transactions/sales` y `GET /transactions/sale-orders`~~: resueltos. Búsqueda, filtros por columna, orden y paginación se hacen en SQL (`ListTransactionsPageService`); un test compara 107 consultas contra lo que devolvía la versión en memoria. Siguen en memoria la exportación a Excel de notas de venta (sin paginación a propósito) y las páginas antiguas `/admin/sales/sales` y `/admin/sales/sale-notes`, que piden la lista sin `page` y solo ven las primeras 25: migrarlas a `/admin/transactions/*` o eliminarlas.
   2. `GET /transactions/pending-payments-summary` (cuentas por cobrar y reporte): todos los compromisos pendientes con 5 joins.
-  3. `GET /transactions/received-payments` y `GET /transactions/credit-notes`: todo el historial.
-  4. `GET /transactions/salesperson-cash`: todo el historial de todos los vendedores; el vendedor filtra después en memoria (debe filtrar en la consulta).
+  3. ~~`received-payments` y `credit-notes`~~: resueltos (paginados en SQL; los comprobantes de los pagos ahora se leen de `metadata.mediaIds`, antes `mediaCount` salía siempre en 0).
+  4. ~~`salesperson-cash`~~: resuelto, el vendedor se filtra en la consulta. Sigue devolviendo todo el historial (sin pantalla que lo use hoy).
   5. Listas de rendiciones de caja y de liquidaciones de comisión (acotadas por periodo, menor riesgo).
 - **Catálogos acotados, se dejan como están:** unidades, categorías, cuentas, empresas, planes de comisión, metas por periodo.
 - **`any` restantes**: sobre todo en DTOs de respuesta, `metadata` JSON y componentes de DataGrid y formularios.

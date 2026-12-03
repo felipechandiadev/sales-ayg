@@ -120,5 +120,9 @@ export interface AttachedMedia {
 
 export interface ReceivedPaymentsResponse {
   data: Payment[];
+  /** Pagos que cumplen el filtro, en todas las páginas. */
+  total?: number;
+  page?: number;
+  limit?: number;
   timestamp: string;
 }

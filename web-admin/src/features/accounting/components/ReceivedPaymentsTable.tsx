@@ -10,11 +10,13 @@ import { useUrlSortedRows } from '@/shared/hooks/useUrlSortedRows';
 
 interface Props {
   payments: Payment[];
+  /** Pagos en todas las páginas: la tabla pagina contra el servidor. */
+  totalRows?: number;
 }
 
 const MOBILE_PRIORITY = ['documentNumber', 'amount'] as const;
 
-export function ReceivedPaymentsTable({ payments }: Props) {
+export function ReceivedPaymentsTable({ payments, totalRows }: Props) {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
 
@@ -138,6 +140,7 @@ export function ReceivedPaymentsTable({ payments }: Props) {
         rows={sortedRows}
         enableSearch
         enablePagination
+        totalRows={totalRows}
       />
       {selectedPayment && (
         <ViewPaymentMediaDialog

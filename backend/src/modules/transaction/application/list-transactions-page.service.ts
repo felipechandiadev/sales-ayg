@@ -66,6 +66,7 @@ const COLUMNS: Record<string, { sql: string; numeric?: boolean }> = {
   sellerName: { sql: SELLER_NAME },
   createdAt: { sql: `"t"."createdAt"` },
   status: { sql: `"t"."status"::text` },
+  paymentMethod: { sql: `COALESCE("t"."paymentMethod"::text, "t"."metadata"->>'bank', 'N/A')` },
 };
 
 /** Escapa % _ \ para usar el texto del usuario dentro de un LIKE. */

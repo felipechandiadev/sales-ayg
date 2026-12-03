@@ -8,11 +8,13 @@ import { DateTimeUtil } from '@/shared/utils/date-time.util';
 
 interface Props {
   creditNotes: CreditNote[];
+  /** Notas en todas las páginas: la tabla pagina contra el servidor. */
+  totalRows?: number;
 }
 
 const MOBILE_PRIORITY = ['referenceDocument', 'amount'] as const;
 
-export function CreditNotesTable({ creditNotes }: Props) {
+export function CreditNotesTable({ creditNotes, totalRows }: Props) {
   const columns: DataGridColumn[] = [
     {
       field: 'createdAt',
@@ -34,6 +36,7 @@ export function CreditNotesTable({ creditNotes }: Props) {
       rows={sortedRows}
       enableSearch
       enablePagination
+      totalRows={totalRows}
     />
   );
 }

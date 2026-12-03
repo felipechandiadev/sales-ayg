@@ -12,19 +12,27 @@ export const metadata: Metadata = {
   description: 'Listado de todos los pagos recibidos de clientes',
 };
 
-export default async function ReceivedPaymentsPage() {
+export default async function ReceivedPaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // En Next 15+ searchParams es una promesa: sin await, la paginación se ignora.
+  const query = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   let payments: Payment[] = [];
+  let total = 0;
   let error: string | null = null;
 
   try {
-    payments = await getReceivedPaymentsAction();
+    const result = await getReceivedPaymentsAction({ page: first(query.page), limit: first(query.limit) });
+    payments = result.data;
+    total = result.total;
   } catch (err) {
     error =
       err instanceof Error ? err.message : 'Error al cargar los pagos recibidos';
     console.error('Received payments page error:', err);
   }
-
-  const totalAmount = payments.reduce((sum, p) => sum + p.amount, 0);
 
   return (
     <div className="w-full space-y-4">
@@ -33,7 +41,7 @@ export default async function ReceivedPaymentsPage() {
           <p className="text-red-700">Error: {error}</p>
         </Card>
       ) : (
-        <ReceivedPaymentsTable payments={payments} />
+        <ReceivedPaymentsTable payments={payments} totalRows={total} />
       )}
     </div>
   );

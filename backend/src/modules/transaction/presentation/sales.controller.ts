@@ -1,7 +1,8 @@
 import { Logger, Controller, Get, Post, Body, Param, UseGuards, ParseUUIDPipe, Query, Req, BadRequestException } from '@nestjs/common';
 import { ListTransactionsPageService, toListRecord } from '../application/list-transactions-page.service';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
+import { Media } from '../../media/domain/media.entity';
 import { TransactionService } from '../application/transaction.service';
 import { GetSaleOrderMediaService } from '../application/get-sale-order-media.service';
 import { GetPendingPaymentsSummaryService } from '../application/get-pending-payments-summary.service';
@@ -30,6 +31,8 @@ export class SalesController {
     constructor(
         private readonly transactionService: TransactionService,
         private readonly listTransactionsPage: ListTransactionsPageService,
+        @InjectRepository(Media)
+        private readonly mediaRepo: Repository<Media>,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly getPendingPaymentsSummaryService: GetPendingPaymentsSummaryService,
         private readonly getPendingCommitmentsByCustomerService: GetPendingCommitmentsByCustomerService,
@@ -246,28 +249,66 @@ export class SalesController {
      */
     @Roles(UserRole.ADMIN)
     @Get('credit-notes')
-    async getCreditNotes() {
-        const data = await this.transactionService.findByType(TransactionType.CREDIT_NOTE);
-        return { data, timestamp: new Date().toISOString() };
+    async getCreditNotes(
+        @Query('page') page: string = '1',
+        @Query('limit') limit: string = '25',
+        @Query('sortField') sortField?: string,
+        @Query('sort') sort?: string,
+        @Query('search') search?: string,
+        @Query('filters') filtersParam?: string,
+    ) {
+        const result = await this.listTransactionsPage.execute({
+            type: TransactionType.CREDIT_NOTE,
+            page: parseInt(page, 10) || 1,
+            limit: parseInt(limit, 10) || 25,
+            sortField,
+            sortOrder: sort === 'desc' ? 'desc' : 'asc',
+            search,
+            filters: filtersParam,
+        });
+        return {
+            data: result.items,
+            total: result.total,
+            page: result.page,
+            limit: result.limit,
+            timestamp: new Date().toISOString(),
+        };
     }
 
     /**
      * GET /transactions/received-payments
-     * Lista pagos recibidos de clientes
+     * Lista pagos recibidos de clientes, con paginación, orden, búsqueda y filtros en SQL.
      */
     @Roles(UserRole.ADMIN)
     @Get('received-payments')
-    async getReceivedPayments() {
-        const data = await this.transactionService.findByType(TransactionType.CUSTOMER_PAYMENT);
+    async getReceivedPayments(
+        @Query('page') page: string = '1',
+        @Query('limit') limit: string = '25',
+        @Query('sortField') sortField?: string,
+        @Query('sort') sort?: string,
+        @Query('search') search?: string,
+        @Query('filters') filtersParam?: string,
+    ) {
+        const result = await this.listTransactionsPage.execute({
+            type: TransactionType.CUSTOMER_PAYMENT,
+            page: parseInt(page, 10) || 1,
+            limit: parseInt(limit, 10) || 25,
+            sortField,
+            sortOrder: sort === 'desc' ? 'desc' : 'asc',
+            search,
+            filters: filtersParam,
+        });
 
-        const mapped = data.map((t) => {
-            const customerPerson = (t as any).customer?.person;
+        // Comprobantes adjuntos: el cobro guarda los ids en metadata.mediaIds; se leen todos juntos.
+        const mediaIds = [...new Set(result.items.flatMap((t) => t.metadata?.mediaIds ?? []))];
+        const media = mediaIds.length ? await this.mediaRepo.find({ where: { id: In(mediaIds) } }) : [];
+        const mediaById = new Map(media.map((m) => [m.id, m]));
+
+        const mapped = result.items.map((t) => {
+            const customerPerson = t.customer?.person;
             const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
             const paymentMethod = t.paymentMethod || t.metadata?.bank || 'N/A';
-
-            // Count attached media
-            const attachedMedia = (t as any).attachedMedia || [];
-            const mediaCount = attachedMedia.length;
+            const attachedMedia = (t.metadata?.mediaIds ?? []).map((id) => mediaById.get(id)).filter((m): m is Media => !!m);
 
             return {
                 id: t.id,
@@ -277,18 +318,18 @@ export class SalesController {
                 customerName: customerName || null,
                 createdAt: t.createdAt,
                 status: t.status,
-                mediaCount,
-                attachedMedia: attachedMedia.map((m: any) => ({
+                mediaCount: attachedMedia.length,
+                attachedMedia: attachedMedia.map((m) => ({
                     id: m.id,
                     fileName: m.fileName,
                     mimeType: m.mimeType,
                     size: m.size,
-                    uploadedAt: m.uploadedAt,
+                    uploadedAt: m.createdAt,
                 })),
             };
         });
 
-        return { data: mapped, timestamp: new Date().toISOString() };
+        return { data: mapped, total: result.total, page: result.page, limit: result.limit, timestamp: new Date().toISOString() };
     }
 
     /**
@@ -378,8 +419,8 @@ export class SalesController {
      */
     @Get('salesperson-cash')
     async getSalespersonCash(@CurrentUser() user: AuthContext) {
-        const all = await this.transactionService.getSalespersonCash();
-        const data = user.role === UserRole.ADMIN ? all : all.filter((item: any) => item.userId === user.userId);
+        // El vendedor solo lee lo suyo: se filtra en la consulta, no después de cargar el historial de todos.
+        const data = await this.transactionService.getSalespersonCash(user.role === UserRole.ADMIN ? undefined : user.userId);
         return { data, timestamp: new Date().toISOString() };
     }
 

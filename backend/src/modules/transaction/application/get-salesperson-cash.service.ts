@@ -17,12 +17,14 @@ export class GetSalespersonCashService {
     private readonly transactionRepo: Repository<Transaction>,
   ) {}
 
-  async execute() {
+  /** Con `userId` solo se leen los movimientos de ese vendedor (la consulta ya viene filtrada). */
+  async execute(userId?: string) {
+    const owner = userId ? { userId } : {};
     const transactions = await this.transactionRepo.find({
       where: [
-        { type: TransactionType.SALE, status: TransactionStatus.PAID },
-        { type: TransactionType.CUSTOMER_PAYMENT },
-        { type: TransactionType.CASH_SETTLEMENT },
+        { type: TransactionType.SALE, status: TransactionStatus.PAID, ...owner },
+        { type: TransactionType.CUSTOMER_PAYMENT, ...owner },
+        { type: TransactionType.CASH_SETTLEMENT, ...owner },
       ],
       relations: ['user', 'user.person'],
       order: { createdAt: 'DESC' },
