@@ -42,12 +42,12 @@ export class FindTransactionsByTypeService {
       transactions: result.map(t => ({
         id: t.id,
         documentNumber: t.documentNumber,
-        userId: (t as any).userId,
-        hasUser: !!(t as any).user,
-        hasUserPerson: !!(t as any).user?.person,
-        userName: (t as any).user?.userName,
-        userFirstName: (t as any).user?.person?.firstName,
-        userLastName: (t as any).user?.person?.lastName,
+        userId: t.userId,
+        hasUser: !!t.user,
+        hasUserPerson: !!t.user?.person,
+        userName: t.user?.userName,
+        userFirstName: t.user?.person?.firstName,
+        userLastName: t.user?.person?.lastName,
       }))
     });
 

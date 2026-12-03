@@ -35,10 +35,10 @@ export class ExportSaleOrdersExcelService {
       const itemsCount = items.length;
       const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
       const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
-      const customerPerson = (t as any).customer?.person;
+      const customerPerson = t.customer?.person;
       const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
-      const sellerPerson = (t as any).user?.person;
-      const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
+      const sellerPerson = t.user?.person;
+      const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || t.user?.userName || null;
 
       return {
         id: t.id,
@@ -47,7 +47,7 @@ export class ExportSaleOrdersExcelService {
         netAmount,
         taxAmount,
         itemsCount,
-        customerName: customerName || (t as any).customer?.person?.firstName || null,
+        customerName: customerName || t.customer?.person?.firstName || null,
         sellerName,
         status: t.status,
         createdAt: t.createdAt,

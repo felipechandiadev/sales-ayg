@@ -27,7 +27,7 @@ export class ProductWriteService {
         return product;
     }
 
-    async create(createDto: CreateProductDto, imageFile?: any): Promise<Product> {
+    async create(createDto: CreateProductDto, imageFile?: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string }): Promise<Product> {
         const existingName = await this.productRepo.findOne({ where: { name: createDto.name } });
         if (existingName) {
             throw new ConflictException(`Ya existe un producto con el nombre "${createDto.name}"`);
@@ -76,7 +76,7 @@ export class ProductWriteService {
         return created;
     }
 
-    async update(id: string, updateDto: UpdateProductDto, imageFile?: any): Promise<Product> {
+    async update(id: string, updateDto: UpdateProductDto, imageFile?: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string }): Promise<Product> {
         const product = await this.productRepo.findOne({ where: { id }, relations: ['unit', 'category'] });
         if (!product) {
             throw new NotFoundException('Producto no encontrado');
