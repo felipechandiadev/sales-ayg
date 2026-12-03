@@ -1,5 +1,8 @@
 # 📋 IMPLEMENTATION ROADMAP - Frontend Web Admin
 
+> **Nota (diciembre 2026):** este documento es el roadmap original de marzo y no se actualizó feature por feature. El estado vigente está en `docs/PLAN_MEJORAS.md` (fases) y `docs/TECH_DEBT.md` (pendientes y métricas). Las notificaciones y los reportes ya tienen interfaz; la auditoría sigue sin implementar.
+
+
 **Documento Maestro de Funcionalidades**  
 **Versión**: 1.0  
 **Fecha**: 25 de Marzo de 2026  

@@ -7,11 +7,11 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 | Área | Métrica | Valor | Dónde se controla |
 |---|---|---|---|
 | Backend | Warnings de ESLint (`any`, variables sin usar) | 56 | `.github/workflows/ci.yml`, `--max-warnings=56` |
-| Backend | `any` en código | 176 | — |
+| Backend | `any` en código | 31 | — |
 | web-admin | Warnings de ESLint | 95 | `--max-warnings=95` |
-| web-admin | `any` en código | 141 | — |
+| web-admin | `any` en código | 37 | — |
 | web-seller | Warnings de ESLint | 39 | `--max-warnings=39` |
-| web-seller | `any` en código | 32 | — |
+| web-seller | `any` en código | 13 | — |
 | Seeds | Archivos con `console` (aceptable: scripts de terminal) | 6 | — |
 
 Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnings=0` (o el número real) y actualizar el valor en CI.

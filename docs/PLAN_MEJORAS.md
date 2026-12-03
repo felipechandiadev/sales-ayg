@@ -2,6 +2,17 @@
 
 Cada fase es una rama y un PR propios, con CI en verde antes de pasar a la siguiente. Orden por riesgo y dependencia. "Decisión" marca lo que necesita respuesta del negocio antes de ejecutar.
 
+## Estado (diciembre 2026)
+
+| Fase | Estado |
+|---|---|
+| 0 a 4 | Hechas y en `main` |
+| 5 Refresh token | Bloqueada: falta definir duración de access y refresh token |
+| 6 Auditoría | Bloqueada: falta definir qué acciones se auditan y quién consulta |
+| 7 Tipos y lint | Hecha en lo mecánico: quedan los avisos de `react-hooks` y `<img>` en los frontends, y los `any` de DTO, seeds y controladores de ventas (ver `TECH_DEBT.md`) |
+| 8 Interfaz | Hecha |
+| 9 Documentación | Hecha para lo ya cerrado; repetir al cerrar las fases 5 y 6 |
+
 ## Fase 0 — Integrar lo pendiente (0,5 día)
 1. Revisar los 27 commits de `fix/reports-auth-customer-detail` (`/code-review`).
 2. Abrir PR a `main`, esperar CI, integrar.

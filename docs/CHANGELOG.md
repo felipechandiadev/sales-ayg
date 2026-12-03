@@ -1,4 +1,29 @@
-# CHANGELOG - Backend Migration Updates
+# CHANGELOG
+
+## [Diciembre 2026] - Plan de mejoras (fases 0 a 4, 7 y 8)
+
+### Integridad contable
+- Folio de factura de venta único, respaldado por un índice parcial en la base (migración `UniqueSaleInvoiceFolio`).
+- Todos los asientos se escriben dentro de la transacción de la operación; se eliminó el listener y los servicios paralelos. Migración `RemoveDuplicateSaleEntries` limpia los asientos duplicados de conversiones antiguas.
+- Correcciones: signo al anular un cobro, saldo al anular una nota de venta, notas de crédito con tope acumulado y no sobre ventas anuladas.
+
+### Rendimiento
+- Libro mayor, estado de cuenta, ventas, notas de venta, pagos recibidos, notas de crédito y cuentas por cobrar paginados y ordenados en SQL, con totales de todas las páginas.
+- La app del vendedor pide las ventas del mes completo en lugar de una página fija.
+
+### Interfaz
+- Menú de usuario en la barra del admin (cambiar contraseña, cerrar sesión).
+- Recibo de cobro en PDF (`GET /transactions/:id/receipt`) y descarga desde la app del vendedor con el id real del cobro.
+
+### Calidad
+- Tests del flujo venta, cobro, anulación y nota de crédito, y de los listados paginados contra datos grabados.
+- Lint: los límites de CI bajaron de backend 242 a 56, web-admin 205 a 95 y web-seller 72 a 39; los `any` reales quedan en 31, 37 y 13.
+- Corrección: las directivas `use client` y `use server` volvieron a ser la primera línea en cinco archivos de web-admin.
+
+### Pendiente
+Ver `docs/TECH_DEBT.md`: refresh token, auditoría y las decisiones de negocio abiertas.
+
+---
 
 ## [March 25, 2026] - PostgreSQL Migration
 
