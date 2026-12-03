@@ -460,6 +460,66 @@ describeIfDb('Flujo contable venta → cobro → anulación / nota de crédito',
     });
   });
 
+  describe('paginación con saldo calculado en SQL', () => {
+    let customerId: string;
+
+    beforeAll(async () => {
+      customerId = await newCustomer();
+      // 3 ventas y 2 cobros parciales: 3 + 3 + 4 = 10 asientos en Cuentas por Cobrar del cliente (con IVA y ventas, más)
+      for (const amount of [1_000, 2_000, 3_000]) await sale(customerId, amount);
+      const first = (await ds.getRepository(DebtCommitment).find({ order: { createdAt: 'ASC' } })).filter((c) => c.status === DebtStatus.PENDING);
+      const mine = first.slice(-3);
+      await pay(mine[0].id, 400);
+      await pay(mine[1].id, 500);
+    });
+
+    it('el libro mayor pagina sin perder el saldo acumulado ni los totales', async () => {
+      const all = (await api().get('/accounting/ledger-entries?limit=200').expect(200)).body;
+      const pages: Array<{ entries: Array<{ id: string; runningBalance: number }> }> = [];
+      for (let page = 1; page <= 3; page++) {
+        pages.push((await api().get(`/accounting/ledger-entries?limit=4&page=${page}`).expect(200)).body);
+      }
+
+      expect(pages[0].entries).toHaveLength(4);
+      // Las páginas, puestas una tras otra, son el comienzo exacto del libro completo, con el mismo saldo.
+      const joined = pages.flatMap((p) => p.entries).map((e) => [e.id, e.runningBalance]);
+      expect(joined).toEqual(all.entries.slice(0, 12).map((e: { id: string; runningBalance: number }) => [e.id, e.runningBalance]));
+
+      const body = (await api().get('/accounting/ledger-entries?limit=4&page=2').expect(200)).body;
+      expect(body).toMatchObject({ page: 2, limit: 4, count: 4, total: all.total });
+      expect(body.totals).toEqual(all.totals); // los totales son de todo el filtro, no de la página
+      expect(body.totalPages).toBe(Math.ceil(all.total / 4));
+      // El libro cuadra: la diferencia entre débitos y créditos es 0.
+      expect(all.totals.totalDebit).toBe(all.totals.totalCredit);
+    });
+
+    it('filtra por cuenta, con totales y saldo del filtro', async () => {
+      const res = (await api().get(`/accounting/ledger-entries?accountCode=${AccountCodes.SALES}&limit=2`).expect(200)).body;
+      expect(res.entries.every((e: { accountCode: string }) => e.accountCode === AccountCodes.SALES)).toBe(true);
+      const last = (await api().get(`/accounting/ledger-entries?accountCode=${AccountCodes.SALES}&limit=200`).expect(200)).body;
+      expect(last.entries[last.entries.length - 1].runningBalance).toBe(last.totals.totalDebit - last.totals.totalCredit);
+    });
+
+    it('limita el tamaño de página y tolera valores inválidos', async () => {
+      expect((await api().get('/accounting/ledger-entries?limit=100000').expect(200)).body.limit).toBe(200);
+      const bad = (await api().get('/accounting/ledger-entries?limit=abc&page=-3').expect(200)).body;
+      expect(bad).toMatchObject({ page: 1, limit: 25 });
+    });
+
+    it('el estado de cuenta pagina con el saldo correcto en cada página', async () => {
+      const full = (await api().get(`/transactions/customer/${customerId}/statement?limit=500`).expect(200)).body.data;
+      expect(full.total).toBe(full.movements.length);
+      expect(full.balance).toBe(await balanceOf(customerId));
+      expect(full.movements[full.movements.length - 1].balance).toBe(full.balance);
+
+      const p1 = (await api().get(`/transactions/customer/${customerId}/statement?limit=2&page=1`).expect(200)).body.data;
+      const p2 = (await api().get(`/transactions/customer/${customerId}/statement?limit=2&page=2`).expect(200)).body.data;
+      expect(p1.balance).toBe(full.balance); // el saldo final no depende de la página
+      expect([...p1.movements, ...p2.movements]).toEqual(full.movements.slice(0, 4));
+      expect(p1.totalPages).toBe(Math.ceil(full.total / 2));
+    });
+  });
+
   describe('concurrencia', () => {
     it('cobros parciales simultáneos de distintos compromisos no pierden saldo', async () => {
       const customerId = await newCustomer();

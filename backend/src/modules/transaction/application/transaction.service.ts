@@ -133,8 +133,8 @@ export class TransactionService {
      * @param customerId ID of the customer
      * @returns Promise with customer info, balance, and movements array
      */
-    async getCustomerStatement(customerId: string) {
-        return this.read.getCustomerStatement(customerId);
+    async getCustomerStatement(customerId: string, page?: number, limit?: number) {
+        return this.read.getCustomerStatement(customerId, page, limit);
     }
 
     /**

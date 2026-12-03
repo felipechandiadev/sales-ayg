@@ -13,12 +13,14 @@ const formatClp = (value: unknown): string =>
 interface Props {
   entries: LedgerEntry[];
   totals?: LedgerTotals;
+  /** Movimientos en todas las páginas: la tabla pagina contra el servidor. */
+  totalRows?: number;
   loading?: boolean;
 }
 
 const MOBILE_PRIORITY = ['createdAt', 'description', 'runningBalance'] as const;
 
-export function LedgerTable({ entries, totals, loading }: Props) {
+export function LedgerTable({ entries, totals, totalRows, loading }: Props) {
   const columns: DataGridColumn[] = [
     {
       field: 'createdAt', sortable: true, headerName: 'Fecha', type: 'date', width: 120,
@@ -88,6 +90,7 @@ export function LedgerTable({ entries, totals, loading }: Props) {
             loading={loading}
             enableSearch
             enablePagination
+            totalRows={totalRows}
           />
         </div>
       </Card>

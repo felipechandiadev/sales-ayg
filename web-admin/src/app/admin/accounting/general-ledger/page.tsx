@@ -10,16 +10,25 @@ export const metadata = {
 
 export const revalidate = 0; // Dynamic route (no static generation)
 
-export default async function GeneralLedgerPage() {
+export default async function GeneralLedgerPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // En Next 15+ searchParams es una promesa: sin await, la paginación se ignora.
+  const query = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   // Server-side data fetching
   let entries: LedgerEntry[] = [];
   let totals: LedgerTotals = { totalDebit: 0, totalCredit: 0 };
+  let total = 0;
   let error: string | null = null;
 
   try {
-    const result = await getLedgerEntriesAction();
+    const result = await getLedgerEntriesAction({ page: first(query.page), limit: first(query.limit) });
     entries = result.entries;
     totals = result.totals;
+    total = result.total ?? result.entries.length;
   } catch (err) {
     error = err instanceof Error ? err.message : 'Ocurrió un error desconocido';
   }
@@ -46,7 +55,7 @@ export default async function GeneralLedgerPage() {
       )}
 
       {/* Ledger Table */}
-      {entries.length > 0 && <LedgerTable entries={entries} totals={totals} />}
+      {entries.length > 0 && <LedgerTable entries={entries} totals={totals} totalRows={total} />}
     </div>
   );
 }

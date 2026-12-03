@@ -89,6 +89,8 @@ export class AccountingController {
     @Query('accountCode') accountCode?: string,
     @Query('from') from?: string,
     @Query('to') to?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
     this.logger.log('GET /accounting/ledger-entries called');
     this.logger.debug(`Filters: accountCode=${accountCode}, from=${from}, to=${to}`);
@@ -97,6 +99,8 @@ export class AccountingController {
         accountCode,
         from ? new Date(from) : undefined,
         to ? new Date(to) : undefined,
+        page ? Number(page) : undefined,
+        limit ? Number(limit) : undefined,
       );
       this.logger.log(`Found ${result.count} ledger entries`);
       return result;

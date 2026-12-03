@@ -39,8 +39,8 @@ export class TransactionReadService {
     private readonly getSalespersonCashService: GetSalespersonCashService,
   ) {}
 
-  async getCustomerStatement(customerId: string) {
-    return this.getCustomerStatementService.execute(customerId);
+  async getCustomerStatement(customerId: string, page?: number, limit?: number) {
+    return this.getCustomerStatementService.execute(customerId, page, limit);
   }
 
   async findAll(limit?: number, offset?: number) {

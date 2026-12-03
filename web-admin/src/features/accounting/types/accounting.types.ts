@@ -22,7 +22,13 @@ export interface LedgerTotals {
 export interface LedgerResponse {
   entries: LedgerEntry[];
   totals: LedgerTotals;
+  /** Movimientos de esta página. */
   count: number;
+  /** Movimientos que cumplen el filtro, en todas las páginas. */
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
 }
 
 export interface AccountReceivable {

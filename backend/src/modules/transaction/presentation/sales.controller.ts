@@ -485,10 +485,16 @@ export class SalesController {
     async getCustomerStatement(
         @Param('customerId', ParseUUIDPipe) customerId: string,
         @CurrentUser() user: AuthContext,
+        @Query('page') page?: string,
+        @Query('limit') limit?: string,
     ) {
         await this.access.assertCustomerAccess(customerId, user);
         return {
-            data: await this.transactionService.getCustomerStatement(customerId),
+            data: await this.transactionService.getCustomerStatement(
+                customerId,
+                page ? Number(page) : undefined,
+                limit ? Number(limit) : undefined,
+            ),
             timestamp: new Date().toISOString(),
         };
     }

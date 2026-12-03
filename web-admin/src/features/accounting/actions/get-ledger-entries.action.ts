@@ -13,6 +13,8 @@ export async function getLedgerEntriesAction(
     accountCode?: string;
     from?: string;
     to?: string;
+    page?: number | string;
+    limit?: number | string;
   },
 ): Promise<LedgerResponse> {
   try {
@@ -48,6 +50,8 @@ export async function getLedgerEntriesAction(
     if (options?.accountCode) params.append('accountCode', options.accountCode);
     if (options?.from) params.append('from', options.from);
     if (options?.to) params.append('to', options.to);
+    if (options?.page) params.append('page', String(options.page));
+    if (options?.limit) params.append('limit', String(options.limit));
 
     const queryString = params.toString();
     const url = `${BACKEND_API_URL}/accounting/ledger-entries${queryString ? `?${queryString}` : ''}`;
@@ -61,7 +65,7 @@ export async function getLedgerEntriesAction(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 5 * 60 }, // Cache for 5 minutes
+      cache: 'no-store', // cada página se pide al servidor: no se cachea
     });
 
     if (response.status === 401) {
