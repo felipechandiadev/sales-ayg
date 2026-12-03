@@ -101,9 +101,8 @@ export function Step3PaymentInfo({
     if (formData.paymentAmount <= 0) {
       newErrors.paymentAmount = 'El monto debe ser mayor a 0';
     }
-    if (formData.paymentAmount > commitmentAmount * 1.1) {
-      // Allow 10% overpayment tolerance
-      newErrors.paymentAmount = `El monto no puede exceder $${(commitmentAmount * 1.1).toLocaleString('es-CL')}`;
+    if (formData.paymentAmount > commitmentAmount) {
+      newErrors.paymentAmount = `El monto no puede exceder el compromiso ($${commitmentAmount.toLocaleString('es-CL')})`;
     }
     if (!formData.paymentMethod) {
       newErrors.paymentMethod = 'Selecciona un método de pago';

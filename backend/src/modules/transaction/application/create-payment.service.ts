@@ -70,9 +70,8 @@ export class CreatePaymentService {
       const customer = await manager.getRepository(Customer).findOne({ where: { id: customerId } });
       if (!customer) throw new NotFoundException('Cliente no encontrado');
 
-      // Check if payment amount is valid (cannot exceed commitment + 10% tolerance)
-      const tolerance = commitment.amount * 0.1;
-      if (dto.amount > commitment.amount + tolerance) {
+      // Un cobro no puede superar el compromiso: así el saldo del cliente nunca queda negativo por un cobro.
+      if (dto.amount > commitment.amount) {
         throw new BadRequestException(`El monto de pago (${dto.amount}) excede el compromiso (${commitment.amount})`);
       }
 

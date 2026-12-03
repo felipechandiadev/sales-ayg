@@ -21,6 +21,9 @@
 ### Auditoría
 - Tabla `audit_logs` de solo agregar (triggers), servicio `AuditService` y decorador `@Audit`. Registra accesos, dinero y usuarios con actor, registro afectado, contexto e IP; sin contraseñas ni tokens. `GET /audit` solo para administradores y pantalla Auditoría en web-admin. Migración `AuditLogs`.
 
+### Cobros
+- Un cobro ya no puede superar el compromiso (antes se aceptaba hasta 110 %). Las pantallas de web-admin y web-seller validan el mismo tope.
+
 ### Calidad
 - Tests del flujo venta, cobro, anulación y nota de crédito, y de los listados paginados contra datos grabados.
 - Lint: los límites de CI bajaron de backend 242 a 56, web-admin 205 a 95 y web-seller 72 a 39; los `any` reales quedan en 31, 37 y 13.

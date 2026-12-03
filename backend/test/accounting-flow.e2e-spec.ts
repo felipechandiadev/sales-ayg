@@ -290,9 +290,19 @@ describeIfDb('Flujo contable venta → cobro → anulación / nota de crédito',
       await expectConsistent(customerId);
     });
 
-    // Hoy se acepta un cobro de hasta 110 % del compromiso y el saldo del cliente queda negativo.
-    // Decisión de negocio pendiente: rechazarlo o registrarlo como saldo a favor.
-    it.todo('un cobro por sobre el compromiso: rechazarlo o registrar el saldo a favor');
+    // Decisión: un cobro no puede superar el compromiso (sin tolerancia). El saldo del cliente no queda negativo.
+    it('un cobro por sobre el compromiso se rechaza y no mueve nada', async () => {
+      const customerId = await newCustomer();
+      const s = await sale(customerId, 1_000);
+      const [c] = await commitmentsOf(s.id);
+      const before = await balanceOf(customerId);
+      await api().post('/transactions/payment').send({ debtCommitmentId: c.id, amount: 1_001, paymentMethod: 'CASH' }).expect(400);
+      await api().post('/transactions/payment').send({ debtCommitmentId: c.id, amount: 1_100, paymentMethod: 'CASH' }).expect(400);
+      expect(await balanceOf(customerId)).toBe(before);
+      await expectConsistent(customerId);
+      // El monto exacto sí se acepta.
+      await api().post('/transactions/payment').send({ debtCommitmentId: c.id, amount: 1_000, paymentMethod: 'CASH' }).expect(201);
+    });
 
     it('un cobro con monto cero o negativo se rechaza', async () => {
       const customerId = await newCustomer();

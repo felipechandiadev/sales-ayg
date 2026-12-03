@@ -23,7 +23,7 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 - **Folio de factura único en la base.** Resuelto con la migración `UniqueSaleInvoiceFolio` (índice parcial sobre ventas). Antes de aplicarla en un entorno con datos, la migración se detiene y lista los folios repetidos si existen.
 - **Asientos contables.** Todos se escriben dentro de la transacción de la operación (venta, conversión, cobro, nota de crédito, anulación, liquidación). Ya no hay listener ni servicios paralelos de asientos. `ReverseEntriesService` queda sin llamadores: eliminarlo si nadie lo necesita.
 - **Modo sin conexión** para vendedores, **portal de clientes**, **integración con el SII (DTE)**: proyectos aparte.
-- **Cobros por sobre el compromiso.** Se aceptan hasta 110 % del compromiso y el saldo del cliente queda negativo. Decidir: rechazar o registrar como saldo a favor (test pendiente en `accounting-flow.e2e-spec.ts`).
+- **Cobros por sobre el compromiso.** Resuelto: se rechazan (400), sin tolerancia; el saldo del cliente no queda negativo por un cobro. Si un cliente entrega de más, el sobrante no se registra como cobro.
 - **Nota de crédito y compromisos de pago.** La nota baja el saldo del cliente pero no los compromisos abiertos de la venta, así que "pagos pendientes" sigue mostrando la deuda original. Definir cómo se aplica (test pendiente en `accounting-flow.e2e-spec.ts`).
 - **Refresh token.** Resuelto: access de 15 minutos y refresh de 7 días con rotación y revocación (ver `SECURITY.md`). Pendiente de revisar: el socket de notificaciones verifica el access token al conectar; tras 15 minutos una reconexión necesita el token renovado.
 

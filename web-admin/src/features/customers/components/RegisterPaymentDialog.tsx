@@ -24,9 +24,6 @@ const METHODS: Array<{ id: CustomerPaymentMethod; label: string }> = [
   { id: 'DEBIT', label: 'Débito' },
 ];
 
-/** The backend accepts up to 10% over the commitment. */
-const TOLERANCE = 0.1;
-
 export function RegisterPaymentDialog({
   open,
   onClose,
@@ -55,14 +52,13 @@ export function RegisterPaymentDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const value = Number(amount);
-    const max = Math.floor(commitment.amount * (1 + TOLERANCE));
 
     if (!Number.isFinite(value) || value <= 0) {
       setError('Ingresa un monto mayor a 0');
       return;
     }
-    if (value > max) {
-      setError(`El monto no puede superar ${formatClp(max)} (compromiso más 10%)`);
+    if (value > commitment.amount) {
+      setError(`El monto no puede superar el compromiso (${formatClp(commitment.amount)})`);
       return;
     }
 
