@@ -2,12 +2,16 @@ import React from 'react';
 import { DataGrid, type DataGridColumn, type DataGridProps } from '@felipechandiadev/ui';
 import { IconButton } from '@felipechandiadev/ui';
 import { useResponsiveColumns } from '@/shared/hooks/useResponsiveColumns';
+import type { Customer } from '../types/customer.types';
+
+/** Fila de cliente que muestra la tabla. */
+export type CustomerRow = Customer;
 
 export interface CustomerDataGridProps extends Omit<DataGridProps, 'columns'> {
   onCreate?: () => void;
-  onViewDetail?: (row: any) => void;
-  onEdit?: (row: any) => void;
-  onDelete?: (row: any) => void;
+  onViewDetail?: (row: CustomerRow) => void;
+  onEdit?: (row: CustomerRow) => void;
+  onDelete?: (row: CustomerRow) => void;
 }
 
 const MOBILE_PRIORITY = ['name', 'currentBalance'] as const;

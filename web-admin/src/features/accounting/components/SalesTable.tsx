@@ -1,3 +1,4 @@
+import type { BadgeVariant } from '@felipechandiadev/ui';
 'use client';
 
 import React, { useState } from 'react';
@@ -17,7 +18,7 @@ interface Props {
 }
 
 // Mapeo de estados con traducción y colores
-const statusMap: Record<string, { label: string; variant: any }> = {
+const statusMap: Record<string, { label: string; variant: BadgeVariant }> = {
   CONFIRMED: { label: 'Procesada', variant: 'secondary' },
   PENDING: { label: 'Pendiente', variant: 'warning' },
   PAID: { label: 'Pagada', variant: 'success' },

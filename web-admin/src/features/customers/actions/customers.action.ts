@@ -7,7 +7,7 @@ import { SERVER_API_URL } from '@/lib/api/config';
 
 const API_URL = SERVER_API_URL;
 
-export async function getCustomers(params: Record<string, any> = {}) {
+export async function getCustomers(params: Record<string, unknown> = {}) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.accessToken) throw new Error('No autenticado');
 
@@ -46,7 +46,7 @@ export async function getCustomers(params: Record<string, any> = {}) {
   return json;
 }
 
-export async function createCustomer(data: any) {
+export async function createCustomer(data: Record<string, unknown>) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.accessToken) throw new Error('No autenticado');
 
@@ -82,7 +82,7 @@ export async function createCustomer(data: any) {
   return resp.json();
 }
 
-export async function updateCustomer(id: string, data: any) {
+export async function updateCustomer(id: string, data: Record<string, unknown>) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.accessToken) throw new Error('No autenticado');
 

@@ -176,7 +176,7 @@ export function CashFlow() {
                     border: '1px solid #e5e5e5',
                     borderRadius: '8px',
                   }}
-                  formatter={(value: any) => value ? formatCurrency(value as number) : ''}
+                  formatter={(value: unknown) => value ? formatCurrency(Number(value)) : ''}
                 />
                 <Legend />
                 <Bar dataKey="ingresos" fill="#10b981" name="Ingresos" />
@@ -203,7 +203,7 @@ export function CashFlow() {
                     border: '1px solid #e5e5e5',
                     borderRadius: '8px',
                   }}
-                  formatter={(value: any) => value ? formatCurrency(value as number) : ''}
+                  formatter={(value: unknown) => value ? formatCurrency(Number(value)) : ''}
                 />
                 <Legend />
                 <Line

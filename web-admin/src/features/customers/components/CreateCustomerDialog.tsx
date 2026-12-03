@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createCustomer } from '../actions/customers.action';
+import type { Customer } from '../types/customer.types';
 import { useCommunes } from '../hooks/useCommunes';
 import { TextField } from '@felipechandiadev/ui';
 import { Select } from '@felipechandiadev/ui';
@@ -13,7 +14,7 @@ import { logger } from '@/shared/utils/logger';
 interface CreateCustomerDialogProps {
   open: boolean;
   onClose: () => void;
-  onCreated?: (row: any) => void;
+  onCreated?: (row: Customer) => void;
 }
 
 const REGIONS = [

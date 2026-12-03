@@ -196,7 +196,7 @@ export function SalesSummary() {
                   border: '1px solid #e5e5e5',
                   borderRadius: '8px',
                 }}
-                  formatter={(value: any) => value ? formatCurrency(value as number) : ''}
+                  formatter={(value: unknown) => value ? formatCurrency(Number(value)) : ''}
               />
               <Legend />
               <Line

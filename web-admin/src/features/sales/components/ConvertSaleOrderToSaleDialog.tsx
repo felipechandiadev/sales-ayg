@@ -21,7 +21,7 @@ interface PaymentTermRow {
   id: string;
   dueDate: string;
   amount: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export function ConvertSaleOrderToSaleDialog({
@@ -83,7 +83,7 @@ export function ConvertSaleOrderToSaleDialog({
     }
   };
 
-  const handleTermChange = (id: string, field: keyof PaymentTermRow, value: any) => {
+  const handleTermChange = (id: string, field: keyof PaymentTermRow, value: string | number) => {
     setPaymentTerms(
       paymentTerms.map(term =>
         term.id === id ? { ...term, [field]: value } : term

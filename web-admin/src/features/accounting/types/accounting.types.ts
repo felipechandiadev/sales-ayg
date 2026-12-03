@@ -83,7 +83,7 @@ export interface Sale {
   customerName: string;
   sellerName?: string;
   createdAt: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   status: string;
   attachedMedia?: Array<{
     id: string;

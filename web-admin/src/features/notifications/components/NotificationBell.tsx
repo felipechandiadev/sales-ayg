@@ -9,7 +9,7 @@ interface NotificationBellProps {
   isConnected: boolean;
   onMarkAsRead: (id: string) => void;
   onMarkAllAsRead: () => void;
-  notifications: any[];
+  notifications: import('../types/notification.types').Notification[];
 }
 
 /**
