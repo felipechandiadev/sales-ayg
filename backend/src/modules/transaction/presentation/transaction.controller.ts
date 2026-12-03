@@ -69,6 +69,29 @@ export class TransactionController {
         doc.pipe(res);
     }
 
+    /**
+     * GET /transactions/:id/receipt
+     * Recibo de un cobro de cliente en PDF. Un vendedor solo obtiene los cobros que registró.
+     */
+    @Get(':id/receipt')
+    async downloadPaymentReceipt(
+        @Param('id', ParseUUIDPipe) id: string,
+        @CurrentUser() user: AuthContext,
+        @Response() res: ExpressResponse,
+    ) {
+        const transaction = await this.dataSource.getRepository(Transaction).findOne({ where: { id } });
+        if (!transaction || (user.role !== UserRole.ADMIN && transaction.userId !== user.userId)) {
+            throw new NotFoundException('Transacción no encontrada');
+        }
+        if (transaction.type !== TransactionType.CUSTOMER_PAYMENT) {
+            throw new BadRequestException('Solo los cobros de clientes tienen recibo');
+        }
+        const doc = await this.generateTransactionPdfService.executeReceipt(id);
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${transaction.documentNumber}.pdf"`);
+        doc.pipe(res);
+    }
+
     @Get(':id')
     async findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthContext) {
         const data = await this.transactionService.findOne(id);

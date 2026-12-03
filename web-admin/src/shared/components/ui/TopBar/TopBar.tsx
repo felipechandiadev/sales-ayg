@@ -5,8 +5,7 @@ import SideBar, { SideBarMenuItem } from './SideBar';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { useNotificationsSocket } from '@/features/notifications/hooks/useNotificationsSocket';
 import { ImageIcon, ImageOff, Menu } from 'lucide-react';
-// TODO: Create UserProfileDropdown component
-// import UserProfileDropdown from '@/shared/components/ui/TopBar/UserProfileDropdown';
+import UserProfileDropdown from './UserProfileDropdown';
 
 interface TopBarProps {
   title: string;
@@ -115,10 +114,12 @@ const TopBar: React.FC<TopBarProps & { className?: string }> = ({
 
             {/* User Profile Dropdown */}
             {showUserButton && (
-              <>
-                {/* TODO: Uncomment when UserProfileDropdown component is created */}
-                {/* <UserProfileDropdown /> */}
-              </>
+              <UserProfileDropdown
+                userName={userName}
+                firstName={firstName}
+                lastName={lastName}
+                onOpenChangePassword={onOpenChangePassword}
+              />
             )}
 
 

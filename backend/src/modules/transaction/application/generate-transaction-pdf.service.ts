@@ -2,13 +2,21 @@
 import { Injectable } from '@nestjs/common';
 import { GetTransactionByIdService } from './get-transaction-by-id.service';
 import { PdfGeneratorService } from '@shared/services/pdf-generator.service';
-import { TransactionType } from '@shared/enums/transaction.enums';
+import { TransactionType, DebtStatus } from '@shared/enums/transaction.enums';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { DebtCommitment } from '../domain/debt-commitment.entity';
+import { Transaction } from '../domain/transaction.entity';
 
 @Injectable()
 export class GenerateTransactionPdfService {
   constructor(
     private getTransactionByIdService: GetTransactionByIdService,
     private pdfGeneratorService: PdfGeneratorService,
+    @InjectRepository(Transaction)
+    private readonly transactionRepo: Repository<Transaction>,
+    @InjectRepository(DebtCommitment)
+    private readonly debtRepo: Repository<DebtCommitment>,
   ) {}
 
   async execute(transactionId: string): Promise<PDFKit.PDFDocument> {
@@ -68,5 +76,42 @@ export class GenerateTransactionPdfService {
     });
 
     return pdfStream;
+  }
+
+  /** Recibo de un cobro de cliente (CUSTOMER_PAYMENT). */
+  async executeReceipt(paymentId: string): Promise<PDFKit.PDFDocument> {
+    const payment = await this.getTransactionByIdService.execute(paymentId);
+    if (payment.type !== TransactionType.CUSTOMER_PAYMENT) {
+      throw new Error(`Receipt generation is only supported for CUSTOMER_PAYMENT transactions, got ${payment.type}`);
+    }
+
+    const person = payment.customer?.person ?? {};
+    const customerName = person.businessName || `${person.firstName || ''} ${person.lastName || ''}`.trim();
+    const sellerPerson = payment.user?.person;
+    const sellerName =
+      sellerPerson?.businessName || `${sellerPerson?.firstName || ''} ${sellerPerson?.lastName || ''}`.trim() || payment.user?.userName;
+
+    // Venta a la que se aplicó el cobro y lo que queda por cobrar de ella.
+    let saleDocument: string | undefined;
+    let remainingBalance: number | undefined;
+    if (payment.relatedTransactionId) {
+      const sale = await this.transactionRepo.findOne({ where: { id: payment.relatedTransactionId } });
+      saleDocument = sale?.invoiceFolio ? `Factura ${sale.invoiceFolio} (${sale.documentNumber})` : sale?.documentNumber;
+      const open = await this.debtRepo.find({ where: { transactionId: payment.relatedTransactionId, status: DebtStatus.PENDING } });
+      remainingBalance = open.reduce((sum, c) => sum + Number(c.amount), 0);
+    }
+
+    return this.pdfGeneratorService.generatePaymentReceiptPDF({
+      documentNumber: payment.documentNumber || 'N/A',
+      createdAt: payment.createdAt instanceof Date ? payment.createdAt.toISOString() : String(payment.createdAt),
+      customerName,
+      amount: Number(payment.amount),
+      paymentMethod: payment.paymentMethod || payment.metadata?.bank || 'N/A',
+      saleDocument,
+      sellerName: sellerName || undefined,
+      reference: payment.metadata?.reference,
+      notes: payment.metadata?.notes,
+      remainingBalance,
+    });
   }
 }

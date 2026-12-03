@@ -21,7 +21,7 @@ interface Step5ReviewProps {
   reference: string;
   notes: string;
   onPrevious: () => void;
-  onSuccess: (remainingBalance?: number) => void;
+  onSuccess: (result: { paymentId: string; receiptNumber?: string; remainingBalance?: number }) => void;
 }
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
@@ -63,7 +63,7 @@ export function Step5Review({
       });
 
       if (result) {
-        onSuccess(result.remainingBalance);
+        onSuccess({ paymentId: result.id, receiptNumber: result.documentNumber, remainingBalance: result.remainingBalance });
       }
     } catch (err) {
       setProcessError(

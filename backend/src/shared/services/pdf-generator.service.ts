@@ -18,6 +18,32 @@ interface PDFTransactionData {
   notes?: string;
 }
 
+export interface PDFPaymentReceiptData {
+  documentNumber: string;
+  createdAt: string;
+  customerName: string;
+  amount: number;
+  paymentMethod: string;
+  /** Venta o factura a la que se aplicó el cobro. */
+  saleDocument?: string;
+  sellerName?: string;
+  reference?: string;
+  notes?: string;
+  /** Lo que queda por cobrar de esa venta después de este cobro. */
+  remainingBalance?: number;
+}
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  CASH: 'Efectivo',
+  TRANSFER: 'Transferencia',
+  CHECK: 'Cheque',
+  DEBIT: 'Tarjeta de débito',
+  CREDIT: 'Tarjeta de crédito',
+  INTERNAL_CREDIT: 'Crédito interno',
+};
+
+const formatClp = (n: number): string => `$${Math.round(Number(n) || 0).toLocaleString('es-CL')}`;
+
 @Injectable()
 export class PdfGeneratorService {
   generateNotaVentaPDF(data: PDFTransactionData): PDFKit.PDFDocument {
@@ -165,6 +191,55 @@ export class PdfGeneratorService {
 
     doc.end();
 
+    return doc;
+  }
+
+  /** Comprobante de un cobro recibido de un cliente. */
+  generatePaymentReceiptPDF(data: PDFPaymentReceiptData): PDFKit.PDFDocument {
+    const doc = new PDFDocument({ size: 'A4', margin: 40 });
+
+    doc.fontSize(24).font('Helvetica-Bold').text('RECIBO DE COBRO', { align: 'center' });
+    doc.moveDown(0.5);
+    doc.fontSize(12).font('Helvetica').text(`Recibo #${data.documentNumber}`, { align: 'center' });
+    doc.fontSize(10).text(`Fecha: ${new Date(data.createdAt).toLocaleDateString('es-CL')}`, { align: 'center' });
+    doc.moveTo(40, doc.y).lineTo(555, doc.y).stroke();
+    doc.moveDown(1);
+
+    const field = (label: string, value?: string) => {
+      if (!value) return;
+      doc.fontSize(10).font('Helvetica-Bold').text(label, { continued: true });
+      doc.font('Helvetica').text(`  ${value}`);
+      doc.moveDown(0.3);
+    };
+
+    field('Cliente:', data.customerName);
+    field('Aplicado a:', data.saleDocument);
+    field('Forma de pago:', PAYMENT_METHOD_LABELS[data.paymentMethod] ?? data.paymentMethod);
+    field('Referencia:', data.reference);
+    field('Atendido por:', data.sellerName);
+    field('Observaciones:', data.notes);
+
+    doc.moveDown(1);
+    doc.moveTo(40, doc.y).lineTo(555, doc.y).stroke();
+    doc.moveDown(0.8);
+    doc.fontSize(16).font('Helvetica-Bold').text(`Monto recibido: ${formatClp(data.amount)}`, { align: 'right' });
+    if (data.remainingBalance !== undefined) {
+      doc.moveDown(0.3);
+      doc
+        .fontSize(11)
+        .font('Helvetica')
+        .text(
+          data.remainingBalance > 0
+            ? `Saldo pendiente de la venta: ${formatClp(data.remainingBalance)}`
+            : 'La venta quedó pagada en su totalidad',
+          { align: 'right' },
+        );
+    }
+
+    doc.moveDown(3);
+    doc.fontSize(8).font('Helvetica').fillColor('#666666').text('Documento informativo. No reemplaza la factura ni la boleta.', { align: 'center' });
+
+    doc.end();
     return doc;
   }
 }

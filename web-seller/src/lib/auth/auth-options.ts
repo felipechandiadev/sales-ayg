@@ -95,7 +95,7 @@ export const authOptions: NextAuthOptions = {
   cookies: authCookies,
   callbacks: {
     async jwt({ token, user }) {
-      // CRÍTICO: Cuando authorize devuelve user, guardar TODO el token del backend
+      // Al iniciar sesión, authorize devuelve el usuario con el token del backend.
       if (user) {
         logger.debug('[✅ JWT Callback] User received from authorize:', {
           id: user.id,
@@ -108,7 +108,7 @@ export const authOptions: NextAuthOptions = {
         token.name = user.name;
         token.email = user.email;
         token.role = (user as any).role;
-        // ✅ CRÍTICO: Guardar accessToken del backend
+        // El token del backend se guarda en el JWT y de ahí pasa a la sesión.
         token.accessToken = (user as any).accessToken;
         
         logger.debug('[✅ JWT Callback] Token updated with backend accessToken:', {

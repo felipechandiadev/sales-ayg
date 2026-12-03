@@ -4,6 +4,7 @@
  */
 
 import { BACKEND_API_URL } from '@/lib/config';
+import { normalizePaymentResponse } from '../utils/payment-response';
 import type {
   DebtCommitment,
   GetPendingCommitmentsResponse,
@@ -64,7 +65,20 @@ export const paymentsService = {
       throw new Error(error.message || `Payment creation failed: ${response.statusText}`);
     }
 
-    return response.json();
+    return normalizePaymentResponse(await response.json());
+  },
+
+  /**
+   * Recibo de un cobro en PDF. Devuelve el archivo para guardarlo o abrirlo.
+   */
+  async downloadReceipt(paymentId: string, token: string): Promise<Blob> {
+    const response = await fetch(`${BACKEND_API_URL}/transactions/${paymentId}/receipt`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      throw new Error(response.status === 404 ? 'No se encontró el recibo' : `No se pudo descargar el recibo (${response.status})`);
+    }
+    return response.blob();
   },
 
   /**

@@ -176,7 +176,7 @@ export default function RendicionPage() {
             </section>
 
             <p className="text-xs font-bold text-slate-500 px-1">
-              Al enviar, el administrador revisará la rendición. Hasta que la confirme, este monto cuenta como "en revisión" y no podrás rendirlo otra vez.
+              Al enviar, el administrador revisará la rendición. Hasta que la confirme, este monto cuenta como &quot;en revisión&quot; y no podrás rendirlo otra vez.
             </p>
 
             {submitError && (

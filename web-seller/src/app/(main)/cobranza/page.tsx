@@ -6,6 +6,9 @@
  */
 
 import React, { useState, useCallback } from 'react';
+import { useSession } from 'next-auth/react';
+import { paymentsService } from '@/features/cobranza/services/payments.service';
+import { receiptFileName } from '@/features/cobranza/utils/payment-response';
 import { Step1SelectCliente } from '@/features/cobranza/components/Step1SelectCliente';
 import { Step2SelectCommitment } from '@/features/cobranza/components/Step2SelectCommitment';
 import { Step3PaymentInfo } from '@/features/cobranza/components/Step3PaymentInfo';
@@ -22,6 +25,8 @@ import type {
 import { logger } from '@/shared/utils/logger';
 
 export default function CobranzaPage() {
+  const { data: session } = useSession();
+  const token = session?.user?.accessToken as string | undefined;
   const [currentStep, setCurrentStep] = useState<CobranzaStep>(1);
   const [showSuccess, setShowSuccess] = useState(false);
   const [successState, setSuccessState] = useState<SuccessPaymentState | null>(null);
@@ -115,9 +120,10 @@ export default function CobranzaPage() {
   }, []);
 
   // Step 5: Review
-  const handlePaymentSuccess = useCallback((remainingBalance?: number) => {
+  const handlePaymentSuccess = useCallback(({ paymentId, receiptNumber, remainingBalance }: { paymentId: string; receiptNumber?: string; remainingBalance?: number }) => {
     setSuccessState({
-      paymentId: `PAY-${Date.now()}`,
+      paymentId,
+      receiptNumber,
       amount: formData.paymentAmount,
       customerName: formData.customerName,
       transactionDocumentNumber: selectedCommitment?.transactionDocumentNumber || '',
@@ -152,6 +158,24 @@ export default function CobranzaPage() {
     setSuccessState(null);
   }, []);
 
+  const handleDownloadReceipt = useCallback(async () => {
+    if (!successState?.paymentId || !token) return;
+    try {
+      const blob = await paymentsService.downloadReceipt(successState.paymentId, token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = receiptFileName(successState.receiptNumber);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      logger.info('Receipt download failed', err);
+      window.alert(err instanceof Error ? err.message : 'No se pudo descargar el recibo');
+    }
+  }, [successState, token]);
+
   // Progress indicator
   const progressPercentage = (currentStep / 5) * 100;
 
@@ -160,10 +184,7 @@ export default function CobranzaPage() {
       <SuccessPayment
         payment={successState}
         onClose={handleReset}
-        onDownloadReceipt={() => {
-          // TODO: Implement receipt download
-          logger.debug('Download receipt');
-        }}
+        onDownloadReceipt={handleDownloadReceipt}
       />
     );
   }

@@ -82,6 +82,8 @@ export interface PaymentResponse {
   amount: number;
   createdAt: string;
   status: 'success' | 'partial' | 'error';
+  /** Número del recibo (COB-...). */
+  documentNumber?: string;
   message?: string;
   remainingBalance?: number; // If partial payment, remaining debt
   newDebtCommitmentId?: string; // If partial payment, new commitment for remaining debt
@@ -91,7 +93,10 @@ export interface PaymentResponse {
  * Success state after payment completion
  */
 export interface SuccessPaymentState {
+  /** Id real del cobro: con él se pide el recibo al servidor. */
   paymentId: string;
+  /** Número del recibo (COB-...). */
+  receiptNumber?: string;
   amount: number;
   customerName: string;
   transactionDocumentNumber: string;

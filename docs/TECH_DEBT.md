@@ -45,7 +45,4 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 
 | Archivo | Línea | Nota |
 |---|---|---|
-| `web-admin/src/shared/components/ui/TopBar/TopBar.tsx` | 7, 133 | Crear `UserProfileDropdown` y descomentar el bloque. |
-| `web-seller/src/app/(main)/cobranza/page.tsx` | 164 | Descarga de recibos de cobro sin implementar. |
-| `web-seller/src/lib/auth/auth-options.ts` | 96 | Comentario "CRÍTICO" sobre guardar el token completo: revisar que se cumpla. |
 | `backend/src/modules/transaction/presentation/sale-orders.controller.ts` | 379 | Comentario sobre la exportación "sin paginación": la exportación a Excel sigue devolviendo todo. |
