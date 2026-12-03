@@ -12,7 +12,7 @@ import { DateTimeUtil } from '@shared/utils/date-time.util';
 const logger = new Logger('Main');
 
 // Load environment variables from .env file
-dotenv.config();
+dotenv.config({ path: '../.env' });
 
 // Initialize DateTimeUtil with Santiago, Chile timezone
 DateTimeUtil.initialize();

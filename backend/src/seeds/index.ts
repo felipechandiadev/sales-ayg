@@ -16,7 +16,8 @@
  */
 
 import 'reflect-metadata';
-import 'dotenv/config';
+import * as dotenv from 'dotenv';
+dotenv.config({ path: '../.env' });
 import { DataSource } from 'typeorm';
 import { ReportGenerator } from './report';
 import { seedPhase1 } from './base-data.seed';

@@ -54,7 +54,7 @@ import { SharedModule } from './shared/shared.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: '../.env' }),
     // Login limits. Applied only where a route opts in with @UseGuards(ThrottlerGuard).
     ThrottlerModule.forRoot(LOGIN_THROTTLERS),
     TypeOrmModule.forRoot({

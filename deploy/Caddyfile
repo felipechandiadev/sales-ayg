@@ -1,0 +1,24 @@
+# Caddy emite y renueva los certificados HTTPS solo. Instalar en /etc/caddy/Caddyfile.
+ventas.ayg-chile.cloud {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy 127.0.0.1:3022
+}
+
+admin.ventas.ayg-chile.cloud {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy 127.0.0.1:3021
+}
+
+core.ventas.ayg-chile.cloud {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy 127.0.0.1:3020
+}

@@ -15,7 +15,7 @@ Sistema de ventas, cobranza y contabilidad.
 ## Requisitos
 
 - Node.js 20
-- PostgreSQL (ver `backend/.env.example`)
+- PostgreSQL (copiar `.env.example` a `.env` en la raíz (lo usan las tres apps))
 
 ## Comandos
 

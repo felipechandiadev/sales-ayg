@@ -1,6 +1,8 @@
 import 'reflect-metadata';
-import 'dotenv/config';
+import * as dotenv from 'dotenv';
 import { DataSource } from 'typeorm';
+
+dotenv.config({ path: '../.env' });
 
 /**
  * DataSource for the TypeORM CLI (migration:generate, migration:run, migration:revert).

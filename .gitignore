@@ -7,3 +7,7 @@
 
 # Dependencias de la raíz (concurrently)
 node_modules/
+
+# Entorno local (único, en la raíz)
+.env
+backups/
