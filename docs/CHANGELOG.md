@@ -15,6 +15,9 @@
 - Menú de usuario en la barra del admin (cambiar contraseña, cerrar sesión).
 - Recibo de cobro en PDF (`GET /transactions/:id/receipt`) y descarga desde la app del vendedor con el id real del cobro.
 
+### Sesión
+- Refresh token: access de 15 minutos y refresh de 7 días, rotativo y guardado con hash; reutilización revoca la familia; cambio de contraseña, cierre de sesión y baja revocan. Migración `RefreshTokens`. NextAuth de web-admin y web-seller renueva solo y cierra la sesión si no puede.
+
 ### Calidad
 - Tests del flujo venta, cobro, anulación y nota de crédito, y de los listados paginados contra datos grabados.
 - Lint: los límites de CI bajaron de backend 242 a 56, web-admin 205 a 95 y web-seller 72 a 39; los `any` reales quedan en 31, 37 y 13.

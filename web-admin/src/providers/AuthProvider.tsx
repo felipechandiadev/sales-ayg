@@ -14,7 +14,8 @@ const queryClient = new QueryClient();
 
 export default function AuthProvider({ children }: AuthProviderProps) {
   return (
-    <SessionProvider>
+    // Cada 4 minutos se vuelve a leer la sesión: así la cookie recibe el access token renovado (dura 15 min).
+    <SessionProvider refetchInterval={4 * 60}>
       <QueryClientProvider client={queryClient}>
         <SessionSyncProvider>
           {children}

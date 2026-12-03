@@ -1,10 +1,10 @@
 import { Logger, Injectable, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
 import { User } from '@modules/user/domain/user.entity';
 import { hashPassword, verifyPassword } from '@shared/utils/password.util';
 import { LoginDto } from './dto/login.dto';
-import { LoginResponse, JwtPayload } from '../domain/auth.interface';
+import { LoginResponse } from '../domain/auth.interface';
+import { RefreshTokenService } from './refresh-token.service';
 
 const logger = new Logger('LoginService');
 
@@ -23,7 +23,7 @@ const logger = new Logger('LoginService');
 export class LoginService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly jwtService: JwtService,
+    private readonly refreshTokens: RefreshTokenService,
   ) {}
 
   async execute(credentials: LoginDto): Promise<LoginResponse> {
@@ -51,17 +51,12 @@ export class LoginService {
       logger.log(`Password upgraded to a hash for user "${user.userName}"`);
     }
 
-    const payload: JwtPayload = {
-      sub: user.id,
-      userName: user.userName,
-      email: user.mail,
-      role: user.rol,
-    };
-
-    const access_token = this.jwtService.sign(payload);
+    const access_token = this.refreshTokens.signAccess(user);
+    const refresh_token = await this.refreshTokens.issue(user.id);
 
     return {
       access_token,
+      refresh_token,
       user: {
         id: user.id,
         userName: user.userName,

@@ -25,7 +25,7 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 - **Modo sin conexión** para vendedores, **portal de clientes**, **integración con el SII (DTE)**: proyectos aparte.
 - **Cobros por sobre el compromiso.** Se aceptan hasta 110 % del compromiso y el saldo del cliente queda negativo. Decidir: rechazar o registrar como saldo a favor (test pendiente en `accounting-flow.e2e-spec.ts`).
 - **Nota de crédito y compromisos de pago.** La nota baja el saldo del cliente pero no los compromisos abiertos de la venta, así que "pagos pendientes" sigue mostrando la deuda original. Definir cómo se aplica (test pendiente en `accounting-flow.e2e-spec.ts`).
-- **Refresh token.** La sesión dura 24 horas sin renovación.
+- **Refresh token.** Resuelto: access de 15 minutos y refresh de 7 días con rotación y revocación (ver `SECURITY.md`). Pendiente de revisar: el socket de notificaciones verifica el access token al conectar; tras 15 minutos una reconexión necesita el token renovado.
 
 ## Pendientes técnicos
 

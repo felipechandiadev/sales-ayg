@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 
 /**
@@ -13,6 +13,11 @@ export default function SessionSyncProvider({ children }: { children: React.Reac
   const setToken = useAuthStore((state) => state.setToken);
   const setUser = useAuthStore((state) => state.setUser);
   const logout = useAuthStore((state) => state.logout);
+
+  // Si no se pudo renovar la sesión, se cierra y se vuelve al inicio de sesión.
+  useEffect(() => {
+    if (session?.error === 'RefreshAccessTokenError') signOut({ callbackUrl: '/' });
+  }, [session?.error]);
 
   // Sincronizar sesión a Zustand cuando cambia
   useEffect(() => {

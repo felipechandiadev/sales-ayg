@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/
 import { GetUserByIdService } from '@modules/user/application/get-user-by-id.service';
 import { UpdateUserService } from '@modules/user/application/update-user.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { RefreshTokenService } from './refresh-token.service';
 import { verifyPassword } from '@shared/utils/password.util';
 
 /**
@@ -17,6 +18,7 @@ export class ChangePasswordService {
   constructor(
     private readonly getUserByIdService: GetUserByIdService,
     private readonly updateUserService: UpdateUserService,
+    private readonly refreshTokens: RefreshTokenService,
   ) {}
 
   async execute(userId: string, data: ChangePasswordDto) {
@@ -32,6 +34,8 @@ export class ChangePasswordService {
     }
 
     await this.updateUserService.execute(userId, { pass: data.newPassword });
+    // Las demás sesiones abiertas dejan de renovarse; el access token vigente vence solo.
+    await this.refreshTokens.revokeAllForUser(userId);
 
     return { message: 'Contraseña actualizada correctamente' };
   }

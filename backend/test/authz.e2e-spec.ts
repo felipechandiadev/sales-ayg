@@ -20,6 +20,8 @@ const describeIfDb = process.env.TEST_DB_HOST ? describe : describe.skip;
 // Routes that must be reachable without a token. Keep this list short and explicit.
 const PUBLIC_ROUTES = new Set([
   'POST /auth/login',
+  'POST /auth/refresh',
+  'POST /auth/logout',
   'GET /media/health',
   'GET /media/health/check',
   'GET /regions',
@@ -446,9 +448,9 @@ describeIfDb('Authorization', () => {
   });
 
   describe('token lifetime', () => {
-    it('access tokens expire 24 hours after issue', async () => {
+    it('access tokens expire 15 minutes after issue', async () => {
       const payload = JSON.parse(Buffer.from(adminToken.split('.')[1], 'base64').toString());
-      expect(payload.exp - payload.iat).toBe(24 * 60 * 60);
+      expect(payload.exp - payload.iat).toBe(15 * 60);
     });
   });
 

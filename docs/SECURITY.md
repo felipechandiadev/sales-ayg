@@ -13,7 +13,14 @@ Este documento describe cómo se autentica y autoriza la API (`backend/`) y qué
   - 5 intentos por minuto para una cuenta desde una IP: frena adivinar una contraseña.
   - 30 intentos por minuto desde una IP, entre cuentas: frena el barrido de cuentas.
   Al superarlo responde `429`. Una cuenta bloqueada no impide entrar a otra desde la misma IP.
-- El token de acceso dura **24 horas** (`expiresIn: '24h'`) y la sesión de NextAuth también. No hay refresh token: al vencer, el usuario vuelve a iniciar sesión. Un usuario dado de baja pierde acceso de inmediato, porque cada petición vuelve a comprobar que el usuario existe.
+- **Sesión con refresh token.** El token de acceso dura **15 minutos** (`JWT_ACCESS_TTL`) y el refresh token **7 días** (`REFRESH_TOKEN_TTL_DAYS`).
+  - El refresh token es aleatorio (384 bits) y en la base solo se guarda su hash SHA-256 (`refresh_tokens`).
+  - `POST /auth/refresh` lo cambia por un par nuevo: el usado queda revocado (rotación).
+  - Si un token ya revocado se presenta de nuevo, se revoca toda la familia (todas las rotaciones de ese inicio de sesión): se asume que alguien lo copió.
+  - Se revocan todos los refresh tokens del usuario al cambiar su contraseña; `POST /auth/logout` revoca la sesión; al borrar al usuario se eliminan en cascada.
+  - Un usuario dado de baja pierde acceso a los 15 minutos como máximo (su access token vigente vence solo) y no puede renovar.
+  - `POST /auth/refresh` no lleva límite por IP: el token no se adivina y los frontends renuevan desde un mismo servidor.
+- **NextAuth (web-admin y web-seller).** El JWT de NextAuth guarda ambos tokens en su cookie cifrada y renueva el access token al leer la sesión si venció (`lib/auth/refresh-token.ts`). Como el backend cierra la familia ante un token reutilizado, el resultado de cada rotación se recuerda un minuto para que peticiones simultáneas no reutilicen el token viejo. Si el backend no responde, la sesión se conserva y se reintenta; si lo rechaza, la sesión se cierra. `SessionProvider` relee la sesión cada 4 minutos para que la cookie reciba el token renovado.
 - Cabeceras HTTP de seguridad con `helmet`.
 - CORS: los orígenes se leen de `CORS_ORIGINS` (lista separada por comas). En producción, sin esa variable no se permite ningún origen del navegador.
 

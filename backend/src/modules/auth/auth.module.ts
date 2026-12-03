@@ -6,6 +6,7 @@ import { LoginService } from './application/login.service';
 import { ChangePasswordService } from './application/change-password.service';
 import { ValidateJwtPayloadService } from './application/validate-jwt-payload.service';
 import { AuthReadService } from './application/auth-read.service';
+import { RefreshTokenService, DEFAULT_ACCESS_TTL } from './application/refresh-token.service';
 import { AuthController } from './presentation/auth.controller';
 import { JwtStrategy } from './infrastructure/jwt.strategy';
 import { UserModule } from '../user/user.module';
@@ -34,7 +35,7 @@ import { UserModule } from '../user/user.module';
         }
         return {
           secret: jwtSecret,
-          signOptions: { expiresIn: '24h' },
+          signOptions: { expiresIn: (configService.get<string>('JWT_ACCESS_TTL') || DEFAULT_ACCESS_TTL) as `${number}${'s' | 'm' | 'h' | 'd'}` },
         };
       },
       inject: [ConfigService],
@@ -46,9 +47,10 @@ import { UserModule } from '../user/user.module';
     ChangePasswordService,
     ValidateJwtPayloadService,
     AuthReadService,
+    RefreshTokenService,
     JwtStrategy,
   ],
   controllers: [AuthController],
-  exports: [LoginService, ChangePasswordService, ValidateJwtPayloadService],
+  exports: [LoginService, ChangePasswordService, ValidateJwtPayloadService, RefreshTokenService],
 })
 export class AuthModule {}

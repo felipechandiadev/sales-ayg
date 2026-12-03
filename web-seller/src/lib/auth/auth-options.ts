@@ -2,14 +2,22 @@ import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { logger } from '@/shared/utils/logger';
 import { authCookies } from '@/lib/auth/cookies';
+import { accessTokenExpiry, refreshIfNeeded, revokeRefreshToken } from '@/lib/auth/refresh-token';
+
+const BACKEND_URL = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3020';
+/** Igual que el refresh token del backend (7 días): mientras exista, la sesión se puede renovar. */
+const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
 
 declare module 'next-auth' {
   interface User {
     accessToken?: string;
+    refreshToken?: string;
     id?: string;
     role?: string;
   }
   interface Session {
+    /** `RefreshAccessTokenError`: no se pudo renovar la sesión; hay que volver a iniciar sesión. */
+    error?: string;
     user: {
       id?: string;
       email?: string | null;
@@ -24,6 +32,9 @@ declare module 'next-auth' {
 declare module 'next-auth/jwt' {
   interface JWT {
     accessToken?: string;
+    refreshToken?: string;
+    accessTokenExpires?: number;
+    error?: string;
     role?: string;
   }
 }
@@ -84,6 +95,7 @@ export const authOptions: NextAuthOptions = {
             email: data.user.mail || data.user.email,
             role: data.user.rol,
             accessToken: data.access_token || data.token,
+            refreshToken: data.refresh_token,
           };
         } catch (error) {
           console.error('Login failed:', error);
@@ -113,13 +125,17 @@ export const authOptions: NextAuthOptions = {
         token.role = user.role;
         // El token del backend se guarda en el JWT y de ahí pasa a la sesión.
         token.accessToken = user.accessToken;
+        token.refreshToken = user.refreshToken;
+        token.accessTokenExpires = accessTokenExpiry(user.accessToken);
+        token.error = undefined;
         
         logger.debug('[✅ JWT Callback] Token updated with backend accessToken:', {
           hasAccessToken: !!token.accessToken,
           tokenLength: String(token.accessToken || '').length,
         });
+        return token;
       }
-      return token;
+      return refreshIfNeeded(token, BACKEND_URL);
     },
     async session({ session, token }) {
       // Pasar token JWT (con accessToken) a la sesión del navegador
@@ -130,6 +146,7 @@ export const authOptions: NextAuthOptions = {
         session.user.role = token.role;
         // ✅ Pasar accessToken del backend a la sesión
         session.user.accessToken = token.accessToken;
+        session.error = token.error;
         
         logger.debug('[✅ Session Callback] Session populated with backend token:', {
           userId: session.user?.id,
@@ -139,9 +156,14 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
+  events: {
+    async signOut({ token }) {
+      await revokeRefreshToken(BACKEND_URL, token.refreshToken);
+    },
+  },
   session: {
     strategy: 'jwt',
-    maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn
+    maxAge: SESSION_MAX_AGE,
   },
   jwt: {
     /**
@@ -151,7 +173,7 @@ export const authOptions: NextAuthOptions = {
      * Generate with: node -e "logger.debug(require('crypto').randomBytes(32).toString('hex'))"
      */
     secret: process.env.NEXTAUTH_SECRET,
-    maxAge: 24 * 60 * 60, // 24 hours - matches backend JWT expiresIn
+    maxAge: SESSION_MAX_AGE,
   },
   secret: process.env.NEXTAUTH_SECRET,
 };

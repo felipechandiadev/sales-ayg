@@ -31,6 +31,7 @@ import { Account } from './modules/accounting/domain/account.entity';
 import { JournalEntry } from './modules/accounting/domain/journal-entry.entity';
 import { Media } from './modules/media/domain/media.entity';
 import { Notification } from './modules/notification/domain/notification.entity';
+import { RefreshToken } from './modules/auth/domain/refresh-token.entity';
 import { PersonModule } from './modules/person/person.module';
 import { UserModule } from './modules/user/user.module';
 import { RegionsModule } from './modules/regions/regions.module';
@@ -87,6 +88,7 @@ import { SharedModule } from './shared/shared.module';
         JournalEntry,
         Media,
         Notification,
+        RefreshToken,
       ],
       // Schema comes from migrations. DB_SYNCHRONIZE=true is only for local development
       // against a database without migration history.
