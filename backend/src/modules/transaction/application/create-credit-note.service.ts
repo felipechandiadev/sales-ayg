@@ -4,10 +4,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Transaction } from '../domain/transaction.entity';
 import { Ledger } from '../domain/ledger.entity';
+import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { Customer } from '../../customer/domain/customer.entity';
 import { CreateCreditNoteDto } from './dto/create-credit-note.dto';
 import { AccountCodes, VAT_RATE } from '@shared/constants/account-codes';
-import { TransactionType, TransactionStatus } from '@shared/enums/transaction.enums';
+import { TransactionType, TransactionStatus, DebtStatus } from '@shared/enums/transaction.enums';
 import { DocumentNumberService } from './document-number.service';
 
 /**
@@ -52,6 +53,29 @@ export class CreateCreditNoteService {
         );
       }
 
+      // La nota rebaja los compromisos de pago abiertos, el de vencimiento más lejano primero.
+      // Si excede lo que la venta tiene pendiente de cobro, se rechaza (no hay devolución de dinero aquí).
+      const debtRepo = manager.getRepository(DebtCommitment);
+      const open = await debtRepo.find({
+        where: { transactionId: original.id, status: DebtStatus.PENDING },
+        order: { dueDate: 'DESC', createdAt: 'DESC' },
+      });
+      const pending = open.reduce((sum, c) => sum + Number(c.amount), 0);
+      if (dto.amount > pending) {
+        throw new BadRequestException(`La nota excede lo pendiente de cobro de la venta (${pending})`);
+      }
+      const applied: Array<{ commitmentId: string; amount: number }> = [];
+      let left = dto.amount;
+      for (const commitment of open) {
+        if (left <= 0) break;
+        const take = Math.min(left, Number(commitment.amount));
+        commitment.amount = Number(commitment.amount) - take;
+        if (commitment.amount === 0) commitment.status = DebtStatus.VOIDED;
+        await debtRepo.save(commitment);
+        applied.push({ commitmentId: commitment.id, amount: take });
+        left -= take;
+      }
+
       const documentNumber = await this.documentNumbers.next('NC', manager);
       const credit = manager.getRepository(Transaction).create({
         documentNumber,
@@ -60,7 +84,7 @@ export class CreateCreditNoteService {
         customerId: original.customerId,
         userId: original.userId,
         amount: dto.amount,
-        metadata: { reason: dto.reason },
+        metadata: { reason: dto.reason, appliedCommitments: applied } as Transaction['metadata'],
         relatedTransactionId: original.id,
       });
       const saved = await manager.getRepository(Transaction).save(credit);

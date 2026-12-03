@@ -92,8 +92,42 @@ export class VoidTransactionService {
         await this.reopenPaidCommitments(manager, originalTransaction);
       }
 
+      if (originalTransaction.type === TransactionType.CREDIT_NOTE) {
+        await this.restoreCommitments(manager, originalTransaction);
+      }
+
       return savedVoidTransaction;
     });
+  }
+
+  /** Al anular una nota de crédito, los compromisos que rebajó recuperan lo rebajado. */
+  private async restoreCommitments(manager: EntityManager, note: Transaction): Promise<void> {
+    const applied = ((note.metadata as Record<string, unknown> | undefined)?.appliedCommitments ?? []) as Array<{ commitmentId: string; amount: number }>;
+    const repo = manager.getRepository(DebtCommitment);
+    for (const { commitmentId, amount } of applied) {
+      const commitment = await repo.findOne({ where: { id: commitmentId } });
+      if (!commitment) continue;
+      if (commitment.status === DebtStatus.PAID) {
+        // Ya se cobró lo que quedaba: lo rebajado vuelve como un compromiso nuevo con el mismo vencimiento.
+        await repo.save(
+          repo.create({
+            transactionId: commitment.transactionId,
+            dueDate: commitment.dueDate,
+            amount,
+            status: DebtStatus.PENDING,
+            paymentMethod: commitment.paymentMethod,
+            referenceNumber: `Nota anulada ${note.documentNumber}`,
+          }),
+        );
+        await manager
+          .getRepository(Transaction)
+          .update({ id: commitment.transactionId, status: TransactionStatus.PAID }, { status: TransactionStatus.PENDING });
+      } else {
+        commitment.amount = Number(commitment.amount) + amount;
+        commitment.status = DebtStatus.PENDING;
+        await repo.save(commitment);
+      }
+    }
   }
 
   /**

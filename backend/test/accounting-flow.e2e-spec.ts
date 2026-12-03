@@ -438,9 +438,37 @@ describeIfDb('Flujo contable venta → cobro → anulación / nota de crédito',
       expect(res.body.data.type).toBe('CREDIT_NOTE');
     });
 
-    // Hoy la nota de crédito baja el saldo del cliente pero no los compromisos de pago de la venta,
-    // así que "pagos pendientes" sigue mostrando la deuda original. Falta definir cómo se aplica.
-    it.todo('la nota de crédito reduce los compromisos de pago abiertos de la venta');
+    it('rebaja los compromisos abiertos empezando por el vencimiento más lejano', async () => {
+      const customerId = await newCustomer();
+      const s = await sale(customerId, 1_000, [400, 600]);
+      const before = await commitmentsOf(s.id);
+      const far = [...before].sort((x, y) => String(y.dueDate).localeCompare(String(x.dueDate)))[0];
+
+      await api().post('/transactions/credit-note').send({ originalTransactionId: s.id, amount: 700, reason: 'dev' }).expect(201);
+
+      const after = await commitmentsOf(s.id);
+      const open = after.filter((c) => c.status === DebtStatus.PENDING).reduce((t, c) => t + Number(c.amount), 0);
+      expect(open).toBe(300);
+      expect(after.find((c) => c.id === far.id)!.status).toBe(DebtStatus.VOIDED);
+    });
+
+    it('rechaza una nota que excede lo pendiente de cobro', async () => {
+      const customerId = await newCustomer();
+      const s = await sale(customerId, 1_000);
+      const [c] = await commitmentsOf(s.id);
+      await pay(c.id, 600);
+      await api().post('/transactions/credit-note').send({ originalTransactionId: s.id, amount: 500, reason: 'a' }).expect(400);
+      await api().post('/transactions/credit-note').send({ originalTransactionId: s.id, amount: 400, reason: 'a' }).expect(201);
+    });
+
+    it('anular la nota restituye los compromisos', async () => {
+      const customerId = await newCustomer();
+      const s = await sale(customerId, 1_000, [400, 600]);
+      const nc = await api().post('/transactions/credit-note').send({ originalTransactionId: s.id, amount: 700, reason: 'a' }).expect(201);
+      await api().post('/transactions/void').send({ transactionId: nc.body.data.id, reason: 'x' }).expect(201);
+      const open = (await commitmentsOf(s.id)).filter((c) => c.status === DebtStatus.PENDING).reduce((t, c) => t + Number(c.amount), 0);
+      expect(open).toBe(1_000);
+    });
 
     it('las notas de crédito sumadas no pueden superar la venta', async () => {
       const customerId = await newCustomer();

@@ -24,7 +24,7 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 - **Asientos contables.** Todos se escriben dentro de la transacción de la operación (venta, conversión, cobro, nota de crédito, anulación, liquidación). Ya no hay listener ni servicios paralelos de asientos. `ReverseEntriesService` queda sin llamadores: eliminarlo si nadie lo necesita.
 - **Modo sin conexión** para vendedores, **portal de clientes**, **integración con el SII (DTE)**: proyectos aparte.
 - **Cobros por sobre el compromiso.** Resuelto: se rechazan (400), sin tolerancia; el saldo del cliente no queda negativo por un cobro. Si un cliente entrega de más, el sobrante no se registra como cobro.
-- **Nota de crédito y compromisos de pago.** La nota baja el saldo del cliente pero no los compromisos abiertos de la venta, así que "pagos pendientes" sigue mostrando la deuda original. Definir cómo se aplica (test pendiente en `accounting-flow.e2e-spec.ts`).
+- **Nota de crédito y compromisos de pago.** La nota rebaja los compromisos pendientes de la venta (vencimiento más lejano primero; el que queda en 0 se anula) y se rechaza si excede lo pendiente. Anular la nota los restituye. Límite: una venta ya cobrada por completo no admite notas y no hay devolución de dinero.
 - **Refresh token.** Resuelto: access de 15 minutos y refresh de 7 días con rotación y revocación (ver `SECURITY.md`). Pendiente de revisar: el socket de notificaciones verifica el access token al conectar; tras 15 minutos una reconexión necesita el token renovado.
 
 ## Pendientes técnicos
