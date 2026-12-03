@@ -64,7 +64,7 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, account }) {
+    async jwt({ token, user }) {
       // CRÍTICO: Cuando authorize devuelve user con accessToken,
       // DEBE guardarse aquí en el token JWT que se encriptará y enviará al navegador
       if (user) {

@@ -12,7 +12,7 @@ interface SellerDetailDialogProps {
 }
 
 export function SellerDetailDialog({ seller, isOpen, onClose }: SellerDetailDialogProps) {
-  const { seller: sellerDetail, isLoading, refetch, invalidate } = useSellerDetail(isOpen && seller ? seller.id : null);
+  const { seller: sellerDetail, isLoading, invalidate } = useSellerDetail(isOpen && seller ? seller.id : null);
 
   return (
     <Dialog

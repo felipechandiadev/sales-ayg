@@ -19,7 +19,7 @@ const UnitList: React.FC<UnitListProps> = ({ units }) => {
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
-  const [_isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const [pendingMap, setPendingMap] = useState<Record<string, boolean>>({});
 
   const handleToggleActive = async (id: string, checked: boolean) => {

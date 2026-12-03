@@ -37,7 +37,7 @@ export default function CustomersPage({ initialRows, total }: CustomersPageProps
   useEffect(() => {
     setSearch(searchParams.get('search') || '');
   }, [searchParams]);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const handleSearchChange = (value: string) => {
     setSearch(value);

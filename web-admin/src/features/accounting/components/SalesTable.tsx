@@ -38,7 +38,7 @@ const getStatusBadge = (status: string) => {
 
 const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
-export function SalesTable({ sales, total = 0, page = 1, limit = 25 }: Props) {
+export function SalesTable({ sales, total = 0 }: Props) {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [selectedMediaSale, setSelectedMediaSale] = useState<Sale | null>(null);
 

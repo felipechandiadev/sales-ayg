@@ -23,7 +23,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, categories, units }
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
-  const [_isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   // maintain local copy so we can update UI after create/update without navigation
   const [localProducts, setLocalProducts] = useState<Product[]>(products);

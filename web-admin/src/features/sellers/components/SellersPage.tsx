@@ -23,7 +23,7 @@ export function SellersPage() {
   const [selectedSeller, setSelectedSeller] = useState<Seller | null>(null);
   const [openCommissionDialog, setOpenCommissionDialog] = useState(false);
   const [openDetailDialog, setOpenDetailDialog] = useState(false);
-  const [_isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const filteredRows = useMemo(() => {
     return sellers.filter((seller) => matchSellerBySearch(seller.user, search));

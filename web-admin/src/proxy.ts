@@ -1,15 +1,14 @@
 import { withAuth } from "next-auth/middleware";
-import { NextRequest } from "next/server";
 import { authCookies } from "@/lib/auth/cookies";
 
 export default withAuth(
-  function proxy(req: NextRequest) {
+  function proxy() {
     // Auth proxy only - no proxy logic here
     // API routes are handled by Server Actions + Backend calls
   },
   {
     callbacks: {
-      authorized: ({ token, req }) => {
+      authorized: ({ token }) => {
         // User must have a token to access protected routes
         return !!token;
       },

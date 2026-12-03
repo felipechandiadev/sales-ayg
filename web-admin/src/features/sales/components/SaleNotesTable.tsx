@@ -42,7 +42,7 @@ const getStatusBadge = (status: string) => {
 
 const MOBILE_PRIORITY = ['documentNumber', 'customerName', 'amount'] as const;
 
-export function SaleNotesTable({ notes, total = 0, page = 1, limit = 25, showBorder = false, onConvertSuccess }: Props) {
+export function SaleNotesTable({ notes, total = 0, showBorder = false, onConvertSuccess }: Props) {
   const queryClient = useQueryClient();
   const { handleExport: exportToExcel } = useExportSalesNotesExcel();
   const [printOpen, setPrintOpen] = useState(false);
