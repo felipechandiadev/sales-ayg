@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository , IsNull, FindOneOptions } from 'typeorm';
 import { Media } from '../domain/media.entity';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class MediaRepository {
 
   async findActive(): Promise<Media[]> {
     return this.repo.find({
-      where: { deletedAt: null as any },
+      where: { deletedAt: IsNull() },
       order: { createdAt: 'DESC' },
     });
   }
@@ -44,7 +44,7 @@ export class MediaRepository {
     await this.repo.softDelete(id);
   }
 
-  async findOne(options: any): Promise<Media | null> {
+  async findOne(options: FindOneOptions<Media>): Promise<Media | null> {
     return this.repo.findOne(options);
   }
 }

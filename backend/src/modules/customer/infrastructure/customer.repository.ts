@@ -1,4 +1,4 @@
-import { Repository } from 'typeorm';
+import { Repository , FindOneOptions } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Customer } from '../domain/customer.entity';
@@ -32,7 +32,7 @@ export class CustomerRepository {
     return this.repo.save(customer);
   }
 
-  async findOne(options: any): Promise<Customer | null> {
+  async findOne(options: FindOneOptions<Customer>): Promise<Customer | null> {
     return this.repo.findOne(options);
   }
 }

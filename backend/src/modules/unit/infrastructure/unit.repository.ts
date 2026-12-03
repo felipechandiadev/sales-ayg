@@ -30,7 +30,7 @@ export class UnitRepository {
 
   async findCommonUnits(): Promise<Unit[]> {
     return this.repo.find({
-      where: { isBase: true as any, deletedAt: IsNull() },
+      where: { isBase: true, deletedAt: IsNull() },
       order: { name: 'ASC' },
     });
   }

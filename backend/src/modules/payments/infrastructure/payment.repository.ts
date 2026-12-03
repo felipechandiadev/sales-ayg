@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository , FindOneOptions, FindManyOptions } from 'typeorm';
 import { Payment } from '../domain/payment.entity';
 
 @Injectable()
@@ -18,11 +18,11 @@ export class PaymentRepository {
     return this.repo.save(payment);
   }
 
-  async findOne(options: any): Promise<Payment | null> {
+  async findOne(options: FindOneOptions<Payment>): Promise<Payment | null> {
     return this.repo.findOne(options);
   }
 
-  async find(options?: any): Promise<Payment[]> {
+  async find(options?: FindManyOptions<Payment>): Promise<Payment[]> {
     return this.repo.find(options || {});
   }
 

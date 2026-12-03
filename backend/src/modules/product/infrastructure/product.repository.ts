@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository , FindOneOptions } from 'typeorm';
 import { Product } from '../domain/product.entity';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class ProductRepository {
         return this.repo.find({ relations: ['unit'] });
     }
 
-    findOne(options: any): Promise<Product | null> {
+    findOne(options: FindOneOptions<Product>): Promise<Product | null> {
         return this.repo.findOne(options);
     }
 

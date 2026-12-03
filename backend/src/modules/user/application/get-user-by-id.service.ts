@@ -33,7 +33,7 @@ export class GetUserByIdService {
 
   async execute(id: string): Promise<User> {
     const user = await this.userRepo.findOne({
-      where: { id } as any,
+      where: { id },
       relations: ['person'],
     });
     if (!user) {

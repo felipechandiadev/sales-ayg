@@ -1,3 +1,4 @@
+import type { UploadedImage } from '../domain/uploaded-image';
 import { Injectable } from '@nestjs/common';
 import { ProductReadService } from './product-read.service';
 import { ProductWriteService } from './product-write.service';
@@ -12,7 +13,7 @@ export class ProductService {
         private readonly writeService: ProductWriteService,
     ) {}
 
-    async create(createDto: CreateProductDto, imageFile?: any): Promise<Product> {
+    async create(createDto: CreateProductDto, imageFile?: UploadedImage): Promise<Product> {
         return this.writeService.create(createDto, imageFile);
     }
 
@@ -28,7 +29,7 @@ export class ProductService {
         return this.readService.findOne(id);
     }
 
-    async update(id: string, updateDto: UpdateProductDto, imageFile?: any): Promise<Product> {
+    async update(id: string, updateDto: UpdateProductDto, imageFile?: UploadedImage): Promise<Product> {
         return this.writeService.update(id, updateDto, imageFile);
     }
 

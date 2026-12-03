@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository , FindOneOptions } from 'typeorm';
 import { Notification } from '../domain/notification.entity';
 
 @Injectable()
@@ -98,7 +98,7 @@ export class NotificationRepository {
     return this.repo.save(notification);
   }
 
-  async findOne(options: any): Promise<Notification | null> {
+  async findOne(options: FindOneOptions<Notification>): Promise<Notification | null> {
     return this.repo.findOne(options);
   }
 }
