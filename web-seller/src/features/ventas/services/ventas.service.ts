@@ -33,7 +33,11 @@ function getCustomerName(transaction: any): string {
 export const ventasService = {
   async getMisVentas(token?: string): Promise<Venta[]> {
     try {
-      const url = `${BACKEND_API_URL}/transactions/sales`;
+      // La pantalla muestra "Ventas del Mes": se piden las del mes en curso, de la más nueva a la más antigua
+      // (sin filtro, el servidor devolvía solo las 25 últimas de toda la historia).
+      const now = new Date();
+      const from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      const url = `${BACKEND_API_URL}/transactions/sales?from=${encodeURIComponent(from)}&limit=100`;
       const response = await apiClient.get<{ data: any[] }>(url, token);
       
       return (response.data || []).map((tx: any) => ({

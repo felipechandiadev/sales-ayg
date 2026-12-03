@@ -1,0 +1,1176 @@
+{
+ "sales:default": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:page2-limit4": {
+  "total": 10,
+  "docs": [
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:page-beyond": {
+  "total": 10,
+  "docs": []
+ },
+ "sales:limit-cap": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:bad-page": {
+  "total": 10,
+  "docs": [
+   "VTA-000006"
+  ]
+ },
+ "sales:sort-documentNumber-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000001",
+   "VTA-000002",
+   "VTA-000003",
+   "VTA-000004",
+   "VTA-000005",
+   "VTA-000006",
+   "VTA-000007",
+   "VTA-000008",
+   "VTA-000009",
+   "VTA-000010"
+  ]
+ },
+ "sales:sort-documentNumber-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000010",
+   "VTA-000009",
+   "VTA-000008",
+   "VTA-000007",
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000004",
+   "VTA-000003",
+   "VTA-000002",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-amount-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000001",
+   "VTA-000009",
+   "VTA-000008",
+   "VTA-000007",
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000004",
+   "VTA-000003",
+   "VTA-000002",
+   "VTA-000010"
+  ]
+ },
+ "sales:sort-amount-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000010",
+   "VTA-000002",
+   "VTA-000003",
+   "VTA-000004",
+   "VTA-000005",
+   "VTA-000006",
+   "VTA-000007",
+   "VTA-000008",
+   "VTA-000009",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-customerName-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000005",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001",
+   "VTA-000006",
+   "VTA-000009",
+   "VTA-000003"
+  ]
+ },
+ "sales:sort-customerName-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001",
+   "VTA-000005",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:sort-sellerName-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000005",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001",
+   "VTA-000006",
+   "VTA-000009",
+   "VTA-000003"
+  ]
+ },
+ "sales:sort-sellerName-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001",
+   "VTA-000005",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:sort-createdAt-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000001",
+   "VTA-000007",
+   "VTA-000002",
+   "VTA-000008",
+   "VTA-000003",
+   "VTA-000009",
+   "VTA-000004",
+   "VTA-000010",
+   "VTA-000005",
+   "VTA-000006"
+  ]
+ },
+ "sales:sort-createdAt-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-netAmount-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000001",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000004",
+   "VTA-000010"
+  ]
+ },
+ "sales:sort-netAmount-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000005",
+   "VTA-000006",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000009",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-taxAmount-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000001",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000009",
+   "VTA-000008",
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000004",
+   "VTA-000010",
+   "VTA-000003"
+  ]
+ },
+ "sales:sort-taxAmount-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000003",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000005",
+   "VTA-000006",
+   "VTA-000008",
+   "VTA-000009",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-itemsCount-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000001",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000003",
+   "VTA-000008"
+  ]
+ },
+ "sales:sort-itemsCount-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-status-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000005",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000007",
+   "VTA-000001",
+   "VTA-000006",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:sort-status-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000005",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-invoiceFolio-asc": {
+  "total": 10,
+  "docs": [
+   "VTA-000001",
+   "VTA-000010",
+   "VTA-000002",
+   "VTA-000003",
+   "VTA-000005",
+   "VTA-000006",
+   "VTA-000007",
+   "VTA-000009",
+   "VTA-000004",
+   "VTA-000008"
+  ]
+ },
+ "sales:sort-invoiceFolio-desc": {
+  "total": 10,
+  "docs": [
+   "VTA-000004",
+   "VTA-000008",
+   "VTA-000009",
+   "VTA-000007",
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000003",
+   "VTA-000002",
+   "VTA-000010",
+   "VTA-000001"
+  ]
+ },
+ "sales:sort-unknown": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-customer": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-customer-accent-case": {
+  "total": 3,
+  "docs": [
+   "VTA-000005",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:filter-seller": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-seller-username": {
+  "total": 3,
+  "docs": [
+   "VTA-000006",
+   "VTA-000009",
+   "VTA-000003"
+  ]
+ },
+ "sales:filter-status-code": {
+  "total": 5,
+  "docs": [
+   "VTA-000005",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-status-label": {
+  "total": 5,
+  "docs": [
+   "VTA-000005",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-status-label-partial": {
+  "total": 5,
+  "docs": [
+   "VTA-000006",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:filter-amount": {
+  "total": 4,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000009",
+   "VTA-000007"
+  ]
+ },
+ "sales:filter-document": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-folio": {
+  "total": 2,
+  "docs": [
+   "VTA-000010",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-net": {
+  "total": 3,
+  "docs": [
+   "VTA-000009",
+   "VTA-000002",
+   "VTA-000007"
+  ]
+ },
+ "sales:filter-items": {
+  "total": 2,
+  "docs": [
+   "VTA-000003",
+   "VTA-000008"
+  ]
+ },
+ "sales:filter-unknown-column": {
+  "total": 0,
+  "docs": []
+ },
+ "sales:filter-combined": {
+  "total": 2,
+  "docs": [
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:filter-and-sort-and-page": {
+  "total": 5,
+  "docs": [
+   "VTA-000006",
+   "VTA-000008"
+  ]
+ },
+ "sales:search-name": {
+  "total": 0,
+  "docs": []
+ },
+ "sales:search-seller": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:search-document": {
+  "total": 10,
+  "docs": [
+   "VTA-000006",
+   "VTA-000005",
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000008",
+   "VTA-000002",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:search-folio": {
+  "total": 1,
+  "docs": [
+   "VTA-000002"
+  ]
+ },
+ "sales:search-notes": {
+  "total": 2,
+  "docs": [
+   "VTA-000004",
+   "VTA-000009"
+  ]
+ },
+ "sales:search-with-spaces": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:search-percent": {
+  "total": 2,
+  "docs": [
+   "VTA-000005",
+   "VTA-000010"
+  ]
+ },
+ "sales:search-none": {
+  "total": 0,
+  "docs": []
+ },
+ "sales:search-and-filter": {
+  "total": 5,
+  "docs": [
+   "VTA-000005",
+   "VTA-000009",
+   "VTA-000003",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:as-seller-default": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sales:as-seller-sorted": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ },
+ "sale-orders:default": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:page2-limit4": {
+  "total": 10,
+  "docs": [
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002"
+  ]
+ },
+ "sale-orders:page-beyond": {
+  "total": 10,
+  "docs": []
+ },
+ "sale-orders:limit-cap": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:bad-page": {
+  "total": 10,
+  "docs": [
+   "NV-000006"
+  ]
+ },
+ "sale-orders:sort-documentNumber-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000001",
+   "NV-000002",
+   "NV-000003",
+   "NV-000004",
+   "NV-000005",
+   "NV-000006",
+   "NV-000007",
+   "NV-000008",
+   "NV-000009",
+   "NV-000010"
+  ]
+ },
+ "sale-orders:sort-documentNumber-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000010",
+   "NV-000009",
+   "NV-000008",
+   "NV-000007",
+   "NV-000006",
+   "NV-000005",
+   "NV-000004",
+   "NV-000003",
+   "NV-000002",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-amount-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000001",
+   "NV-000009",
+   "NV-000008",
+   "NV-000007",
+   "NV-000006",
+   "NV-000005",
+   "NV-000004",
+   "NV-000003",
+   "NV-000002",
+   "NV-000010"
+  ]
+ },
+ "sale-orders:sort-amount-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000010",
+   "NV-000002",
+   "NV-000003",
+   "NV-000004",
+   "NV-000005",
+   "NV-000006",
+   "NV-000007",
+   "NV-000008",
+   "NV-000009",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-customerName-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000005",
+   "NV-000008",
+   "NV-000002",
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001",
+   "NV-000006",
+   "NV-000009",
+   "NV-000003"
+  ]
+ },
+ "sale-orders:sort-customerName-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000009",
+   "NV-000003",
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001",
+   "NV-000005",
+   "NV-000008",
+   "NV-000002"
+  ]
+ },
+ "sale-orders:sort-sellerName-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000005",
+   "NV-000008",
+   "NV-000002",
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001",
+   "NV-000006",
+   "NV-000009",
+   "NV-000003"
+  ]
+ },
+ "sale-orders:sort-sellerName-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000009",
+   "NV-000003",
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001",
+   "NV-000005",
+   "NV-000008",
+   "NV-000002"
+  ]
+ },
+ "sale-orders:sort-createdAt-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000001",
+   "NV-000007",
+   "NV-000002",
+   "NV-000008",
+   "NV-000003",
+   "NV-000009",
+   "NV-000004",
+   "NV-000010",
+   "NV-000005",
+   "NV-000006"
+  ]
+ },
+ "sale-orders:sort-createdAt-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-netAmount-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000001",
+   "NV-000002",
+   "NV-000007",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000006",
+   "NV-000005",
+   "NV-000004",
+   "NV-000010"
+  ]
+ },
+ "sale-orders:sort-netAmount-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000005",
+   "NV-000006",
+   "NV-000003",
+   "NV-000008",
+   "NV-000009",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-taxAmount-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000001",
+   "NV-000002",
+   "NV-000007",
+   "NV-000009",
+   "NV-000008",
+   "NV-000006",
+   "NV-000005",
+   "NV-000004",
+   "NV-000010",
+   "NV-000003"
+  ]
+ },
+ "sale-orders:sort-taxAmount-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000003",
+   "NV-000010",
+   "NV-000004",
+   "NV-000005",
+   "NV-000006",
+   "NV-000008",
+   "NV-000009",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-itemsCount-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000001",
+   "NV-000002",
+   "NV-000007",
+   "NV-000003",
+   "NV-000008"
+  ]
+ },
+ "sale-orders:sort-itemsCount-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-status-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000005",
+   "NV-000009",
+   "NV-000003",
+   "NV-000007",
+   "NV-000001",
+   "NV-000006",
+   "NV-000010",
+   "NV-000004",
+   "NV-000008",
+   "NV-000002"
+  ]
+ },
+ "sale-orders:sort-status-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000010",
+   "NV-000004",
+   "NV-000008",
+   "NV-000002",
+   "NV-000005",
+   "NV-000009",
+   "NV-000003",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-invoiceFolio-asc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-invoiceFolio-desc": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:sort-unknown": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-customer": {
+  "total": 4,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-customer-accent-case": {
+  "total": 3,
+  "docs": [
+   "NV-000005",
+   "NV-000008",
+   "NV-000002"
+  ]
+ },
+ "sale-orders:filter-seller": {
+  "total": 4,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-seller-username": {
+  "total": 3,
+  "docs": [
+   "NV-000006",
+   "NV-000009",
+   "NV-000003"
+  ]
+ },
+ "sale-orders:filter-status-code": {
+  "total": 5,
+  "docs": [
+   "NV-000005",
+   "NV-000009",
+   "NV-000003",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-status-label": {
+  "total": 5,
+  "docs": [
+   "NV-000005",
+   "NV-000009",
+   "NV-000003",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-status-label-partial": {
+  "total": 5,
+  "docs": [
+   "NV-000006",
+   "NV-000010",
+   "NV-000004",
+   "NV-000008",
+   "NV-000002"
+  ]
+ },
+ "sale-orders:filter-amount": {
+  "total": 4,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000009",
+   "NV-000007"
+  ]
+ },
+ "sale-orders:filter-document": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-folio": {
+  "total": 0,
+  "docs": []
+ },
+ "sale-orders:filter-net": {
+  "total": 3,
+  "docs": [
+   "NV-000009",
+   "NV-000002",
+   "NV-000007"
+  ]
+ },
+ "sale-orders:filter-items": {
+  "total": 2,
+  "docs": [
+   "NV-000003",
+   "NV-000008"
+  ]
+ },
+ "sale-orders:filter-unknown-column": {
+  "total": 0,
+  "docs": []
+ },
+ "sale-orders:filter-combined": {
+  "total": 2,
+  "docs": [
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:filter-and-sort-and-page": {
+  "total": 5,
+  "docs": [
+   "NV-000006",
+   "NV-000008"
+  ]
+ },
+ "sale-orders:search-name": {
+  "total": 0,
+  "docs": []
+ },
+ "sale-orders:search-seller": {
+  "total": 4,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:search-document": {
+  "total": 10,
+  "docs": [
+   "NV-000006",
+   "NV-000005",
+   "NV-000010",
+   "NV-000004",
+   "NV-000009",
+   "NV-000003",
+   "NV-000008",
+   "NV-000002",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:search-folio": {
+  "total": 0,
+  "docs": []
+ },
+ "sale-orders:search-notes": {
+  "total": 2,
+  "docs": [
+   "NV-000004",
+   "NV-000009"
+  ]
+ },
+ "sale-orders:search-with-spaces": {
+  "total": 4,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:search-percent": {
+  "total": 2,
+  "docs": [
+   "NV-000005",
+   "NV-000010"
+  ]
+ },
+ "sale-orders:search-none": {
+  "total": 0,
+  "docs": []
+ },
+ "sale-orders:search-and-filter": {
+  "total": 5,
+  "docs": [
+   "NV-000005",
+   "NV-000009",
+   "NV-000003",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:as-seller-default": {
+  "total": 4,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sale-orders:as-seller-sorted": {
+  "total": 4,
+  "docs": [
+   "NV-000010",
+   "NV-000004",
+   "NV-000007",
+   "NV-000001"
+  ]
+ },
+ "sales:admin-filters-by-user": {
+  "total": 3,
+  "docs": [
+   "VTA-000005",
+   "VTA-000008",
+   "VTA-000002"
+  ]
+ },
+ "sales:seller-cannot-override-user": {
+  "total": 4,
+  "docs": [
+   "VTA-000010",
+   "VTA-000004",
+   "VTA-000007",
+   "VTA-000001"
+  ]
+ }
+}

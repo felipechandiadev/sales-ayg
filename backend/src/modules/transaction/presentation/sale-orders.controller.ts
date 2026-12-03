@@ -1,4 +1,5 @@
 import { Logger, Controller, Get, Post, Delete, Body, Param, UseGuards, ParseUUIDPipe, Query, Req, Response } from '@nestjs/common';
+import { ListTransactionsPageService, toListRecord } from '../application/list-transactions-page.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TransactionService } from '../application/transaction.service';
@@ -26,6 +27,7 @@ const logger = new Logger('SaleOrdersController');
 export class SaleOrdersController {
     constructor(
         private readonly transactionService: TransactionService,
+        private readonly listTransactionsPage: ListTransactionsPageService,
         private readonly getSaleOrderMediaService: GetSaleOrderMediaService,
         private readonly convertSaleOrderToSaleService: ConvertSaleOrderToSaleService,
         private readonly exportSaleOrdersExcelService: ExportSaleOrdersExcelService,
@@ -183,127 +185,20 @@ export class SaleOrdersController {
     ) {
         const pageNum = Math.max(1, parseInt(page, 10) || 1);
         const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
-        const skip = (pageNum - 1) * pageSize;
         const sortOrder = (sort === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc';
 
-        // Load all sale-order transactions (small datasets expected; if large, move filtering to DB)
-        const allData = (await this.transactionService.findByType(TransactionType.SALE_ORDER)).filter(
-            (t) => user.role === UserRole.ADMIN || t.userId === user.userId,
-        );
-
-        // Build lightweight records (no media yet) to perform search/filter/sort/pagination in-memory
-        const lightweight = allData.map((t) => {
-            const items = t.metadata?.items ?? [];
-            const itemsCount = items.length;
-            const netAmount = t.metadata?.netAmount ?? (itemsCount > 0 ? items.reduce((s, it) => s + (it.total ?? 0), 0) : Math.round(t.amount / (1 + VAT_RATE)));
-            const taxAmount = t.metadata?.taxAmount ?? (t.amount - netAmount);
-            const customerPerson = (t as any).customer?.person;
-            const customerName = customerPerson?.businessName ?? `${customerPerson?.firstName ?? ''} ${customerPerson?.lastName ?? ''}`.trim();
-            const sellerPerson = (t as any).user?.person;
-            const sellerName = (sellerPerson?.businessName ?? `${sellerPerson?.firstName ?? ''} ${sellerPerson?.lastName ?? ''}`.trim()) || (t as any).user?.userName || null;
-
-            return {
-                id: t.id,
-                documentNumber: t.documentNumber,
-                amount: t.amount,
-                netAmount,
-                taxAmount,
-                itemsCount,
-                customerName: customerName || (t as any).customer?.person?.firstName || null,
-                sellerName,
-                seller: {
-                    id: (t as any).user?.id,
-                    userName: (t as any).user?.userName,
-                    person: (t as any).user?.person,
-                },
-                customer: t.customer,
-                createdAt: t.createdAt,
-                metadata: t.metadata,
-                status: t.status,
-                __original: t, // keep original reference for later media fetching
-            };
+        // Búsqueda, filtros, orden y paginación se resuelven en SQL: solo se leen las filas de la página.
+        const { items, total } = await this.listTransactionsPage.execute({
+            type: TransactionType.SALE_ORDER,
+            userId: user.role === UserRole.ADMIN ? undefined : user.userId,
+            page: pageNum,
+            limit: pageSize,
+            sortField,
+            sortOrder,
+            search,
+            filters: filtersParam,
         });
-
-        // Parse filters param: "column-value,column2-value2" (values are URL-encoded)
-        const filters: Record<string, string> = {};
-        if (filtersParam) {
-            const pairs = filtersParam.split(',').filter(Boolean);
-            pairs.forEach((pair) => {
-                const idx = pair.indexOf('-');
-                if (idx > -1) {
-                    const col = pair.substring(0, idx);
-                    const val = decodeURIComponent(pair.substring(idx + 1));
-                    filters[col] = val;
-                }
-            });
-        }
-
-        // Map of status labels (used for filtering by human-friendly label)
-        const statusLabel: Record<string, string> = {
-            OPEN: 'Pendiente',
-            CONFIRMED: 'Procesada',
-            PENDING: 'Pendiente',
-            PAID: 'Pagada',
-            VOIDED: 'Anulada',
-            ARCHIVED: 'Archivada',
-        };
-
-        // Apply column filters and global search (both are case-insensitive)
-        const searchLower = search ? String(search).trim().toLowerCase() : '';
-
-        let filtered = lightweight.filter((rec) => {
-            // Column filters
-            for (const [col, val] of Object.entries(filters)) {
-                const valLower = String(val).toLowerCase();
-                if (col === 'status') {
-                    const label = statusLabel[rec.status] || String(rec.status || '');
-                    if (!String(rec.status || '').toLowerCase().includes(valLower) && !label.toLowerCase().includes(valLower)) {
-                        return false;
-                    }
-                } else {
-                    const fieldVal = (rec as any)[col];
-                    if (fieldVal == null) return false;
-                    if (!String(fieldVal).toLowerCase().includes(valLower)) return false;
-                }
-            }
-
-            // Global search across selected fields
-            if (searchLower) {
-                const hay = [rec.documentNumber, rec.customerName, rec.sellerName, (rec as any).metadata?.notes]
-                    .filter(Boolean)
-                    .map((v) => String(v).toLowerCase());
-
-                const matches = hay.some((h) => h.includes(searchLower));
-                if (!matches) return false;
-            }
-
-            return true;
-        });
-
-        // Apply sorting on the filtered set
-        if (sortField) {
-            filtered = filtered.sort((a, b) => {
-                const aVal = (a as any)[sortField];
-                const bVal = (b as any)[sortField];
-
-                if (aVal == null && bVal == null) return 0;
-                if (aVal == null) return sortOrder === 'asc' ? 1 : -1;
-                if (bVal == null) return sortOrder === 'asc' ? -1 : 1;
-
-                if (typeof aVal === 'string') {
-                    return sortOrder === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-                }
-
-                if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
-                if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
-                return 0;
-            });
-        }
-
-        const total = filtered.length;
-
-        // Paginate
-        const pageSlice = filtered.slice(skip, skip + pageSize);
+        const pageSlice = items.map((t) => toListRecord(t));
 
         // For the paged results, fetch attached media and related invoice folio
         const mapped = await Promise.all(pageSlice.map(async (rec) => {

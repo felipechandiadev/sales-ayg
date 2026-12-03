@@ -28,6 +28,7 @@ import { DocumentNumberService } from './application/document-number.service';
 import { GetCustomerStatementService } from './application/get-customer-statement.service';
 import { ListAllTransactionsService } from './application/list-all-transactions.service';
 import { FindTransactionsByTypeService } from './application/find-transactions-by-type.service';
+import { ListTransactionsPageService } from './application/list-transactions-page.service';
 import { GetTransactionByIdService } from './application/get-transaction-by-id.service';
 import { GetPendingDebtsService } from './application/get-pending-debts.service';
 import { GetPendingPaymentsSummaryService } from './application/get-pending-payments-summary.service';
@@ -93,6 +94,7 @@ import { MediaModule } from '../media/media.module';
         GetCustomerStatementService,
         ListAllTransactionsService,
         FindTransactionsByTypeService,
+        ListTransactionsPageService,
         GetTransactionByIdService,
         GetPendingDebtsService,
         GetPendingPaymentsSummaryService,

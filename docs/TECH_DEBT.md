@@ -6,7 +6,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 
 | Área | Métrica | Valor | Dónde se controla |
 |---|---|---|---|
-| Backend | Warnings de ESLint (`any`, variables sin usar) | 266 | `.github/workflows/ci.yml`, `--max-warnings=266` |
+| Backend | Warnings de ESLint (`any`, variables sin usar) | 246 | `.github/workflows/ci.yml`, `--max-warnings=246` |
 | Backend | `any` en código | 176 | — |
 | web-admin | Warnings de ESLint | 206 | `--max-warnings=206` |
 | web-admin | `any` en código | 141 | — |
@@ -31,7 +31,7 @@ Para bajar un ratchet: corregir warnings, medir con `npx eslint src --max-warnin
 
 - **Libro mayor y estado de cuenta: resueltos.** El saldo corrido y los totales se calculan en SQL (funciones de ventana) y recién después se pagina (`GET /accounting/ledger-entries` y `GET /transactions/customer/:id/statement`, con `page` y `limit`).
 - **Listados que cargan todo y paginan en memoria** (los que más crecen con el volumen), en orden de prioridad:
-  1. `GET /transactions/sales` y `GET /transactions/sale-orders`: cargan todas las ventas con sus joins y luego buscan, filtran, ordenan y pagan en memoria. Mover búsqueda, filtros y orden a SQL.
+  1. ~~`GET /transactions/sales` y `GET /transactions/sale-orders`~~: resueltos. Búsqueda, filtros por columna, orden y paginación se hacen en SQL (`ListTransactionsPageService`); un test compara 107 consultas contra lo que devolvía la versión en memoria. Siguen en memoria la exportación a Excel de notas de venta (sin paginación a propósito) y las páginas antiguas `/admin/sales/sales` y `/admin/sales/sale-notes`, que piden la lista sin `page` y solo ven las primeras 25: migrarlas a `/admin/transactions/*` o eliminarlas.
   2. `GET /transactions/pending-payments-summary` (cuentas por cobrar y reporte): todos los compromisos pendientes con 5 joins.
   3. `GET /transactions/received-payments` y `GET /transactions/credit-notes`: todo el historial.
   4. `GET /transactions/salesperson-cash`: todo el historial de todos los vendedores; el vendedor filtra después en memoria (debe filtrar en la consulta).
