@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { Repository, SelectQueryBuilder, FindOneOptions, FindManyOptions, FindOptionsWhere } from 'typeorm';
 import { Seller } from '../domain/seller.entity';
 
 @Injectable()
@@ -18,11 +18,11 @@ export class SellerRepository {
     return this.repo.save(seller);
   }
 
-  async findOne(options: any): Promise<Seller | null> {
+  async findOne(options: FindOneOptions<Seller>): Promise<Seller | null> {
     return this.repo.findOne(options);
   }
 
-  async find(options?: any): Promise<Seller[]> {
+  async find(options?: FindManyOptions<Seller>): Promise<Seller[]> {
     return this.repo.find(options || {});
   }
 
@@ -34,7 +34,7 @@ export class SellerRepository {
     await this.repo.delete(id);
   }
 
-  async findOneBy(options: any): Promise<Seller | null> {
+  async findOneBy(options: FindOptionsWhere<Seller>): Promise<Seller | null> {
     return this.repo.findOneBy(options);
   }
 

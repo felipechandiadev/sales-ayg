@@ -24,7 +24,7 @@ export class UpdateUserService {
 
   async execute(id: string, data: UpdateUserDto | Partial<User>) {
     const existing = await this.userRepo.findOne({
-      where: { id } as any,
+      where: { id },
       relations: ['person'],
     });
     if (!existing) {

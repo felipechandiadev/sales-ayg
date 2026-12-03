@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull, FindOneOptions, FindManyOptions } from 'typeorm';
-import { User } from '../domain/user.entity';
+import { User, UserRole } from '../domain/user.entity';
 
 @Injectable()
 export class UserRepository {
@@ -19,11 +19,11 @@ export class UserRepository {
   }
 
   async findAllAdmins(): Promise<User[]> {
-    return this.repo.find({ where: { rol: 'ADMIN' as any, deletedAt: IsNull() } });
+    return this.repo.find({ where: { rol: UserRole.ADMIN, deletedAt: IsNull() } });
   }
 
   async findAllSellers(): Promise<User[]> {
-    return this.repo.find({ where: { rol: 'SELLER' as any, deletedAt: IsNull() } });
+    return this.repo.find({ where: { rol: UserRole.SELLER, deletedAt: IsNull() } });
   }
 
   async findActive(): Promise<User[]> {
