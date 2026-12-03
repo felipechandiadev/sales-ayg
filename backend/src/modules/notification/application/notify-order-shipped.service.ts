@@ -25,7 +25,7 @@ export class NotifyOrderShippedService {
       priority: 'NORMAL',
       channels: { web: true, mobile: true, email: true },
       metadata: { orderId, trackingNumber },
-      user: { id: userId } as any,
+      user: { id: userId } as Notification['user'],
     });
 
     return this.notificationRepo.save(notification);

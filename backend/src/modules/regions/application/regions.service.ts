@@ -9,9 +9,9 @@ export class RegionsService {
   }
 
   getCommunesByRegionKey(regionKey: string) {
-    const name = (RegionEnum as any)[regionKey];
+    const name = (RegionEnum as Record<string, string>)[regionKey];
     if (!name) throw new NotFoundException('Region not found');
-    const communes = (REGION_COMMUNES as any)[name];
+    const communes = (REGION_COMMUNES as Record<string, string[]>)[name];
     if (!communes) return [];
     return communes;
   }

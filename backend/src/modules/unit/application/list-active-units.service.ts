@@ -19,7 +19,7 @@ export class ListActiveUnitsService {
 
   async execute(): Promise<Unit[]> {
     return this.unitRepo.find({
-      where: { active: true } as any,
+      where: { active: true },
       relations: ['baseUnit', 'derivedUnits'],
     });
   }

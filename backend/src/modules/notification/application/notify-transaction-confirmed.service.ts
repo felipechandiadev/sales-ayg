@@ -25,7 +25,7 @@ export class NotifyTransactionConfirmedService {
       priority: 'HIGH',
       channels: { web: true, mobile: true, email: true },
       metadata: { transactionId },
-      user: { id: userId } as any,
+      user: { id: userId } as Notification['user'],
     });
 
     return this.notificationRepo.save(notification);

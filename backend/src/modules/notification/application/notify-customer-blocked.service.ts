@@ -24,7 +24,7 @@ export class NotifyCustomerBlockedService {
       priority: 'HIGH',
       channels: { web: true, mobile: false, email: true },
       metadata: { customerId, reason },
-      user: { id: userId } as any,
+      user: { id: userId } as Notification['user'],
     });
 
     return this.notificationRepo.save(notification);

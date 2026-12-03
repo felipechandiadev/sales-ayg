@@ -25,7 +25,7 @@ export class NotifyPaymentApprovedService {
       priority: 'HIGH',
       channels: { web: true, mobile: true, email: true },
       metadata: { paymentId },
-      user: { id: userId } as any,
+      user: { id: userId } as Notification['user'],
     });
 
     return this.notificationRepo.save(notification);
