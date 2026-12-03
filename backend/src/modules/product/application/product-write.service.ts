@@ -1,3 +1,4 @@
+import type { UploadedImage } from '../domain/uploaded-image';
 import { Logger, Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError } from 'typeorm';
@@ -27,7 +28,7 @@ export class ProductWriteService {
         return product;
     }
 
-    async create(createDto: CreateProductDto, imageFile?: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string }): Promise<Product> {
+    async create(createDto: CreateProductDto, imageFile?: UploadedImage): Promise<Product> {
         const existingName = await this.productRepo.findOne({ where: { name: createDto.name } });
         if (existingName) {
             throw new ConflictException(`Ya existe un producto con el nombre "${createDto.name}"`);
@@ -76,7 +77,7 @@ export class ProductWriteService {
         return created;
     }
 
-    async update(id: string, updateDto: UpdateProductDto, imageFile?: { buffer: Buffer; originalname: string; mimetype: string; size: number; filename?: string }): Promise<Product> {
+    async update(id: string, updateDto: UpdateProductDto, imageFile?: UploadedImage): Promise<Product> {
         const product = await this.productRepo.findOne({ where: { id }, relations: ['unit', 'category'] });
         if (!product) {
             throw new NotFoundException('Producto no encontrado');
@@ -118,9 +119,9 @@ export class ProductWriteService {
 
         if ('categoryId' in updateDto) {
             if (updateDto.categoryId) {
-                product.category = { id: updateDto.categoryId } as any;
+                product.category = { id: updateDto.categoryId } as Product['category'];
             } else {
-                product.category = null as any;
+                product.category = null as unknown as Product['category'];
             }
         }
 

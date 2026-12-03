@@ -77,7 +77,7 @@ export class ExportSaleOrdersExcelService {
         if (!field || !encodedValue) continue;
         const value = decodeURIComponent(encodedValue).toLowerCase();
         filtered = filtered.filter((item) => {
-          const fieldValue = (item as any)[field];
+          const fieldValue = (item as unknown as Record<string, unknown>)[field];
           if (typeof fieldValue === 'string') {
             return fieldValue.toLowerCase().includes(value);
           }
@@ -90,8 +90,8 @@ export class ExportSaleOrdersExcelService {
     const sortOrder = sort === 'desc' ? 'desc' : 'asc';
     if (sortField && sortField.trim().length > 0) {
       filtered.sort((a, b) => {
-        const aVal = (a as any)[sortField];
-        const bVal = (b as any)[sortField];
+        const aVal = (a as unknown as Record<string, string | number | Date>)[sortField];
+        const bVal = (b as unknown as Record<string, string | number | Date>)[sortField];
 
         let comparison = 0;
         if (typeof aVal === 'number' && typeof bVal === 'number') {

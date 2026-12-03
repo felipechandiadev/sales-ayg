@@ -6,7 +6,7 @@ Registro de lo que se sabe que falta, con cifras medidas en el momento de escrib
 
 | Área | Métrica | Valor | Dónde se controla |
 |---|---|---|---|
-| Backend | Warnings de ESLint (`any`, variables sin usar) | 145 | `.github/workflows/ci.yml`, `--max-warnings=145` |
+| Backend | Warnings de ESLint (`any`, variables sin usar) | 134 | `.github/workflows/ci.yml`, `--max-warnings=134` |
 | Backend | `any` en código | 176 | — |
 | web-admin | Warnings de ESLint | 205 | `--max-warnings=205` |
 | web-admin | `any` en código | 141 | — |

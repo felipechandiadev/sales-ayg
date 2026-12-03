@@ -1,3 +1,4 @@
+import type { UploadedImage } from '../domain/uploaded-image';
 import {
     Controller,
     Post,
@@ -46,7 +47,7 @@ export class ProductController {
     @UseInterceptors(FileInterceptor('image', uploadOptions))
     async create(
         @Body() createProductDto: CreateProductDto,
-        @UploadedFile() file?: any,
+        @UploadedFile() file?: UploadedImage,
     ) {
         assertUploadedContent(file);
         return {
@@ -89,7 +90,7 @@ export class ProductController {
     async update(
         @Param('id') id: string,
         @Body() updateProductDto: UpdateProductDto,
-        @UploadedFile() file?: any,
+        @UploadedFile() file?: UploadedImage,
     ) {
         assertUploadedContent(file);
         return {
@@ -115,7 +116,7 @@ export class ProductController {
     @Post('upload/image')
     @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image', uploadOptions))
-    async uploadImage(@UploadedFile() file: any) {
+    async uploadImage(@UploadedFile() file: UploadedImage) {
         assertUploadedContent(file);
         if (!file) {
             throw new BadRequestException('No image file provided');

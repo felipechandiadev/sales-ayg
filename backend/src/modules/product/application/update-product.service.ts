@@ -1,3 +1,4 @@
+import type { UploadedImage } from '../domain/uploaded-image';
 import { Logger, Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError } from 'typeorm';
@@ -26,7 +27,7 @@ export class UpdateProductService {
     private readonly mediaService: MediaService,
   ) {}
 
-  async execute(id: string, updateDto: UpdateProductDto, imageFile?: any): Promise<Product> {
+  async execute(id: string, updateDto: UpdateProductDto, imageFile?: UploadedImage): Promise<Product> {
     const product = await this.productRepo.findOne({ where: { id }, relations: ['unit', 'category'] });
     if (!product) {
       throw new NotFoundException('Producto no encontrado');
@@ -68,9 +69,9 @@ export class UpdateProductService {
 
     if ('categoryId' in updateDto) {
       if (updateDto.categoryId) {
-        product.category = { id: updateDto.categoryId } as any;
+        product.category = { id: updateDto.categoryId } as Product['category'];
       } else {
-        product.category = null as any;
+        product.category = null as unknown as Product['category'];
       }
     }
 
