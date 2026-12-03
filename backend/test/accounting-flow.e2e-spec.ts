@@ -184,7 +184,52 @@ describeIfDb('Flujo contable venta → cobro → anulación / nota de crédito',
     });
   });
 
+  describe('conversión de nota de venta', () => {
+    it('postea la venta una sola vez: una línea por cuenta, todas del cliente, y el libro coincide con el saldo', async () => {
+      const customerId = await newCustomer();
+      const order = await api()
+        .post('/transactions/sale-order')
+        .send({ customerId, amount: 11_900, metadata: { netAmount: 10_000, taxAmount: 1_900 } })
+        .expect(201);
+      const converted = await api()
+        .post(`/transactions/sale-orders/${order.body.data.id}/convert-to-sale`)
+        .send({ saleOrderId: order.body.data.id, invoiceFolio: `CONV-${++seq}`, paymentTerms: [{ dueDate: DUE, amount: 11_900 }] })
+        .expect(201);
+
+      // Los eventos se procesan de forma asíncrona: se espera un instante para que un posible
+      // asiento duplicado (como ocurría antes) tenga tiempo de aparecer.
+      await new Promise((r) => setTimeout(r, 300));
+
+      const entries = await ds.getRepository(Ledger).find({ where: { transactionId: converted.body.data.id } });
+      expect(entries.map((e) => [e.accountCode, Number(e.debit), Number(e.credit)]).sort()).toEqual(
+        [
+          [AccountCodes.ACCOUNTS_RECEIVABLE, 11_900, 0],
+          [AccountCodes.SALES, 0, 10_000],
+          [AccountCodes.VAT_PAYABLE, 0, 1_900],
+        ].sort(),
+      );
+      expect(await ds.getRepository(Ledger).count({ where: { customerId } })).toBe(3);
+      expect(entries.every((e) => !e.description?.includes('undefined'))).toBe(true);
+      await expectConsistent(customerId);
+    });
+  });
+
   describe('cobros', () => {
+    it('los asientos del cobro se escriben junto con el cobro, sin esperar a nadie', async () => {
+      const customerId = await newCustomer();
+      const s = await sale(customerId, 900);
+      const [c] = await commitmentsOf(s.id);
+      const res = await api().post('/transactions/payment').send({ debtCommitmentId: c.id, amount: 900, paymentMethod: 'CASH' }).expect(201);
+
+      const entries = await ds.getRepository(Ledger).find({ where: { transactionId: res.body.data.id } });
+      expect(entries.map((e) => [e.accountCode, Number(e.debit), Number(e.credit)]).sort()).toEqual(
+        [
+          [AccountCodes.BANK, 900, 0],
+          [AccountCodes.ACCOUNTS_RECEIVABLE, 0, 900],
+        ].sort(),
+      );
+    });
+
     it('un cobro completo deja la venta PAGADA, el saldo en 0 y el dinero en Banco', async () => {
       const customerId = await newCustomer();
       const bankBefore = await net([AccountCodes.BANK]);

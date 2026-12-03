@@ -8,6 +8,7 @@ import { DebtCommitment } from '../domain/debt-commitment.entity';
 import { Ledger } from '../domain/ledger.entity';
 import { Customer } from '../../customer/domain/customer.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
+import { AccountCodes } from '@shared/constants/account-codes';
 import { TransactionType, TransactionStatus, PaymentMethod, DebtStatus } from '@shared/enums/transaction.enums';
 import { DocumentNumberService } from './document-number.service';
 
@@ -16,7 +17,8 @@ import { DocumentNumberService } from './document-number.service';
  * Responsible for recording when a customer pays a debt commitment
  * Supports both full and partial payments
  * For partial payments: marks commitment as PARTIALLY_PAID and creates a new commitment for the remaining balance
- * Emits debt_commitment.payment_received event for accounting and other listeners
+ * Writes the ledger entries in the same database transaction as the payment, so a payment can never
+ * exist without them. Emits debt_commitment.payment_received for other listeners (notifications, goals).
  */
 @Injectable()
 export class CreatePaymentService {
@@ -145,12 +147,34 @@ export class CreatePaymentService {
         await manager.getRepository(DebtCommitment).save(commitment);
       }
 
+      // Ledger: money in (bank, or checks in hand) against the customer's receivable
+      const sale = await manager.getRepository(Transaction).findOne({ where: { id: commitment.transactionId } });
+      const invoiceRef = (sale?.metadata?.invoiceNumber as string) || sale?.documentNumber || 'N/A';
+      const cashAccount = dto.paymentMethod === PaymentMethod.CHECK ? AccountCodes.CHECKS_RECEIVABLE : AccountCodes.BANK;
+      await manager.getRepository(Ledger).save([
+        manager.getRepository(Ledger).create({
+          accountCode: cashAccount,
+          debit: dto.amount,
+          credit: 0,
+          transactionId: savedTransaction.id,
+          customerId,
+          description: `Pago recibido ${invoiceRef} (${dto.paymentMethod})`,
+        }),
+        manager.getRepository(Ledger).create({
+          accountCode: AccountCodes.ACCOUNTS_RECEIVABLE,
+          debit: 0,
+          credit: dto.amount,
+          transactionId: savedTransaction.id,
+          customerId,
+          description: `Pago aplicado ${invoiceRef}`,
+        }),
+      ]);
+
       // Update customer balance
       await adjustCustomerBalance(manager, customerId, -dto.amount);
 
       // Get info for events
       const saleId = commitment.transactionId;
-      const sale = await manager.getRepository(Transaction).findOne({ where: { id: saleId } });
       const invoiceNumber = sale?.metadata?.invoiceNumber as string || 'N/A';
 
       // Get all commitments for this sale

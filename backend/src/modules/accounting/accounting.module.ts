@@ -4,8 +4,6 @@ import { Account } from './domain/account.entity';
 import { JournalEntry } from './domain/journal-entry.entity';
 import { InitializePlanOfAccountsService } from './application/initialize-plan-of-accounts.service';
 import { CreateJournalEntryService } from './application/create-journal-entry.service';
-import { CreateSaleEntriesService } from './application/create-sale-entries.service';
-import { CreatePaymentEntriesService } from './application/create-payment-entries.service';
 import { ReverseEntriesService } from './application/reverse-entries.service';
 import { GetAccountBalanceService } from './application/get-account-balance.service';
 import { GetAllAccountsService } from './application/get-all-accounts.service';
@@ -14,7 +12,6 @@ import { GetLedgerEntriesService } from './application/get-ledger-entries.servic
 import { AccountRepository } from './infrastructure/account.repository';
 import { JournalEntryRepository } from './infrastructure/journal-entry.repository';
 import { AccountingController } from './presentation/accounting.controller';
-import { AccountingListener } from './application/listeners/accounting.listener';
 import { TransactionModule } from '../transaction/transaction.module';
 import { Ledger } from '../transaction/domain/ledger.entity';
 
@@ -27,8 +24,6 @@ import { Ledger } from '../transaction/domain/ledger.entity';
  * Write Services (Journal Entry Management):
  * - InitializePlanOfAccountsService
  * - CreateJournalEntryService
- * - CreateSaleEntriesService
- * - CreatePaymentEntriesService
  * - ReverseEntriesService
  *
  * Read Services (Accounting Queries):
@@ -43,8 +38,6 @@ import { Ledger } from '../transaction/domain/ledger.entity';
     // Write use case services
     InitializePlanOfAccountsService,
     CreateJournalEntryService,
-    CreateSaleEntriesService,
-    CreatePaymentEntriesService,
     ReverseEntriesService,
     // Read use case services
     GetAccountBalanceService,
@@ -54,15 +47,12 @@ import { Ledger } from '../transaction/domain/ledger.entity';
     // Infrastructure
     AccountRepository,
     JournalEntryRepository,
-    AccountingListener,
   ],
   controllers: [AccountingController],
   exports: [
     // Write use case services
     InitializePlanOfAccountsService,
     CreateJournalEntryService,
-    CreateSaleEntriesService,
-    CreatePaymentEntriesService,
     ReverseEntriesService,
     // Read use case services
     GetAccountBalanceService,
