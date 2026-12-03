@@ -266,7 +266,7 @@ export function useNotificationsSocket() {
       /**
        * Evento: Error en WebSocket
        */
-      socketRef.current.on('connect_error', (error: any) => {
+      socketRef.current.on('connect_error', (error: Error) => {
         console.error('[Notifications WebSocket] connect_error:', error);
         setState((prev) => ({
           ...prev,
@@ -288,11 +288,11 @@ export function useNotificationsSocket() {
         }));
       });
 
-      socketRef.current.on('reconnect_error', (error: any) => {
+      socketRef.current.on('reconnect_error', (error: Error) => {
         console.error('[Notifications WebSocket] Reconnect error:', error);
       });
 
-      socketRef.current.on('error', (error: any) => {
+      socketRef.current.on('error', (error: Error) => {
         console.error('[Notifications WebSocket] Error:', error);
         setState((prev) => ({
           ...prev,

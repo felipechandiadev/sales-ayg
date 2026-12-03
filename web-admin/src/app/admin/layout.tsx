@@ -132,10 +132,10 @@ const getPageTitle = (pathname: string): string => {
   }
   if (pathname.startsWith('/admin/catalog')) {
     // Use inline type assertion for globalThis
-    if (typeof globalThis !== 'undefined' && (globalThis as any).__activeTab) {
-      if ((globalThis as any).__activeTab === 'products') return 'Gestión de Productos';
-      if ((globalThis as any).__activeTab === 'categories') return 'Gestión de Categorías';
-      if ((globalThis as any).__activeTab === 'units') return 'Gestión de Unidades';
+    if (typeof globalThis !== 'undefined' && (globalThis as { __activeTab?: string }).__activeTab) {
+      if ((globalThis as { __activeTab?: string }).__activeTab === 'products') return 'Gestión de Productos';
+      if ((globalThis as { __activeTab?: string }).__activeTab === 'categories') return 'Gestión de Categorías';
+      if ((globalThis as { __activeTab?: string }).__activeTab === 'units') return 'Gestión de Unidades';
     }
     // Fallback to client
     const search = typeof window !== 'undefined' ? window.location.search : '';
@@ -165,7 +165,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
   // Use SSR activeTab if available
   let pageTitle;
-  if (typeof globalThis !== 'undefined' && (globalThis as any).__activeTab) {
+  if (typeof globalThis !== 'undefined' && (globalThis as { __activeTab?: string }).__activeTab) {
     pageTitle = getPageTitle(pathname);
   } else {
     pageTitle = getPageTitle(pathname);

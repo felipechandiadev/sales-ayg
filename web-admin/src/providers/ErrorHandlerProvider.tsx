@@ -54,7 +54,7 @@ export function ErrorHandlerProvider({ children }: { children: React.ReactNode }
 
     // Interceptar console.error para filtrar mensajes de websocket
     const originalConsoleError = console.error;
-    console.error = (...args: any[]) => {
+    console.error = (...args: unknown[]) => {
       const message = String(args[0]);
       
       // No mostrar errores de websocket/conexión en la consola

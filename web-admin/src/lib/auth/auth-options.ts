@@ -71,9 +71,9 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.name = user.name;
         token.email = user.email;
-        token.role = (user as any).role;
+        token.role = user.role;
         // ✅ ESTO ES CRÍTICO: Guardar accessToken del backend
-        token.accessToken = (user as any).accessToken;
+        token.accessToken = user.accessToken;
         
         logger.debug('[✅ NextAuth JWT Callback] Token updated:', {
           userId: token.id,
