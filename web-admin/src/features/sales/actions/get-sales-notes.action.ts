@@ -1,5 +1,5 @@
-import type { RawTransaction } from '@/features/sales/types/sales.types';
 'use server';
+import type { RawTransaction } from '@/features/sales/types/sales.types';
 
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth/auth-options';

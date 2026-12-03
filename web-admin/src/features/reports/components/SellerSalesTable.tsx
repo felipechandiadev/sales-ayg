@@ -1,5 +1,5 @@
-import type { BadgeVariant } from '@felipechandiadev/ui';
 'use client';
+import type { BadgeVariant } from '@felipechandiadev/ui';
 
 import React from 'react';
 import { DataGrid, type DataGridColumn } from '@felipechandiadev/ui';

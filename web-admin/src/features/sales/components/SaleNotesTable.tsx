@@ -1,5 +1,5 @@
-import type { BadgeVariant } from '@felipechandiadev/ui';
 'use client';
+import type { BadgeVariant } from '@felipechandiadev/ui';
 
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
